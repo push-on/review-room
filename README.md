@@ -36,7 +36,7 @@ Developing: `npm run dev` (hot reload on http://localhost:5173), `npm run check`
    date) that can show only versions with open comments.
 6. **Compare** plays two versions side by side in sync, with the comments panel: click a side to comment on it.
 
-Keys: `Space`/`K` play, `1`–`6` speed (0.25x to 4x), `↑` `↓` volume, `←` `→` one frame, `Shift`+arrows one second, `J` `L` back/forward one second, `C` comment,
+Keys: `Space`/`K` play, `1`–`6` speed (0.25x to 4x), `↑` `↓` or scroll wheel for volume, `←` `→` one frame, `Shift`+arrows one second, `J` `L` back/forward one second, `C` comment,
 `F` full screen, `M` mute, `Esc` clear the drawing, `Ctrl+Z` undo the last mark.
 
 ## Sharing with clients

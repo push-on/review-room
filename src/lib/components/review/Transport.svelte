@@ -45,6 +45,32 @@
 
 	let rate = $state(1);
 	let volume = $state(80), muted = $state(false);
+	// volume bar hides itself; it shows while hovered/focused and briefly after any volume change
+	let volHover = $state(false), volFlash = $state(false), flashTimer: ReturnType<typeof setTimeout> | undefined;
+	const volShown = $derived(volHover || volFlash);
+	function flash() {
+		volFlash = true;
+		clearTimeout(flashTimer);
+		flashTimer = setTimeout(() => (volFlash = false), 1200);
+	}
+	function nudge(d: number) {
+		volume = Math.max(0, Math.min(100, volume + d));
+		if (d > 0) muted = false;
+		flash();
+	}
+	/** scroll wheel: up = louder, 5% per notch */
+	function wheel(e: WheelEvent) {
+		if (!e.deltaY) return;
+		e.preventDefault();
+		nudge(e.deltaY < 0 ? 5 : -5);
+	}
+	// the wheel also works over the video area
+	$effect(() => {
+		const el = fullscreenEl;
+		if (!el) return;
+		el.addEventListener('wheel', wheel, { passive: false });
+		return () => el.removeEventListener('wheel', wheel);
+	});
 	let track = $state<HTMLDivElement>();
 	const master = $derived(videos[0]);
 	const D = $derived(duration || master?.duration || 0);
@@ -125,8 +151,8 @@
 		if (k === ' ' || k === 'k') (e.preventDefault(), toggle());
 		else if (k === 'arrowleft') (e.preventDefault(), step(e.shiftKey ? -1 : -1 / fps));
 		else if (k === 'arrowright') (e.preventDefault(), step(e.shiftKey ? 1 : 1 / fps));
-		else if (k === 'arrowup') (e.preventDefault(), (volume = Math.min(100, volume + 10)), (muted = false));
-		else if (k === 'arrowdown') (e.preventDefault(), (volume = Math.max(0, volume - 10)));
+		else if (k === 'arrowup') (e.preventDefault(), nudge(10));
+		else if (k === 'arrowdown') (e.preventDefault(), nudge(-10));
 		else if (k === 'j') step(-1);
 		else if (k === 'l') step(1);
 		else if (k === 'home') seek(0);
@@ -178,13 +204,24 @@
 				</Tip>
 			{/each}
 		</div>
-		<div class="ml-1 flex items-center gap-2">
-			<Tip text={muted ? 'Unmute · M' : 'Mute · M'}>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div
+			class="ml-1 flex items-center"
+			onmouseenter={() => (volHover = true)}
+			onmouseleave={() => (volHover = false)}
+			onfocusin={() => (volHover = true)}
+			onfocusout={() => (volHover = false)}
+			onwheel={wheel}
+		>
+			<Tip text={muted ? 'Unmute · M · scroll for volume' : 'Mute · M · scroll for volume'}>
 				<Button size="icon" variant="ghost" onclick={() => (muted = !muted)} aria-label="Mute">
 					{#if muted || volume === 0}<MuteIcon />{:else if volume < 50}<VolumeLowIcon />{:else}<VolumeIcon />{/if}
 				</Button>
 			</Tip>
-			<Slider type="single" bind:value={volume} max={100} step={1} class="w-28" aria-label="Volume" onValueChange={() => (muted = false)} />
+			<div class="flex items-center gap-2 overflow-hidden transition-all duration-200 {volShown ? 'w-40 pr-1 pl-1 opacity-100' : 'w-0 opacity-0'}">
+				<Slider type="single" bind:value={volume} max={100} step={1} class="w-28 shrink-0" aria-label="Volume" onValueChange={() => (muted = false)} />
+				<span class="text-muted-foreground w-9 shrink-0 font-mono text-sm tabular-nums">{muted ? 0 : volume}</span>
+			</div>
 		</div>
 		<Tip text="Full screen · F"><Button size="icon" variant="ghost" onclick={fullscreen} aria-label="Full screen"><FullIcon /></Button></Tip>
 	</div>
