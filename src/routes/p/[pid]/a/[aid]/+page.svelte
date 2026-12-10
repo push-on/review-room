@@ -14,6 +14,7 @@
 	import type { Comment, Project, Status } from '#lib/types.js';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import ColumnsIcon from '@lucide/svelte/icons/columns-2';
+	import InfoIcon from '@lucide/svelte/icons/info';
 
 	let { data } = $props();
 	// svelte-ignore state_referenced_locally
@@ -145,9 +146,11 @@
 					onlock={lock}
 				/>
 			{/key}
-			<span class="text-muted-foreground absolute right-4 bottom-2 hidden text-sm xl:block">
-				{[version.w && version.h ? `${version.w}×${version.h}` : '', `${+fps.toFixed(2)} fps`, version.dur ? `${version.dur.toFixed(1)} s` : ''].filter(Boolean).join(' · ')}
-			</span>
+			<div class="absolute right-3 bottom-3">
+				<Tip side="left" text={[version.w && version.h ? `${version.w}×${version.h}` : '', `${+fps.toFixed(2)} fps`, version.dur ? `${version.dur.toFixed(1)} s` : ''].filter(Boolean).join(' · ')}>
+					<span class="flex size-7 items-center justify-center text-white/50 transition hover:text-white" role="img" aria-label="Video details"><InfoIcon class="size-4" /></span>
+				</Tip>
+			</div>
 		</div>
 		{#if video}
 			<Transport bind:this={transport} videos={[video]} {fps} duration={version.dur || 0} bind:time bind:paused {markers} onmarker={(id) => select(project.comments.find((c) => c.id === id)!)} fullscreenEl={box} />
