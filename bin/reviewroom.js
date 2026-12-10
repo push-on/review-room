@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Review Room CLI + MCP server. Node 20+, no dependencies beyond the app itself.
+//   reviewroom setup [--no-mcp]                          first run: checks ffmpeg, data folder, registers the MCP server
 //   reviewroom serve [--port 8765] [--share] [--open]   start the web app (builds it first if needed)
 //   reviewroom add VIDEO... --project NAME [--asset ID] [--title T]
 //   reviewroom list | comments [--project P] [--asset A] [--open] [--json]
 //   reviewroom reply ID "text" [--by NAME] [--resolve] | resolve ID [--reopen]
 //   reviewroom status PROJECT ASSET STATUS [--version N] | frame ID [-o out.jpg] | key [--new]
 //   reviewroom mcp                                       MCP server on stdio (for Claude and other AI tools)
-// Data: ./data in the app folder, or --data DIR, or REVIEWROOM_DATA.
+// Data: ./data in a cloned app folder, ~/ReviewRoom when installed with npm, or --data DIR, or REVIEWROOM_DATA.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,7 +25,7 @@ function parse(argv) {
 		if (a.startsWith('--')) {
 			const [k, v] = a.slice(2).split('=');
 			if (v !== undefined) opt[k] = v;
-			else if (['share', 'open', 'json', 'resolve', 'reopen', 'new'].includes(k)) opt[k] = true;
+			else if (['share', 'open', 'json', 'resolve', 'reopen', 'new', 'no-mcp'].includes(k)) opt[k] = true;
 			else opt[k] = argv[++i];
 		} else if (a === '-o') opt.o = argv[++i];
 		else pos.push(a);
@@ -33,7 +34,10 @@ function parse(argv) {
 }
 const { pos, opt } = parse(process.argv.slice(2));
 const cmd = pos.shift();
-const root = path.resolve(opt.data || process.env.REVIEWROOM_DATA || path.join(APP, 'data'));
+// Installed with npm (inside node_modules): keep data in the home folder so updates never touch it.
+// A cloned checkout keeps it next to the app, in ./data.
+const INSTALLED = APP.split(path.sep).includes('node_modules');
+const root = path.resolve(opt.data || process.env.REVIEWROOM_DATA || (INSTALLED ? path.join(os.homedir(), 'ReviewRoom') : path.join(APP, 'data')));
 const S = new Store(root);
 const die = (m) => {
 	console.error('error: ' + m);
@@ -248,11 +252,63 @@ function mcp() {
 	});
 }
 
+// ---------------------------------------------------------------- setup (first run after install)
+function setup() {
+	const ok = (m) => console.log('  ✔ ' + m), warn = (m) => console.log('  ! ' + m);
+	console.log(`Review Room ${VERSION} setup\n`);
+	const major = Number(process.versions.node.split('.')[0]);
+	(major >= 20 ? ok : warn)(`Node ${process.versions.node}${major >= 20 ? '' : ' (needs 20 or newer)'}`);
+	for (const t of ['ffmpeg', 'ffprobe']) {
+		const r = spawnSync(t, ['-version'], { encoding: 'utf8' });
+		if (r.status === 0) ok(t);
+		else warn(`${t} not found. Install it (Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg · Linux: apt install ffmpeg)`);
+	}
+	fs.mkdirSync(path.join(root, 'projects'), { recursive: true });
+	ok(`data folder: ${root}`);
+	if (!fs.existsSync(path.join(APP, 'build', 'index.js'))) warn('web app not built yet; it builds on the first "reviewroom serve"');
+	else ok('web app built');
+
+	// register the MCP server for Claude Code (user level, every project)
+	const bin = path.join(APP, 'bin', 'reviewroom.js');
+	const args = [bin, 'mcp', ...(opt.data ? ['--data', root] : [])];
+	if (opt['no-mcp']) warn('skipped MCP registration (--no-mcp)');
+	else {
+		const quote = (s) => (/\s/.test(s) ? `"${s}"` : s);
+		spawnSync('claude', ['mcp', 'remove', '-s', 'user', 'review-room'], { shell: true, stdio: 'ignore' });
+		const r = spawnSync('claude', ['mcp', 'add', '-s', 'user', 'review-room', '--', quote(process.execPath), ...args.map(quote)], { shell: true, encoding: 'utf8' });
+		if (r.status === 0) ok('MCP server registered with Claude Code (claude mcp add)');
+		else {
+			// no claude CLI on PATH (e.g. only the desktop app): write the same entry the CLI would
+			const cfg = path.join(os.homedir(), '.claude.json');
+			try {
+				const j = fs.existsSync(cfg) ? JSON.parse(fs.readFileSync(cfg, 'utf8')) : {};
+				if (fs.existsSync(cfg)) fs.copyFileSync(cfg, cfg + '.bak-reviewroom');
+				j.mcpServers ??= {};
+				j.mcpServers['review-room'] = { type: 'stdio', command: process.execPath, args, env: {} };
+				fs.writeFileSync(cfg, JSON.stringify(j, null, 2));
+				ok(`MCP server registered for Claude Code in ${cfg}`);
+			} catch (e) {
+				warn(`could not register the MCP server (${e.message}). Add it by hand: claude mcp add -s user review-room -- node "${bin}" mcp`);
+			}
+		}
+		console.log('    Other MCP clients: command "node", args ' + JSON.stringify(args));
+	}
+	console.log(`
+Next:
+  reviewroom serve --open          open the review app (this computer only)
+  reviewroom serve --share         also share it on your network (prints a link with a key)
+  Ask your AI: "add <video file> to Review Room" or "fix the open Review Room notes".
+  Start a new Claude session so it picks up the MCP tools. AI guide: ${path.join(APP, 'AGENTS.md')}`);
+}
+
 // ---------------------------------------------------------------- dispatch
 try {
 	switch (cmd) {
 		case 'serve':
 			await serve();
+			break;
+		case 'setup':
+			setup();
 			break;
 		case 'mcp':
 			mcp();
@@ -289,7 +345,7 @@ try {
 			console.log(S.key(!!opt.new));
 			break;
 		default:
-			console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 9).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+			console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 10).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
 	}
 } catch (e) {
 	if (e instanceof HttpError) die(e.message);

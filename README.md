@@ -7,9 +7,33 @@ through a CLI or an MCP server, and every change shows up in open browsers insta
 **Stack:** SvelteKit (Svelte 5) + [shadcn-svelte](https://shadcn-svelte.com) components (Tailwind, bits-ui, Lucide icons),
 Node server (adapter-node). No database: data is plain JSON files. No Python. ffmpeg is optional.
 
-## Start
+## Install (one command)
 
-Needs [Node.js](https://nodejs.org) 20 or newer.
+Needs [Node.js](https://nodejs.org) 20+ and [Git](https://git-scm.com). The repo is private, so your GitHub account
+needs access to it (ask the owner to add you).
+
+```
+npm install -g github:push-on/review-room
+reviewroom setup
+```
+
+`setup` checks ffmpeg, makes the data folder (`~/ReviewRoom`) and registers the MCP server with Claude Code, so
+your AI can use it in every project. Then:
+
+```
+reviewroom serve --open
+```
+
+Update later with the same `npm install -g github:push-on/review-room` (your data is kept). Remove with
+`npm uninstall -g review-room`.
+
+**Or let your AI do it:** tell Claude Code *"Install Review Room from github.com/push-on/review-room and set it up"*.
+It runs the two commands above.
+
+**Other MCP clients** (Claude Desktop, Cursor...): `setup` prints the command and arguments to paste into their MCP
+config.
+
+## Start from a cloned folder (developers)
 
 | | |
 |---|---|
@@ -17,7 +41,7 @@ Needs [Node.js](https://nodejs.org) 20 or newer.
 | macOS / Linux | `./start.sh` |
 | Any | `npm install` once, then `npm start` |
 
-It opens http://127.0.0.1:8765. The first start builds the app (about 10 seconds). Optional: install **ffmpeg** for
+Data stays in `./data` next to the app. It opens http://127.0.0.1:8765. Optional: install **ffmpeg** for
 poster thumbnails, frame rate and size info, and frame images for AI. In Chrome or Edge, the install icon in the
 address bar turns it into a desktop app window.
 

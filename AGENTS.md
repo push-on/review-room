@@ -12,9 +12,22 @@ The web app has no upload, rename or project buttons on purpose: adding videos i
 
 ## 1. Connect
 
+### Installing for a user
+
+If the user asks you to install Review Room:
+
+```
+npm install -g github:push-on/review-room
+reviewroom setup
+```
+
+`setup` registers the MCP server for Claude Code (user level). Tell the user to start a new session so the tools
+load, and to run `reviewroom serve --open` to see the app. When installed this way, data lives in `~/ReviewRoom`
+and the CLI command is `reviewroom` (instead of `node bin/reviewroom.js`).
+
 ### MCP (preferred)
 
-Register once (Claude Code):
+Register once (Claude Code), if `setup` was not run:
 
 ```
 claude mcp add review-room -- node <app folder>/bin/reviewroom.js mcp
