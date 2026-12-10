@@ -17,7 +17,7 @@ The web app has no upload, rename or project buttons on purpose: adding videos i
 If the user asks you to install Review Room:
 
 ```
-npm install -g github:push-on/review-room
+npm install -g github:push-on/review-room#release
 reviewroom setup
 ```
 

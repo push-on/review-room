@@ -13,7 +13,7 @@ Needs [Node.js](https://nodejs.org) 20+ and [Git](https://git-scm.com). The repo
 needs access to it (ask the owner to add you).
 
 ```
-npm install -g github:push-on/review-room
+npm install -g github:push-on/review-room#release
 reviewroom setup
 ```
 
@@ -24,7 +24,7 @@ your AI can use it in every project. Then:
 reviewroom serve --open
 ```
 
-Update later with the same `npm install -g github:push-on/review-room` (your data is kept). Remove with
+Update later with the same `npm install -g github:push-on/review-room#release` (your data is kept). Remove with
 `npm uninstall -g review-room`.
 
 **Or let your AI do it:** tell Claude Code *"Install Review Room from github.com/push-on/review-room and set it up"*.
@@ -44,6 +44,9 @@ config.
 Data stays in `./data` next to the app. It opens http://127.0.0.1:8765. Optional: install **ffmpeg** for
 poster thumbnails, frame rate and size info, and frame images for AI. In Chrome or Edge, the install icon in the
 address bar turns it into a desktop app window.
+
+Publishing an update for installers: commit on main, then `npm run release` (builds and pushes the ready-made
+`release` branch).
 
 Developing: `npm run dev` (hot reload on http://localhost:5173), `npm run check` (types).
 

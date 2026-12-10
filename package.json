@@ -26,13 +26,14 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"prepare": "node scripts/prepare.js",
+		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"start": "node bin/reviewroom.js serve --open",
 		"share": "node bin/reviewroom.js serve --share",
 		"rr": "node bin/reviewroom.js",
-		"mcp": "node bin/reviewroom.js mcp"
+		"mcp": "node bin/reviewroom.js mcp",
+		"release": "node scripts/release.js"
 	},
 	"devDependencies": {
 		"@fontsource-variable/inter": "^5.3.1",
