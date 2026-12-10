@@ -6,7 +6,6 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
 	import Tip from '#lib/components/app/Tip.svelte';
@@ -200,10 +199,7 @@
 			</Tip>
 			<span class="text-muted-foreground text-sm">{[composer.pins.length ? `${composer.pins.length} pin${composer.pins.length > 1 ? 's' : ''}` : '', composer.shapes.length ? `${composer.shapes.length} mark${composer.shapes.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}</span>
 			<span class="flex-1"></span>
-			<Button onclick={send}>Comment</Button>
+			<Tip text="Send · Ctrl+Enter"><Button onclick={send}>Comment</Button></Tip>
 		</div>
-		<p class="text-muted-foreground flex flex-wrap items-center gap-1 text-sm">
-			<Kbd>Space</Kbd> play <Kbd>←</Kbd><Kbd>→</Kbd> frame <Kbd>C</Kbd> comment <Kbd>1</Kbd>–<Kbd>6</Kbd> speed <Kbd>Ctrl</Kbd>+<Kbd>Enter</Kbd> send
-		</p>
 	</div>
 </aside>
