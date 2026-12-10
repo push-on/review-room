@@ -147,11 +147,21 @@ const TOOLS = [
 	{ name: 'resolve', description: 'Resolve (or reopen) a comment.', inputSchema: { type: 'object', properties: { comment_id: { type: 'string' }, reopen: { type: 'boolean', default: false } }, required: ['comment_id'] } },
 	{
 		name: 'add_comment',
-		description: 'Leave a review note on a frame (e.g. an AI QC pass).',
+		description: 'Leave a review note on a frame (e.g. an AI QC pass). Mark spots with pins (each with its own note) and/or drawn shapes. Coordinates are 0-1 fractions of the frame, 0,0 = top left.',
 		inputSchema: {
 			type: 'object',
-			properties: { project: { type: 'string' }, asset: { type: 'string' }, t: { type: 'number', description: 'seconds' }, text: { type: 'string' }, version: { type: 'integer' }, x: { type: 'number' }, y: { type: 'number' }, author: { type: 'string', default: 'Claude' } },
-			required: ['project', 'asset', 't', 'text']
+			properties: {
+				project: { type: 'string' }, asset: { type: 'string' }, t: { type: 'number', description: 'seconds' }, text: { type: 'string', description: 'the note (may be empty if every pin has a note)' },
+				version: { type: 'integer', description: 'default: latest' },
+				pins: { type: 'array', maxItems: 20, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, note: { type: 'string' } }, required: ['x', 'y'] } },
+				draw: {
+					type: 'array',
+					description: 'shapes: arrow = [from, to], rect/ellipse = two corners, pen = many points',
+					items: { type: 'object', properties: { tool: { type: 'string', enum: ['pen', 'arrow', 'rect', 'ellipse'] }, c: { type: 'string', default: '#ff3b30' }, w: { type: 'integer', minimum: 1, maximum: 4, default: 2 }, pts: { type: 'array', items: { type: 'array', items: { type: 'number' } } } }, required: ['tool', 'pts'] }
+				},
+				x: { type: 'number', description: 'single pin (older form; prefer pins)' }, y: { type: 'number' }, author: { type: 'string', default: 'Claude' }
+			},
+			required: ['project', 'asset', 't']
 		}
 	},
 	{
@@ -186,8 +196,8 @@ function callTool(name, a) {
 		case 'add_comment': {
 			const p = S.findProject(a.project);
 			if (!p) throw new HttpError(404, `no project '${a.project}'`);
-			const c = S.addComment(p.id, { asset: a.asset, v: a.version, t: a.t, x: a.x, y: a.y, text: a.text, author: a.author || 'Claude' });
-			return text(`added ${c.id} on ${p.id}/${c.asset} v${c.v} @ ${c.t}s`);
+			const c = S.addComment(p.id, { asset: a.asset, v: a.version, t: a.t, x: a.x, y: a.y, pins: a.pins, draw: a.draw, text: a.text || '', author: a.author || 'Claude' });
+			return text(`added ${c.id} on ${p.id}/${c.asset} v${c.v} @ ${c.t}s${c.pins?.length ? ` with ${c.pins.length} pin(s)` : ''}${c.draw?.length ? `, ${c.draw.length} mark(s)` : ''}`);
 		}
 		case 'add_video':
 			return text(addVideos(a.project, [a.file], a.asset, a.title).join('\n'));
@@ -220,7 +230,7 @@ function mcp() {
 				if (m.method === 'initialize')
 					ok({
 						protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'review-room', version: VERSION },
-						instructions: 'Review Room holds video cuts and timecoded feedback. Open comments are fix tasks: list_comments, get_frame to see the frame, fix, add_video as the next version, then reply (resolve only what you fixed and checked).'
+						instructions: 'Review Room holds video cuts and timecoded feedback. Open comments are fix tasks. Loop: list_comments, get_frame for each (read every pin note and the replies), fix in the source, render, add_video with the same asset (becomes the next version), check it, reply saying what changed, resolve only what you fixed and checked, then set_status needs-review. Coordinates are 0-1 fractions of the frame (0,0 top left). Full guide: AGENTS.md in the app folder.'
 					});
 				else if (m.method === 'ping') ok({});
 				else if (m.method === 'tools/list') ok({ tools: TOOLS });
