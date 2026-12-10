@@ -130,7 +130,7 @@
 				<span class="text-muted-foreground">Comment on</span>
 				<div class="bg-muted/60 flex items-center gap-0.5 rounded-lg p-0.5">
 					{#each targets as n (n)}
-						<button class="h-7 rounded-md px-3 font-semibold transition {target === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}" onclick={() => ontarget?.(n)}>v{n}</button>
+						<button class="h-7 rounded-sm px-3 font-semibold transition {target === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}" onclick={() => ontarget?.(n)}>v{n}</button>
 					{/each}
 				</div>
 			</div>
@@ -140,7 +140,7 @@
 				{#each tools as t (t.id)}
 					<Tip text={t.label}>
 						<button
-							class="flex size-8 items-center justify-center rounded-md transition [&_svg]:size-4 {composer.tool === t.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}"
+							class="flex size-8 items-center justify-center rounded-sm transition [&_svg]:size-4 {composer.tool === t.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}"
 							aria-label={t.label}
 							aria-pressed={composer.tool === t.id}
 							onclick={() => (composer.tool = composer.tool === t.id ? null : t.id)}><t.icon /></button
@@ -158,7 +158,7 @@
 			<div class="bg-muted/60 flex items-center gap-0.5 rounded-lg p-0.5">
 				{#each SIZES as s (s)}
 					<Tip text="Brush size {s}">
-						<button class="flex size-8 items-center justify-center rounded-md transition {composer.size === s ? 'bg-muted-foreground/30' : 'hover:bg-muted'}" aria-label="Brush size {s}" onclick={() => (composer.size = s)}>
+						<button class="flex size-8 items-center justify-center rounded-sm transition {composer.size === s ? 'bg-muted-foreground/30' : 'hover:bg-muted'}" aria-label="Brush size {s}" onclick={() => (composer.size = s)}>
 							<span class="rounded-full" style="width:{3 + s * 3}px;height:{3 + s * 3}px;background:{composer.color}"></span>
 						</button>
 					</Tip>

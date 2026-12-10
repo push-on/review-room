@@ -50,6 +50,7 @@
 		return { w: Math.floor(w * s), h: Math.floor(h * s) };
 	};
 
+	const openCounts = $derived(Object.fromEntries(vs.map((v) => [v.n, project.comments.filter((c) => c.asset === asset.id && c.v === v.n && c.status === 'open').length])));
 	const byV = (n: number) => project.comments.filter((c) => c.asset === asset.id && c.v === n).sort((a, b) => a.t - b.t || a.created.localeCompare(b.created));
 	const cl = $derived(byV(L.n)), cr = $derived(byV(R.n));
 	const numOf = (c: Comment) => (c.v === L.n ? cl : cr).indexOf(c) + 1;
@@ -102,9 +103,9 @@
 		<div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-5 py-3">
 			<Tip text="Back to the player"><Button size="icon" variant="ghost" href="/p/{project.id}/a/{asset.id}?v={R.n}" aria-label="Back"><ArrowLeftIcon /></Button></Tip>
 			<h2 class="max-w-[28%] truncate text-lg font-semibold">{asset.title}</h2>
-			<Pickers kind="version" value={L.n} options={vs.map((v) => v.n)} onpick={(n) => go(n, R.n)} />
+			<Pickers kind="version" value={L.n} versions={vs} counts={openCounts} onpick={(n) => go(n, R.n)} />
 			<span class="text-muted-foreground">vs</span>
-			<Pickers kind="version" value={R.n} options={vs.map((v) => v.n)} onpick={(n) => go(L.n, n)} />
+			<Pickers kind="version" value={R.n} versions={vs} counts={openCounts} keys onpick={(n) => go(L.n, n)} />
 			<span class="flex-1"></span>
 			<span class="text-muted-foreground text-sm">Click a side to comment on it. Both play in sync.</span>
 		</div>
@@ -114,7 +115,7 @@
 					{@const sz = fit(i)}
 					{@const side = i ? 'r' : 'l'}
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-					<div class="rounded-sm ring-offset-4 ring-offset-black transition {target === v.n ? 'ring-primary ring-2' : 'opacity-90'}" onclick={() => setTarget(v.n)}>
+					<div class="relative transition {target === v.n ? 'outline-primary outline-2 outline-offset-4 outline' : 'opacity-80 hover:opacity-100'}" onclick={() => setTarget(v.n)}>
 						{#if i === 0}
 							<ReviewStage bind:video={vl} src={media(project.id, asset.id, v.file)} width={sz.w} height={sz.h} comments={cl} {numOf} {composer} active={target === v.n} {time} {paused} {fps} {sel} {filter}
 								onsize={(w, h) => (dims[0] = [w, h])} ontoggle={() => transport?.toggle()} onlock={lock} onactivate={() => setTarget(v.n)}>

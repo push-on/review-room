@@ -172,7 +172,7 @@
 					<button
 						role="radio"
 						aria-checked={rate === s.r}
-						class="h-8 min-w-11 rounded-md px-2 font-mono text-sm font-semibold transition {rate === s.r ? s.on : s.c + ' hover:bg-muted'}"
+						class="h-8 min-w-11 rounded-sm px-2 font-mono text-sm font-semibold transition {rate === s.r ? s.on : s.c + ' hover:bg-muted'}"
 						onclick={() => (rate = s.r)}>{s.r}x</button
 					>
 				</Tip>

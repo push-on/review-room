@@ -117,7 +117,7 @@
 		<div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-5 py-3">
 			<Tip text="Back to the project"><Button size="icon" variant="ghost" href="/p/{project.id}" aria-label="Back"><ArrowLeftIcon /></Button></Tip>
 			<h2 class="max-w-[28%] truncate text-lg font-semibold">{asset.title}</h2>
-			<Pickers kind="version" value={vnum} options={asset.versions.map((v) => v.n)} counts={openCounts} {latest} onpick={(n) => goto(`?v=${n}`, { replaceState: true })} />
+			<Pickers kind="version" value={vnum} versions={asset.versions} counts={openCounts} keys onpick={(n) => goto(`?v=${n}`, { replaceState: true })} />
 			{#if asset.versions.length > 1}
 				<Tip text="Play two versions side by side"><Button variant="outline" onclick={compare}><ColumnsIcon />Compare</Button></Tip>
 			{/if}

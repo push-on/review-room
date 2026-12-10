@@ -31,7 +31,9 @@ Developing: `npm run dev` (hot reload on http://localhost:5173), `npm run check`
 3. Hover any button for a tooltip.
 4. Reply, edit, resolve or reopen each note. Filter **All / Open / Resolved**; tick **All versions** to see notes from
    earlier cuts (tagged `v1`, `v2`...). Clicking an old note jumps to that version.
-5. Pick the version and set its status with the colour-coded buttons at the top.
+5. Pick the version and set its status with the colour-coded buttons at the top. With many versions you get
+   ‹ › arrows (or `[` `]`), the five nearest versions, **Latest**, and **All N**: a searchable list (number, status,
+   date) that can show only versions with open comments.
 6. **Compare** plays two versions side by side in sync, with the comments panel: click a side to comment on it.
 
 Keys: `Space`/`K` play, `1`–`6` speed (0.25x to 4x), `↑` `↓` volume, `←` `→` one frame, `Shift`+arrows one second, `J` `L` back/forward one second, `C` comment,
