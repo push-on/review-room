@@ -1,6 +1,12 @@
 @echo off
-rem Starts Review Room and opens it in the browser. Add --share after the file name to let clients review.
+rem Starts Review Room and opens it in the browser. Run "npm run share" instead to let clients review.
 cd /d "%~dp0"
-where py >nul 2>nul
-if %errorlevel%==0 (py -3 reviewroom.py serve --open %*) else (python reviewroom.py serve --open %*)
+where node >nul 2>nul
+if not %errorlevel%==0 (
+  echo Node.js is needed: https://nodejs.org
+  pause
+  exit /b 1
+)
+if not exist node_modules call npm install
+node bin\reviewroom.js serve --open %*
 pause

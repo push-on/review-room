@@ -1,18 +1,46 @@
 # Review Room for AI agents
 
-Review Room holds video cuts and the feedback on them. Open comments are fix tasks. The loop is:
+Review Room holds video cuts and the feedback on them. **Open comments are fix tasks.** Every change you make
+(through MCP, the CLI or the API) appears in reviewers' browsers instantly.
 
-1. `python reviewroom.py comments --open` (add `--json` for machine-readable output, `--project P`, `--asset A`).
-2. For each note: `python reviewroom.py frame <id> -o note.jpg` and look at the image. The pin is boxed; check the
-   comment's `draw` shapes in the JSON for the marked area. Read the replies too: they may change the request.
-3. Fix it in the source project, render the next cut, then
-   `python reviewroom.py add new_cut.mp4 --project <project> --asset <asset>` (a new version, so notes stay tied to v1, v2...).
-4. `python reviewroom.py reply <id> "What changed, in plain words" --resolve`.
-   Reply on every comment you act on. Only resolve what you actually fixed and checked in the new render.
-5. Optionally `python reviewroom.py status <project> <asset> needs-review --version <n>`.
+## MCP (preferred)
 
-Changes from the CLI appear in open browsers within about 3 seconds. The server does not need to be running for the CLI.
-Use `--data DIR` (or `REVIEWROOM_DATA`) if the data folder is not `./data`.
+Register once: `claude mcp add review-room -- node <app folder>/bin/reviewroom.js mcp`
+(add `--data <dir>` after `mcp` if the data is not in `<app folder>/data`). Tools:
+
+| Tool | Use |
+|---|---|
+| `list_projects` | projects, videos, versions, status |
+| `list_comments` | open comments (`open_only: false` for all), with timecode, pin, drawings, replies |
+| `get_frame` | the exact frame a comment was made on, pin and marks boxed in red |
+| `add_video` | upload a render; with `asset` it becomes the next version |
+| `reply` | say what changed; `resolve: true` only after the fix is rendered and checked |
+| `resolve` | resolve or reopen |
+| `add_comment` | leave your own note on a frame (e.g. a QC pass) |
+| `set_status` | `needs-review`, `in-progress`, `changes`, `approved`, `none` |
+
+## The loop
+
+1. `list_comments` (or `node bin/reviewroom.js comments --open`).
+2. For each note: `get_frame` and look at it. Read the replies too: they may change the request.
+3. Fix it in the source project and render the next cut.
+4. `add_video` with the same `asset`, so notes stay tied to v1, v2...
+5. `reply` on every note you acted on; resolve only what you fixed and checked in the new render.
+6. Optionally `set_status` `needs-review` on the new version.
+
+## CLI
+
+```
+node bin/reviewroom.js comments [--project P] [--asset A] [--open] [--json]
+node bin/reviewroom.js frame <id> -o note.jpg
+node bin/reviewroom.js add cut_v2.mp4 --project <project> --asset <asset>
+node bin/reviewroom.js reply <id> "What changed" [--resolve] [--by Claude]
+node bin/reviewroom.js resolve <id> [--reopen]
+node bin/reviewroom.js status <project> <asset> needs-review [--version N]
+node bin/reviewroom.js list
+```
+
+The server does not need to be running for the CLI or MCP; they take the same lock as the server.
 
 ## Data format (`data/projects/<project>/project.json`)
 
@@ -22,39 +50,28 @@ Use `--data DIR` (or `REVIEWROOM_DATA`) if the data folder is not `./data`.
  "assets": [{"id": "ep04-the-envelope", "title": "Ep04 The Envelope", "fps": 30,
    "versions": [{"n": 1, "file": "v1.mp4", "name": "ep04_final.mp4", "status": "needs-review",
                  "w": 1080, "h": 1920, "dur": 58.8, "size": 12345678, "poster": "v1.jpg", "created": "..."}]}],
- "comments": [{"id": "e425821ffb", "asset": "ep04-the-envelope", "v": 1, "t": 5.0,
-   "x": 0.54, "y": 0.82,
+ "comments": [{"id": "e425821ffb", "asset": "ep04-the-envelope", "v": 1, "t": 5.0, "x": 0.54, "y": 0.82,
    "draw": [{"tool": "arrow", "c": "#ff3b30", "pts": [[0.3, 0.2], [0.5, 0.4]]}],
-   "text": "Envelope too small", "author": "Terry", "status": "open", "created": "...", "edited": "...",
+   "text": "Envelope too small", "author": "Terry", "status": "open", "created": "...",
    "replies": [{"id": "...", "author": "Claude", "text": "Scaled up 2x", "created": "..."}]}]
 }
 ```
 
-- `t` is seconds; `x`, `y` and all `pts` are 0–1 fractions of the frame (0,0 = top left). `x`/`y` are null without a pin.
-- `draw` tools: `pen` (many points), `arrow` (from → to), `rect` and `ellipse` (two corners).
-- Version `status`: `needs-review`, `in-progress`, `changes`, `approved`, or `""`.
-- Media files: `data/projects/<project>/media/<asset>/v<n>.<ext>`.
-- Prefer the CLI or API for writes: they take a lock so the server and the CLI never overwrite each other. If you
-  edit the JSON directly, stop the server first.
+`t` is seconds; `x`, `y` and `pts` are 0–1 fractions of the frame (0,0 = top left). Draw tools: `pen` (many points),
+`arrow` (from → to), `rect` and `ellipse` (two corners). Write through MCP/CLI/API, not by editing the JSON.
 
-## HTTP API (server on http://127.0.0.1:8765)
+## HTTP API (http://127.0.0.1:8765)
 
 Writes need `Content-Type: application/json` (uploads: `video/*` or `application/octet-stream`).
 
 | Method | Path | Body / notes |
 |---|---|---|
 | GET | `/api/info` | version, your role (`owner` / `guest`) |
-| GET | `/api/projects` | summaries |
-| POST | `/api/projects` | `{title}` |
-| GET | `/api/projects/<p>[?rev=N]` | full project; `{"same": true}` if `rev` is unchanged |
-| PATCH | `/api/projects/<p>` | `{title}` |
-| POST | `/api/projects/<p>/upload?name=f.mp4[&asset=a][&title=T]` | raw file body; returns `{asset, v}` |
-| PATCH | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}` |
-| DELETE | `/api/projects/<p>/assets/<a>[?v=N]` | moves to `data/trash` |
+| GET / POST | `/api/projects` | list / `{title}` |
+| GET / PATCH | `/api/projects/<p>` | full project (`?rev=N` → `{same:true}` if unchanged) / `{title}` |
+| POST | `/api/projects/<p>/upload?name=f.mp4[&asset=a][&title=T]` | raw file body → `{asset, v}` |
+| PATCH / DELETE | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}` / to `data/trash` (`?v=N` one version) |
 | POST | `/api/projects/<p>/comments` | `{asset, v, t, x, y, draw, text, author}` |
-| PATCH | `/api/projects/<p>/comments/<id>` | `{status: open|resolved}`, `{text, author}`, `{reply, author}` |
-| DELETE | `/api/projects/<p>/comments/<id>` | owner only |
+| PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
+| GET | `/api/events[?project=<p>]` | server-sent events: `change` with the whole project |
 | GET | `/media/<p>/<a>/v<n>.<ext>` | the video (Range supported) |
-
-Owner = a request from this machine to a loopback address. With `serve --share`, other machines need the key
-(`?key=` once, then a cookie) and are guests: they can comment, reply, resolve and set status, not upload or delete.

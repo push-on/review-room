@@ -1,34 +1,37 @@
 # Review Room
 
-A small, self-hosted video review app in the style of Frame.io. You upload a cut, people leave comments on exact
-frames (with a pin or a drawing), you upload the next version, and everyone can see which notes are fixed.
+A self-hosted video review app in the style of Frame.io. Upload a cut, reviewers comment on exact frames (with a pin
+or a drawing), upload the next version, and everyone sees which notes are fixed. AI agents work the same notes
+through a CLI or an MCP server, and every change shows up in open browsers instantly.
 
-- **One file + one folder.** `reviewroom.py` (Python standard library only) and `web/` (plain HTML/JS/CSS, no build).
-  Runs on Windows, macOS and Linux. Nothing to install apart from Python 3.8+.
-- **Fast and light.** Videos stream straight from disk with seeking; the page is ~60 KB.
-- **AI-friendly.** Every action is a CLI command and a JSON API, and the data is plain JSON files (see [AGENTS.md](AGENTS.md)).
-- **Shareable.** `--share` gives you a link with a key for clients on your network or through a tunnel.
+**Stack:** SvelteKit (Svelte 5) + [shadcn-svelte](https://shadcn-svelte.com) components (Tailwind, bits-ui, Lucide icons),
+Node server (adapter-node). No database: data is plain JSON files. No Python. ffmpeg is optional.
 
 ## Start
+
+Needs [Node.js](https://nodejs.org) 20 or newer.
 
 | | |
 |---|---|
 | Windows | double-click **`Start Review Room.cmd`** |
 | macOS / Linux | `./start.sh` |
-| Any | `python reviewroom.py serve --open` |
+| Any | `npm install` once, then `npm start` |
 
-Then open http://127.0.0.1:8765. Optional: install **ffmpeg** (adds poster thumbnails, frame rate and size info).
-In Chrome or Edge, the install icon in the address bar turns it into a desktop app window.
+It opens http://127.0.0.1:8765. The first start builds the app (about 10 seconds). Optional: install **ffmpeg** for
+poster thumbnails, frame rate and size info, and frame images for AI. In Chrome or Edge, the install icon in the
+address bar turns it into a desktop app window.
+
+Developing: `npm run dev` (hot reload on http://localhost:5173), `npm run check` (types).
 
 ## Using it
 
 1. **New project**, then drop videos onto the page (mp4, mov, webm, m4v).
-2. **Drop a file onto an existing video** (or press **+ Version** in the player) to stack it as the next version.
+2. **Drop a file onto an existing video** (or **New version** in the player) to stack it as the next version.
 3. In the player, pause on a frame, optionally pick **Pin** or a drawing tool (pen, arrow, box, circle, 5 colours),
    write the note and press **Comment** (Ctrl+Enter).
 4. Reply, edit, resolve or reopen each note. Filter **All / Open / Resolved**; tick **All versions** to see notes from
    earlier cuts (tagged `v1`, `v2`...). Clicking an old note jumps to that version.
-5. Set the version's status: Needs review, In progress, Changes requested, Approved.
+5. Set each version's status: Needs review, In progress, Changes requested, Approved.
 6. **Compare** plays two versions side by side in sync.
 
 Keys: `Space`/`K` play, `←` `→` one frame, `Shift`+arrows one second, `J` `L` back/forward one second, `C` comment,
@@ -37,39 +40,52 @@ Keys: `Space`/`K` play, `←` `→` one frame, `Shift`+arrows one second, `J` `L
 ## Sharing with clients
 
 ```
-python reviewroom.py serve --share
+npm run share
 ```
 
 prints a link such as `http://192.168.1.20:8765/?key=...`. Anyone with the link can watch, comment, reply, resolve and
 set status. Only you (the browser on this machine) can upload, rename or remove.
 
-- **Same network:** send the LAN link. Windows may ask once to allow Python through the firewall.
-- **Over the internet:** run a tunnel to the port and add `?key=...` to the address it gives you. For example
+- **Same network:** send the LAN link. Windows may ask once to allow Node through the firewall.
+- **Over the internet:** run a tunnel to the port and add `?key=...` to the address it gives you, for example
   [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/)
   (`cloudflared tunnel --url http://localhost:8765`) or [Tailscale Funnel](https://tailscale.com/kb/1223/funnel).
-- `python reviewroom.py key --new` makes a new key; old links stop working.
+- `npm run rr -- key --new` makes a new key; old links stop working.
+
+## AI
+
+See [AGENTS.md](AGENTS.md). In short, add the MCP server to Claude Code (or any MCP client):
+
+```
+claude mcp add review-room -- node /path/to/review-room/bin/reviewroom.js mcp
+```
+
+Then ask: *"Go through the open Review Room comments on Ep04 and fix them."* The tools list comments, show the exact
+frame with the marks, upload the next version and reply/resolve. The same is available as a CLI (`npm run rr -- comments --open`).
 
 ## Data
 
-Everything lives in `data/` (or `--data DIR`, or the `REVIEWROOM_DATA` environment variable):
+Everything lives in `data/` (or `--data DIR`, or `REVIEWROOM_DATA`):
 
 ```
 data/projects/<project>/project.json          assets, versions, comments, status
 data/projects/<project>/media/<asset>/v1.mp4  the uploaded files (+ v1.jpg posters)
-data/trash/                                    removed videos and their comments (nothing is ever deleted)
+data/trash/                                    removed videos and their comments (nothing is deleted)
 data/config.json                               the share key
 ```
 
 Back up or move a project by copying its folder. `data/` is ignored by git.
 
-## CLI
+## Layout
 
 ```
-python reviewroom.py add cut.mp4 --project "Client X"            new video (project created if needed)
-python reviewroom.py add cut_v2.mp4 --project client-x --asset cut  next version of an existing video
-python reviewroom.py list
-python reviewroom.py comments --open
-python reviewroom.py reply <id> "Fixed: logo moved up" --resolve
-python reviewroom.py status client-x cut approved
-python reviewroom.py frame <id> -o note.jpg                         the commented frame, pin marked (needs ffmpeg)
+bin/reviewroom.js             CLI + MCP server
+src/lib/server/core.js        data store (shared by the web server, CLI and MCP)
+src/lib/server/app.ts         store + live-change watcher for the web server
+src/hooks.server.ts           owner / share-key guest access
+src/routes/api/...            JSON API, /api/events (server-sent events)
+src/routes/media/...          video streaming with Range
+src/routes/...                pages: projects, project, player, compare
+src/lib/components/ui/        shadcn-svelte components (add more: npx shadcn-svelte@latest add <name>)
+src/lib/components/review/    Transport (timeline + controls), CommentCard
 ```
