@@ -51,13 +51,15 @@ The server does not need to be running for the CLI or MCP; they take the same lo
    "versions": [{"n": 1, "file": "v1.mp4", "name": "ep04_final.mp4", "status": "needs-review",
                  "w": 1080, "h": 1920, "dur": 58.8, "size": 12345678, "poster": "v1.jpg", "created": "..."}]}],
  "comments": [{"id": "e425821ffb", "asset": "ep04-the-envelope", "v": 1, "t": 5.0, "x": 0.54, "y": 0.82,
-   "draw": [{"tool": "arrow", "c": "#ff3b30", "pts": [[0.3, 0.2], [0.5, 0.4]]}],
+   "pins": [{"x": 0.54, "y": 0.82, "note": "Plant clips the edge"}, {"x": 0.77, "y": 0.71, "note": ""}],
+   "draw": [{"tool": "arrow", "c": "#ff3b30", "w": 2, "pts": [[0.3, 0.2], [0.5, 0.4]]}],
    "text": "Envelope too small", "author": "Terry", "status": "open", "created": "...",
    "replies": [{"id": "...", "author": "Claude", "text": "Scaled up 2x", "created": "..."}]}]
 }
 ```
 
-`t` is seconds; `x`, `y` and `pts` are 0–1 fractions of the frame (0,0 = top left). Draw tools: `pen` (many points),
+`t` is seconds; `x`, `y`, `pins` and `pts` are 0–1 fractions of the frame (0,0 = top left). A comment can have up
+to 20 `pins`, each with its own `note` (pin labels in the UI: 2a, 2b...); `x`/`y` repeat the first pin. `w` is brush size 1–4. Draw tools: `pen` (many points),
 `arrow` (from → to), `rect` and `ellipse` (two corners). Write through MCP/CLI/API, not by editing the JSON.
 
 ## HTTP API (http://127.0.0.1:8765)
@@ -71,7 +73,7 @@ Writes need `Content-Type: application/json` (uploads: `video/*` or `application
 | GET / PATCH | `/api/projects/<p>` | full project (`?rev=N` → `{same:true}` if unchanged) / `{title}` |
 | POST | `/api/projects/<p>/upload?name=f.mp4[&asset=a][&title=T]` | raw file body → `{asset, v}` |
 | PATCH / DELETE | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}` / to `data/trash` (`?v=N` one version) |
-| POST | `/api/projects/<p>/comments` | `{asset, v, t, x, y, draw, text, author}` |
+| POST | `/api/projects/<p>/comments` | `{asset, v, t, pins, draw, text, author}` |
 | PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
 | GET | `/api/events[?project=<p>]` | server-sent events: `change` with the whole project |
 | GET | `/media/<p>/<a>/v<n>.<ext>` | the video (Range supported) |

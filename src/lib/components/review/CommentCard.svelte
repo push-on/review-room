@@ -4,32 +4,33 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import UserAvatar from '#lib/components/app/UserAvatar.svelte';
-	import { app, needName } from '#lib/client/state.svelte.js';
-	import { api, ago, tcode } from '#lib/client/util.js';
-	import type { Comment } from '#lib/types.js';
+	import Tip from '#lib/components/app/Tip.svelte';
+	import { REVIEWER } from '#lib/client/state.svelte.js';
+	import { api, ago, tcode, userColor } from '#lib/client/util.js';
+	import { pinsOf, pinLabel, type Comment } from '#lib/types.js';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import UndoIcon from '@lucide/svelte/icons/rotate-ccw';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';
 	import PenIcon from '@lucide/svelte/icons/pen-line';
 	import PinIcon from '@lucide/svelte/icons/map-pin';
+	import BotIcon from '@lucide/svelte/icons/bot';
 
 	let {
-		c, num, fps, pid, selected = false, owner = false, onselect, onupdated, ondeleted, onbusy
+		c, num, fps, pid, selected = false, owner = false, old = false, tag = false, onselect, onupdated, ondeleted
 	}: {
-		c: Comment; num: number | null; fps: number; pid: string; selected?: boolean; owner?: boolean;
-		onselect: () => void; onupdated: (c: Comment) => void; ondeleted: (id: string) => void; onbusy?: (b: boolean) => void;
+		c: Comment; num: number; fps: number; pid: string; selected?: boolean; owner?: boolean; old?: boolean; tag?: boolean;
+		onselect: () => void; onupdated: (c: Comment) => void; ondeleted: (id: string) => void;
 	} = $props();
 
 	let mode = $state<null | 'reply' | 'edit'>(null);
 	let text = $state('');
 	let confirmDelete = $state(false);
-	const canEdit = $derived(owner || c.author === app.name);
-	$effect(() => onbusy?.(mode !== null));
+	const pins = $derived(pinsOf(c));
+	const canEdit = $derived(owner || c.author === REVIEWER);
+	const isAI = (n: string) => /claude|ai|bot/i.test(n);
 
 	const patch = async (body: object) => onupdated(await api('PATCH', `/api/projects/${pid}/comments/${c.id}`, body));
-	async function open(m: 'reply' | 'edit') {
-		if (m === 'reply' && !(await needName())) return;
+	function open(m: 'reply' | 'edit') {
 		mode = m;
 		text = m === 'edit' ? c.text : '';
 	}
@@ -37,7 +38,7 @@
 		const t = text.trim();
 		if (!t) return;
 		try {
-			await patch(mode === 'edit' ? { text: t, author: app.name } : { reply: t, author: app.name });
+			await patch(mode === 'edit' ? { text: t, author: REVIEWER } : { reply: t, author: REVIEWER });
 			mode = null;
 		} catch (e) {
 			toast.error((e as Error).message);
@@ -45,7 +46,7 @@
 	}
 	async function toggle() {
 		try {
-			await patch({ status: c.status === 'open' ? 'resolved' : 'open', author: app.name });
+			await patch({ status: c.status === 'open' ? 'resolved' : 'open', author: REVIEWER });
 		} catch (e) {
 			toast.error((e as Error).message);
 		}
@@ -64,39 +65,58 @@
 	};
 </script>
 
+{#snippet who(name: string, small = false)}
+	<span class="flex items-center justify-center rounded-full font-bold text-neutral-900 {small ? 'size-5 text-[11px]' : 'size-7 text-sm'}" style="background:{userColor(name)}">
+		{#if isAI(name)}<BotIcon class={small ? 'size-3' : 'size-4'} />{:else}{name.trim().charAt(0).toUpperCase()}{/if}
+	</span>
+{/snippet}
+
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	data-comment={c.id}
-	class="bg-muted/40 hover:border-border cursor-pointer rounded-lg border p-3 transition {selected ? 'border-primary! bg-primary/5' : 'border-transparent'} {c.status === 'resolved' ? 'opacity-60' : ''} {num === null ? 'border-dashed! border-border' : ''}"
+	class="bg-muted/40 hover:border-border cursor-pointer rounded-xl border p-3.5 transition {selected ? 'border-primary! bg-primary/5' : 'border-transparent'} {c.status === 'resolved' ? 'opacity-60' : ''} {old ? 'border-border! border-dashed!' : ''}"
 	onclick={(e) => !(e.target as HTMLElement).closest('button,textarea,a') && onselect()}
 >
-	<div class="flex items-center gap-2 text-sm">
-		<UserAvatar name={c.author} />
-		<b class="font-medium">{c.author}</b>
-		<span class="text-muted-foreground text-xs" title={c.created}>{ago(c.created)}</span>
+	<div class="flex items-center gap-2.5">
+		{@render who(c.author)}
+		<b class="font-semibold">{c.author}</b>
+		<span class="text-muted-foreground text-sm" title={c.created}>{ago(c.created)}</span>
 		<span class="flex-1"></span>
-		{#if num === null}<Badge variant="outline" title="Written on version {c.v}">v{c.v}</Badge>{:else}<span class="text-muted-foreground text-xs">#{num}</span>{/if}
+		{#if old || tag}<Badge variant="outline">v{c.v}</Badge>{/if}
+		<span class="text-muted-foreground text-sm font-semibold">#{num}</span>
 	</div>
-	<p class="mt-2 text-sm break-words whitespace-pre-wrap">
-		<button class="mr-1.5 font-mono text-xs text-amber-400 hover:underline" onclick={onselect}>{tcode(c.t, fps)}</button>
-		{#if c.draw?.length}<PenIcon class="text-primary mr-1 inline size-3.5" />{:else if c.x !== null}<PinIcon class="text-primary mr-1 inline size-3.5" />{/if}
-		{c.text}{#if c.edited}<span class="text-muted-foreground text-xs"> (edited)</span>{/if}
+	<p class="mt-2.5 leading-relaxed break-words whitespace-pre-wrap">
+		<button class="mr-2 font-mono text-sm font-semibold text-amber-400 hover:underline" onclick={onselect}>{tcode(c.t, fps)}</button>
+		{#if c.draw?.length}<PenIcon class="text-primary mr-1 inline size-4" />{/if}{#if pins.length}<PinIcon class="text-primary mr-1 inline size-4" />{/if}{c.text}{#if c.edited}<span class="text-muted-foreground text-sm"> (edited)</span>{/if}
 	</p>
+	{#if pins.some((q) => q.note)}
+		<ul class="mt-2 grid gap-1">
+			{#each pins as q, i (i)}
+				{#if q.note}
+					<li class="flex items-start gap-2">
+						<span class="mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-bold text-neutral-900" style="background:{userColor(c.author)}">{pinLabel(num, i, pins.length)}</span>
+						<span class="break-words">{q.note}</span>
+					</li>
+				{/if}
+			{/each}
+		</ul>
+	{/if}
 	{#if c.replies?.length}
-		<div class="border-border mt-2 ml-2 grid gap-2 border-l-2 pl-3">
+		<div class="border-border mt-3 ml-3 grid gap-2.5 border-l-2 pl-3.5">
 			{#each c.replies as r (r.id)}
-				<div class="text-sm">
-					<div class="flex items-center gap-1.5 text-xs"><UserAvatar name={r.author} class="size-4" /><b class="font-medium">{r.author}</b><span class="text-muted-foreground">{ago(r.created)}</span></div>
-					<p class="mt-0.5 break-words whitespace-pre-wrap">{r.text}</p>
+				<div>
+					<div class="flex items-center gap-2 text-sm">{@render who(r.author, true)}<b class="font-semibold">{r.author}</b><span class="text-muted-foreground">{ago(r.created)}</span></div>
+					<p class="mt-1 break-words whitespace-pre-wrap">{r.text}</p>
 				</div>
 			{/each}
 		</div>
 	{/if}
 	{#if mode}
-		<div class="mt-2 grid gap-2">
+		<div class="mt-3 grid gap-2">
 			<Textarea
 				bind:value={text}
 				rows={2}
+				class="text-base"
 				placeholder={mode === 'reply' ? 'Write a reply...' : ''}
 				{@attach autofocus}
 				onkeydown={(e) => {
@@ -106,17 +126,17 @@
 				}}
 			/>
 			<div class="flex justify-end gap-2">
-				<Button size="sm" variant="ghost" onclick={() => (mode = null)}>Cancel</Button>
-				<Button size="sm" onclick={save} disabled={!text.trim()}>{mode === 'reply' ? 'Reply' : 'Save'}</Button>
+				<Button variant="ghost" onclick={() => (mode = null)}>Cancel</Button>
+				<Button onclick={save} disabled={!text.trim()}>{mode === 'reply' ? 'Reply' : 'Save'}</Button>
 			</div>
 		</div>
 	{:else}
-		<div class="text-muted-foreground mt-2 flex items-center gap-1">
-			<Button size="xs" variant="ghost" onclick={() => open('reply')}>Reply</Button>
-			{#if canEdit}<Button size="xs" variant="ghost" onclick={() => open('edit')}>Edit</Button>{/if}
+		<div class="text-muted-foreground mt-2.5 flex items-center gap-1">
+			<Button size="sm" variant="ghost" onclick={() => open('reply')}>Reply</Button>
+			{#if canEdit}<Button size="sm" variant="ghost" onclick={() => open('edit')}>Edit</Button>{/if}
 			<span class="flex-1"></span>
-			<Button size="xs" variant="ghost" onclick={toggle}>{#if c.status === 'open'}<CheckIcon />Resolve{:else}<UndoIcon />Reopen{/if}</Button>
-			{#if owner}<Button size="icon-xs" variant="ghost" onclick={() => (confirmDelete = true)} title="Delete"><TrashIcon /></Button>{/if}
+			<Button size="sm" variant="ghost" class={c.status === 'open' ? 'hover:text-emerald-400' : ''} onclick={toggle}>{#if c.status === 'open'}<CheckIcon />Resolve{:else}<UndoIcon />Reopen{/if}</Button>
+			{#if owner}<Tip text="Delete comment"><Button size="icon-sm" variant="ghost" class="hover:text-red-400" onclick={() => (confirmDelete = true)} aria-label="Delete"><TrashIcon /></Button></Tip>{/if}
 		</div>
 	{/if}
 </div>

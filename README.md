@@ -25,16 +25,16 @@ Developing: `npm run dev` (hot reload on http://localhost:5173), `npm run check`
 
 ## Using it
 
-1. **New project**, then drop videos onto the page (mp4, mov, webm, m4v).
-2. **Drop a file onto an existing video** (or **New version** in the player) to stack it as the next version.
-3. In the player, pause on a frame, optionally pick **Pin** or a drawing tool (pen, arrow, box, circle, 5 colours),
-   write the note and press **Comment** (Ctrl+Enter).
+1. Videos and new versions are added by the AI (MCP `add_video`) or the CLI (`add`). The web app is for reviewing.
+2. Pause on a frame. Optionally drop one or more **pins** (each can have its own note) or draw (pen, arrow, box,
+   circle; 5 colours, 4 brush sizes), write the note and press **Comment** (Ctrl+Enter).
+3. Hover any button for a tooltip.
 4. Reply, edit, resolve or reopen each note. Filter **All / Open / Resolved**; tick **All versions** to see notes from
    earlier cuts (tagged `v1`, `v2`...). Clicking an old note jumps to that version.
-5. Set each version's status: Needs review, In progress, Changes requested, Approved.
-6. **Compare** plays two versions side by side in sync.
+5. Pick the version and set its status with the colour-coded buttons at the top.
+6. **Compare** plays two versions side by side in sync, with the comments panel: click a side to comment on it.
 
-Keys: `Space`/`K` play, `←` `→` one frame, `Shift`+arrows one second, `J` `L` back/forward one second, `C` comment,
+Keys: `Space`/`K` play, `1`–`6` speed (0.25x to 4x), `↑` `↓` volume, `←` `→` one frame, `Shift`+arrows one second, `J` `L` back/forward one second, `C` comment,
 `F` full screen, `M` mute, `Esc` clear the drawing, `Ctrl+Z` undo the last mark.
 
 ## Sharing with clients
@@ -44,7 +44,7 @@ npm run share
 ```
 
 prints a link such as `http://192.168.1.20:8765/?key=...`. Anyone with the link can watch, comment, reply, resolve and
-set status. Only you (the browser on this machine) can upload, rename or remove.
+set status. Only you (the browser on this machine) can delete comments.
 
 - **Same network:** send the LAN link. Windows may ask once to allow Node through the firewall.
 - **Over the internet:** run a tunnel to the port and add `?key=...` to the address it gives you, for example

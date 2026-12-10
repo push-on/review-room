@@ -57,8 +57,10 @@ function commentList({ project, asset, open } = {}) {
 function commentText(list) {
 	if (!list.length) return 'no comments';
 	return list.map((c) => {
-		const pin = c.x !== null ? `  pin ${c.x},${c.y}` : '', drw = c.draw.length ? `  drawing: ${c.draw.map((d) => d.tool).join(', ')}` : '';
-		return [`[${c.status}] ${c.id}  ${c.project}/${c.asset} v${c.v} @ ${c.timecode} (${c.t}s)${pin}${drw}`, `    ${c.author}: ${c.text}`, ...c.replies.map((r) => `      > ${r.author}: ${r.text}`)].join('\n');
+		const pins = Store.pinsOf(c), drw = c.draw.length ? `  drawing: ${c.draw.map((d) => d.tool).join(', ')}` : '';
+		const pin = pins.length ? `  ${pins.length} pin${pins.length > 1 ? 's' : ''}` : '';
+		const pinLines = pins.map((q, i) => `      pin ${String.fromCharCode(97 + i)} at ${q.x},${q.y}${q.note ? `: ${q.note}` : ''}`);
+		return [`[${c.status}] ${c.id}  ${c.project}/${c.asset} v${c.v} @ ${c.timecode} (${c.t}s)${pin}${drw}`, `    ${c.author}: ${c.text}`, ...pinLines, ...c.replies.map((r) => `      > ${r.author}: ${r.text}`)].join('\n');
 	}).join('\n');
 }
 function projectList() {

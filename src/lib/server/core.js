@@ -323,21 +323,37 @@ export class Store {
 			}
 			if (pts.length < 2) continue;
 			const c = typeof s.c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(s.c) ? s.c : '#ff3b30';
-			out.push({ tool: s.tool, c, pts: s.tool === 'pen' ? pts : [pts[0], pts[pts.length - 1]] });
+			const w = num(s.w, 1, 4);
+			out.push({ tool: s.tool, c, w: w ? Math.round(w) : 2, pts: s.tool === 'pen' ? pts : [pts[0], pts[pts.length - 1]] });
 		}
 		return out;
 	}
+	/** Pins: [{x, y, note}] (0-1 frame fractions), up to 20 per comment. @param {any} d */
+	static cleanPins(d) {
+		const out = [];
+		for (const q of Array.isArray(d) ? d.slice(0, 20) : []) {
+			const x = num(q?.x, 0, 1), y = num(q?.y, 0, 1);
+			if (x === null || y === null) continue;
+			out.push({ x: Math.round(x * 1e4) / 1e4, y: Math.round(y * 1e4) / 1e4, note: String(q.note || '').trim().slice(0, 500) });
+		}
+		return out;
+	}
+	/** A comment's pins (older comments only have x/y). @param {any} c @returns {{x: number, y: number, note: string}[]} */
+	static pinsOf(c) {
+		return c.pins?.length ? c.pins : c.x !== null && c.x !== undefined ? [{ x: c.x, y: c.y, note: '' }] : [];
+	}
 	/** @param {string} pid @param {any} d */
 	addComment(pid, d) {
+		let pins = Store.cleanPins(d.pins);
+		if (!pins.length && num(d.x) !== null && num(d.y) !== null) pins = Store.cleanPins([{ x: d.x, y: d.y }]);
 		const text = String(d.text || '').trim().slice(0, 5000);
-		if (!text) throw new HttpError(400, 'text required');
+		if (!text && !pins.some((q) => q.note)) throw new HttpError(400, 'text required');
 		return this.edit(pid, (p) => {
 			const a = Store.asset(p, d.asset), v = Store.version(a, d.v);
-			const x = num(d.x, 0, 1), y = num(d.y, 0, 1), pin = x !== null && y !== null;
 			const c = {
 				id: newId(), asset: a.id, v: v.n, t: Math.round((num(d.t, 0) || 0) * 1000) / 1000,
-				x: pin ? Math.round(x * 1e4) / 1e4 : null, y: pin ? Math.round(/** @type {number} */ (y) * 1e4) / 1e4 : null,
-				draw: Store.cleanDraw(d.draw), text, author: String(d.author || 'Guest').trim().slice(0, 40) || 'Guest',
+				x: pins[0]?.x ?? null, y: pins[0]?.y ?? null, pins,
+				draw: Store.cleanDraw(d.draw), text, author: String(d.author || 'Reviewer').trim().slice(0, 40) || 'Reviewer',
 				status: 'open', created: now(), replies: []
 			};
 			p.comments.push(c);
@@ -397,7 +413,7 @@ export class Store {
 		const { p, c } = this.findComment(cid);
 		const v = Store.version(Store.asset(p, c.asset), c.v);
 		const vf = [];
-		if (c.x !== null) vf.push(`drawbox=x=iw*${c.x}-24:y=ih*${c.y}-24:w=48:h=48:color=red@0.9:t=6`);
+		for (const q of Store.pinsOf(c)) vf.push(`drawbox=x=iw*${q.x}-24:y=ih*${q.y}-24:w=48:h=48:color=red@0.9:t=6`);
 		for (const s of c.draw) {
 			const [[x1, y1], [x2, y2]] = [s.pts[0], s.pts[s.pts.length - 1]];
 			const xs = s.tool === 'pen' ? s.pts.map((/** @type {number[]} */ q) => q[0]) : [x1, x2], ys = s.tool === 'pen' ? s.pts.map((/** @type {number[]} */ q) => q[1]) : [y1, y2];
