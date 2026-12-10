@@ -274,8 +274,8 @@ function setup() {
 	if (opt['no-mcp']) warn('skipped MCP registration (--no-mcp)');
 	else {
 		const quote = (s) => (/\s/.test(s) ? `"${s}"` : s);
-		spawnSync('claude', ['mcp', 'remove', '-s', 'user', 'review-room'], { shell: true, stdio: 'ignore' });
-		const r = spawnSync('claude', ['mcp', 'add', '-s', 'user', 'review-room', '--', quote(process.execPath), ...args.map(quote)], { shell: true, encoding: 'utf8' });
+		spawnSync('claude mcp remove -s user review-room', { shell: true, stdio: 'ignore' });
+		const r = spawnSync(['claude mcp add -s user review-room --', process.execPath, ...args].map((a, i) => (i ? quote(a) : a)).join(' '), { shell: true, encoding: 'utf8' });
 		if (r.status === 0) ok('MCP server registered with Claude Code (claude mcp add)');
 		else {
 			// no claude CLI on PATH (e.g. only the desktop app): write the same entry the CLI would
