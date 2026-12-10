@@ -1,0 +1,1 @@
+{"version":3,"file":"_layout.server.ts.js","names":[],"sources":["../../../../src/routes/+layout.server.ts"],"sourcesContent":["export const load = ({ locals }) => ({ role: locals.role });\n"],"mappings":";AAAA,IAAa,QAAQ,EAAE,cAAc,EAAE,MAAM,OAAO,KAAK"}

@@ -1,0 +1,29 @@
+{
+	"name": "review-room",
+	"version": "2.0.0",
+	"description": "Frame.io-style video review that AI agents can work with (MCP + CLI), with live updates.",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=20"
+	},
+	"bin": {
+		"reviewroom": "bin/reviewroom.js"
+	},
+	"files": [
+		"bin",
+		"build",
+		"src/lib/server/core.js",
+		"README.md",
+		"AGENTS.md",
+		"CLAUDE.md"
+	],
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"start": "node bin/reviewroom.js serve --open",
+		"mcp": "node bin/reviewroom.js mcp"
+	}
+}

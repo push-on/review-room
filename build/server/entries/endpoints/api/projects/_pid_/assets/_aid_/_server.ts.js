@@ -1,0 +1,22 @@
+import { r as json } from "../../../../../../../chunks/exports.js";
+import { a as needOwner, i as guardWrite, n as body, o as route, s as store } from "../../../../../../../chunks/app.js";
+// src/routes/api/projects/[pid]/assets/[aid]/+server.ts
+var PATCH = route(async (e) => {
+	guardWrite(e);
+	const d = await body(e);
+	if ("title" in d) {
+		needOwner(e);
+		store.renameAsset(e.params.pid, e.params.aid, String(d.title || ""));
+	}
+	if ("status" in d) store.setStatus(e.params.pid, e.params.aid, String(d.status ?? ""), d.v);
+	return json(store.require(e.params.pid));
+});
+var DELETE = route((e) => {
+	needOwner(e);
+	guardWrite(e);
+	store.trash(e.params.pid, e.params.aid, e.url.searchParams.get("v"));
+	return json(store.require(e.params.pid));
+});
+export { DELETE, PATCH };
+
+//# sourceMappingURL=_server.ts.js.map
