@@ -596,7 +596,7 @@ function Library($$renderer, $$props) {
 								}
 							});
 							$$renderer.push(`<!---->`);
-						} else $$renderer.push(`<!--[-1--><span class="muted svelte-1e7uaob">${escape_html(all().reduce((s, p) => s + p.needs, 0))} awaiting review <span class="middot svelte-1e7uaob">·</span> ${escape_html(openCount())} open notes</span>`);
+						} else $$renderer.push(`<!--[-1--><span class="muted svelte-1e7uaob">${escape_html(all().reduce((s, p) => s + p.needs, 0))} awaiting review <span class="middot svelte-1e7uaob">·</span> ${escape_html(openCount())} open ${escape_html(openCount() === 1 ? "note" : "notes")}</span>`);
 						$$renderer.push(`<!--]--> <div class="spacer"></div> `);
 						{
 							function trigger($$renderer) {
@@ -757,7 +757,7 @@ function Library($$renderer, $$props) {
 														} else $$renderer.push("<!--[-1-->");
 														$$renderer.push(`<!--]--></a> `);
 														if (item.open) {
-															$$renderer.push(`<!--[0--><a class="open-count svelte-1e7uaob"${attr("href", item.first || item.href)} title="Jump to open notes"${attr("aria-label", item.open + " open notes in " + item.label)}>`);
+															$$renderer.push(`<!--[0--><a class="open-count svelte-1e7uaob"${attr("href", item.first || item.href)} title="Jump to open notes"${attr("aria-label", item.open + (item.open === 1 ? " open note in " : " open notes in ") + item.label)}>`);
 															Message_square($$renderer, {});
 															$$renderer.push(`<!---->${escape_html(item.open)}</a>`);
 														} else $$renderer.push("<!--[-1-->");

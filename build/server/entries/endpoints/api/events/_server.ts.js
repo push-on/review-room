@@ -1,8 +1,36 @@
-import { E as SAFE, _ as holdReview, c as sessions, i as bus, u as store } from "../../../../chunks/app.js";
+import { D as SAFE, d as store, i as bus, l as sessions, o as libraryChange, v as holdReview } from "../../../../chunks/app.js";
 // src/routes/api/events/+server.ts
+var streams = /* @__PURE__ */ new Map();
+var MAX_STREAMS = 3;
+var headers = {
+	"content-type": "text/event-stream",
+	"cache-control": "no-cache, no-transform",
+	"x-accel-buffering": "no"
+};
+function enterReview(pid) {
+	const release = holdReview(store.root, pid);
+	sessions.set(pid, (sessions.get(pid) ?? 0) + 1);
+	return () => {
+		release();
+		const count = (sessions.get(pid) ?? 1) - 1;
+		if (count) sessions.set(pid, count);
+		else sessions.delete(pid);
+	};
+}
+var recent = /* @__PURE__ */ new Map();
+function renewReview(pid) {
+	const timer = recent.get(pid);
+	if (timer) return timer.refresh();
+	const leave = enterReview(pid);
+	const expiry = setTimeout(() => {
+		recent.delete(pid);
+		leave();
+	}, 75e3);
+	recent.set(pid, expiry.unref());
+}
 /** Compact subscribers get changed records plus revision numbers. Preserve
 * the original full-project event contract for existing integrations. */
-var GET = ({ url, request }) => {
+var GET = ({ url, request, getClientAddress }) => {
 	const pid = url.searchParams.get("project"), aid = url.searchParams.get("asset");
 	if (pid && !SAFE.test(pid)) return new Response("Invalid project", { status: 400 });
 	const compact = aid !== null;
@@ -10,30 +38,43 @@ var GET = ({ url, request }) => {
 		const p = pid && store.snapshot(pid);
 		return p && compact ? store.view(p, aid) : p || null;
 	};
-	let previous = snapshot();
+	const client = getClientAddress();
+	const count = streams.get(client) ?? 0;
+	const project = pid ? store.snapshot(pid) : null;
+	const token = (p) => pid ? String(p?.rev ?? "missing") : libraryChange.token;
+	const encode = (ev, data, id) => `id: ${id}\nevent: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;
+	const last = request.headers.get("last-event-id");
+	const current = token(project);
+	let welcome = encode("hello", pid ? { rev: project?.rev ?? null } : {}, current);
+	if (last && last !== current && !compact) welcome += encode("change", pid ? project : { id: libraryChange.project }, current);
+	if (count >= MAX_STREAMS) {
+		if (pid && aid && project && !request.signal.aborted) renewReview(pid);
+		return new Response("retry: 1800\n" + welcome, { headers });
+	}
+	let previous = project && compact ? store.view(project, aid) : project;
 	const enc = new TextEncoder();
 	let stop = () => {};
 	const stream = new ReadableStream({
 		start(ctrl) {
 			let closed = false;
-			const release = pid && aid && previous ? holdReview(store.root, pid) : null;
-			if (pid && aid) sessions.set(pid, (sessions.get(pid) || 0) + 1);
-			const send = (ev, data) => {
+			const release = pid && aid && previous ? enterReview(pid) : null;
+			streams.set(client, count + 1);
+			const send = (payload) => {
 				if (closed) return;
 				try {
-					ctrl.enqueue(enc.encode(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`));
+					ctrl.enqueue(enc.encode(payload));
 				} catch {
 					stop();
 				}
 			};
 			const on = (id) => {
 				if (!pid) {
-					send("change", { id });
+					send(encode("change", { id }, libraryChange.token));
 					return;
 				}
 				if (pid !== id) return;
 				const p = snapshot();
-				if (!compact || !previous || !p) send("change", p);
+				if (!compact || !previous || !p) send(encode("change", p, token(p)));
 				else if (previous.rev !== p.rev) {
 					const old = previous;
 					const diff = (before, after) => {
@@ -47,7 +88,7 @@ var GET = ({ url, request }) => {
 							removed: [...last.keys()]
 						};
 					};
-					send("patch", {
+					const patch = {
 						base: old.rev,
 						rev: p.rev,
 						updated: p.updated,
@@ -57,23 +98,22 @@ var GET = ({ url, request }) => {
 						assets: diff(old.assets, p.assets),
 						comments: diff(old.comments, p.comments),
 						queue: JSON.stringify(p.queue) !== JSON.stringify(old.queue) ? p.queue : void 0
-					});
+					};
+					send(encode("patch", patch, token(p)));
 				}
 				previous = p;
 			};
 			bus.on("change", on);
-			const hb = setInterval(() => send("ping", {}), 2e4);
+			const hb = setInterval(() => send("event: ping\ndata: {}\n\n"), 2e4);
 			stop = () => {
 				if (closed) return;
 				closed = true;
 				bus.off("change", on);
 				clearInterval(hb);
 				release?.();
-				if (pid && aid) {
-					const count = (sessions.get(pid) || 1) - 1;
-					if (count) sessions.set(pid, count);
-					else sessions.delete(pid);
-				}
+				const remaining = (streams.get(client) ?? 1) - 1;
+				if (remaining) streams.set(client, remaining);
+				else streams.delete(client);
 			};
 			request.signal.addEventListener("abort", () => {
 				stop();
@@ -85,17 +125,13 @@ var GET = ({ url, request }) => {
 				stop();
 				return;
 			}
-			send("hello", pid ? { rev: previous?.rev ?? null } : {});
+			send(welcome);
 		},
 		cancel() {
 			stop();
 		}
 	});
-	return new Response(stream, { headers: {
-		"content-type": "text/event-stream",
-		"cache-control": "no-cache, no-transform",
-		"x-accel-buffering": "no"
-	} });
+	return new Response(stream, { headers });
 };
 export { GET };
 

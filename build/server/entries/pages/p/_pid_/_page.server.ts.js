@@ -1,5 +1,5 @@
 import { t as error } from "../../../../chunks/exports.js";
-import { u as store } from "../../../../chunks/app.js";
+import { d as store } from "../../../../chunks/app.js";
 // src/routes/p/[pid]/+page.server.ts
 var load = ({ params }) => {
 	const p = store.load(params.pid);

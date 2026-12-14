@@ -1,5 +1,5 @@
 import { t as error } from "./exports.js";
-import { u as store } from "./app.js";
+import { d as store } from "./app.js";
 // src/routes/p/[pid]/a/[aid]/+page.server.ts
 var load = ({ params }) => {
 	const p = store.load(params.pid);

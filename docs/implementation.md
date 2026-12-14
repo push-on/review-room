@@ -65,6 +65,8 @@ Preview before enabling scheduled cleanup. The owner can preview and run once wi
 
 A queue runs up to two worker threads for expensive web jobs. It coalesces matching preview requests. The browser requests visible tiles and retains a decoded image budget of 48 MiB per pane plus any extra tiles needed to draw the visible area. Waveforms and proxies are generated on demand. An active review loads the active notes and a compact project queue. Routine edits send revisioned patches. Missing revisions and reconnects fetch a fresh snapshot.
 
+The server keeps up to three live event streams per client address so that navigation, saves and playback can still use the browser’s HTTP connections. Additional tabs reconnect about every two seconds. Library tabs use the last event ID to catch missed changes. Review tabs check their project revision. The server keeps an overflow review protected from automatic cleanup for 75 seconds after its last check, including the gaps between retries.
+
 One local Windows run of `npm run benchmark` used Node 26.14.0, 20 assets and 100 starting notes. The active review response was 14,166 bytes versus 33,278 bytes for the full project. These are loopback HTTP measurements on one machine.
 
 | Request | Samples | Median | 95th percentile |

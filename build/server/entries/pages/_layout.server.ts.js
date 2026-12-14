@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { m as VERSION, u as store } from "../../chunks/app.js";
+import { d as store, h as VERSION } from "../../chunks/app.js";
 // src/routes/+layout.server.ts
 var load = ({ locals }) => ({
 	role: locals.role,

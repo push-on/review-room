@@ -1331,7 +1331,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.4";
+var VERSION = "3.0.5";
 var STATUSES = [
 	"needs-review",
 	"in-progress",
@@ -1996,6 +1996,18 @@ async function representation(pid, aid, name, signal) {
 var g = globalThis;
 var store = g.__rrStore ??= new Store(defaultRoot());
 var bus = g.__rrBus ??= watch(store);
+function trackLibrary() {
+	const latest = {
+		token: newId(),
+		project: ""
+	};
+	bus.on("change", (project) => {
+		latest.token = newId();
+		latest.project = project;
+	});
+	return latest;
+}
+var libraryChange = g.__rrChange ??= trackLibrary();
 var sessions = g.__rrActive ??= /* @__PURE__ */ new Map();
 var active = () => [...sessions.keys()];
 async function startLibrary() {
@@ -2055,5 +2067,5 @@ async function body(e) {
 	if (!d || typeof d !== "object" || Array.isArray(d)) throw new HttpError(400, "body must be a JSON object");
 	return d;
 }
-export { settings as C, newId as D, SAFE as E, release as S, HttpError as T, holdReview as _, guardWrite as a, ff as b, sessions as c, job as d, representation as f, saveSettings as g, protect as h, bus as i, startLibrary as l, VERSION as m, active as n, needOwner as o, STATUSES as p, body as r, route as s, SHARE as t, store as u, MIME as v, validate as w, locate as x, detect as y };
+export { release as C, SAFE as D, HttpError as E, newId as O, locate as S, validate as T, saveSettings as _, guardWrite as a, detect as b, route as c, store as d, job as f, protect as g, VERSION as h, bus as i, sessions as l, STATUSES as m, active as n, libraryChange as o, representation as p, body as r, needOwner as s, SHARE as t, startLibrary as u, holdReview as v, settings as w, ff as x, MIME as y };
 

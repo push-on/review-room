@@ -1391,6 +1391,7 @@ var hue = (s) => {
 };
 var userColor = (s) => `hsl(${hue(s)} 70% 66%)`;
 var media = (pid, aid, f) => `/media/${pid}/${aid}/${f}`;
+var projectWrites = new EventTarget();
 async function api(method, url, body) {
 	const r = await fetch(url, {
 		method,
@@ -1399,6 +1400,8 @@ async function api(method, url, body) {
 	});
 	const j = await r.json().catch(() => ({}));
 	if (!r.ok) throw new Error(j.error || `request failed (${r.status})`);
+	const pid = method !== "GET" && url.match(/^\/api\/projects\/([a-z0-9-]+)(?:[/?]|$)/)?.[1];
+	if (pid) projectWrites.dispatchEvent(new Event(pid));
 	return j;
 }
 function bytes(n) {
@@ -1556,6 +1559,9 @@ function watchProject(pid, aid, get, onChange) {
 	es.addEventListener("hello", (e) => {
 		if (JSON.parse(e.data).rev !== get().rev) sync();
 	});
+	projectWrites.addEventListener(pid, () => {
+		if (es.readyState !== EventSource.OPEN) sync();
+	}, { signal: abort.signal });
 	es.addEventListener("change", (e) => onChange(JSON.parse(e.data)));
 	es.addEventListener("patch", (e) => {
 		const { base, assets, comments, ...fields } = JSON.parse(e.data);
