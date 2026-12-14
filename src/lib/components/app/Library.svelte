@@ -1,4 +1,11 @@
 <script lang="ts">
+	import { onDestroy, tick } from 'svelte';
+	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
+	import ToolButton from './ToolButton.svelte';
+	import Pin from '@lucide/svelte/icons/pin';
+	import Unpin from '@lucide/svelte/icons/pin-off';
+	import OpenSidebar from '@lucide/svelte/icons/panel-left-open';
+	import CloseSidebar from '@lucide/svelte/icons/panel-left-close';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import MediaIcon from './MediaIcon.svelte';
 	import { Progress } from '#lib/components/ui/progress/index.js';
@@ -157,8 +164,73 @@
 				.then((r) => (meter = r))
 				.catch(() => (meter = undefined));
 	});
+	let peek = $state(false);
+	let sidebar = $state<HTMLElement>();
+	let trigger = $state<HTMLButtonElement | null>(null);
+	let timeout: ReturnType<typeof setTimeout>;
+	const narrow = $derived(app.device === 'narrow');
+	const auto = $derived(!narrow && prefs.librarySidebar === 'auto');
+	const sidebarOpen = $derived(narrow || prefs.librarySidebar === 'pinned' || (auto && peek));
+	const toggleLabel = $derived(sidebarOpen ? 'Collapse library sidebar' : 'Open library sidebar');
+	onDestroy(() => clearTimeout(timeout));
+	$effect(() => {
+		if (!auto || app.dialog) peek = false;
+	});
+	function showSidebar(open: boolean) {
+		if (narrow) return;
+		clearTimeout(timeout);
+		if (auto) peek = open;
+		else prefs.librarySidebar = open ? 'pinned' : 'collapsed';
+		if (open)
+			void tick().then(() =>
+				sidebar
+					?.querySelector<HTMLElement>('[aria-pressed="true"].menu-item')
+					?.focus({ preventScroll: true })
+			);
+		else trigger?.focus({ preventScroll: true });
+	}
+	function togglePin() {
+		clearTimeout(timeout);
+		prefs.librarySidebar = auto ? 'pinned' : 'auto';
+		peek = false;
+		if (prefs.librarySidebar === 'auto') trigger?.focus({ preventScroll: true });
+	}
+	function reveal(e: PointerEvent) {
+		if (!auto || e.pointerType !== 'mouse' || e.buttons || app.dialog) return;
+		clearTimeout(timeout);
+		peek = true;
+		// A fast fly-by can leave the edge before the sliding panel reaches the pointer.
+		if (e.currentTarget !== sidebar) leave(e);
+	}
+	function leave(e: PointerEvent) {
+		if (!auto || e.pointerType !== 'mouse') return;
+		clearTimeout(timeout);
+		timeout = setTimeout(() => {
+			if (!sidebar?.matches(':hover') && !sidebar?.querySelector(':focus-visible')) peek = false;
+		}, 250);
+	}
+	function outside(e: Event) {
+		if (
+			auto &&
+			peek &&
+			e.target instanceof Node &&
+			!sidebar?.contains(e.target) &&
+			!trigger?.contains(e.target)
+		)
+			peek = false;
+	}
 	function keys(e: KeyboardEvent) {
-		if (app.dialog || typing(e)) return;
+		if (app.dialog || typing(e) || e.defaultPrevented || e.isComposing) return;
+		if (!narrow && !e.altKey && !e.shiftKey && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+			e.preventDefault();
+			if (!e.repeat) showSidebar(!sidebarOpen);
+			return;
+		}
+		if (e.key === 'Escape' && auto && peek) {
+			e.preventDefault();
+			showSidebar(false);
+			return;
+		}
 		if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
 			e.preventDefault();
 			search?.focus();
@@ -181,396 +253,446 @@
 	}
 </script>
 
-<svelte:window onkeydown={keys} />
+<svelte:window onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
 <svelte:head><title>{title} · Review Room</title></svelte:head>
 
-<div class="library">
-	<aside>
-		<Brand />
-		<div class="navset">
-			<span class="kicker">{project ? 'Project' : 'Library'}</span>
-			{#each buckets as bucket, i}
-				<Button
-					size="room"
-					variant="ghost"
-					class={'menu-item' + (i === group ? ' chosen' : '')}
-					aria-pressed={i === group}
-					onclick={() => {
-						clear();
-						group = i;
-					}}
-				>
-					<bucket.icon class={'library-icon tone-' + i} />{i === 0 && project
-						? 'All assets'
-						: bucket.name}
-					<span class="count">{i === 2 ? openCount : all.filter((row) => filter(row, i)).length}</span>
-				</Button>
-			{/each}
-		</div>
-		{#if project}
-			<div class="navset desktop-only">
-				<span class="kicker">Media</span>
-				{#each ['video', 'image', 'audio'] as k}
-					{@const Icon = icons[k as Kind]}
-					<Button
-						data-media={k}
-						size="room"
-						variant="ghost"
-						class={'menu-item' + (type === k ? ' chosen' : '')}
-						onclick={() => (type = type === k ? '' : k)}
-					>
-						<Icon />{kinds[k as Kind]}
-					</Button>
-				{/each}
-			</div>
+<Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
+	<div class="library" class:auto class:collapsed={!sidebarOpen}>
+		{#if auto && !peek}
+			<div class="reveal-edge" aria-hidden="true" onpointerenter={reveal}></div>
 		{/if}
-		<div class="spacer"></div>
-		{#if owner && meter}
-			<Button
-				size="room"
-				variant="ghost"
-				class={'quota' + (!!meter.limit && percent >= meter.warning ? ' warn' : '')}
-				onclick={() => settings('storage')}
-				title="Manage storage"
+		<Collapsible.Content class="sidebar-shell" forceMount inert={!sidebarOpen}>
+			<aside
+				aria-label="Library navigation"
+				bind:this={sidebar}
+				onpointerenter={reveal}
+				onpointerleave={leave}
 			>
-				<div><Drive /><b>Storage</b><Arrow /></div>
-				{#if meter.limit}<Progress
-						class="meter"
-						aria-label="Library storage used"
-						value={Math.min(100, percent)}
-					/>{/if}
-				<span>{bytes(meter.used)} {meter.limit ? 'of ' + bytes(meter.limit) : 'used'}</span>
-				<small>{bytes(meter.free)} free on drive</small>
-			</Button>
-			<Button size="room" variant="ghost" class="menu-item desktop-only" onclick={() => settings('trash')}>
-				<Trash />Trash <span class="count">{bytes(meter.trash)}</span>
-			</Button>
-		{/if}
-		<Button size="room" variant="ghost" class="menu-item desktop-only" onclick={() => settings()}>
-			<Gear />Settings
-		</Button>
-	</aside>
-	<main>
-		<header>
-			<a href="/" class="crumb" aria-label="Project library"><Back />{project ? 'Projects' : 'Library'}</a>
-			{#if project}<Arrow class="sep" /><span class="cut">{project.title}</span>{/if}
-			<div class="spacer"></div>
-			<Label class="field search">
-				<Search class="symbol" /><Input
-					bind:ref={search}
-					aria-label="Search"
-					type="search"
-					placeholder={project ? 'Search assets' : 'Search projects'}
-					bind:value={query}
-				/>{#if !query}<Kbd>/</Kbd>{/if}
-			</Label>
-			{#if owner}<Button
-					size="room"
-					variant="ghost"
-					class="icon mobile"
-					title="Storage"
-					aria-label="Storage"
-					onclick={() => settings('storage')}
-				>
-					<Drive />
-				</Button>{/if}
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon"
-				title="Settings"
-				aria-label="Settings"
-				onclick={() => settings()}
-			>
-				<Gear />
-			</Button>
-		</header>
-		<section class="content">
-			<div class="topline">
-				<div class="heading">
-					{#if project}<Button
-							variant="ghost"
-							size="room"
-							class="icon mobile"
-							href="/"
-							title="Projects"
-							aria-label="All projects"
+				<div class="sidebar-head">
+					<Brand compact={auto} />
+					<div class="sidebar-actions desktop-only">
+						<ToolButton
+							class="small"
+							label={auto ? 'Pin library sidebar' : 'Auto-hide library sidebar'}
+							side="bottom"
+							onclick={togglePin}
 						>
-							<Back />
-						</Button>{/if}
-					<h1>{title}</h1>
-					<span class="total">{shown.length}</span>
-					{#if owner && project}
+							{#if auto}<Pin />{:else}<Unpin />{/if}
+						</ToolButton>
+						{#if auto}<ToolButton
+								class="small"
+								label="Close library sidebar"
+								side="bottom"
+								onclick={() => showSidebar(false)}
+							>
+								<X />
+							</ToolButton>{/if}
+					</div>
+				</div>
+				<div class="navset">
+					<span class="kicker">{project ? 'Project' : 'Library'}</span>
+					{#each buckets as bucket, i}
 						<Button
 							size="room"
 							variant="ghost"
-							class="icon"
-							title="Project storage"
-							aria-label="Project storage"
-							onclick={() => settings('storage', { pid: project!.id })}
+							class={'menu-item' + (i === group ? ' chosen' : '')}
+							aria-pressed={i === group}
+							onclick={() => {
+								clear();
+								group = i;
+							}}
 						>
-							<More />
+							<bucket.icon class={'library-icon tone-' + i} />{i === 0 && project
+								? 'All assets'
+								: bucket.name}
+							<span class="count">
+								{i === 2 ? openCount : all.filter((row) => filter(row, i)).length}
+							</span>
 						</Button>
-					{/if}
+					{/each}
 				</div>
-				{#if project && queue}
-					<Button
-						variant="default"
-						size="room"
-						class="action"
-						href={'/p/' +
-							project.id +
-							'/a/' +
-							queue.asset +
-							'?v=' +
-							queue.v +
-							'&c=' +
-							queue.id +
-							'&queue=1'}
-					>
-						<Note />Review {openCount} open {openCount === 1 ? 'note' : 'notes'}<Arrow />
-					</Button>
-				{/if}
-			</div>
-			<div class="toolbar">
 				{#if project}
-					<Choice label="Media type" bind:value={type} options={kindOptions} />
-					<Choice
-						label="Review status"
-						bind:value={status}
-						options={[['', 'All statuses'], ...statusOptions.filter(([k]) => k)]}
-						status
-					/>
-				{:else}
-					<span class="muted">
-						{all.reduce((s, p) => s + p.needs, 0)} awaiting review <span class="middot">·</span>
-						{openCount} open notes
-					</span>
+					<div class="navset desktop-only">
+						<span class="kicker">Media</span>
+						{#each ['video', 'image', 'audio'] as k}
+							{@const Icon = icons[k as Kind]}
+							<Button
+								data-media={k}
+								size="room"
+								variant="ghost"
+								class={'menu-item' + (type === k ? ' chosen' : '')}
+								onclick={() => (type = type === k ? '' : k)}
+							>
+								<Icon />{kinds[k as Kind]}
+							</Button>
+						{/each}
+					</div>
 				{/if}
 				<div class="spacer"></div>
-				<Menu label="Sort by" class="btn sort">
-					{#snippet trigger()}<Sort /><span>{sort}</span>{/snippet}
-					{#snippet children(close)}
-						<span class="kicker">Sort by</span>
-						{#each ['Recent', 'Name', 'Size', 'Open notes'] as key}
+				{#if owner && meter}
+					<Button
+						size="room"
+						variant="ghost"
+						class={'quota' + (!!meter.limit && percent >= meter.warning ? ' warn' : '')}
+						onclick={() => settings('storage')}
+						title="Manage storage"
+					>
+						<div><Drive /><b>Storage</b><Arrow /></div>
+						{#if meter.limit}<Progress
+								class="meter"
+								aria-label="Library storage used"
+								value={Math.min(100, percent)}
+							/>{/if}
+						<span>{bytes(meter.used)} {meter.limit ? 'of ' + bytes(meter.limit) : 'used'}</span>
+						<small>{bytes(meter.free)} free on drive</small>
+					</Button>
+					<Button
+						size="room"
+						variant="ghost"
+						class="menu-item desktop-only"
+						onclick={() => settings('trash')}
+					>
+						<Trash />Trash <span class="count">{bytes(meter.trash)}</span>
+					</Button>
+				{/if}
+				<Button size="room" variant="ghost" class="menu-item desktop-only" onclick={() => settings()}>
+					<Gear />Settings
+				</Button>
+			</aside>
+		</Collapsible.Content>
+		<main>
+			<header>
+				<Collapsible.Trigger
+					bind:ref={trigger}
+					class="icon desktop-only sidebar-toggle"
+					aria-label={toggleLabel}
+					aria-keyshortcuts="Control+B Meta+B"
+					title={toggleLabel + ' · Ctrl / ⌘ B'}
+				>
+					{#if sidebarOpen}<CloseSidebar />{:else}<OpenSidebar />{/if}
+				</Collapsible.Trigger>
+				<a href="/" class="crumb" aria-label="Project library">
+					<Back />{project ? 'Projects' : 'Library'}
+				</a>
+				{#if project}<Arrow class="sep" /><span class="cut">{project.title}</span>{/if}
+				<div class="spacer"></div>
+				<Label class="field search">
+					<Search class="symbol" /><Input
+						bind:ref={search}
+						aria-label="Search"
+						type="search"
+						placeholder={project ? 'Search assets' : 'Search projects'}
+						bind:value={query}
+					/>{#if !query}<Kbd>/</Kbd>{/if}
+				</Label>
+				{#if owner}<Button
+						size="room"
+						variant="ghost"
+						class="icon mobile"
+						title="Storage"
+						aria-label="Storage"
+						onclick={() => settings('storage')}
+					>
+						<Drive />
+					</Button>{/if}
+				<Button
+					size="room"
+					variant="ghost"
+					class="icon"
+					title="Settings"
+					aria-label="Settings"
+					onclick={() => settings()}
+				>
+					<Gear />
+				</Button>
+			</header>
+			<section class="content">
+				<div class="topline">
+					<div class="heading">
+						{#if project}<Button
+								variant="ghost"
+								size="room"
+								class="icon mobile"
+								href="/"
+								title="Projects"
+								aria-label="All projects"
+							>
+								<Back />
+							</Button>{/if}
+						<h1>{title}</h1>
+						<span class="total">{shown.length}</span>
+						{#if owner && project}
 							<Button
 								size="room"
 								variant="ghost"
-								class="menu-item"
-								onclick={() => {
-									sort = key;
-									close();
-								}}
+								class="icon"
+								title="Project storage"
+								aria-label="Project storage"
+								onclick={() => settings('storage', { pid: project!.id })}
 							>
-								{key}<span class="spacer"></span>{#if sort === key}<Check />{/if}
-							</Button>
-						{/each}
-					{/snippet}
-				</Menu>
-				<Segments
-					label="Layout"
-					value={prefs.grid ? 'grid' : 'list'}
-					onchange={(v) => (prefs.grid = v === 'grid')}
-				>
-					<Segment value="grid" aria-label="Grid view" title="Grid view"><Grid /></Segment>
-					<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
-				</Segments>
-			</div>
-			<div class="collection" class:rows={!prefs.grid}>
-				{#each shown as item (item.favorite)}
-					{@const KindIcon = icons[item.kind]}
-					{@const star = prefs.favorites.includes(item.favorite)}
-					<Context.Root>
-						<Context.Trigger class="library-trigger">
-							<article data-media={item.kind} class:row={!prefs.grid}>
-								<a href={item.href} class="item" aria-label={item.label}>
-									<div class="poster" class:sound={item.kind === 'audio'}>
-										{#if item.poster}
-											<img loading="lazy" decoding="async" src={item.poster} alt="" />
-										{:else if item.missing}<Alert />
-										{:else}<KindIcon />{/if}
-										{#if project && item.version}<span class="tag version">
-												<span
-													class="item-type"
-													role="img"
-													aria-label={kinds[item.kind]}
-													title={kinds[item.kind]}
-												>
-													<KindIcon />
-												</span>v{item.version}
-											</span>{/if}
-										{#if item.duration}<span class="tag duration mono">
-												{clock(item.duration)}
-											</span>{/if}
-									</div>
-									<div class="copy">
-										<div class="name">
-											{#if !project}<Folder />{/if}
-											<strong class="cut">{item.label}</strong>
-											{#if item.keep}<Shield />{/if}
-											{#if item.linked}<Link />{/if}
-										</div>
-										<div class="info">
-											{#if item.missing}<span class="danger">Missing source</span>
-											{:else if item.status !== undefined}<span
-													class="status-dot"
-													data-status={item.status}
-												></span>{STATUS[item.status]}
-											{:else}{item.detail}{/if}
-											<span>·</span>{ago(item.updated)}
-										</div>
-									</div>
-									{#if !prefs.grid}<span class="list-meta">
-											{#if project}<span>
-													<MediaIcon kind={item.kind} small /> v{item.version} · {item.detail}
-												</span>{/if}
-											<span>{item.linked ? 'Linked · ' : ''}{bytes(item.size)}</span>
-										</span>{/if}
-								</a>
-								{#if item.open}<a
-										class="open-count"
-										href={item.first || item.href}
-										title="Jump to open notes"
-										aria-label={item.open + ' open notes in ' + item.label}
-									>
-										<Note />{item.open}
-									</a>{/if}
-								<div class="actions">
-									<Button
-										size="room"
-										variant="ghost"
-										class={'icon small fav' + (star ? ' star' : '')}
-										title={star ? 'Remove favourite' : 'Favourite'}
-										aria-label={'Favourite ' + item.label}
-										aria-pressed={star}
-										onclick={() => switchFavorite(prefs.favorites, item.favorite)}
-									>
-										<Star />
-									</Button>
-									<Menu label={'Options for ' + item.label} class="icon small">
-										{#snippet trigger()}<More />{/snippet}
-										{#snippet children(close)}
-											<Button
-												size="room"
-												variant="ghost"
-												class="menu-item"
-												onclick={() => {
-													close();
-													goto(item.href);
-												}}
-											>
-												<Folder />Open
-											</Button>
-											<Button
-												size="room"
-												variant="ghost"
-												class="menu-item"
-												onclick={() => {
-													switchFavorite(prefs.favorites, item.favorite);
-													close();
-												}}
-											>
-												<Star />{star ? 'Remove favourite' : 'Add to favourites'}
-											</Button>
-											{#if owner}
-												<span class="hr"></span>
-												<Button
-													size="room"
-													variant="ghost"
-													class="menu-item"
-													disabled={!!project?.keep}
-													onclick={() => {
-														close();
-														keep(item);
-													}}
-												>
-													<Shield />{item.keep
-														? 'Remove protection'
-														: 'Protect from cleanup'}
-												</Button>
-												<Button
-													size="room"
-													variant="ghost"
-													class="menu-item"
-													onclick={() => {
-														close();
-														settings('storage', item.target);
-													}}
-												>
-													<Drive />Manage storage
-												</Button>
-												<Button
-													size="room"
-													variant="destructive"
-													class="menu-item danger"
-													disabled={!!item.keep}
-													onclick={() => {
-														close();
-														settings('storage', item.target);
-													}}
-												>
-													<Trash />Move to Trash…
-												</Button>
-											{/if}
-										{/snippet}
-									</Menu>
-								</div>
-							</article>
-						</Context.Trigger>
-						<Context.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
-							<Context.Item onSelect={() => goto(item.href)}>
-								{#if project}<KindIcon />{:else}<Folder />{/if}Open
-							</Context.Item>
-							{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>
-									<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
-								</Context.Item>{/if}
-							<Context.Item onSelect={() => switchFavorite(prefs.favorites, item.favorite)}>
-								<Star />{star ? 'Remove favourite' : 'Add to favourites'}
-							</Context.Item>
-							{#if owner}
-								<Context.Separator />
-								<Context.Item disabled={!!project?.keep} onSelect={() => keep(item)}>
-									<Shield />{item.keep ? 'Remove protection' : 'Protect from cleanup'}
-								</Context.Item>
-								<Context.Item onSelect={() => settings('storage', item.target)}>
-									<Drive />Manage storage
-								</Context.Item>
-								<Context.Item
-									variant="destructive"
-									disabled={!!item.keep || !!project?.keep}
-									onSelect={() => settings('storage', item.target)}
-								>
-									<Trash />Move to Trash…
-								</Context.Item>
-							{/if}
-						</Context.Content>
-					</Context.Root>
-				{:else}
-					<div class="empty">
-						{#if !all.length}
-							<Folder />
-							<h2>{project ? 'No media yet' : 'Your review library is ready'}</h2>
-							<p class="muted">
-								{owner
-									? 'Ask your agent to add a finished video, image or audio file.'
-									: 'New reviews will appear here.'}
-							</p>
-							{#if owner}<code>
-									reviewroom add cut.mp4 --project "{project?.title || 'My project'}"
-								</code>{/if}
-						{:else}
-							<Search />
-							<h2>No matches</h2>
-							<Button size="room" variant="secondary" class="btn" onclick={clear}>
-								<X />Clear filters
+								<More />
 							</Button>
 						{/if}
 					</div>
-				{/each}
-			</div>
-		</section>
-	</main>
-</div>
+					{#if project && queue}
+						<Button
+							variant="default"
+							size="room"
+							class="action"
+							href={'/p/' +
+								project.id +
+								'/a/' +
+								queue.asset +
+								'?v=' +
+								queue.v +
+								'&c=' +
+								queue.id +
+								'&queue=1'}
+						>
+							<Note />Review {openCount} open {openCount === 1 ? 'note' : 'notes'}<Arrow />
+						</Button>
+					{/if}
+				</div>
+				<div class="toolbar">
+					{#if project}
+						<Choice label="Media type" bind:value={type} options={kindOptions} />
+						<Choice
+							label="Review status"
+							bind:value={status}
+							options={[['', 'All statuses'], ...statusOptions.filter(([k]) => k)]}
+							status
+						/>
+					{:else}
+						<span class="muted">
+							{all.reduce((s, p) => s + p.needs, 0)} awaiting review <span class="middot">·</span>
+							{openCount} open notes
+						</span>
+					{/if}
+					<div class="spacer"></div>
+					<Menu label="Sort by" class="btn sort">
+						{#snippet trigger()}<Sort /><span>{sort}</span>{/snippet}
+						{#snippet children(close)}
+							<span class="kicker">Sort by</span>
+							{#each ['Recent', 'Name', 'Size', 'Open notes'] as key}
+								<Button
+									size="room"
+									variant="ghost"
+									class="menu-item"
+									onclick={() => {
+										sort = key;
+										close();
+									}}
+								>
+									{key}<span class="spacer"></span>{#if sort === key}<Check />{/if}
+								</Button>
+							{/each}
+						{/snippet}
+					</Menu>
+					<Segments
+						label="Layout"
+						value={prefs.grid ? 'grid' : 'list'}
+						onchange={(v) => (prefs.grid = v === 'grid')}
+					>
+						<Segment value="grid" aria-label="Grid view" title="Grid view"><Grid /></Segment>
+						<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
+					</Segments>
+				</div>
+				<div class="collection" class:rows={!prefs.grid}>
+					{#each shown as item (item.favorite)}
+						{@const KindIcon = icons[item.kind]}
+						{@const star = prefs.favorites.includes(item.favorite)}
+						<Context.Root>
+							<Context.Trigger class="library-trigger">
+								<article data-media={item.kind} class:row={!prefs.grid}>
+									<a href={item.href} class="item" aria-label={item.label}>
+										<div class="poster" class:sound={item.kind === 'audio'}>
+											{#if item.poster}
+												<img loading="lazy" decoding="async" src={item.poster} alt="" />
+											{:else if item.missing}<Alert />
+											{:else}<KindIcon />{/if}
+											{#if project && item.version}<span class="tag version">
+													<span
+														class="item-type"
+														role="img"
+														aria-label={kinds[item.kind]}
+														title={kinds[item.kind]}
+													>
+														<KindIcon />
+													</span>v{item.version}
+												</span>{/if}
+											{#if item.duration}<span class="tag duration mono">
+													{clock(item.duration)}
+												</span>{/if}
+										</div>
+										<div class="copy">
+											<div class="name">
+												{#if !project}<Folder />{/if}
+												<strong class="cut">{item.label}</strong>
+												{#if item.keep}<Shield />{/if}
+												{#if item.linked}<Link />{/if}
+											</div>
+											<div class="info">
+												{#if item.missing}<span class="danger">Missing source</span>
+												{:else if item.status !== undefined}<span
+														class="status-dot"
+														data-status={item.status}
+													></span>{STATUS[item.status]}
+												{:else}{item.detail}{/if}
+												<span>·</span>{ago(item.updated)}
+											</div>
+										</div>
+										{#if !prefs.grid}<span class="list-meta">
+												{#if project}<span>
+														<MediaIcon kind={item.kind} small /> v{item.version} · {item.detail}
+													</span>{/if}
+												<span>{item.linked ? 'Linked · ' : ''}{bytes(item.size)}</span>
+											</span>{/if}
+									</a>
+									{#if item.open}<a
+											class="open-count"
+											href={item.first || item.href}
+											title="Jump to open notes"
+											aria-label={item.open + ' open notes in ' + item.label}
+										>
+											<Note />{item.open}
+										</a>{/if}
+									<div class="actions">
+										<Button
+											size="room"
+											variant="ghost"
+											class={'icon small fav' + (star ? ' star' : '')}
+											title={star ? 'Remove favourite' : 'Favourite'}
+											aria-label={'Favourite ' + item.label}
+											aria-pressed={star}
+											onclick={() => switchFavorite(prefs.favorites, item.favorite)}
+										>
+											<Star />
+										</Button>
+										<Menu label={'Options for ' + item.label} class="icon small">
+											{#snippet trigger()}<More />{/snippet}
+											{#snippet children(close)}
+												<Button
+													size="room"
+													variant="ghost"
+													class="menu-item"
+													onclick={() => {
+														close();
+														goto(item.href);
+													}}
+												>
+													<Folder />Open
+												</Button>
+												<Button
+													size="room"
+													variant="ghost"
+													class="menu-item"
+													onclick={() => {
+														switchFavorite(prefs.favorites, item.favorite);
+														close();
+													}}
+												>
+													<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+												</Button>
+												{#if owner}
+													<span class="hr"></span>
+													<Button
+														size="room"
+														variant="ghost"
+														class="menu-item"
+														disabled={!!project?.keep}
+														onclick={() => {
+															close();
+															keep(item);
+														}}
+													>
+														<Shield />{item.keep
+															? 'Remove protection'
+															: 'Protect from cleanup'}
+													</Button>
+													<Button
+														size="room"
+														variant="ghost"
+														class="menu-item"
+														onclick={() => {
+															close();
+															settings('storage', item.target);
+														}}
+													>
+														<Drive />Manage storage
+													</Button>
+													<Button
+														size="room"
+														variant="destructive"
+														class="menu-item danger"
+														disabled={!!item.keep}
+														onclick={() => {
+															close();
+															settings('storage', item.target);
+														}}
+													>
+														<Trash />Move to Trash…
+													</Button>
+												{/if}
+											{/snippet}
+										</Menu>
+									</div>
+								</article>
+							</Context.Trigger>
+							<Context.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
+								<Context.Item onSelect={() => goto(item.href)}>
+									{#if project}<KindIcon />{:else}<Folder />{/if}Open
+								</Context.Item>
+								{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>
+										<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
+									</Context.Item>{/if}
+								<Context.Item onSelect={() => switchFavorite(prefs.favorites, item.favorite)}>
+									<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+								</Context.Item>
+								{#if owner}
+									<Context.Separator />
+									<Context.Item disabled={!!project?.keep} onSelect={() => keep(item)}>
+										<Shield />{item.keep ? 'Remove protection' : 'Protect from cleanup'}
+									</Context.Item>
+									<Context.Item onSelect={() => settings('storage', item.target)}>
+										<Drive />Manage storage
+									</Context.Item>
+									<Context.Item
+										variant="destructive"
+										disabled={!!item.keep || !!project?.keep}
+										onSelect={() => settings('storage', item.target)}
+									>
+										<Trash />Move to Trash…
+									</Context.Item>
+								{/if}
+							</Context.Content>
+						</Context.Root>
+					{:else}
+						<div class="empty">
+							{#if !all.length}
+								<Folder />
+								<h2>{project ? 'No media yet' : 'Your review library is ready'}</h2>
+								<p class="muted">
+									{owner
+										? 'Ask your agent to add a finished video, image or audio file.'
+										: 'New reviews will appear here.'}
+								</p>
+								{#if owner}<code>
+										reviewroom add cut.mp4 --project "{project?.title || 'My project'}"
+									</code>{/if}
+							{:else}
+								<Search />
+								<h2>No matches</h2>
+								<Button size="room" variant="secondary" class="btn" onclick={clear}>
+									<X />Clear filters
+								</Button>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			</section>
+		</main>
+	</div>
+</Collapsible.Root>
 
 <style>
 	:global(.library-trigger) {
@@ -581,8 +703,9 @@
 		color: var(--poster);
 	}
 	.library {
-		display: grid;
-		grid-template-columns: 220px minmax(0, 1fr);
+		--sidebar-size: 220px;
+		position: relative;
+		overflow: hidden;
 		height: 100dvh;
 		font-size: 13px;
 	}
@@ -595,8 +718,88 @@
 		background: var(--shelf);
 		overflow: auto;
 	}
-	aside :global(.wordmark) {
-		margin: 0 8px 16px;
+	.sidebar-head,
+	.sidebar-actions {
+		display: flex;
+		align-items: center;
+	}
+	.sidebar-head {
+		justify-content: space-between;
+		gap: 4px;
+		margin: 0 0 16px 6px;
+	}
+	@media (min-width: 768px) {
+		.library :global(.sidebar-shell) {
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: var(--sidebar-size);
+			z-index: 5;
+			transition:
+				transform var(--move) var(--curve),
+				visibility var(--move);
+		}
+		.library.collapsed :global(.sidebar-shell) {
+			transform: translateX(-100%);
+			visibility: hidden;
+		}
+		.library.auto:not(.collapsed) :global(.sidebar-shell) {
+			box-shadow: var(--fade);
+		}
+		.library aside {
+			height: 100%;
+			overscroll-behavior: contain;
+			overflow-x: hidden;
+		}
+		.library main {
+			height: 100%;
+			margin-left: var(--sidebar-size);
+			transition: margin-left var(--move) var(--curve);
+		}
+		.library.auto main,
+		.library.collapsed main {
+			margin-left: 0;
+		}
+		.reveal-edge {
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: 10px;
+			z-index: 4;
+		}
+		.reveal-edge::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 2px;
+			height: 40px;
+			width: 3px;
+			border-radius: 3px;
+			background: var(--edge2);
+			transform: translateY(-50%);
+		}
+		header :global(.sidebar-toggle) {
+			margin-left: -6px;
+		}
+		.sidebar-head :global(.wordmark) {
+			font-size: 16px;
+			gap: 8px;
+		}
+		.sidebar-head :global(.wordmark img) {
+			width: 27px;
+			height: 27px;
+		}
+	}
+	@media (min-width: 768px) and (max-width: 970px) {
+		.sidebar-head {
+			margin-left: 1px;
+		}
+		.sidebar-head :global(.wordmark) {
+			font-size: 15px;
+			gap: 5px;
+		}
+		.sidebar-head :global(.wordmark img) {
+			width: 24px;
+			height: 24px;
+		}
 	}
 	aside :global(.menu-item) {
 		font-size: 13px;
@@ -983,7 +1186,7 @@
 	}
 	@media (max-width: 970px) {
 		.library {
-			grid-template-columns: 190px minmax(0, 1fr);
+			--sidebar-size: 196px;
 		}
 		.list-meta {
 			display: none;
@@ -1007,7 +1210,7 @@
 			background: var(--paper);
 			border: none;
 		}
-		aside :global(.wordmark) {
+		.sidebar-head {
 			margin: 4px 0 10px;
 		}
 		.library :global(.desktop-only),

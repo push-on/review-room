@@ -69,6 +69,8 @@ Each version has a file type icon. Search the version picker, comparison picker 
 
 Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes, controls and filmstrip. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
 
+**Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
+
 ## Control SSD usage
 
 **Settings → Storage** shows where the library lives, what occupies the drive and how much space is free. These policies apply to all imports into that library. Only the owner can change them.

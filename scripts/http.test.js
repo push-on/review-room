@@ -10,6 +10,31 @@ import { setTimeout as wait } from 'node:timers/promises';
 import os from 'node:os';
 import { ff } from '../src/lib/server/media.js';
 
+test('MCP announces and exposes the preview tools for all review media', (t) => {
+	const data = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-tools-'));
+	t.after(() => fs.rmSync(data, { recursive: true, force: true }));
+	const input =
+		['initialize', 'tools/list']
+			.map((method, id) => JSON.stringify({ jsonrpc: '2.0', id, method, params: {} }))
+			.join('\n') + '\n';
+	const out = execFileSync(process.execPath, ['bin/reviewroom.js', 'mcp', '--data', data], {
+		encoding: 'utf8',
+		windowsHide: true,
+		input
+	});
+	const [init, list] = out
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line).result);
+	for (const name of ['add_video', 'add_image', 'add_image_pair', 'add_audio']) {
+		assert.ok(
+			list.tools.some((tool) => tool.name === name),
+			name
+		);
+		assert.ok(init.instructions.includes(name), name);
+	}
+});
+
 test(
 	'CLI, MCP, worker queue, partial events, ranges, limits, preview and restore share one library',
 	{ skip: !ff().ffmpeg || !fs.existsSync('build/index.js'), timeout: 90000 },
