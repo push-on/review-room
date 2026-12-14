@@ -4,6 +4,8 @@
 //   reviewroom serve [--port 8765] [--share] [--open]   start the web app (builds it first if needed)
 //   reviewroom add MEDIA... --project NAME [--asset ID] [--title T] [--link|--copy] [--summary TEXT] [--changes FILE] [--addresses ID,ID] [--dry-run]
 //   reviewroom add-pair RENDER.png REFERENCE.png --project NAME [--title T] [--asset ID] [--areas FILE]
+//   reviewroom add-reference [FILE | --from ASSET --source-version N] --project P --asset A [--link|--copy] [--dry-run]
+//   reviewroom list-references --project P --asset A | remove-reference ID --project P --asset A
 //   reviewroom storage [--json] | relink FILE --project P --asset A --version N [--reference]
 //   reviewroom relocate --to NEW_FOLDER                   copy and verify before switching --data
 //   reviewroom list | comments [--project P] [--asset A] [--open] [--json]
@@ -126,7 +128,7 @@ function projectList() {
 		for (const a of p.assets)
 			for (const v of a.versions)
 				lines.push(
-					`   ${a.id} v${v.n}  ${(v.status || '-').padEnd(12)} ${v.pair || v.image ? `${v.w}×${v.h} ${v.pair ? 'image pair' : 'image'}` : `${v.kind || 'video'} ${v.dur ?? '?'}s`}  ${v.name}${v.linked ? ' [linked]' : ''}${v.summary ? ' — ' + v.summary : ''}`
+					`   ${a.id} v${v.n}  ${(v.status || '-').padEnd(12)} ${v.pair || v.image ? `${v.w}×${v.h} ${v.pair ? 'image pair' : 'image'}` : `${v.kind || 'video'} ${v.dur ?? '?'}s`}  ${v.name}${v.linked ? ' [linked]' : ''}${a.references?.length && v === a.versions.at(-1) ? ' [' + a.references.length + ' attached]' : ''}${v.summary ? ' — ' + v.summary : ''}`
 				);
 	}
 	return lines.join('\n') || 'no projects';
@@ -187,6 +189,76 @@ function addMedia(project, files, options = {}, kind) {
 		})
 		.join('\n');
 }
+// Both clients use the same validation and the same project transaction.
+// A reference is pinned to a source version and applies to the target's whole history.
+function references(action, args) {
+	const {
+		project,
+		asset,
+		file,
+		reference_asset: from,
+		reference_version: sourceVersion,
+		reference_id: id
+	} = args;
+	if (typeof project !== 'string' || !project.trim() || typeof asset !== 'string' || !asset.trim())
+		throw new HttpError(400, 'Provide the project and the asset being reviewed');
+	const schema = TOOLS.find((tool) => tool.name === action).inputSchema;
+	for (const [key, value] of Object.entries(args)) {
+		if (value === undefined) continue;
+		if (!Object.hasOwn(schema.properties, key)) throw new HttpError(400, 'Unexpected argument ' + key);
+		const { type } = schema.properties[key];
+		if (type === 'integer' ? !Number.isSafeInteger(value) : typeof value !== type)
+			throw new HttpError(400, 'Expected ' + type + ' for ' + key);
+	}
+	const p = S.findProject(project);
+	if (!p) throw new HttpError(404, 'Unknown project');
+	const target = Store.asset(p, asset);
+	const v = Store.version(target);
+	const result = { project: p.id, asset, version: v.n };
+	const pathTo = '/p/' + p.id + '/a/' + asset + '?v=' + v.n;
+	if (action === 'list_references') return { ...result, references: S.listReferences(p.id, asset) };
+	if (action === 'remove_reference') {
+		if (!id) throw new HttpError(400, 'Use the reference_id returned by list_references');
+		const removed = S.removeReference(p.id, asset, id);
+		return { ...result, removed, url: pathTo };
+	}
+	if (v.kind === 'audio') throw new HttpError(400, 'References require a reviewed image or video');
+	if ((file !== undefined) === (from !== undefined))
+		throw new HttpError(400, 'Choose exactly one of file or reference_asset');
+	let attachment;
+	if (from !== undefined) {
+		if (typeof from !== 'string' || !from) throw new HttpError(400, 'Provide the reference asset ID');
+		if (args.mode !== undefined || args.title !== undefined || args.dry_run)
+			throw new HttpError(400, 'mode, title and dry_run apply only to a file');
+		attachment = S.addReference(p.id, asset, from, sourceVersion);
+	} else {
+		if (sourceVersion !== undefined) throw new HttpError(400, 'reference_version requires reference_asset');
+		if (typeof file !== 'string' || !file || !fs.statSync(file, { throwIfNoEntry: false })?.isFile())
+			throw new HttpError(400, 'Choose an existing local image or video file');
+		if (detect(file) === 'audio') throw new HttpError(400, 'Choose an image or video for the reference');
+		if (args.mode !== undefined && !['link', 'copy'].includes(args.mode))
+			throw new HttpError(400, 'Choose copy or link');
+		const src = path.resolve(file),
+			name = path.basename(src);
+		const options = {
+			mode: args.mode,
+			referenceFor: asset,
+			title: args.title || 'Reference · ' + path.parse(name).name
+		};
+		if (args.dry_run) {
+			const { kind, mode, bytes, added, reuse } = estimate(S, p.id, src, name, options);
+			return { ...result, kind, mode, bytes, added, reuse, dry_run: true };
+		}
+		attachment = S.addMedia(p.id, src, name, options).attachment;
+	}
+	const reference = S.listReferences(p.id, asset).find((item) => item.id === attachment.id) || attachment;
+	return {
+		...result,
+		reference,
+		url: pathTo + '&ref=' + reference.asset + '&rv=' + reference.version + '&attachment=' + reference.id
+	};
+}
+
 function storage(json) {
 	const report = inventory(S);
 	if (json) return JSON.stringify(report, null, 1);
@@ -303,7 +375,66 @@ const toolsForMedia = ['audio', 'image', 'video'].map((kind) => ({
 		required: ['project', 'file']
 	}
 }));
+const referenceTarget = {
+	project: { type: 'string', description: 'Project ID or title' },
+	asset: { type: 'string', description: 'ID of the reviewed image, pair or video, from list_projects' }
+};
 const TOOLS = [
+	{
+		name: 'add_reference',
+		description:
+			'Attach a reference to an existing review and open it live without creating a target revision. Provide either a reference_asset from the same project or an explicitly requested local file. Use link for a stable file to avoid copying. Returns reference.id and a relative comparison URL.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				...referenceTarget,
+				reference_asset: {
+					type: 'string',
+					description: 'Another asset in this project. For a pair the render is used.'
+				},
+				reference_version: {
+					type: 'integer',
+					minimum: 1,
+					description: 'Pin this source version. Defaults to the latest at attachment time.'
+				},
+				file: {
+					type: 'string',
+					description:
+						'Absolute path of an approved local image or video. The project will have access to it.'
+				},
+				title: { type: 'string', description: 'Title for a newly registered reference file' },
+				mode: revisionFields.mode,
+				dry_run: revisionFields.dry_run
+			},
+			required: ['project', 'asset'],
+			additionalProperties: false
+		}
+	},
+	{
+		name: 'list_references',
+		description:
+			'List persistent references on this asset, newest selection first, with IDs, pinned source versions and availability. Excludes private browser-only files.',
+		inputSchema: {
+			type: 'object',
+			properties: referenceTarget,
+			required: ['project', 'asset'],
+			additionalProperties: false
+		}
+	},
+	{
+		name: 'remove_reference',
+		description:
+			'Detach one reference using its ID from list_references. Keeps the source media, revisions and comments.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				...referenceTarget,
+				reference_id: { type: 'string', description: 'The id of an attachment on the reviewed asset' }
+			},
+			required: ['project', 'asset', 'reference_id'],
+			additionalProperties: false
+		}
+	},
 	...toolsForMedia,
 	{
 		name: 'storage_usage',
@@ -338,7 +469,7 @@ const TOOLS = [
 			type: 'object',
 			properties: {
 				project: { type: 'string', description: 'project id or title' },
-				asset: { type: 'string', description: 'video id' },
+				asset: { type: 'string', description: 'reviewed asset id' },
 				open_only: { type: 'boolean', default: true },
 				structured: {
 					type: 'boolean',
@@ -409,7 +540,8 @@ const TOOLS = [
 				},
 				draw: {
 					type: 'array',
-					description: 'shapes: arrow = [from, to], rect/ellipse = two corners, pen = many points',
+					description:
+						'Draw directly on the review. Text needs text and two box corners, arrow/line two ends, rect/ellipse two corners, polygon at least three points, and pen/highlight a path.',
 					items: {
 						type: 'object',
 						properties: {
@@ -421,8 +553,24 @@ const TOOLS = [
 							fill: { type: 'boolean' },
 							opacity: { type: 'number' },
 							angle: { type: 'number' },
-							head: { type: 'string' },
-							pts: { type: 'array', items: { type: 'array', items: { type: 'number' } } }
+							head: { type: 'string', enum: ['start', 'end', 'both'] },
+							pressure: {
+								type: 'array',
+								items: { type: 'number', minimum: 0, maximum: 1 },
+								description: 'Pen pressure per point'
+							},
+							smooth: { type: 'number', minimum: 0, maximum: 1 },
+							pts: {
+								type: 'array',
+								minItems: 2,
+								maxItems: 4000,
+								items: {
+									type: 'array',
+									minItems: 2,
+									maxItems: 2,
+									items: { type: 'number', minimum: 0, maximum: 1 }
+								}
+							}
 						},
 						required: ['tool', 'pts']
 					}
@@ -472,6 +620,12 @@ const TOOLS = [
 function callTool(name, a) {
 	const text = (t) => ({ content: [{ type: 'text', text: t }] });
 	switch (name) {
+		case 'add_reference':
+		case 'list_references':
+		case 'remove_reference': {
+			const result = references(name, a);
+			return { ...text(JSON.stringify(result)), structuredContent: result };
+		}
 		case 'list_projects':
 			return text(projectList());
 		case 'list_comments': {
@@ -564,6 +718,7 @@ function mcp() {
 						serverInfo: { name: 'review-room', version: VERSION },
 						instructions:
 							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
+							'Use add_reference to pin an image or video to an existing review across versions, list_references to see attachments, and remove_reference to detach by ID. Prefer a project asset. Only register approved files. ' +
 							'Use list_comments with structured for full geometry or time ranges. Read every pin and reply. Inspect visual notes with get_frame and audio notes at their time or range. Coordinates are 0-1 fractions from the top left. ' +
 							'Fix the source and register the next version with the same project and asset. Check it, reply with what changed, resolve only verified fixes and set_status needs-review. See AGENTS.md for the full workflow.'
 					});
@@ -661,6 +816,33 @@ try {
 		case 'mcp':
 			mcp();
 			break;
+		case 'add-reference':
+		case 'list-references':
+		case 'remove-reference': {
+			if (opt.copy && opt.link) die('Choose either --copy or --link');
+			if (pos.length > (cmd === 'list-references' ? 0 : 1)) die('Provide one reference per command');
+			const allowed = ['project', 'asset', 'data', 'json'];
+			if (cmd === 'add-reference')
+				allowed.push('from', 'source-version', 'link', 'copy', 'mode', 'title', 'dry-run');
+			for (const key of Object.keys(opt)) {
+				if (!allowed.includes(key)) die('Unexpected option --' + key);
+				if (opt[key] === undefined) die('Missing value for --' + key);
+			}
+			const args = { project: opt.project, asset: opt.asset };
+			if (cmd === 'remove-reference') args.reference_id = pos[0];
+			if (cmd === 'add-reference')
+				Object.assign(args, {
+					file: pos[0],
+					reference_asset: opt.from,
+					reference_version:
+						opt['source-version'] === undefined ? undefined : Number(opt['source-version']),
+					mode: opt.link ? 'link' : opt.copy ? 'copy' : opt.mode,
+					title: opt.title,
+					dry_run: opt['dry-run']
+				});
+			console.log(JSON.stringify(references(cmd.replace('-', '_'), args), null, 2));
+			break;
+		}
 		case 'add-pair':
 			console.log(addMedia(opt.project, [pos[0]], { ...opt, reference: pos[1] }, 'pair'));
 			break;

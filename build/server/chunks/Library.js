@@ -1,4 +1,4 @@
-import { Ht as escape_html, Mt as attr, a as derived, c as head, d as spread_props, s as ensure_array_like, t as attr_class } from "./server2.js";
+import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, l as head, o as derived, t as attr_class } from "./server2.js";
 import { C as errorText, N as onDestroy, P as tick, S as clock, _ as STATUS, a as app, c as prefs, d as settings, f as switchFavorite, j as Icon, l as protect, n as Button, t as Trash, v as ago, w as media, x as bytes } from "./trash.js";
 import { A as still, C as Image, D as kinds, E as kindOf, I as Label, L as Input, M as Toggle_group_item, R as X, S as Images, T as Film, a as Collapsible_trigger, f as statusOptions, g as Choice, i as Collapsible, j as Segments, n as Shield_check, o as Collapsible_content, r as Chevron_right, rn as toast, s as kindOptions, t as Search, v as Check, w as Audio_lines, x as MediaIcon } from "./search.js";
 import { _ as Panel_left_close, a as Menu, b as ToolButton, c as Context_menu_trigger, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, v as Pin_off, x as Kbd, y as Pin } from "./ellipsis.js";
@@ -270,7 +270,7 @@ function Library($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("1e7uaob", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>${escape_html(title())} · Review Room</title>`);
+					$$renderer.push(`<title>${escape_html("")}${escape_html(title())} · Review Room</title>`);
 				});
 			});
 			if (Collapsible) {

@@ -1,4 +1,4 @@
-import { Ht as escape_html, Mt as attr, Nt as clsx, _ as setContext, a as derived, c as head, d as spread_props, f as stringify, h as getContext, i as bind_props, l as props_id, n as attr_style, p as html, r as attributes, s as ensure_array_like, t as attr_class, zt as run } from "../../chunks/server2.js";
+import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, l as head, m as html, n as attr_style, o as derived, p as stringify, r as attributes, t as attr_class, u as props_id, v as setContext } from "../../chunks/server2.js";
 import { A as cn, C as errorText, T as stamp, _ as STATUS, a as app, c as prefs, j as Icon, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, x as bytes, y as api } from "../../chunks/trash.js";
 import { $ as Focus_scope, I as Label, L as Input, M as Toggle_group_item, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as cn$1, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, en as boxWith$1, g as Choice, ht as noop$1, in as toastState, it as Escape_layer, j as Segments, l as panelOptions, ln as createSubscriber, mt as createId, n as Shield_check, nn as SonnerState, p as volumeLabel, rn as toast, s as kindOptions, sn as MediaQuery, t as Search, u as percent, un as on, v as Check, x as MediaIcon } from "../../chunks/search.js";
 import { A as DialogActionState, C as Dialog_footer, D as Dialog_overlay, E as Dialog_description, F as Circle_check, M as DialogRootState, N as afterSleep, O as Dialog_title, P as Info, S as Dialog_header, T as Dialog_content, a as Play, b as Dialog, c as Checkbox, d as Range, h as answer, i as Settings_2, j as DialogContentState, k as AlertDialogCancelState, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, v as prompts, w as Dialog_description$1, x as Dialog_title$1, y as Textarea } from "../../chunks/rotate-ccw.js";
@@ -2452,7 +2452,11 @@ function Storage($$renderer, $$props) {
 			} else if (confirm) {
 				$$renderer.push(`<!--[1--><div class="confirmation svelte-2d6qid"><h2 class="svelte-2d6qid">${escape_html(actionTitle[confirm])}?</h2> `);
 				if (confirm === "trash") {
-					$$renderer.push(`<!--[0--><p class="svelte-2d6qid">These items and their feedback leave the library. Linked originals stay in place.</p> <p class="fine svelte-2d6qid">Moving to Trash frees 0 B. Permanent deletion could later free ${escape_html(bytes(reclaimable(data, selectedVersions())))} of media and previews. Shared files stay until the last copy is removed.</p> <!--[-->`);
+					$$renderer.push(`<!--[0--><p class="svelte-2d6qid">These items and their feedback leave the library. Linked originals stay in place.</p> `);
+					if (selectedVersions().some((v) => v.skip === "Attached reference")) $$renderer.push(`<!--[0--><p class="danger svelte-2d6qid">Another review uses this selection as a reference. The comparison will be unavailable until
+						you restore the source.</p>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> <p class="fine svelte-2d6qid">Moving to Trash frees 0 B. Permanent deletion could later free ${escape_html(bytes(reclaimable(data, selectedVersions())))} of media and previews. Shared files stay until the last copy is removed.</p> <!--[-->`);
 					const each_array = ensure_array_like(selected());
 					for (let $$index_1 = 0, $$length = each_array.length; $$index_1 < $$length; $$index_1++) {
 						let row = each_array[$$index_1];
@@ -3082,8 +3086,8 @@ function Storage($$renderer, $$props) {
 						},
 						$$slots: { default: true }
 					});
-					$$renderer.push(`<!----></div> <p class="fine">Moving to Trash frees no space. ${escape_html(config.purge ? "With both rules active, space is freed after at least " + (Number(config.days) + Number(config.trashDays)) + " days." : "Trash stays on disk until you permanently remove it.")} Existing Trash stays excluded on first opt-in.</p> <p class="fine">Protection, approval, open notes, active reviews and imports prevent automatic removal. Opening a
-				file does not reset its age.</p> <div class="buttons svelte-2d6qid">`);
+					$$renderer.push(`<!----></div> <p class="fine">Moving to Trash frees no space. ${escape_html(config.purge ? "With both rules active, space is freed after at least " + (Number(config.days) + Number(config.trashDays)) + " days." : "Trash stays on disk until you permanently remove it.")} Existing Trash stays excluded on first opt-in.</p> <p class="fine">Cleanup skips protected items, approved versions, attached references, open notes, active reviews
+				and imports. Opening a file does not reset its age.</p> <div class="buttons svelte-2d6qid">`);
 					Button($$renderer, {
 						size: "room",
 						variant: "secondary",
@@ -3343,7 +3347,7 @@ function Monitor($$renderer, $$props) {
 // src/lib/components/app/Settings.svelte
 function Settings($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { owner } = $$props;
+		let { owner, version } = $$props;
 		const items = [
 			{
 				id: "appearance",
@@ -3490,7 +3494,7 @@ function Settings($$renderer, $$props) {
 										} else $$renderer.push("<!--[-1-->");
 										$$renderer.push(`<!--]-->`);
 									}
-									$$renderer.push(`<!--]--> <small class="svelte-hnwmu7">Review Room 3.0</small></nav> <div class="settings-body svelte-hnwmu7">`);
+									$$renderer.push(`<!--]--> <small class="svelte-hnwmu7">Review Room ${escape_html(version)}${escape_html("")}</small></nav> <div class="settings-body svelte-hnwmu7">`);
 									if (tab() === "appearance") {
 										$$renderer.push(`<!--[0--><h2>Appearance</h2> <p class="fine">Saved in this browser, across projects.</p> <div class="group-box"><div class="setting"><span>Theme</span> `);
 										Segments($$renderer, {
@@ -3988,7 +3992,7 @@ function _layout($$renderer, $$props) {
 		head("12qhfyh", $$renderer, ($$renderer) => {
 			$$renderer.push(`<link rel="icon" href="/icon.svg"/> <link rel="manifest" href="/manifest.webmanifest"/> <meta name="theme-color" content="#141416"/>`);
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>Review Room</title>`);
+				$$renderer.push(`<title>${escape_html("")}Review Room</title>`);
 			});
 		});
 		Mode_watcher($$renderer, { defaultMode: "dark" });
@@ -4007,7 +4011,10 @@ function _layout($$renderer, $$props) {
 					$$renderer.push(`<!----> `);
 					if (app.dialog) {
 						$$renderer.push("<!--[0-->");
-						Settings($$renderer, { owner: data.role === "owner" });
+						Settings($$renderer, {
+							owner: data.role === "owner",
+							version: data.version
+						});
 					} else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]--> `);
 					Prompts($$renderer, {});

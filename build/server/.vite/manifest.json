@@ -27,9 +27,9 @@
       "_app/immutable/assets/Library.OPi9bjwc.css"
     ]
   },
-  "_Workspace.BsSg2DxA.css": {
-    "file": "_app/immutable/assets/Workspace.BsSg2DxA.css",
-    "src": "_Workspace.BsSg2DxA.css"
+  "_Workspace.Dp7Saos0.css": {
+    "file": "_app/immutable/assets/Workspace.Dp7Saos0.css",
+    "src": "_Workspace.Dp7Saos0.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -41,13 +41,15 @@
       "_search.js",
       "_rotate-ccw.js",
       "_ellipsis.js",
-      "_navigation.js"
+      "_navigation.js",
+      "_file-question-mark.js"
     ],
     "dynamicImports": [
-      "node_modules/media-captions/dist/server.js"
+      "node_modules/media-captions/dist/server.js",
+      "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.BsSg2DxA.css"
+      "_app/immutable/assets/Workspace.Dp7Saos0.css"
     ]
   },
   "__page.server.js": {
@@ -93,9 +95,9 @@
     "file": "chunks/config.js",
     "name": "config"
   },
-  "_ellipsis.DVYO49Pa.css": {
-    "file": "_app/immutable/assets/ellipsis.DVYO49Pa.css",
-    "src": "_ellipsis.DVYO49Pa.css"
+  "_ellipsis.PhfTV4nw.css": {
+    "file": "_app/immutable/assets/ellipsis.PhfTV4nw.css",
+    "src": "_ellipsis.PhfTV4nw.css"
   },
   "_ellipsis.js": {
     "file": "chunks/ellipsis.js",
@@ -106,7 +108,7 @@
       "_search.js"
     ],
     "css": [
-      "_app/immutable/assets/ellipsis.DVYO49Pa.css"
+      "_app/immutable/assets/ellipsis.PhfTV4nw.css"
     ]
   },
   "_exports.js": {
@@ -115,6 +117,14 @@
     "imports": [
       "_shared.js",
       "_server-errors.js"
+    ]
+  },
+  "_file-question-mark.js": {
+    "file": "chunks/file-question-mark.js",
+    "name": "file-question-mark",
+    "imports": [
+      "_server2.js",
+      "_trash.js"
     ]
   },
   "_functions.js": {
@@ -381,6 +391,18 @@
       "_app.js"
     ]
   },
+  "src/lib/components/review/Captions.svelte": {
+    "file": "chunks/Captions.js",
+    "name": "Captions",
+    "src": "src/lib/components/review/Captions.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Captions.CypAPblV.css"
+    ]
+  },
   "src/routes/+error.svelte": {
     "file": "entries/pages/_error.svelte.js",
     "name": "entries/pages/_error.svelte",
@@ -389,7 +411,8 @@
     "imports": [
       "_server2.js",
       "_state.js",
-      "_trash.js"
+      "_trash.js",
+      "_file-question-mark.js"
     ],
     "css": [
       "_app/immutable/assets/_error.DAxfwHJ3.css"
@@ -495,6 +518,16 @@
     "file": "entries/endpoints/api/projects/_pid_/assets/_aid_/_server.ts.js",
     "name": "entries/endpoints/api/projects/_pid_/assets/_aid_/_server.ts",
     "src": "src/routes/api/projects/[pid]/assets/[aid]/+server.ts",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_app.js"
+    ]
+  },
+  "src/routes/api/projects/[pid]/assets/[aid]/references/+server.ts": {
+    "file": "entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts.js",
+    "name": "entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts",
+    "src": "src/routes/api/projects/[pid]/assets/[aid]/references/+server.ts",
     "isEntry": true,
     "imports": [
       "_exports.js",

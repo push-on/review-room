@@ -430,7 +430,7 @@ function release(root, dir) {
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {import('../types.js').Version} Version */
 /** @typedef {import('../types.js').Kind} Kind */
-/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string}} ImportOptions */
+/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string}} ImportOptions */
 var VIDEO_EXT = [
 	".mp4",
 	".mov",
@@ -680,6 +680,26 @@ function reuseTile(origin, leaf, dest) {
 	} catch {}
 	return false;
 }
+/** @param {Store} store @param {any} project @param {string} source @param {string} kind
+* @param {boolean} linked @param {number} bytes @param {string} [knownDigest] */
+function matchingReference(store, project, source, kind, linked, bytes, knownDigest) {
+	const real = linked ? fs.realpathSync(source) : "";
+	let hash = knownDigest;
+	for (const a of project.assets) for (const v of a.versions) {
+		if (!!v.linked !== linked || v.pair || (v.kind || "video") !== kind || v.size !== bytes) continue;
+		if (!linked && knownDigest && !v.referenceDigest) continue;
+		let file;
+		try {
+			file = sourceOf(store, project.id, a.id, v);
+		} catch {
+			continue;
+		}
+		if (linked ? file === real : fs.existsSync(file) && (v.referenceDigest ?? digest(file)) === (hash ??= digest(source))) return {
+			asset: a.id,
+			version: v.n
+		};
+	}
+}
 /** @param {Store} store @param {string} pid @param {string} source @param {string} name @param {ImportOptions} [opt] */
 function estimate(store, pid, source, name, opt = {}) {
 	const project = store.require(pid);
@@ -687,6 +707,21 @@ function estimate(store, pid, source, name, opt = {}) {
 	const mode = opt.stage ? "copy" : opt.mode || project.mode || settings(store.root).mode;
 	if (!["copy", "link"].includes(mode)) throw new HttpError(400, "Choose copy or link");
 	const bytes = fs.statSync(source).size + (opt.reference ? fs.statSync(opt.reference).size : 0);
+	if (opt.referenceFor !== void 0) {
+		const target = project.assets.find((a) => a.id === opt.referenceFor);
+		if (!target) throw new HttpError(404, "Unknown review asset");
+		if (opt.asset || opt.reference || opt.stage || kind === "audio" || target.versions.at(-1)?.kind === "audio") throw new HttpError(400, "Provide a separate image or video as the reference");
+		const reuse = matchingReference(store, project, source, kind, mode === "link", bytes);
+		if (reuse?.asset === opt.referenceFor) throw new HttpError(400, "Use a different asset for the reference");
+		if (reuse) return {
+			kind,
+			mode,
+			bytes,
+			added: 0,
+			root: store.root,
+			reuse
+		};
+	}
 	return {
 		kind,
 		mode,
@@ -697,7 +732,15 @@ function estimate(store, pid, source, name, opt = {}) {
 }
 /** @param {Store} store @param {string} pid @param {string} source @param {string} name @param {ImportOptions} [opt] */
 function ingest(store, pid, source, name, opt = {}) {
-	const { kind, mode, bytes, added } = estimate(store, pid, source, name, opt);
+	const { kind, mode, bytes, added, reuse } = estimate(store, pid, source, name, opt);
+	if (reuse && opt.referenceFor) {
+		const attachment = store.addReference(pid, opt.referenceFor, reuse.asset, reuse.version);
+		return {
+			asset: reuse.asset,
+			v: reuse.version,
+			attachment
+		};
+	}
 	const linked = mode === "link", isImage = kind === "pair" || kind === "image", ext = path.extname(name).toLowerCase();
 	const candidates = !linked && isImage ? {
 		render: twin(store, source),
@@ -739,6 +782,7 @@ function ingest(store, pid, source, name, opt = {}) {
 			return dst;
 		};
 		const main = prepare(source, "render", ext);
+		const referenceDigest = opt.referenceFor && !linked ? digest(main) : void 0;
 		const ref = opt.reference && prepare(opt.reference, "reference", ".png");
 		const info = probe(main, kind === "audio");
 		const w = info.w || 0, h = info.h || 0;
@@ -785,6 +829,17 @@ function ingest(store, pid, source, name, opt = {}) {
 		const moved = [];
 		try {
 			return store.edit(pid, (p) => {
+				if (opt.referenceFor) {
+					const match = matchingReference(store, p, main, kind, linked, bytes, referenceDigest);
+					if (match) {
+						const attachment = store.attachReference(p, opt.referenceFor, match.asset, match.version);
+						return {
+							asset: match.asset,
+							v: match.version,
+							attachment
+						};
+					}
+				}
 				let a = opt.asset ? p.assets.find((a) => a.id === opt.asset) : null;
 				if (opt.asset && !a) throw new HttpError(404, "Unknown asset");
 				const parent = a?.versions.at(-1);
@@ -813,7 +868,8 @@ function ingest(store, pid, source, name, opt = {}) {
 					name: path.basename(name),
 					created: now(),
 					size: bytes,
-					status: "needs-review",
+					referenceDigest,
+					status: opt.referenceFor ? "" : "needs-review",
 					summary,
 					changes,
 					addresses,
@@ -836,6 +892,7 @@ function ingest(store, pid, source, name, opt = {}) {
 				} else if (info.channels) v.peaks = prefix + ".peaks.json";
 				if (info.fps) a.fps = info.fps;
 				a.versions.push(v);
+				const attachment = opt.referenceFor ? store.attachReference(p, opt.referenceFor, a.id, n) : void 0;
 				const cacheSize = [...previews.entries()].reduce((n, [f, b]) => n + (TILE_FILE.test(f) ? b.length : 0), 0);
 				const bytesNeeded = Buffer.byteLength(JSON.stringify(p, null, 1)) + Buffer.byteLength(JSON.stringify(links)) + 1024;
 				ensureCapacity(store.root, bytesNeeded);
@@ -876,7 +933,8 @@ function ingest(store, pid, source, name, opt = {}) {
 				} else if (!linked) commit(main, ext);
 				return {
 					asset: a.id,
-					v: n
+					v: n,
+					...attachment && { attachment }
 				};
 			});
 		} catch (e) {
@@ -1055,6 +1113,8 @@ function protect(store, target, enabled) {
 * @param {any} p @param {Policy} cfg @param {Set<string>} busy @param {number} time */
 function evaluate(p, cfg, busy, time) {
 	const pid = p.id;
+	const referenced = /* @__PURE__ */ new Set();
+	for (const asset of p.assets) for (const ref of asset.references || []) referenced.add(ref.asset + "/" + ref.version);
 	const activity = [stamp(p.created), stamp(p.activity || p.updated)];
 	/** @type {Map<string,any[]>} */
 	const comments = /* @__PURE__ */ new Map();
@@ -1084,7 +1144,7 @@ function evaluate(p, cfg, busy, time) {
 			const last = events.reduce((a, b) => Math.max(a, b), -1e400);
 			activity.push(last);
 			const protectedBy = p.keep ? "project" : a.keep ? "asset" : v.keep ? "version" : "";
-			const skip = protectedBy ? "Protected " + protectedBy : v.status === "approved" ? "Approved" : open ? "Open notes" : busy.has(pid) ? "Active review or import" : !Number.isFinite(last) ? "Unknown activity" : "";
+			const skip = protectedBy ? "Protected " + protectedBy : referenced.has(aid + "/" + v.n) ? "Attached reference" : v.status === "approved" ? "Approved" : open ? "Open notes" : busy.has(pid) ? "Active review or import" : !Number.isFinite(last) ? "Unknown activity" : "";
 			const due = next && !skip ? last + cfg.days * DAY : null;
 			const target = {
 				pid,
@@ -1271,7 +1331,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.3";
+var VERSION = "3.0.4";
 var STATUSES = [
 	"needs-review",
 	"in-progress",
@@ -1426,6 +1486,76 @@ var Store = class Store {
 	/** @param {any} p @param {string} title */
 	assetId(p, title) {
 		return slug(title, [...p.reserved || [], ...p.assets.map((a) => a.id)]);
+	}
+	/** Caller holds the project lock. Keep reference history independent of revision numbers.
+	* @param {any} p @param {string} target @param {string} source @param {number} [version] */
+	attachReference(p, target, source, version) {
+		if (target === source) throw new HttpError(400, "Use a different asset for the reference");
+		if (version !== void 0 && (!Number.isSafeInteger(version) || version < 1)) throw new HttpError(400, "Choose a positive reference version");
+		const a = Store.asset(p, target);
+		const v = Store.version(Store.asset(p, source), version);
+		if (Store.version(a).kind === "audio" || v.kind === "audio") throw new HttpError(400, "Choose images or videos for comparison");
+		/** @type {import('../types.js').AttachedReference[]} */
+		const refs = a.references || [];
+		const entry = refs.find((item) => item.asset === source && item.version === v.n) ?? {
+			id: newId(),
+			asset: source,
+			version: v.n,
+			created: now()
+		};
+		a.references = [entry, ...refs.filter((item) => item.id !== entry.id)];
+		a.referenceEvent = newId();
+		a.activity = now();
+		return entry;
+	}
+	/** @param {string} pid @param {string} aid @param {import('../types.js').Version} version */
+	checkSource(pid, aid, version) {
+		const main = sourceOf(this, pid, aid, version);
+		const pair = version.pair && sourceOf(this, pid, aid, version, true);
+		if (!version.linked && (!fs.statSync(main, { throwIfNoEntry: false })?.isFile() || pair && !fs.statSync(pair, { throwIfNoEntry: false })?.isFile())) throw new HttpError(404, "Reference media unavailable");
+	}
+	/** @param {string} pid @param {string} target @param {string} source @param {number} [version] */
+	addReference(pid, target, source, version) {
+		return this.edit(pid, (p) => {
+			const entry = this.attachReference(p, target, source, version);
+			const v = Store.version(Store.asset(p, source), entry.version);
+			this.checkSource(pid, source, v);
+			return entry;
+		});
+	}
+	/** @param {string} pid @param {string} target @param {string} id */
+	removeReference(pid, target, id) {
+		return this.edit(pid, (p) => {
+			const a = Store.asset(p, target);
+			/** @type {import('../types.js').AttachedReference[]} */
+			const refs = a.references || [];
+			const entry = refs.find((item) => item.id === id);
+			if (!entry) throw new HttpError(404, "No such attachment on this asset. Use list_references for its ID.");
+			a.references = refs.filter((item) => item.id !== id);
+			a.activity = now();
+			return entry;
+		});
+	}
+	/** @param {string} pid @param {string} target */
+	listReferences(pid, target) {
+		const p = this.require(pid);
+		return (Store.asset(p, target).references || []).map((item) => {
+			const source = p.assets.find((x) => x.id === item.asset);
+			const v = source?.versions.find((x) => x.n === item.version);
+			let available = false;
+			if (v) try {
+				this.checkSource(pid, item.asset, v);
+				available = true;
+			} catch {}
+			return {
+				...item,
+				title: source?.title,
+				name: v?.name,
+				kind: v?.pair ? "image" : v?.kind || (v ? "video" : void 0),
+				linked: v?.linked,
+				available
+			};
+		});
 	}
 	/** @param {string} pid @param {string} render @param {string} reference @param {ImportOptions} [o] */
 	addPair(pid, render, reference, o = {}) {
@@ -1647,11 +1777,16 @@ var Store = class Store {
 			v: c.v,
 			t: c.t
 		}));
+		const pinned = /* @__PURE__ */ new Set();
+		if (aid) for (const ref of p.assets.find((a) => a.id === aid)?.references || []) pinned.add(ref.asset + ":" + ref.version);
 		const assets = p.assets.map((a) => {
-			const versions = a.versions.map((v) => {
-				if (v.linked && (aid === null || aid === a.id || v === a.versions.at(-1))) try {
-					sourceOf(this, p.id, a.id, v);
-					if (v.pair) sourceOf(this, p.id, a.id, v, true);
+			const versions = a.versions.map((version) => {
+				const v = version.referenceDigest ? {
+					...version,
+					referenceDigest: void 0
+				} : version;
+				if (pinned.has(a.id + ":" + v.n) || v.linked && (aid === null || aid === a.id || version === a.versions.at(-1))) try {
+					this.checkSource(p.id, a.id, v);
 				} catch {
 					return {
 						...v,

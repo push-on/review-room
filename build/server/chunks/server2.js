@@ -52,6 +52,14 @@ var array_prototype = Array.prototype;
 var get_prototype_of = Object.getPrototypeOf;
 var has_own_property = Object.prototype.hasOwnProperty;
 var noop = () => {};
+/**
+* @template [T=any]
+* @param {any} value
+* @returns {value is PromiseLike<T>}
+*/
+function is_promise(value) {
+	return typeof value?.then === "function";
+}
 /** @param {Function} fn */
 function run(fn) {
 	return fn();
@@ -3723,6 +3731,7 @@ function untrack(fn) {
 }
 // node_modules/svelte/src/internal/server/hydration.js
 var BLOCK_OPEN = `<!--[-->`;
+var BLOCK_OPEN_ELSE = `<!--[!-->`;
 var BLOCK_CLOSE = `<!--]-->`;
 var EMPTY_COMMENT = `<!---->`;
 // node_modules/svelte/src/utils.js
@@ -4934,6 +4943,24 @@ function bind_props(props_parent, props_now) {
 		if (initial_value === void 0 && value !== void 0 && Object.getOwnPropertyDescriptor(props_parent, key)?.set) props_parent[key] = value;
 	}
 }
+/**
+* @template V
+* @param {Renderer} renderer
+* @param {Promise<V>} promise
+* @param {null | (() => void)} pending_fn
+* @param {(value: V) => void} then_fn
+* @returns {void}
+*/
+function await_block(renderer, promise, pending_fn, then_fn) {
+	if (is_promise(promise)) {
+		renderer.push(BLOCK_OPEN);
+		promise.then(null, noop);
+		if (pending_fn !== null) pending_fn();
+	} else if (then_fn !== null) {
+		renderer.push(BLOCK_OPEN_ELSE);
+		then_fn(promise);
+	}
+}
 /** @param {any} array_like_or_iterator */
 function ensure_array_like(array_like_or_iterator) {
 	if (array_like_or_iterator) return array_like_or_iterator.length !== void 0 ? array_like_or_iterator : Array.from(array_like_or_iterator);
@@ -4975,5 +5002,5 @@ function derived(fn) {
 		return updated_value;
 	};
 }
-export { Batch as $, destroy_effect as A, LEGACY_PROPS as At, create_element as B, to_array as Bt, get as C, hydration_mismatch as Ct, block as D, DIRTY as Dt, without_reactive_context as E, DESTROYING as Et, invoke_error_boundary as F, define_property as Ft, get_parent_node as G, get_first_child as H, escape_html as Ht, add_event_listener as I, fallback as It, remove_child as J, insert_before as K, append_child as L, noop as Lt, move_effect as M, attr as Mt, pause_effect as N, clsx as Nt, branch as O, EFFECT_PRESERVED as Ot, render_effect as P, array_from as Pt, set as Q, clear_text_content as R, object_keys as Rt, active_reaction as S, skip_nodes as St, set_active_reaction as T, DESTROYED as Tt, get_next_sibling as U, ATTACHMENT_KEY as Ut, create_fragment as V, clsx$1 as Vt, get_node_value as W, HYDRATION_ERROR as Wt, internal_set as X, remove_event_listener as Y, mutable_source as Z, setContext as _, hydrating as _t, derived as a, component_context as at, is_passive_event as b, set_hydrate_node as bt, head as c, push$1 as ct, spread_props as d, queue_micro_task as dt, flushSync as et, stringify as f, snapshot as ft, hasContext as g, hydrate_node as gt, getContext as h, hydrate_next as ht, bind_props as i, push_renderer as it, effect_root as j, REACTION_RAN as jt, component_root as k, EFFECT_TRANSPARENT as kt, props_id as l, set_component_context as lt, getAllContexts as m, svelte_boundary_reset_onerror as mt, attr_style as n, current_renderer as nt, element as o, mark_as_component as ot, html as p, hydration_failed as pt, node_type as q, attributes as r, pop_renderer as rt, ensure_array_like as s, pop$1 as st, attr_class as t, pending_boundaries as tt, render as u, set_signal_status as ut, ssr_context as v, next as vt, set_active_effect as w, svelte_boundary_reset_noop as wt, active_effect as x, set_hydrating as xt, lifecycle_function_unavailable as y, read_hydration_instruction as yt, create_anchor as z, run as zt };
+export { set as $, component_root as A, EFFECT_TRANSPARENT as At, create_anchor as B, run as Bt, active_reaction as C, skip_nodes as Ct, without_reactive_context as D, DESTROYING as Dt, set_active_reaction as E, DESTROYED as Et, render_effect as F, array_from as Ft, get_node_value as G, HYDRATION_ERROR as Gt, create_fragment as H, clsx$1 as Ht, invoke_error_boundary as I, define_property as It, node_type as J, get_parent_node as K, add_event_listener as L, fallback as Lt, effect_root as M, REACTION_RAN as Mt, move_effect as N, attr as Nt, block as O, DIRTY as Ot, pause_effect as P, clsx as Pt, mutable_source as Q, append_child as R, noop as Rt, active_effect as S, set_hydrating as St, set_active_effect as T, svelte_boundary_reset_noop as Tt, get_first_child as U, escape_html as Ut, create_element as V, to_array as Vt, get_next_sibling as W, ATTACHMENT_KEY as Wt, remove_event_listener as X, remove_child as Y, internal_set as Z, hasContext as _, hydrate_node as _t, bind_props as a, push_renderer as at, lifecycle_function_unavailable as b, read_hydration_instruction as bt, ensure_array_like as c, pop$1 as ct, render as d, set_signal_status as dt, Batch as et, spread_props as f, queue_micro_task as ft, getContext as g, hydrate_next as gt, getAllContexts as h, svelte_boundary_reset_onerror as ht, await_block as i, pop_renderer as it, destroy_effect as j, LEGACY_PROPS as jt, branch as k, EFFECT_PRESERVED as kt, head as l, push$1 as lt, html as m, hydration_failed as mt, attr_style as n, pending_boundaries as nt, derived as o, component_context as ot, stringify as p, snapshot as pt, insert_before as q, attributes as r, current_renderer as rt, element as s, mark_as_component as st, attr_class as t, flushSync as tt, props_id as u, set_component_context as ut, setContext as v, hydrating as vt, get as w, hydration_mismatch as wt, is_passive_event as x, set_hydrate_node as xt, ssr_context as y, next as yt, clear_text_content as z, object_keys as zt };
 

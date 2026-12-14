@@ -1,10 +1,11 @@
 import { a as TOOLS, i as lanes, o as bounds, r as cutMap, t as alignedTime } from "./history.js";
-import { Ht as escape_html, Mt as attr, Nt as clsx$1, Vt as clsx, _ as setContext, a as derived, c as head, d as spread_props, ft as snapshot, g as hasContext, h as getContext, i as bind_props, l as props_id, n as attr_style, r as attributes, s as ensure_array_like, t as attr_class, zt as run } from "./server2.js";
+import { Bt as run, Ht as clsx, Nt as attr, Pt as clsx$1, Ut as escape_html, _ as hasContext, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, i as await_block, l as head, n as attr_style, o as derived, pt as snapshot, r as attributes, t as attr_class, u as props_id, v as setContext } from "./server2.js";
 import { A as cn, C as errorText, D as typing, E as tcode, O as userColor, P as tick, S as clock, T as stamp, _ as STATUS, a as app, b as byTime, c as prefs, d as settings, f as switchFavorite, g as COLORS, h as watchProject, i as tv, j as Icon, k as within, l as protect, n as Button, o as panelNames, p as togglePin, s as panels, t as Trash, u as resetLayout, v as ago, w as media, x as bytes, y as api } from "./trash.js";
 import { A as still, At as HOME, C as Image$1, D as kinds, Dt as ARROW_RIGHT, E as kindOf, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, G as Floating_layer_anchor, Gt as DOMContext$1, Ht as Context$1, I as Label, It as createBitsAttrs, J as Floating_layer, Jt as afterTick$1, L as Input, M as Toggle_group_item, N as Popover, Nt as boolToEmptyStrOrUndef, O as pinLabel, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps$1, R as X, T as Film, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef$1, Vt as watch$2, W as Popper_layer, Wt as createAttachmentKey, Zt as srOnlyStyles$1, _ as Separator, b as Chevron_down, cn as SvelteMap, d as speedOptions, dt as Portal, en as boxWith$1, f as statusOptions, ft as resolveDirProp, g as Choice, gt as registerBitAgent, h as stepRate, ht as noop$2, j as Segments, k as pinsOf, kt as ENTER, l as panelOptions, ln as createSubscriber, lt as getEventTargetClosest, m as rates, mt as createId, n as Shield_check, on as StyleToObject, p as volumeLabel, q as getFloatingContentCSSVars, r as Chevron_right, rn as toast, st as getFirstNonCommentChild, t as Search, u as percent, un as on, v as Check, vt as RovingFocusGroup, w as Audio_lines, x as MediaIcon, y as Chevron_up, yt as cssEscape } from "./search.js";
 import { F as Circle_check, N as afterSleep, P as Info, _ as confirmAction, a as Play, c as Checkbox, d as Range, f as Slider, g as askText, i as Settings_2, l as Minus, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, y as Textarea } from "./rotate-ccw.js";
 import { C as DropdownMenuTriggerState, E as MenuRootState, S as Menu_item, T as MenuMenuState, _ as Panel_left_close, a as Menu$1, b as ToolButton, c as Context_menu_trigger, d as Context_menu_sub_content, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, l as Context_menu_sub, m as Context_menu_label, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, u as Context_menu_sub_trigger, v as Pin_off, w as MenuContentState, x as Kbd, y as Pin } from "./ellipsis.js";
 import { r as goto } from "./navigation.js";
+import { t as File_question_mark } from "./file-question-mark.js";
 // node_modules/bits-ui/dist/bits/avatar/avatar.svelte.js
 var avatarAttrs = createBitsAttrs({
 	component: "avatar",
@@ -2078,6 +2079,30 @@ function Tabs_trigger$1($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
+// src/lib/scrub.js
+/**
+* Bits UI enumerates its slider steps and snaps an invalid value through
+* onValueChange. A raw media clock is rarely an exact step, so reflecting it
+* directly can seek the player on every timeupdate. Keep both players on a
+* fixed integer scale and convert to seconds only for user input.
+* @param {number} duration
+*/
+function timelineScale(duration) {
+	const max = 2e3;
+	const span = Number.isFinite(duration) && duration > 0 ? duration : 0;
+	return {
+		max,
+		/** @param {number} seconds */
+		position(seconds) {
+			if (!span || !Number.isFinite(seconds)) return 0;
+			return Math.round(max * Math.min(1, Math.max(0, seconds / span)));
+		},
+		/** @param {number} unit */
+		seconds(unit) {
+			return span * Math.min(1, Math.max(0, unit / max));
+		}
+	};
+}
 // src/lib/references.js
 /** Reference IDs are scoped to the current project. Resolve them from project
 * metadata, never from arbitrary URLs passed in a review link.
@@ -2091,6 +2116,65 @@ function referenceOptions(assets, current) {
 		version: v,
 		video: !v.pair && v.kind !== "image"
 	})));
+}
+/**
+* Keep unavailable entries in the picker so they can be detached or restored.
+* @param {import('./types.js').Asset[]} assets
+* @param {import('./types.js').AttachedReference[]} entries
+* @param {ReturnType<typeof referenceOptions>} options
+*/
+function attachmentRows(assets, entries, options) {
+	const sources = new Map(options.map((item) => [item.key, item]));
+	const titles = new Map(assets.map((asset) => [asset.id, asset.title]));
+	return entries.map((entry) => {
+		const key = entry.asset + ":" + entry.version;
+		return {
+			entry,
+			key,
+			source: sources.get(key),
+			title: titles.get(entry.asset) || entry.asset
+		};
+	});
+}
+/**
+* Exact links never silently show a different attachment. Plain review links use
+* the most recently selected available reference. Keep paired-image note links intact.
+* @param {URLSearchParams} query
+* @param {ReturnType<typeof attachmentRows>} rows
+*/
+function initialReference(query, rows) {
+	if (!query.has("ref")) {
+		if (query.get("side") === "reference") return "";
+		return rows.find((row) => row.source)?.key || "";
+	}
+	if (query.get("ref") === "off" && !query.has("rv")) return "";
+	const key = query.get("ref") + ":" + query.get("rv");
+	if (query.has("attachment") && !rows.some((row) => row.key === key && row.entry.id === query.get("attachment"))) return null;
+	return key;
+}
+/**
+* Reconcile a project patch without changing the current view for ordinary
+* edits. An empty key closes the pane. Undefined leaves the view unchanged.
+* @param {ReturnType<typeof attachmentRows>} rows
+* @param {{selected:boolean,activeId?:string,lost:boolean,pending?:string,awaiting?:string}} state
+*/
+function referenceUpdate(rows, { selected, activeId, lost, pending, awaiting }) {
+	if (selected && rows[0]?.source) return {
+		pending: rows[0].key,
+		awaiting: void 0
+	};
+	const waiting = awaiting ? rows.find((row) => row.entry.id === awaiting) : void 0;
+	if (waiting?.source) return {
+		pending: waiting.key,
+		awaiting: void 0
+	};
+	const detached = activeId && !rows.some((row) => row.entry.id === activeId);
+	const cancelled = pending && !rows.some((row) => row.key === pending && row.source);
+	if (detached || lost || cancelled) pending = rows.find((row) => row.source)?.key ?? "";
+	return {
+		pending,
+		awaiting: waiting?.entry.id ?? (lost && !detached ? activeId : void 0)
+	};
 }
 /** @param {string[]} previous @param {string} key */
 function rememberReference(previous, key) {
@@ -2128,6 +2212,8 @@ function ReferencePane($$renderer, $$props) {
 		let local = "";
 		const src = derived(() => source.version ? media(r.pid, source.aid, source.version.file) : local);
 		let video = void 0;
+		let duration = 0;
+		derived(() => timelineScale(duration));
 		$$renderer.push(`<div class="reference-plane svelte-kpv6h4" role="group"${attr("aria-label", "Reference · " + source.title)}>`);
 		if (pyramid()) $$renderer.push(`<!--[0--><canvas class="svelte-kpv6h4"></canvas>`);
 		else if (src()) {
@@ -5543,6 +5629,19 @@ var Review = class {
 	set availableReferences($$value) {
 		return this.#availableReferences($$value);
 	}
+	#attachedReferences = derived(() => {
+		const entries = this.asset?.references;
+		return entries?.length ? attachmentRows(this.project.assets, entries, this.availableReferences) : [];
+	});
+	get attachedReferences() {
+		return this.#attachedReferences();
+	}
+	set attachedReferences($$value) {
+		return this.#attachedReferences($$value);
+	}
+	pendingReference;
+	missingAttachment = false;
+	awaitingSource;
 	localReferences = [];
 	recentReferences = [];
 	referenceKey = "";
@@ -5759,8 +5858,12 @@ var Review = class {
 		const versions = this.asset.versions, last = versions.at(-1).n;
 		this.comparing = compare;
 		this.numbers = compare ? [Number(query.get("l") ?? versions[0].n), Number(query.get("r") ?? last)] : [Number(query.get("v") ?? last)];
-		if (!compare && !this.audio && query.has("ref")) {
-			this.referenceKey = query.get("ref") + ":" + query.get("rv");
+		if (!compare && !this.audio) {
+			const key = initialReference(query, this.attachedReferences);
+			this.missingAttachment = key === null;
+			this.referenceKey = key ?? "";
+			const preferred = this.attachedReferences[0];
+			if (!query.has("ref") && query.get("side") !== "reference" && preferred && !preferred.source) this.awaitingSource = preferred.entry.id;
 			this.referenceOffset = within(Number(query.get("refOffset")) || 0, -86400, 86400);
 		}
 		this.player = new Playback(versions, this.left || versions[0], this.right);
@@ -5799,10 +5902,21 @@ var Review = class {
 			const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);
 			if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable) this.previousVersion = newest.n;
 			const active = this.external;
+			const event = this.asset?.referenceEvent;
+			const attached = active && this.attachedReferences.find((row) => row.key === active.key);
 			this.project = p;
-			if (active && !this.external && !this.unavailable) {
-				this.setReference();
-				toast.info("Reference is no longer available.");
+			if (!this.unavailable && !this.comparing && !this.audio) {
+				const lost = !!active && !this.external;
+				const update = referenceUpdate(this.attachedReferences, {
+					selected: event !== this.asset.referenceEvent,
+					activeId: attached?.entry.id,
+					lost,
+					pending: this.pendingReference,
+					awaiting: this.awaitingSource
+				});
+				this.pendingReference = update.pending;
+				this.awaitingSource = update.awaiting;
+				if (lost) toast.info("Reference is no longer available.");
 			}
 			this.closed = false;
 			if (this.unavailable) this.player.pause();
@@ -5845,7 +5959,8 @@ var Review = class {
 			const ids = JSON.parse(localStorage.getItem(this.referenceStore) || "[]");
 			if (Array.isArray(ids)) this.recentReferences = ids.filter((id) => typeof id === "string" && this.findReference(id)).slice(0, 6);
 		} catch {}
-		if (this.referenceKey && !this.external) {
+		if (this.missingAttachment || this.referenceKey && !this.external) {
+			this.awaitingSource = this.attachedReferences.find((row) => row.key === this.referenceKey)?.entry.id;
 			this.referenceKey = "";
 			toast.info("Reference is no longer available.");
 		}
@@ -5943,9 +6058,21 @@ var Review = class {
 		this.localReferences = [item, ...this.localReferences].slice(0, 6);
 		this.setReference(item);
 	}
-	setReference(source) {
-		if (this.audio || this.comparing || this.mark.saving || this.mark.active) return;
-		if (source && source.version) {
+	applyPendingReference() {
+		const key = this.pendingReference;
+		if (key === void 0) return;
+		this.pendingReference = void 0;
+		if (key && key === this.external?.key) {
+			this.updateViewLink();
+			return;
+		}
+		this.setReference(key ? this.findReference(key) : void 0, false);
+	}
+	setReference(source, remember = true) {
+		if (this.audio || this.comparing || this.mark.saving || this.mark.active || this.unavailable) return;
+		this.pendingReference = void 0;
+		if (remember) this.awaitingSource = void 0;
+		if (remember && source?.version) {
 			this.recentReferences = rememberReference(this.recentReferences, source.key);
 			try {
 				localStorage.setItem(this.referenceStore, JSON.stringify(this.recentReferences));
@@ -5959,7 +6086,7 @@ var Review = class {
 		this.blink = 0;
 		this.display = "split";
 		this.divider = 50;
-		if (this.left.pair) this.target(0, source ? "render" : "both");
+		if (this.left.pair && this.side !== (source ? "render" : "both")) this.target(0, source ? "render" : "both");
 		this.updateViewLink();
 	}
 	updateViewLink() {
@@ -6186,8 +6313,10 @@ var Review = class {
 		if (this.external?.version) {
 			q.set("ref", this.external.aid);
 			q.set("rv", String(this.external.version.n));
+			const row = this.attachedReferences.find((item) => item.key === this.external?.key);
+			if (row) q.set("attachment", row.entry.id);
 			if (this.referenceOffset) q.set("refOffset", String(this.referenceOffset));
-		}
+		} else if (!this.comparing && this.attachedReferences.length) q.set("ref", "off");
 		if (this.double && (!this.external || this.external.version)) {
 			q.set("mode", this.display);
 			if (this.display === "wipe") q.set("wipe", String(this.divider));
@@ -6525,23 +6654,64 @@ function ReferencePicker($$renderer, $$props) {
 		let { r } = $$props;
 		let file = null;
 		let search = "";
-		const sources = derived(() => {
-			const recent = r.recentReferences.map((key) => r.findReference(key)).filter((v) => !!v);
-			return [
-				...r.localReferences,
-				...recent,
-				...r.availableReferences.filter((item) => !r.recentReferences.includes(item.key))
-			];
+		let saving = false;
+		const results = derived(() => {
+			const attached = new Set(r.attachedReferences.map((row) => row.key));
+			const recent = new Set(r.recentReferences);
+			const rows = r.attachedReferences.map((row) => ({
+				...row,
+				group: "Attached references"
+			}));
+			const add = (source, group) => rows.push({
+				key: source.key,
+				title: source.title,
+				source,
+				group
+			});
+			for (const source of r.localReferences) add(source, "Recent references");
+			for (const key of recent) {
+				const source = r.findReference(key);
+				if (source && !attached.has(key)) add(source, "Recent references");
+			}
+			for (const source of r.availableReferences) if (!attached.has(source.key) && !recent.has(source.key)) add(source, "This project");
+			const terms = search.trim().toLowerCase().split(/\s+/);
+			return rows.filter(({ title, source, entry, group }) => {
+				const version = entry?.version ?? source?.version?.n;
+				const text = [
+					title,
+					source?.version?.name,
+					group,
+					source ? source.video ? "video" : source.version?.pair ? "image pair" : "image" : "unavailable",
+					version ? "v" + version : "local"
+				].join(" ").toLowerCase();
+				return terms.every((term) => text.includes(term));
+			});
 		});
-		const results = derived(() => sources().filter((item) => {
-			const haystack = [
-				item.title,
-				item.version?.name,
-				item.video ? "video" : "image",
-				item.version ? "v" + item.version.n : "local"
-			].join(" ").toLowerCase();
-			return search.trim().toLowerCase().split(/\s+/).every((term) => haystack.includes(term));
-		}));
+		async function toggle(row, close) {
+			if (!r.owner || saving) return;
+			const { source, entry } = row;
+			if (!entry && !source?.version) return;
+			saving = true;
+			try {
+				const path = "/api/projects/" + r.pid + "/assets/" + r.aid + "/references";
+				if (entry) {
+					await api("DELETE", path, { reference_id: entry.id });
+					toast.success("Reference detached. Source kept.");
+				} else if (source?.version) {
+					await api("POST", path, {
+						reference_asset: source.aid,
+						reference_version: source.version.n
+					});
+					search = "";
+					close();
+					toast.success("Reference attached to all versions");
+				}
+			} catch (error) {
+				toast.error(error instanceof Error ? error.message : "Could not update the reference.");
+			} finally {
+				saving = false;
+			}
+		}
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
@@ -6567,6 +6737,10 @@ function ReferencePicker($$renderer, $$props) {
 			{
 				function trigger($$renderer) {
 					Gallery_horizontal_end($$renderer, {});
+					$$renderer.push(`<!---->`);
+					if (r.attachedReferences.length) $$renderer.push(`<!--[0--><span class="count svelte-mtv7p0" aria-hidden="true">${escape_html(r.attachedReferences.length > 9 ? "9+" : r.attachedReferences.length)}</span>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]-->`);
 				}
 				function children($$renderer, close) {
 					$$renderer.push(`<div class="reference-list svelte-mtv7p0"><div class="row svelte-mtv7p0"><strong>Compare with reference</strong> `);
@@ -6650,34 +6824,46 @@ function ReferencePicker($$renderer, $$props) {
 					if (each_array.length !== 0) {
 						$$renderer.push("<!--[-->");
 						for (let i = 0, $$length = each_array.length; i < $$length; i++) {
-							let item = each_array[i];
-							const recent = !item.version || r.recentReferences.includes(item.key);
-							if (!i || !recent && r.recentReferences.includes(results()[i - 1]?.key) || !recent && !results()[i - 1]?.version) $$renderer.push(`<!--[0--><div class="kicker">${escape_html(recent ? "Recent references" : "This project")}</div>`);
+							let row = each_array[i];
+							const item = row.source;
+							const n = row.entry?.version ?? item?.version?.n;
+							if (row.group !== results()[i - 1]?.group) $$renderer.push(`<!--[0--><div class="kicker">${escape_html(row.group)}</div>`);
 							else $$renderer.push("<!--[-1-->");
-							$$renderer.push(`<!--]--> `);
+							$$renderer.push(`<!--]--> <div class="source-row svelte-mtv7p0">`);
 							Button($$renderer, {
 								size: "room",
 								variant: "ghost",
-								class: "menu-item source" + (r.external?.key === item.key ? " chosen" : ""),
-								"aria-pressed": r.external?.key === item.key,
+								class: "menu-item source" + (r.external?.key === row.key ? " chosen" : ""),
+								"aria-pressed": r.external?.key === row.key,
+								disabled: !item,
 								onclick: () => {
+									if (!item) return;
 									r.setReference(item);
 									search = "";
 									close();
 								},
 								children: ($$renderer) => {
-									if (item.version?.poster) $$renderer.push(`<!--[0--><img loading="lazy" alt=""${attr("src", media(r.pid, item.aid, item.version.poster))} class="svelte-mtv7p0"/>`);
+									if (item?.version?.poster) $$renderer.push(`<!--[0--><img loading="lazy" alt=""${attr("src", media(r.pid, item.aid, item.version.poster))} class="svelte-mtv7p0"/>`);
 									else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--> <span class="info svelte-mtv7p0"><span class="cut">${escape_html(item.title)}</span> <span class="meta svelte-mtv7p0">`);
-									MediaIcon($$renderer, {
-										kind: item.video ? "video" : "image",
-										small: true
-									});
-									$$renderer.push(`<!----> `);
-									if (item.version) $$renderer.push(`<!--[0-->v${escape_html(item.version.n)}<span class="cut">${escape_html(item.version.name)}</span>`);
-									else $$renderer.push(`<!--[-1-->Local file`);
+									$$renderer.push(`<!--]--> <span class="info svelte-mtv7p0"><span class="cut">${escape_html(row.title)}</span> <span class="meta svelte-mtv7p0">`);
+									if (!item) {
+										$$renderer.push("<!--[0-->");
+										File_question_mark($$renderer, {});
+										$$renderer.push(`<!---->v${escape_html(n)} · Unavailable`);
+									} else {
+										$$renderer.push("<!--[-1-->");
+										MediaIcon($$renderer, {
+											kind: item.video ? "video" : item.version?.pair ? "pair" : "image",
+											filename: item.version?.name,
+											small: true
+										});
+										$$renderer.push(`<!----> `);
+										if (item.version) $$renderer.push(`<!--[0-->v${escape_html(n)}<span class="cut"${attr("title", item.version.name)}>${escape_html(item.version.name)}</span>`);
+										else $$renderer.push(`<!--[-1-->Local file`);
+										$$renderer.push(`<!--]-->`);
+									}
 									$$renderer.push(`<!--]--></span></span> `);
-									if (r.external?.key === item.key) {
+									if (r.external?.key === row.key) {
 										$$renderer.push("<!--[0-->");
 										Check($$renderer, {});
 									} else $$renderer.push("<!--[-1-->");
@@ -6685,7 +6871,32 @@ function ReferencePicker($$renderer, $$props) {
 								},
 								$$slots: { default: true }
 							});
-							$$renderer.push(`<!---->`);
+							$$renderer.push(`<!----> `);
+							if (r.owner && n) {
+								$$renderer.push("<!--[0-->");
+								const label = (row.entry ? "Detach " : "Attach ") + row.title + " v" + n;
+								Button($$renderer, {
+									size: "room",
+									variant: "ghost",
+									class: "icon small",
+									disabled: saving,
+									"aria-label": label,
+									title: row.entry ? "Detach reference and keep source" : "Attach to all versions",
+									onclick: () => toggle(row, close),
+									children: ($$renderer) => {
+										if (row.entry) {
+											$$renderer.push("<!--[0-->");
+											Pin_off($$renderer, {});
+										} else {
+											$$renderer.push("<!--[-1-->");
+											Pin($$renderer, {});
+										}
+										$$renderer.push(`<!--]-->`);
+									},
+									$$slots: { default: true }
+								});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--></div>`);
 						}
 					} else $$renderer.push(`<!--[!--><p class="fine svelte-mtv7p0">${escape_html(search ? "No matching references" : "No other images or videos in this project.")}</p>`);
 					$$renderer.push(`<!--]--></div></div>`);
@@ -10960,13 +11171,6 @@ function PictureMenu($$renderer, $$props) {
 		}
 	});
 }
-// src/lib/components/review/Captions.svelte
-function Captions$1($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { data, time, raised } = $$props;
-		$$renderer.push(`<div part="captions"${attr_class("svelte-342n8i", void 0, { "raised": raised })}></div>`);
-	});
-}
 // src/lib/components/review/Player.svelte
 function Player($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -10983,11 +11187,21 @@ function Player($$renderer, $$props) {
 			$$renderer.push(`<!--[-1--><video playsinline="" preload="auto"${attr("poster", poster())} class="svelte-1yib8gw"></video> `);
 			if (track().showCaptions && track().captions) {
 				$$renderer.push("<!--[0-->");
-				Captions$1($$renderer, {
-					data: track().captions,
-					time: p().at(i) ?? 0,
-					raised: r.overlay && r.visible("transport")
+				await_block($$renderer, import("./Captions.js"), () => {}, ({ default: Captions }) => {
+					if (Captions) {
+						$$renderer.push("<!--[-->");
+						Captions($$renderer, {
+							data: track().captions,
+							time: p().at(i) ?? 0,
+							raised: r.overlay && r.visible("transport")
+						});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
 				});
+				$$renderer.push(`<!--]-->`);
 			} else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]-->`);
 		}
@@ -11053,7 +11267,7 @@ function Surface($$renderer, $$props) {
 							disabled: !canDraw() || editing(),
 							class: "artwork-context",
 							children: ($$renderer) => {
-								$$renderer.push(`<div class="surface svelte-1j6aw68" role="group"${attr("aria-label", v().name)}${attr_style("", { cursor })}>`);
+								$$renderer.push(`<div class="surface svelte-1j6aw68" role="group"${attr("aria-label", i && r.reference ? v().pair?.name || v().name : v().name)}${attr_style("", { cursor })}>`);
 								if (r.still) $$renderer.push(`<!--[0--><canvas class="svelte-1j6aw68"></canvas>`);
 								else {
 									$$renderer.push(`<!--[-1--><div class="video svelte-1j6aw68"${attr_style("", {
@@ -11271,9 +11485,7 @@ function Timeline($$renderer, $$props) {
 		const track = derived(() => p().tracks[i]);
 		let focus = false;
 		const slim = derived(() => !large && (!prefs.wave || r.cinema));
-		const resolution = 2e3;
-		const scaled = (time) => Math.round(resolution * time / p().max);
-		const seconds = (unit) => unit * p().max / resolution;
+		const scale = derived(() => timelineScale(p().max));
 		const buffer = derived(() => track().buffered.flatMap(([a, b]) => {
 			const from = p().onClock(i, a), to = p().onClock(i, b);
 			if (from == null || to == null || to < from) return [];
@@ -11382,12 +11594,12 @@ function Timeline($$renderer, $$props) {
 										class: "playhead",
 										thumbPositioning: "exact",
 										min: 0,
-										max: resolution,
-										value: scaled(p().clock),
+										max: scale().max,
+										value: scale().position(p().clock),
 										thumbLabel: "Seek v" + v().n,
 										thumbValueText: clock(p().clock, true) + " of " + clock(p().max, true),
 										onValueChange: (unit) => {
-											if (!p().dragging) p().seek(seconds(unit));
+											if (!p().dragging) p().seek(scale().seconds(unit));
 										}
 									});
 									$$renderer.push(`<!----> `);
@@ -11398,12 +11610,12 @@ function Timeline($$renderer, $$props) {
 											class: "bounds",
 											thumbPositioning: "exact",
 											min: 0,
-											max: resolution,
-											value: [scaled(p().start), scaled(p().end)],
+											max: scale().max,
+											value: [scale().position(p().start), scale().position(p().end)],
 											thumbLabel: ["Range start v" + v().n, "Range end v" + v().n],
 											thumbValueText: [clock(p().start, true), clock(p().end, true)],
 											onValueChange: (values) => {
-												if (!p().dragging) p().range(seconds(values[0]), seconds(values[1]));
+												if (!p().dragging) p().range(scale().seconds(values[0]), scale().seconds(values[1]));
 											}
 										});
 									} else $$renderer.push("<!--[-1-->");
@@ -15159,7 +15371,7 @@ function Workspace($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("we66k2", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>${escape_html(r.asset?.title || "Review")} · ${escape_html(r.project.title)} · Review Room</title>`);
+					$$renderer.push(`<title>${escape_html("")}${escape_html(r.asset?.title || "Review")} · ${escape_html(r.project.title)} · Review Room</title>`);
 				});
 			});
 			if (r.closed || r.unavailable) {

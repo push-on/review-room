@@ -1,6 +1,7 @@
-import { Ht as escape_html, Nt as clsx, c as head, d as spread_props, i as bind_props, r as attributes } from "../../chunks/server2.js";
+import { Pt as clsx, Ut as escape_html, a as bind_props, l as head, r as attributes } from "../../chunks/server2.js";
 import { t as page } from "../../chunks/state.js";
-import { A as cn, d as settings, i as tv, j as Icon, n as Button, t as Trash } from "../../chunks/trash.js";
+import { A as cn, d as settings, i as tv, n as Button, t as Trash } from "../../chunks/trash.js";
+import { t as File_question_mark } from "../../chunks/file-question-mark.js";
 // src/lib/components/ui/empty/empty-content.svelte
 function Empty_content($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -93,22 +94,6 @@ function Empty($$renderer, $$props) {
 		$$renderer.push(`<!----></div>`);
 		bind_props($$props, { ref });
 	});
-}
-// node_modules/@lucide/svelte/dist/icons/file-question-mark.svelte
-var __iconData = {
-	"name": "file-question-mark",
-	"size": 24,
-	"node": [
-		["path", { "d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" }],
-		["path", { "d": "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" }],
-		["path", { "d": "M12 17h.01" }]
-	],
-	"aliases": ["file-question"]
-};
-__iconData.node;
-function File_question_mark($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
 // src/routes/+error.svelte
 function _error($$renderer, $$props) {

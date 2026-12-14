@@ -12,7 +12,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.3';
+export const VERSION = '3.0.4';
 export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved', 'rejected'];
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {
@@ -179,6 +179,94 @@ export class Store {
 	/** @param {any} p @param {string} title */
 	assetId(p, title) {
 		return slug(title, [...(p.reserved || []), ...p.assets.map((/** @type {any} */ a) => a.id)]);
+	}
+	/** Caller holds the project lock. Keep reference history independent of revision numbers.
+	 * @param {any} p @param {string} target @param {string} source @param {number} [version] */
+	attachReference(p, target, source, version) {
+		if (target === source) throw new HttpError(400, 'Use a different asset for the reference');
+		if (version !== undefined && (!Number.isSafeInteger(version) || version < 1))
+			throw new HttpError(400, 'Choose a positive reference version');
+		const a = Store.asset(p, target);
+		const v = Store.version(Store.asset(p, source), version);
+		if (Store.version(a).kind === 'audio' || v.kind === 'audio')
+			throw new HttpError(400, 'Choose images or videos for comparison');
+		/** @type {import('../types.js').AttachedReference[]} */
+		const refs = a.references || [];
+		const entry = refs.find((item) => item.asset === source && item.version === v.n) ?? {
+			id: newId(),
+			asset: source,
+			version: v.n,
+			created: now()
+		};
+		a.references = [entry, ...refs.filter((item) => item.id !== entry.id)];
+		// Re-attaching the same source should reopen a deliberately closed pane too.
+		a.referenceEvent = newId();
+		a.activity = now();
+		return entry;
+	}
+	/** @param {string} pid @param {string} aid @param {import('../types.js').Version} version */
+	checkSource(pid, aid, version) {
+		const main = sourceOf(this, pid, aid, version);
+		const pair = version.pair && sourceOf(this, pid, aid, version, true);
+		// Linked files have already been checked by sourceOf.
+		if (
+			!version.linked &&
+			(!fs.statSync(main, { throwIfNoEntry: false })?.isFile() ||
+				(pair && !fs.statSync(pair, { throwIfNoEntry: false })?.isFile()))
+		) {
+			throw new HttpError(404, 'Reference media unavailable');
+		}
+	}
+	/** @param {string} pid @param {string} target @param {string} source @param {number} [version] */
+	addReference(pid, target, source, version) {
+		return this.edit(pid, (p) => {
+			const entry = this.attachReference(p, target, source, version);
+			const v = Store.version(Store.asset(p, source), entry.version);
+			this.checkSource(pid, source, v);
+			return entry;
+		});
+	}
+	/** @param {string} pid @param {string} target @param {string} id */
+	removeReference(pid, target, id) {
+		return this.edit(pid, (p) => {
+			const a = Store.asset(p, target);
+			/** @type {import('../types.js').AttachedReference[]} */
+			const refs = a.references || [];
+			const entry = refs.find((item) => item.id === id);
+			if (!entry)
+				throw new HttpError(404, 'No such attachment on this asset. Use list_references for its ID.');
+			a.references = refs.filter((item) => item.id !== id);
+			a.activity = now();
+			return entry;
+		});
+	}
+	/** @param {string} pid @param {string} target */
+	listReferences(pid, target) {
+		const p = this.require(pid),
+			a = Store.asset(p, target);
+		/** @type {import('../types.js').AttachedReference[]} */
+		const refs = a.references || [];
+		return refs.map((item) => {
+			const source = p.assets.find((/** @type {any} */ x) => x.id === item.asset);
+			const v = source?.versions.find((/** @type {any} */ x) => x.n === item.version);
+			let available = false;
+			if (v) {
+				try {
+					this.checkSource(pid, item.asset, v);
+					available = true;
+				} catch {
+					/* A missing, changed or trashed version stays detachable. */
+				}
+			}
+			return {
+				...item,
+				title: source?.title,
+				name: v?.name,
+				kind: v?.pair ? 'image' : v?.kind || (v ? 'video' : undefined),
+				linked: v?.linked,
+				available
+			};
+		});
 	}
 	/** @param {string} pid @param {string} render @param {string} reference @param {ImportOptions} [o] */
 	addPair(pid, render, reference, o = {}) {
@@ -416,12 +504,21 @@ export class Store {
 		}
 		const open = p.comments.filter((/** @type {any} */ c) => c.status === 'open');
 		const queue = open.map((/** @type {any} */ c) => ({ id: c.id, asset: c.asset, v: c.v, t: c.t }));
+		// A comparison may have pinned an older linked version of another asset.
+		const pinned = new Set();
+		if (aid)
+			for (const ref of p.assets.find((/** @type {any} */ a) => a.id === aid)?.references || [])
+				pinned.add(ref.asset + ':' + ref.version);
 		const assets = p.assets.map((/** @type {any} */ a) => {
-			const versions = a.versions.map((/** @type {any} */ v) => {
-				if (v.linked && (aid === null || aid === a.id || v === a.versions.at(-1))) {
+			const versions = a.versions.map((/** @type {any} */ version) => {
+				// File fingerprints are implementation details, not browser metadata.
+				const v = version.referenceDigest ? { ...version, referenceDigest: undefined } : version;
+				if (
+					pinned.has(a.id + ':' + v.n) ||
+					(v.linked && (aid === null || aid === a.id || version === a.versions.at(-1)))
+				) {
 					try {
-						sourceOf(this, p.id, a.id, v);
-						if (v.pair) sourceOf(this, p.id, a.id, v, true);
+						this.checkSource(p.id, a.id, v);
 					} catch {
 						return { ...v, unavailable: true };
 					}

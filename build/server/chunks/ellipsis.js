@@ -1,4 +1,4 @@
-import { Ht as escape_html, Nt as clsx, a as derived, d as spread_props, i as bind_props, l as props_id, r as attributes, t as attr_class } from "./server2.js";
+import { Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, f as spread_props, o as derived, r as attributes, t as attr_class, u as props_id } from "./server2.js";
 import { A as cn, j as Icon, n as Button } from "./trash.js";
 import { At as HOME, B as Tooltip_trigger, Bt as getDataTransitionAttrs, Ct as isHTMLElement, Dt as ARROW_RIGHT, Et as ARROW_LEFT, F as Popover_content, G as Floating_layer_anchor, Gt as DOMContext, H as Tooltip_content, Ht as Context, It as createBitsAttrs, J as Floating_layer, Jt as afterTick, K as DOMTypeahead, Kt as getDocument, Mt as PAGE_UP, N as Popover, Nt as boolToEmptyStrOrUndef, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps, St as isElementOrSVGElement, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef, Vt as watch, W as Popper_layer, _t as PresenceManager, bt as isDisabledElement, ct as CustomEventDispatcher, dt as Portal, en as boxWith, et as focusable, ft as resolveDirProp, gt as registerBitAgent, ht as noop, jt as PAGE_DOWN, kt as ENTER, lt as getEventTargetClosest, mt as createId, nt as isTabbable, ot as CONTEXT_MENU_TRIGGER_ATTR, q as getFloatingContentCSSVars, qt as getWindow, r as Chevron_right, rt as tabbable, tn as simpleBox, tt as isFocusable, ut as isEventTargetWithin, vt as RovingFocusGroup, wt as isSelectableInput, xt as isElement, z as Tooltip, zt as getDataOpenClosed } from "./search.js";
 // node_modules/bits-ui/dist/bits/menu/utils.js
@@ -2264,7 +2264,9 @@ function Context_menu($$renderer, $$props) {
 // src/lib/components/app/Brand.svelte
 function Brand($$renderer, $$props) {
 	let { compact = false } = $$props;
-	$$renderer.push(`<a${attr_class("wordmark svelte-g5i90d", void 0, { "compact": compact })} href="/" aria-label="Review Room library" title="Review Room"><img src="/icon.svg" alt="" width="30" height="30" class="svelte-g5i90d"/> `);
+	$$renderer.push(`<a${attr_class("wordmark svelte-g5i90d", void 0, { "compact": compact })} href="/" aria-label="Review Room library"${attr("title", "Review Room")}><img src="/icon.svg" alt="" width="30" height="30" class="svelte-g5i90d"/> `);
+	$$renderer.push("<!--[-1-->");
+	$$renderer.push(`<!--]--> `);
 	if (!compact) $$renderer.push(`<!--[0--><span>Review Room</span>`);
 	else $$renderer.push("<!--[-1-->");
 	$$renderer.push(`<!--]--></a>`);

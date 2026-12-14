@@ -10,7 +10,7 @@ return {
 	app_path: "_app",
 	assets: new Set(["icon.svg","manifest.webmanifest","robots.txt"]),
 	mime_types: {".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".txt":"text/plain"},
-	client: {start:"_app/immutable/entry/start.BPJnMuyP.js",app:"_app/immutable/entry/app.CdeXDOds.js",imports:["_app/immutable/entry/start.BPJnMuyP.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/DUTjbZNf.js","_app/immutable/chunks/BoBUMxy0.js","_app/immutable/chunks/CulRG-mq.js","_app/immutable/chunks/uUuW3a16.js","_app/immutable/entry/app.CdeXDOds.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+	client: {start:"_app/immutable/entry/start.GB6-pzCS.js",app:"_app/immutable/entry/app.DX24nE0v.js",imports:["_app/immutable/entry/start.GB6-pzCS.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/DUTjbZNf.js","_app/immutable/chunks/B1ojZxxa.js","_app/immutable/chunks/BgW1raJO.js","_app/immutable/chunks/BzMfi-ne.js","_app/immutable/entry/app.DX24nE0v.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 	
 	nodes: [
 		__memo(() => import('./nodes/0.js')),
@@ -65,6 +65,13 @@ return {
 			params: [{"name":"pid","optional":false,"rest":false,"chained":false},{"name":"aid","optional":false,"rest":false,"chained":false}],
 			page: null,
 			endpoint: __memo(() => import('./entries/endpoints/api/projects/_pid_/assets/_aid_/_server.ts.js'))
+		},
+		{
+			id: "/api/projects/[pid]/assets/[aid]/references",
+			pattern: /^\/api\/projects\/([^/]+?)\/assets\/([^/]+?)\/references\/?$/,
+			params: [{"name":"pid","optional":false,"rest":false,"chained":false},{"name":"aid","optional":false,"rest":false,"chained":false}],
+			page: null,
+			endpoint: __memo(() => import('./entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts.js'))
 		},
 		{
 			id: "/api/projects/[pid]/comments",

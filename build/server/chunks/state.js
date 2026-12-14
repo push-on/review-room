@@ -1,4 +1,4 @@
-import { h as getContext } from "./server2.js";
+import { g as getContext } from "./server2.js";
 import "./trash.js";
 // node_modules/@sveltejs/kit/src/runtime/app/state/server.js
 function context() {
