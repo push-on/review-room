@@ -1,6 +1,6 @@
 import { Ht as escape_html, Mt as attr, a as derived, c as head, d as spread_props, s as ensure_array_like, t as attr_class } from "./server2.js";
 import { C as errorText, N as onDestroy, P as tick, S as clock, _ as STATUS, a as app, c as prefs, d as settings, f as switchFavorite, j as Icon, l as protect, n as Button, t as Trash, v as ago, w as media, x as bytes } from "./trash.js";
-import { E as Choice, I as Label, L as Input, M as Toggle_group_item, O as Check, R as X, _ as statusOptions, a as Collapsible_trigger, b as kinds, c as Images, d as Film, f as kindOptions, i as Collapsible, j as Segments, l as Image, n as Shield_check, o as Collapsible_content, r as Chevron_right, rn as toast, s as MediaIcon, t as Search, u as Audio_lines, y as kindOf } from "./search.js";
+import { A as still, C as Image, D as kinds, E as kindOf, I as Label, L as Input, M as Toggle_group_item, R as X, S as Images, T as Film, a as Collapsible_trigger, f as statusOptions, g as Choice, i as Collapsible, j as Segments, n as Shield_check, o as Collapsible_content, r as Chevron_right, rn as toast, s as kindOptions, t as Search, v as Check, w as Audio_lines, x as MediaIcon } from "./search.js";
 import { _ as Panel_left_close, a as Menu, b as ToolButton, c as Context_menu_trigger, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, v as Pin_off, x as Kbd, y as Pin } from "./ellipsis.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { i as invalidateAll, r as goto } from "./navigation.js";
@@ -206,7 +206,7 @@ function Library($$renderer, $$props) {
 					poster: !v.unavailable && v.poster ? media(p.id, a.id, v.poster) : "",
 					updated: v.activity || v.created,
 					detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1e3} kHz` : kinds[kindOf(v)],
-					duration: v.dur,
+					duration: still(v) ? void 0 : v.dur,
 					version: v.n,
 					favorite: p.id + "/" + a.id,
 					target: {
@@ -573,6 +573,7 @@ function Library($$renderer, $$props) {
 							Choice($$renderer, {
 								label: "Media type",
 								options: kindOptions,
+								media: true,
 								get value() {
 									return type;
 								},

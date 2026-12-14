@@ -1,7 +1,7 @@
 import { a as TOOLS, i as lanes, o as bounds, r as cutMap, t as alignedTime } from "./history.js";
 import { Ht as escape_html, Mt as attr, Nt as clsx$1, Vt as clsx, _ as setContext, a as derived, c as head, d as spread_props, ft as snapshot, g as hasContext, h as getContext, i as bind_props, l as props_id, n as attr_style, r as attributes, s as ensure_array_like, t as attr_class, zt as run } from "./server2.js";
 import { A as cn, C as errorText, D as typing, E as tcode, O as userColor, P as tick, S as clock, T as stamp, _ as STATUS, a as app, b as byTime, c as prefs, d as settings, f as switchFavorite, g as COLORS, h as watchProject, i as tv, j as Icon, k as within, l as protect, n as Button, o as panelNames, p as togglePin, s as panels, t as Trash, u as resetLayout, v as ago, w as media, x as bytes, y as api } from "./trash.js";
-import { A as Chevron_down, At as HOME, C as still, D as Separator, Dt as ARROW_RIGHT, E as Choice, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, G as Floating_layer_anchor, Gt as DOMContext$1, Ht as Context$1, I as Label, It as createBitsAttrs, J as Floating_layer, Jt as afterTick$1, L as Input, M as Toggle_group_item, N as Popover, Nt as boolToEmptyStrOrUndef, O as Check, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps$1, R as X, S as pinsOf, T as stepRate, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef$1, Vt as watch$2, W as Popper_layer, Wt as createAttachmentKey, Zt as srOnlyStyles$1, _ as statusOptions, b as kinds, cn as SvelteMap, d as Film, dt as Portal, en as boxWith$1, ft as resolveDirProp, g as speedOptions, gt as registerBitAgent, h as percent, ht as noop$2, j as Segments, k as Chevron_up, kt as ENTER, l as Image$1, ln as createSubscriber, lt as getEventTargetClosest, m as panelOptions, mt as createId, n as Shield_check, on as StyleToObject, q as getFloatingContentCSSVars, r as Chevron_right, rn as toast, s as MediaIcon, st as getFirstNonCommentChild, t as Search, u as Audio_lines, un as on, v as volumeLabel, vt as RovingFocusGroup, w as rates, x as pinLabel, y as kindOf, yt as cssEscape } from "./search.js";
+import { A as still, At as HOME, C as Image$1, D as kinds, Dt as ARROW_RIGHT, E as kindOf, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, G as Floating_layer_anchor, Gt as DOMContext$1, Ht as Context$1, I as Label, It as createBitsAttrs, J as Floating_layer, Jt as afterTick$1, L as Input, M as Toggle_group_item, N as Popover, Nt as boolToEmptyStrOrUndef, O as pinLabel, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps$1, R as X, T as Film, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef$1, Vt as watch$2, W as Popper_layer, Wt as createAttachmentKey, Zt as srOnlyStyles$1, _ as Separator, b as Chevron_down, cn as SvelteMap, d as speedOptions, dt as Portal, en as boxWith$1, f as statusOptions, ft as resolveDirProp, g as Choice, gt as registerBitAgent, h as stepRate, ht as noop$2, j as Segments, k as pinsOf, kt as ENTER, l as panelOptions, ln as createSubscriber, lt as getEventTargetClosest, m as rates, mt as createId, n as Shield_check, on as StyleToObject, p as volumeLabel, q as getFloatingContentCSSVars, r as Chevron_right, rn as toast, st as getFirstNonCommentChild, t as Search, u as percent, un as on, v as Check, vt as RovingFocusGroup, w as Audio_lines, x as MediaIcon, y as Chevron_up, yt as cssEscape } from "./search.js";
 import { F as Circle_check, N as afterSleep, P as Info, _ as confirmAction, a as Play, c as Checkbox, d as Range, f as Slider, g as askText, i as Settings_2, l as Minus, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, y as Textarea } from "./rotate-ccw.js";
 import { C as DropdownMenuTriggerState, E as MenuRootState, S as Menu_item, T as MenuMenuState, _ as Panel_left_close, a as Menu$1, b as ToolButton, c as Context_menu_trigger, d as Context_menu_sub_content, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, l as Context_menu_sub, m as Context_menu_label, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, u as Context_menu_sub_trigger, v as Pin_off, w as MenuContentState, x as Kbd, y as Pin } from "./ellipsis.js";
 import { r as goto } from "./navigation.js";
@@ -2076,6 +2076,48 @@ function Tabs_trigger$1($$renderer, $$props) {
 		}
 		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { ref });
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/arrow-left-right.svelte
+var __iconData$66 = {
+	"name": "arrow-left-right",
+	"size": 24,
+	"node": [
+		["path", { "d": "M8 3 4 7l4 4" }],
+		["path", { "d": "M4 7h16" }],
+		["path", { "d": "m16 21 4-4-4-4" }],
+		["path", { "d": "M20 17H4" }]
+	]
+};
+__iconData$66.node;
+function Arrow_left_right($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+}
+// src/lib/components/review/QuickVersion.svelte
+function QuickVersion($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r } = $$props;
+		const target = derived(() => r.alternate);
+		if (target() != null) {
+			$$renderer.push("<!--[0-->");
+			ToolButton($$renderer, {
+				label: "Switch to v" + target(),
+				hint: "Switch v" + r.left.n + " ↔ v" + target(),
+				side: "bottom",
+				shortcut: r.reference ? "⇧ S" : "S",
+				class: "quick-version",
+				disabled: r.mark.saving,
+				onclick: () => r.switchVersion(target()),
+				children: ($$renderer) => {
+					Arrow_left_right($$renderer, {});
+					$$renderer.push(`<!----><span>v${escape_html(target())}</span>`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> <span class="sr-only" aria-live="polite" aria-atomic="true">Viewing version ${escape_html(r.left.n)}</span>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
 	});
 }
 // node_modules/paneforge/node_modules/svelte-toolbelt/dist/utils/is.js
@@ -4289,6 +4331,53 @@ function Resizable_pane_group($$renderer, $$props) {
 		});
 	});
 }
+// src/lib/version-search.js
+/** Match exact version numbers, date fragments, human status labels and change metadata.
+* @param {import('./types.js').Version} version
+* @param {string} status
+* @param {string} query
+* @param {string} [date] */
+function matchesVersion(version, status, query, date = "") {
+	const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+	if (!words.length) return true;
+	const info = [
+		status,
+		version.status,
+		version.created?.slice(0, 10),
+		date,
+		version.name,
+		version.summary,
+		...(version.changes || []).flatMap((change) => [change.kind, change.text])
+	].join(" ").toLocaleLowerCase();
+	return words.every((term) => {
+		const number = term.match(/^v?(\d+)$/);
+		if (number && (term.startsWith("v") || words.length === 1 && term.length < 4)) return version.n === Number(number[1]);
+		return info.includes(term) || term === String(version.n);
+	});
+}
+/** Use actual surviving numbers so a removed version never produces a dead button.
+* @param {number[]} ids @param {number} selected @param {number} [count] */
+function nearbyVersions(ids, selected, count = 5) {
+	const pos = ids.indexOf(selected);
+	const start = Math.max(0, Math.min(pos - Math.floor(count / 2), ids.length - count));
+	return ids.slice(start, start + count);
+}
+/** Find the other cut for the one-click switch. Start with the two newest,
+* then remember the user's selection, skipping unavailable or trashed versions.
+* @param {{n:number,unavailable?:boolean}[]} versions
+* @param {number} current
+* @param {number} [previous]
+*/
+function alternateVersion(versions, current, previous) {
+	let newest;
+	for (let i = versions.length - 1; i >= 0; i--) {
+		const v = versions[i];
+		if (v.n === current || v.unavailable) continue;
+		if (v.n === previous) return v.n;
+		newest ??= v.n;
+	}
+	return newest;
+}
 // src/lib/client/lettering.ts
 var metrics;
 function layoutLabel(base, anchor, raw, aspect) {
@@ -5109,6 +5198,7 @@ var Playback = class {
 	seekRaf = 0;
 	markedAt = 0;
 	reversed = false;
+	resumeDirection = 0;
 	lastMaster = -1;
 	constructor(versions, a, b) {
 		this.versions = [a, b];
@@ -5191,11 +5281,28 @@ var Playback = class {
 			});
 		}
 	}
+	/** Wait for the replacement track's metadata before seeking and resuming.
+	* A second quick switch while loading inherits the original play intent. */
+	continueFrom(previous) {
+		this.clock = within(previous.clock, 0, this.max);
+		this.resumeDirection = previous.playing ? previous.reversed ? -1 : 1 : previous.resumeDirection;
+		if (previous.valid) this.range(previous.start, previous.end);
+		this.loop = previous.loop && (!previous.valid || this.valid);
+		this.rangeMode = previous.rangeMode;
+		this.setZoom(previous.zoom);
+	}
 	loaded(i) {
 		const t = this.tracks[i], d = t.el?.duration;
 		if (d && Number.isFinite(d)) t.duration = d;
 		t.waiting = false;
 		t.error = "";
+		const direction = this.resumeDirection;
+		this.resumeDirection = 0;
+		this.clock = within(this.clock, 0, this.max);
+		if (direction && (direction < 0 ? this.clock > 0 : this.clock < this.max - .001)) {
+			this.play(direction < 0);
+			return;
+		}
 		this.mix();
 		this.sync(true);
 	}
@@ -5248,6 +5355,7 @@ var Playback = class {
 		this.raf = requestAnimationFrame(this.update);
 	};
 	play(reverse = false) {
+		this.resumeDirection = 0;
 		if (this.playing) this.pause();
 		if (!this.tracks.some((t) => t.el && !t.error)) {
 			toast.error("Waiting for a playable source.");
@@ -5265,6 +5373,7 @@ var Playback = class {
 		this.raf = requestAnimationFrame(this.update);
 	}
 	pause() {
+		this.resumeDirection = 0;
 		cancelAnimationFrame(this.raf);
 		for (const t of this.tracks) t.el?.pause();
 		this.playing = false;
@@ -5277,6 +5386,7 @@ var Playback = class {
 		else this.play();
 	}
 	dispose() {
+		this.resumeDirection = 0;
 		cancelAnimationFrame(this.seekRaf);
 		cancelAnimationFrame(this.raf);
 		this.playing = false;
@@ -5324,7 +5434,8 @@ var Review = class {
 	pid;
 	path;
 	query;
-	numbers;
+	numbers = [0];
+	previousVersion;
 	comparing = false;
 	#asset = derived(() => this.project.assets.find((a) => a.id === this.aid));
 	get asset() {
@@ -5332,6 +5443,13 @@ var Review = class {
 	}
 	set asset($$value) {
 		return this.#asset($$value);
+	}
+	#alternate = derived(() => this.comparing ? void 0 : alternateVersion(this.asset?.versions ?? [], this.numbers[0], this.previousVersion));
+	get alternate() {
+		return this.#alternate();
+	}
+	set alternate($$value) {
+		return this.#alternate($$value);
 	}
 	#left = derived(() => this.asset?.versions.find((v) => v.n === this.numbers[0]));
 	get left() {
@@ -5400,7 +5518,7 @@ var Review = class {
 	}
 	closed = false;
 	mark = new Markup(() => (this.version?.w || 1920) / (this.version?.h || 1080));
-	player;
+	player = null;
 	#notes = derived(() => this.project.comments.filter((c) => c.asset === this.aid).sort(byTime));
 	get notes() {
 		return this.#notes();
@@ -5570,6 +5688,8 @@ var Review = class {
 				return;
 			}
 			if (this.index >= 0) this.queuePosition = this.index;
+			const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);
+			if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable) this.previousVersion = newest.n;
 			this.project = p;
 			this.closed = false;
 			if (this.unavailable) this.player.pause();
@@ -5616,7 +5736,7 @@ var Review = class {
 		const c = this.notes.find((x) => x.id === query.get("c"));
 		if (c) this.select(c, void 0, !loc);
 		else if (query.has("c")) toast.info("This note is no longer available.");
-		else if (this.mark.dirty && this.mark.data.start != null) this.restoreTime();
+		else if (!query.has("t") && this.mark.dirty && this.mark.data.start != null) this.restoreTime();
 	}
 	loadDraft() {
 		this.mark.load(app.library, this.pid, this.aid, this.version.n, this.side);
@@ -5804,8 +5924,39 @@ var Review = class {
 		return this.#openByVersion($$value);
 	}
 	switchVersion(n, slot = this.slot) {
-		if (this.comparing) this.compare(slot ? this.left.n : n, slot ? n : this.right.n, slot);
-		else this.goVersion(n, this.still ? void 0 : this.player.clock);
+		if (this.comparing) {
+			this.compare(slot ? this.left.n : n, slot ? n : this.right.n, slot);
+			return;
+		}
+		const from = this.left, to = this.asset.versions.find((v) => v.n === n);
+		if (!to || from.n === n || this.mark.saving || this.mark.active || this.player.dragging) return;
+		const old = this.player;
+		const next = new Playback(this.asset.versions, to);
+		if (!this.still && !still(to)) next.continueFrom(old);
+		old.dispose();
+		this.mark.finishText();
+		this.previousVersion = from.n;
+		this.numbers = [n];
+		this.player = next;
+		this.comment = "";
+		this.lastFocused = "";
+		if (!this.reference) this.side = "both";
+		this.loadDraft();
+		if (from.w !== to.w || from.h !== to.h) {
+			this.cameras = [null, null];
+			this.detail = -1;
+		} else if (this.detail >= 0) {
+			const name = (from.pair?.areas || from.image?.areas || [])[this.detail]?.label;
+			this.detail = this.areas.findIndex((a) => a.label === name);
+		}
+		this.wake();
+		const url = new URL(this.link());
+		if (this.queue) url.searchParams.set("queue", "1");
+		goto(url, {
+			shallow: true,
+			replace: true,
+			reset: false
+		});
 	}
 	stepVersion(dir) {
 		const other = this.comparing ? this.slot ? this.left.n : this.right?.n : null;
@@ -6058,7 +6209,8 @@ var Review = class {
 			if (this.queue || e.shiftKey) this.navigateQueue(step);
 			else this.stepVersion(step);
 		} else if (k === "m") m.show = !m.show;
-		else if (k === "s" && this.double) {
+		else if (k === "s" && !e.repeat && this.alternate != null && (!this.double || e.shiftKey)) this.switchVersion(this.alternate);
+		else if (k === "s" && !e.repeat && this.double) {
 			if (this.audio) p.sound = p.sound ? 0 : 1;
 			else {
 				this.display = "blink";
@@ -6091,37 +6243,6 @@ var Review = class {
 		e.preventDefault();
 	}
 };
-// src/lib/version-search.js
-/** Match exact version numbers, date fragments, human status labels and change metadata.
-* @param {import('./types.js').Version} version
-* @param {string} status
-* @param {string} query
-* @param {string} [date] */
-function matchesVersion(version, status, query, date = "") {
-	const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-	if (!words.length) return true;
-	const info = [
-		status,
-		version.status,
-		version.created?.slice(0, 10),
-		date,
-		version.name,
-		version.summary,
-		...(version.changes || []).flatMap((change) => [change.kind, change.text])
-	].join(" ").toLocaleLowerCase();
-	return words.every((term) => {
-		const number = term.match(/^v?(\d+)$/);
-		if (number && (term.startsWith("v") || words.length === 1 && term.length < 4)) return version.n === Number(number[1]);
-		return info.includes(term) || term === String(version.n);
-	});
-}
-/** Use actual surviving numbers so a removed version never produces a dead button.
-* @param {number[]} ids @param {number} selected @param {number} [count] */
-function nearbyVersions(ids, selected, count = 5) {
-	const pos = ids.indexOf(selected);
-	const start = Math.max(0, Math.min(pos - Math.floor(count / 2), ids.length - count));
-	return ids.slice(start, start + count);
-}
 // src/lib/components/ui/command/command.svelte
 function Command($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -7627,7 +7748,10 @@ function Header($$renderer, $$props) {
 				r,
 				slot: 1
 			});
-		} else $$renderer.push("<!--[-1-->");
+		} else {
+			$$renderer.push("<!--[-1-->");
+			QuickVersion($$renderer, { r });
+		}
 		$$renderer.push(`<!--]--></div> <div class="status svelte-u72rig">`);
 		Choice($$renderer, {
 			label: "Status for v" + r.version.n + " · " + STATUS[r.version.status],
@@ -11031,7 +11155,7 @@ function AudioStage($$renderer, $$props) {
 					const track = p().tracks[i];
 					const v = r.versionAt(i);
 					const gap = p().gap(i);
-					$$renderer.push(`<section${attr_class("svelte-civzh9", void 0, { "audible": p().sound === i })}>`);
+					$$renderer.push(`<section${attr_class("svelte-civzh9", void 0, { "audible": p().sound === i })}><!---->`);
 					Player($$renderer, {
 						r,
 						i
@@ -12226,9 +12350,9 @@ function CommentsPanel($$renderer, $$props) {
 										Storage: v().linked ? "Linked" : "Managed copy",
 										Size: bytes(v().size),
 										Dimensions: size(),
-										Duration: v().dur ? clock(v().dur, true) : "",
+										Duration: !r.still && v().dur ? clock(v().dur, true) : "",
 										Codec: v().codec?.toUpperCase(),
-										Rate: v().fps ? v().fps + " fps" : "",
+										Rate: !r.still && v().fps ? v().fps + " fps" : "",
 										Audio: v().rate ? v().rate / 1e3 + " kHz · " + v().channels + " ch" : "",
 										Added: ago(v().created)
 									}));
@@ -14233,7 +14357,8 @@ function Filmstrip($$renderer, $$props) {
 		for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
 			let a = each_array[$$index];
 			const v = a.id === r.aid ? r.version : a.versions.at(-1);
-			$$renderer.push(`<a${attr("aria-current", a.id === r.aid ? "page" : void 0)}${attr("href", "/p/" + r.pid + "/a/" + a.id + "?v=" + v.n)}${attr("title", a.title)}${attr("aria-label", a.title + " v" + v.n + (v.dur ? " · " + clock(v.dur) : ""))} class="svelte-1sybw29"><span class="thumb svelte-1sybw29">`);
+			const duration = !still(v) && v.dur ? " · " + clock(v.dur) : "";
+			$$renderer.push(`<a${attr("aria-current", a.id === r.aid ? "page" : void 0)}${attr("href", "/p/" + r.pid + "/a/" + a.id + "?v=" + v.n)}${attr("title", a.title)}${attr("aria-label", a.title + " v" + v.n + duration)} class="svelte-1sybw29"><span class="thumb svelte-1sybw29">`);
 			if (v.poster && !v.unavailable) $$renderer.push(`<!--[0--><img loading="lazy" decoding="async"${attr("src", media(r.pid, a.id, v.poster))} alt="" class="svelte-1sybw29"/>`);
 			else if (v.kind === "audio") {
 				$$renderer.push("<!--[1-->");
@@ -14251,7 +14376,7 @@ function Filmstrip($$renderer, $$props) {
 				filename: v.name,
 				small: true
 			});
-			$$renderer.push(`<!---->v${escape_html(v.n)}${escape_html(v.dur ? " · " + clock(v.dur) : "")}`);
+			$$renderer.push(`<!---->v${escape_html(v.n)}${escape_html(duration)}`);
 			if (a.open) {
 				$$renderer.push("<!--[0-->");
 				Message_square($$renderer, { size: 12 });
@@ -14448,8 +14573,8 @@ function Workspace($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { project, aid, owner, query, compare = false } = $$props;
 		const r = run(() => new Review(project, aid, owner, query, compare));
-		const p = r.player;
-		const playHeader = derived(() => p.playing && r.layout.header === "auto" && r.overlay && !r.cinema && !r.focus);
+		const p = derived(() => r.player);
+		const playHeader = derived(() => p().playing && r.layout.header === "auto" && r.overlay && !r.cinema && !r.focus);
 		const header = derived(() => r.visible("header"));
 		const transport = derived(() => r.visible("transport"));
 		const tools = derived(() => r.visible("tools"));
@@ -14538,7 +14663,7 @@ function Workspace($$renderer, $$props) {
 			} else {
 				$$renderer.push(`<!--[-1--><main${attr_class("room svelte-we66k2", void 0, {
 					"focused": r.focus,
-					"quiet": p.playing && r.idle && prefs.autoHide
+					"quiet": p().playing && r.idle && prefs.autoHide
 				})}${attr_style("", { "--panel": r.layout.width + "px" })}>`);
 				if (header() || playHeader()) {
 					$$renderer.push(`<!--[0--><div${attr_class("head svelte-we66k2", void 0, {
@@ -14565,8 +14690,16 @@ function Workspace($$renderer, $$props) {
 					});
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--> `);
+				if (r.cinema && transport() && r.alternate != null) {
+					$$renderer.push(`<!--[0--><div class="escape float svelte-we66k2" data-chrome="transport">`);
+					QuickVersion($$renderer, { r });
+					$$renderer.push(`<!----></div>`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
 				if (showHandle()) {
 					$$renderer.push(`<!--[0--><div class="escape float svelte-we66k2" data-chrome="header">`);
+					QuickVersion($$renderer, { r });
+					$$renderer.push(`<!----> `);
 					if (r.focus) {
 						$$renderer.push("<!--[0-->");
 						Button($$renderer, {
@@ -14626,7 +14759,7 @@ function Workspace($$renderer, $$props) {
 										} else $$renderer.push("<!--[-1-->");
 										$$renderer.push(`<!--]--> <div${attr_class("screen-area svelte-we66k2", void 0, {
 											"cinema": r.cinema,
-											"hasrange": p.valid
+											"hasrange": p().valid
 										})}><div class="canvas-area svelte-we66k2"${attr_style("", { background: r.still ? prefs.background : "#0d0d0f" })}><div${attr_class("stage svelte-we66k2", void 0, {
 											"split": stagger(),
 											"stacked": r.stacked
@@ -14660,7 +14793,7 @@ function Workspace($$renderer, $$props) {
 													$$renderer.push(`<!----> `);
 													if (r.double && r.display !== "difference") {
 														$$renderer.push(`<!--[0--><span${attr_class("tag svelte-we66k2", void 0, { "right": !!i && r.display === "wipe" })}><b class="svelte-we66k2">${escape_html(i ? "B" : "A")}</b>${escape_html(r.reference ? i ? r.left.pair?.right : r.left.pair?.left : "v" + ver.n + (r.still && !r.sameSize ? " · " + ver.w + " × " + ver.h : ""))} `);
-														if (!r.still && !p.gap(i)) $$renderer.push(`<!--[0--><span class="mono svelte-we66k2">${escape_html(clock(p.at(i) ?? 0, true))}</span>`);
+														if (!r.still && !p().gap(i)) $$renderer.push(`<!--[0--><span class="mono svelte-we66k2">${escape_html(clock(p().at(i) ?? 0, true))}</span>`);
 														else $$renderer.push("<!--[-1-->");
 														$$renderer.push(`<!--]--></span>`);
 													} else $$renderer.push("<!--[-1-->");
@@ -14818,14 +14951,14 @@ function Workspace($$renderer, $$props) {
 											})}${attr("inert", !transport(), true)} data-chrome="transport">`);
 											Transport($$renderer, { r });
 											$$renderer.push(`<!----></div>`);
-										} else if (!r.still && !r.focus && !p.playing) {
+										} else if (!r.still && !r.focus && !p().playing) {
 											$$renderer.push("<!--[1-->");
 											Button($$renderer, {
 												size: "room",
 												variant: "ghost",
 												class: "icon float play-handle",
 												"aria-label": "Play",
-												onclick: () => p.play(),
+												onclick: () => p().play(),
 												children: ($$renderer) => {
 													Play($$renderer, {});
 												},

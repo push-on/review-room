@@ -1,6 +1,6 @@
 import { Ht as escape_html, Mt as attr, Nt as clsx, _ as setContext, a as derived, c as head, d as spread_props, f as stringify, h as getContext, i as bind_props, l as props_id, n as attr_style, p as html, r as attributes, s as ensure_array_like, t as attr_class, zt as run } from "../../chunks/server2.js";
 import { A as cn, C as errorText, T as stamp, _ as STATUS, a as app, c as prefs, j as Icon, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, x as bytes, y as api } from "../../chunks/trash.js";
-import { $ as Focus_scope, E as Choice, I as Label, L as Input, M as Toggle_group_item, O as Check, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as cn$1, at as Dismissible_layer, dt as Portal, en as boxWith$1, f as kindOptions, g as speedOptions, h as percent, ht as noop$1, in as toastState, it as Escape_layer, j as Segments, ln as createSubscriber, m as panelOptions, mt as createId, n as Shield_check, nn as SonnerState, p as modeOptions, rn as toast, s as MediaIcon, sn as MediaQuery, t as Search, un as on, v as volumeLabel } from "../../chunks/search.js";
+import { $ as Focus_scope, I as Label, L as Input, M as Toggle_group_item, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as cn$1, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, en as boxWith$1, g as Choice, ht as noop$1, in as toastState, it as Escape_layer, j as Segments, l as panelOptions, ln as createSubscriber, mt as createId, n as Shield_check, nn as SonnerState, p as volumeLabel, rn as toast, s as kindOptions, sn as MediaQuery, t as Search, u as percent, un as on, v as Check, x as MediaIcon } from "../../chunks/search.js";
 import { A as DialogActionState, C as Dialog_footer, D as Dialog_overlay, E as Dialog_description, F as Circle_check, M as DialogRootState, N as afterSleep, O as Dialog_title, P as Info, S as Dialog_header, T as Dialog_content, a as Play, b as Dialog, c as Checkbox, d as Range, h as answer, i as Settings_2, j as DialogContentState, k as AlertDialogCancelState, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, v as prompts, w as Dialog_description$1, x as Dialog_title$1, y as Textarea } from "../../chunks/rotate-ccw.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
 import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
@@ -2853,6 +2853,7 @@ function Storage($$renderer, $$props) {
 						Choice($$renderer, {
 							label: "Filter by media",
 							options: kindOptions,
+							media: true,
 							get value() {
 								return kind;
 							},

@@ -1271,7 +1271,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.1";
+var VERSION = "3.0.2";
 var STATUSES = [
 	"needs-review",
 	"in-progress",

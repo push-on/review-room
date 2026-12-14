@@ -9,7 +9,7 @@ return {
 	app_path: "_app",
 	assets: new Set(["icon.svg","manifest.webmanifest","robots.txt"]),
 	mime_types: {".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".txt":"text/plain"},
-	client: {start:"_app/immutable/entry/start.CNZYUzdO.js",app:"_app/immutable/entry/app.NdSfAZYM.js",imports:["_app/immutable/entry/start.CNZYUzdO.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/DUTjbZNf.js","_app/immutable/chunks/DErgCsxi.js","_app/immutable/chunks/Dl5ixN3h.js","_app/immutable/chunks/BBJU3cuY.js","_app/immutable/entry/app.NdSfAZYM.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+	client: {start:"_app/immutable/entry/start.CNZYUzdO.js",app:"_app/immutable/entry/app.CKOj2z9l.js",imports:["_app/immutable/entry/start.CNZYUzdO.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/DUTjbZNf.js","_app/immutable/chunks/DErgCsxi.js","_app/immutable/chunks/Dl5ixN3h.js","_app/immutable/chunks/BBJU3cuY.js","_app/immutable/entry/app.CKOj2z9l.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 	
 	nodes: [
 		__memo(() => import('./nodes/0.js')),

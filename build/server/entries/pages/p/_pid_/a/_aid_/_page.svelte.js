@@ -10,7 +10,7 @@ function _page($$renderer, $$props) {
 			project: data.project,
 			aid: data.aid,
 			owner: data.role === "owner",
-			query: new URLSearchParams(page.url.search)
+			query: new URLSearchParams((page.shallow?.url ?? page.url).search)
 		});
 		$$renderer.push(`<!---->`);
 	});
