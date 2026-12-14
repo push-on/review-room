@@ -12,6 +12,21 @@ Keep revisions on the same asset. Never include raw source files unless explicit
 
 ---
 
+## Keep active reviews online during development
+
+- Port 8765 serves the working library. Keep the running process, its checkout, build, dependencies,
+  data and production MCP configuration untouched during development. Never refresh an active review
+  tab to test a change. Schedule deployment separately with the reviewer.
+- Make changes in a separate Git worktree on the development branch. Use its own npm install, build,
+  test data and loopback port 8766. On Windows run `Start Development.cmd` in the linked checkout.
+  Keep the strict port check. If the port is occupied, inspect the listener before proceeding.
+- Point development CLI, workers and MCP at this worktree and its own ignored `data` folder.
+  For MCP tests run `node bin/reviewroom.js mcp --data ./data` from the development worktree.
+  Use fixtures and verify the root returned by `/api/storage` before any test write. The normal
+  Review Room MCP connection is for actual user reviews only.
+- Run checks and builds in the development checkout. Publishing a package and replacing a running
+  installation are separate operations. Keep 8765 running until the user requests a live upgrade.
+
 ## 1. Connect
 
 ### Installing for a user
