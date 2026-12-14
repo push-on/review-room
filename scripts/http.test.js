@@ -9,6 +9,7 @@ import net from 'node:net';
 import http from 'node:http';
 import { setTimeout as wait } from 'node:timers/promises';
 import os from 'node:os';
+import { Store } from '../src/lib/server/core.js';
 import { ff } from '../src/lib/server/media.js';
 import { TOOLS } from '../src/lib/marks.js';
 
@@ -62,6 +63,130 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 		);
 		assert.ok(init.instructions.includes(name), name);
 	}
+});
+
+async function serveFixture(t, fixture) {
+	const bin = path.resolve('bin/reviewroom.js');
+	const data = path.join(fixture, 'data');
+	const find = net.createServer();
+	find.listen(0, '127.0.0.1');
+	await once(find, 'listening');
+	const port = find.address().port;
+	await new Promise((resolve) => find.close(resolve));
+	const base = 'http://127.0.0.1:' + port;
+	const app = spawn(process.execPath, [bin, 'serve', '--port', String(port), '--data', data], {
+		windowsHide: true,
+		cwd: fixture
+	});
+	let log = '';
+	app.stdout.on('data', (d) => (log += d));
+	app.stderr.on('data', (d) => (log += d));
+	t.after(async () => {
+		if (app.exitCode === null) {
+			const done = once(app, 'exit');
+			app.kill();
+			await done;
+		}
+		fs.rmSync(fixture, { force: true, recursive: true, maxRetries: 5 });
+	});
+	let online = false;
+	for (let i = 0; i < 60 && app.exitCode === null; i++) {
+		try {
+			const info = await fetch(base + '/api/info');
+			online = info.ok;
+			if (online) break;
+		} catch {}
+		await wait(100);
+	}
+	assert.ok(online, log);
+	const get = (route, init = {}) => fetch(base + route, init);
+	const post = (route, payload) =>
+		get(route, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(payload)
+		});
+	const parse = async (response) => {
+		const text = await response.text();
+		assert.ok(response.ok, [response.status, text, log].join('\n'));
+		return JSON.parse(text);
+	};
+	return { base, get, post, parse, logs: () => log };
+}
+
+test('six open tabs leave connections for edits and catch up across retries', {
+	skip: !fs.existsSync('build/index.js'),
+	timeout: 20000
+}, async (t) => {
+	// Start the watcher after seeding the project. Other tests deliberately queue uploads.
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-events-'));
+	const data = path.join(fixture, 'data');
+	const store = new Store(data);
+	const { id: pid } = store.create('Studio');
+	store.edit(pid, (p) => {
+		p.assets.push({
+			id: 'clip', title: 'Clip', created: p.created,
+			versions: [{ n: 1, name: 'clip.mp4', file: 'v1.mp4', size: 0, created: p.created, status: 'needs-review' }]
+		});
+	});
+	const { base, parse, post } = await serveFixture(t, fixture);
+	const pathTo = '/api/projects/studio';
+	const pool = new http.Agent({ keepAlive: true, maxSockets: 6 });
+	t.after(() => pool.destroy());
+	const live = '/api/events';
+	const watch = live + '?project=studio&asset=clip';
+	// Read the greeting but leave every persistent response open as a browser would.
+	const open = (url, last = '') =>
+		new Promise((resolve, reject) => {
+			const req = http.get(base + url, {
+				agent: pool,
+				signal: AbortSignal.timeout(6000),
+				headers: last ? { 'Last-Event-ID': last } : {}
+			}, (res) => {
+				let body = '';
+				res.setEncoding('utf8');
+				res.on('data', (chunk) => {
+					body += chunk;
+					if (!body.startsWith('retry:') && body.includes('\n\n')) resolve(body);
+				});
+				res.on('end', () => resolve(body));
+				res.on('error', reject);
+			});
+			req.on('error', reject);
+		});
+	for (let i = 0; i < 3; i++) assert.match(await open(live), /^id: .+\nevent: hello/);
+	const [library, project, review] = await Promise.all([open(live), open(live + '?project=studio'), open(watch)]);
+	for (const message of [library, project, review]) assert.match(message, /^retry: \d+\nid: .+\nevent: hello/);
+	const id = (message) => message.match(/^id: (.+)$/m)[1];
+	assert.doesNotMatch(await open(live, id(library)), /event: change/);
+	const before = JSON.parse(await open(pathTo + '?asset=clip'));
+	assert.equal(id(review), String(before.rev));
+	// A recheck uses the existing lease. Cleanup in other processes must still see it.
+	const leases = () => fs.readdirSync(path.join(data, '.reviews')).filter((x) => x.endsWith('-studio'));
+	const first = leases();
+	assert.ok(first.length);
+	await open(watch, id(review));
+	assert.deepEqual(leases(), first);
+	const usage = execFileSync(process.execPath, ['bin/reviewroom.js', 'storage', '--json', '--data', data], {
+		encoding: 'utf8',
+		windowsHide: true
+	});
+	assert.ok(JSON.parse(usage).rows.some((row) => row.skip === 'Active review or import'));
+	const edit = await parse(await post(pathTo + '/comments', { asset: 'clip', text: 'Across tabs', t: 0 }));
+	const revision = await open(watch, id(review));
+	assert.notEqual(id(revision), id(review));
+	const after = JSON.parse(await open(pathTo + '?asset=clip&rev=' + before.rev));
+	assert.ok(after.comments.some((c) => c.id === edit.id));
+	assert.equal(id(revision), String(after.rev));
+	assert.match(await open(live + '?project=studio', id(project)), /event: change/);
+	let updated;
+	for (let i = 0; i < 40; i++) {
+		updated = await open(live, id(library));
+		if (updated.includes('event: change')) break;
+		await wait(40);
+	}
+	assert.match(updated, /event: change\ndata: {"id":"studio"}/);
+	assert.doesNotMatch(await open(live, id(updated)), /event: change/);
 });
 
 test(
@@ -123,49 +248,7 @@ test(
 		for (const r of [image, video, audio, note, list]) assert.ok(!r.isError, r.content[0].text);
 		assert.equal(JSON.parse(list.content[0].text)[0].end, 1.1);
 
-		const find = net.createServer();
-		find.listen(0, '127.0.0.1');
-		await once(find, 'listening');
-		const port = find.address().port;
-		await new Promise((resolve) => find.close(resolve));
-		const base = 'http://127.0.0.1:' + port;
-		const app = spawn(process.execPath, [bin, 'serve', '--port', String(port), '--data', data], {
-			windowsHide: true,
-			cwd: fixture
-		});
-		let log = '';
-		app.stdout.on('data', (d) => (log += d));
-		app.stderr.on('data', (d) => (log += d));
-		t.after(async () => {
-			if (app.exitCode === null) {
-				const done = once(app, 'exit');
-				app.kill();
-				await done;
-			}
-			fs.rmSync(fixture, { force: true, recursive: true, maxRetries: 5 });
-		});
-		let online = false;
-		for (let i = 0; i < 60 && app.exitCode === null; i++) {
-			try {
-				const info = await fetch(base + '/api/info');
-				online = info.ok;
-				if (online) break;
-			} catch {}
-			await wait(100);
-		}
-		assert.ok(online, log);
-		const get = (route, init = {}) => fetch(base + route, init);
-		const post = (route, payload) =>
-			get(route, {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify(payload)
-			});
-		const parse = async (response) => {
-			const text = await response.text();
-			assert.ok(response.ok, [response.status, text, log].join('\n'));
-			return JSON.parse(text);
-		};
+		const { get, post, parse, logs } = await serveFixture(t, fixture);
 		const pathTo = '/api/projects/studio';
 		const project = await parse(await get(pathTo + '?asset=tone'));
 		assert.equal(project.comments.length, 1);
@@ -431,62 +514,7 @@ test(
 		assert.equal(final.reserved, 0);
 		await parse(await save({ limitGB: 0 }));
 		const r = await get('/p/studio/a/poster');
-		assert.ok(r.ok, log);
+		assert.ok(r.ok, logs());
 		assert.equal((await get('/api/storage?meter=1')).status, 200);
-
-		await t.test('six open tabs leave connections for edits and catch up across retries', async (t) => {
-			const pool = new http.Agent({ keepAlive: true, maxSockets: 6 });
-			t.after(() => pool.destroy());
-			const live = '/api/events';
-			const watch = live + '?project=studio&asset=clip';
-			// Read the greeting but leave every persistent response open as a browser would.
-			const open = (url, last = '') =>
-				new Promise((resolve, reject) => {
-					const req = http.get(base + url, {
-						agent: pool,
-						signal: AbortSignal.timeout(6000),
-						headers: last ? { 'Last-Event-ID': last } : {}
-					}, (res) => {
-						let body = '';
-						res.setEncoding('utf8');
-						res.on('data', (chunk) => {
-							body += chunk;
-							if (!body.startsWith('retry:') && body.includes('\n\n')) resolve(body);
-						});
-						res.on('end', () => resolve(body));
-						res.on('error', reject);
-					});
-					req.on('error', reject);
-				});
-			for (let i = 0; i < 3; i++) assert.match(await open(live), /^id: .+\nevent: hello/);
-			const [library, project, review] = await Promise.all([open(live), open(live + '?project=studio'), open(watch)]);
-			for (const message of [library, project, review]) assert.match(message, /^retry: \d+\nid: .+\nevent: hello/);
-			const id = (message) => message.match(/^id: (.+)$/m)[1];
-			assert.doesNotMatch(await open(live, id(library)), /event: change/);
-			const before = JSON.parse(await open(pathTo + '?asset=clip'));
-			assert.equal(id(review), String(before.rev));
-			// A recheck uses the existing lease. Cleanup in other processes must still see it.
-			const leases = () => fs.readdirSync(path.join(data, '.reviews')).filter((x) => x.endsWith('-studio'));
-			const first = leases();
-			assert.ok(first.length);
-			await open(watch, id(review));
-			assert.deepEqual(leases(), first);
-			assert.ok(JSON.parse(cli('storage', '--json')).rows.some((row) => row.skip === 'Active review or import'));
-			const edit = await parse(await post(pathTo + '/comments', { asset: 'clip', text: 'Across tabs', t: 0 }));
-			const revision = await open(watch, id(review));
-			assert.notEqual(id(revision), id(review));
-			const after = JSON.parse(await open(pathTo + '?asset=clip&rev=' + before.rev));
-			assert.ok(after.comments.some((c) => c.id === edit.id));
-			assert.equal(id(revision), String(after.rev));
-			assert.match(await open(live + '?project=studio', id(project)), /event: change/);
-			let updated;
-			for (let i = 0; i < 40; i++) {
-				updated = await open(live, id(library));
-				if (updated.includes('event: change')) break;
-				await wait(40);
-			}
-			assert.match(updated, /event: change\ndata: {"id":"studio"}/);
-			assert.doesNotMatch(await open(live, id(updated)), /event: change/);
-		});
 	}
 );
