@@ -1,7 +1,7 @@
-import { Mt as clsx, Rt as run, Vt as escape_html, _ as setContext, a as derived, c as head, d as spread_props, f as stringify, h as getContext, i as bind_props, jt as attr, l as props_id, n as attr_style, p as html, r as attributes, s as ensure_array_like, t as attr_class } from "../../chunks/server2.js";
+import { Ht as escape_html, Mt as attr, Nt as clsx, _ as setContext, a as derived, c as head, d as spread_props, f as stringify, h as getContext, i as bind_props, l as props_id, n as attr_style, p as html, r as attributes, s as ensure_array_like, t as attr_class, zt as run } from "../../chunks/server2.js";
 import { A as cn, C as errorText, T as stamp, _ as STATUS, a as app, c as prefs, j as Icon, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, x as bytes, y as api } from "../../chunks/trash.js";
-import { $ as Escape_layer, $t as toast, C as Choice, F as X, J as Focus_scope, Jt as mergeProps, K as Scroll_lock, N as Label, O as Segments, P as Input, Qt as SonnerState, T as Check, Xt as boxWith$1, an as createSubscriber, d as panelOptions, en as toastState, et as Dismissible_layer, f as percent, h as volumeLabel, i as MediaIcon, k as Toggle_group_item, l as kindOptions, lt as createId, n as Shield_check, on, ot as Portal, p as speedOptions, q as Text_selection_layer, rn as MediaQuery, t as Search, tn as cn$1, u as modeOptions, ut as noop$1 } from "../../chunks/search.js";
-import { A as Dialog_description, C as Dialog_footer, F as DialogContentState, I as DialogRootState, L as afterSleep, M as Dialog_title, N as AlertDialogCancelState, O as Tooltip_provider, P as DialogActionState, R as Info, S as Dialog_header, T as Dialog_content, a as Play, b as Dialog, c as Checkbox, d as Range, h as answer, i as Settings_2, j as Dialog_overlay, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, v as prompts, w as Dialog_description$1, x as Dialog_title$1, y as Textarea, z as Circle_check } from "../../chunks/rotate-ccw.js";
+import { $ as Focus_scope, E as Choice, I as Label, L as Input, M as Toggle_group_item, O as Check, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as cn$1, at as Dismissible_layer, dt as Portal, en as boxWith$1, f as kindOptions, g as speedOptions, h as percent, ht as noop$1, in as toastState, it as Escape_layer, j as Segments, ln as createSubscriber, m as panelOptions, mt as createId, n as Shield_check, nn as SonnerState, p as modeOptions, rn as toast, s as MediaIcon, sn as MediaQuery, t as Search, un as on, v as volumeLabel } from "../../chunks/search.js";
+import { A as DialogActionState, C as Dialog_footer, D as Dialog_overlay, E as Dialog_description, F as Circle_check, M as DialogRootState, N as afterSleep, O as Dialog_title, P as Info, S as Dialog_header, T as Dialog_content, a as Play, b as Dialog, c as Checkbox, d as Range, h as answer, i as Settings_2, j as DialogContentState, k as AlertDialogCancelState, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, v as prompts, w as Dialog_description$1, x as Dialog_title$1, y as Textarea } from "../../chunks/rotate-ccw.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
 import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
 import { t as page } from "../../chunks/state.js";
@@ -3569,6 +3569,30 @@ function Settings($$renderer, $$props) {
 													},
 													set value($$value) {
 														prefs.videoTrack = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Library sidebar `);
+												Choice($$renderer, {
+													label: "Library sidebar",
+													options: [
+														["pinned", "Pinned"],
+														["collapsed", "Collapsed"],
+														["auto", "Auto-hide"]
+													],
+													get value() {
+														return prefs.librarySidebar;
+													},
+													set value($$value) {
+														prefs.librarySidebar = $$value;
 														$$settled = false;
 													}
 												});

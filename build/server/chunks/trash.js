@@ -1,5 +1,11 @@
-import { Ft as fallback, Mt as clsx, a as derived, d as spread_props, h as getContext, i as bind_props, o as element, r as attributes, s as ensure_array_like, v as lifecycle_function_unavailable, zt as to_array } from "./server2.js";
+import { Bt as to_array, It as fallback, Nt as clsx, a as derived, d as spread_props, h as getContext, i as bind_props, o as element, r as attributes, s as ensure_array_like, v as ssr_context, y as lifecycle_function_unavailable } from "./server2.js";
 // node_modules/svelte/src/index-server.js
+/** @import { SSRContext } from '#server' */
+/** @import { Renderer } from './internal/server/renderer.js' */
+/** @param {() => void} fn */
+function onDestroy(fn) {
+	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
+}
 function mount() {
 	lifecycle_function_unavailable("mount");
 }
@@ -1466,6 +1472,7 @@ var prefs = {
 	videoTrack: "accent",
 	background: "#262629",
 	grid: true,
+	librarySidebar: "pinned",
 	reviewer: "Reviewer",
 	pressure: true,
 	smooth: .65,
@@ -1490,6 +1497,7 @@ function resetLayout() {
 		medium: layouts("medium"),
 		narrow: layouts("narrow")
 	};
+	prefs.librarySidebar = "pinned";
 	prefs.favoritesTools = [];
 	prefs.autoHide = true;
 }
@@ -5847,5 +5855,5 @@ function Trash($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { cn as A, errorText as C, typing as D, tcode as E, mount as M, tick as N, userColor as O, unmount as P, clock as S, stamp as T, STATUS as _, app as a, byTime as b, prefs as c, settings as d, switchFavorite as f, COLORS as g, watchProject as h, tv as i, Icon as j, within as k, protect as l, usePreferences as m, Button as n, panelNames as o, togglePin as p, buttonVariants as r, panels as s, Trash as t, resetLayout as u, ago as v, media as w, bytes as x, api as y };
+export { cn as A, errorText as C, typing as D, tcode as E, unmount as F, mount as M, onDestroy as N, userColor as O, tick as P, clock as S, stamp as T, STATUS as _, app as a, byTime as b, prefs as c, settings as d, switchFavorite as f, COLORS as g, watchProject as h, tv as i, Icon as j, within as k, protect as l, usePreferences as m, Button as n, panelNames as o, togglePin as p, buttonVariants as r, panels as s, Trash as t, resetLayout as u, ago as v, media as w, bytes as x, api as y };
 

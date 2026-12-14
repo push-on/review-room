@@ -1,6 +1,6 @@
-import { Mt as clsx, a as derived, d as spread_props, i as bind_props, l as props_id, r as attributes, t as attr_class } from "./server2.js";
+import { Ht as escape_html, Nt as clsx, a as derived, d as spread_props, i as bind_props, l as props_id, r as attributes, t as attr_class } from "./server2.js";
 import { A as cn, j as Icon, n as Button } from "./trash.js";
-import { A as Popover, At as boolToStr, B as Floating_layer_anchor, Ct as ARROW_RIGHT, Dt as PAGE_DOWN, Et as HOME, Ft as getDataOpenClosed, H as getFloatingContentCSSVars, Ht as getDocument, It as getDataTransitionAttrs, Jt as mergeProps, L as Popper_layer_force_mount, Lt as watch, M as Popover_content, Mt as createBitsAttrs, Ot as PAGE_UP, Q as tabbable, R as Popper_layer, Rt as Context, St as ARROW_LEFT, Tt as ENTER, U as Floating_layer, Ut as getWindow, V as DOMTypeahead, Vt as DOMContext, Wt as afterTick, X as isFocusable, Xt as boxWith, Y as focusable, Z as isTabbable, Zt as simpleBox, _t as isElementOrSVGElement, at as isEventTargetWithin, bt as isSelectableInput, dt as registerBitAgent, ft as PresenceManager, gt as isElement, ht as isDisabledElement, it as getEventTargetClosest, j as Popover_trigger, kt as boolToEmptyStrOrUndef, lt as createId, ot as Portal, pt as RovingFocusGroup, r as Chevron_right, rt as CustomEventDispatcher, st as resolveDirProp, tt as CONTEXT_MENU_TRIGGER_ATTR, ut as noop, wt as ARROW_UP, xt as ARROW_DOWN, yt as isHTMLElement, zt as attachRef } from "./search.js";
+import { At as HOME, B as Tooltip_trigger, Bt as getDataTransitionAttrs, Ct as isHTMLElement, Dt as ARROW_RIGHT, Et as ARROW_LEFT, F as Popover_content, G as Floating_layer_anchor, Gt as DOMContext, H as Tooltip_content, Ht as Context, It as createBitsAttrs, J as Floating_layer, Jt as afterTick, K as DOMTypeahead, Kt as getDocument, Mt as PAGE_UP, N as Popover, Nt as boolToEmptyStrOrUndef, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps, St as isElementOrSVGElement, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef, Vt as watch, W as Popper_layer, _t as PresenceManager, bt as isDisabledElement, ct as CustomEventDispatcher, dt as Portal, en as boxWith, et as focusable, ft as resolveDirProp, gt as registerBitAgent, ht as noop, jt as PAGE_DOWN, kt as ENTER, lt as getEventTargetClosest, mt as createId, nt as isTabbable, ot as CONTEXT_MENU_TRIGGER_ATTR, q as getFloatingContentCSSVars, qt as getWindow, r as Chevron_right, rt as tabbable, tn as simpleBox, tt as isFocusable, ut as isEventTargetWithin, vt as RovingFocusGroup, wt as isSelectableInput, xt as isElement, z as Tooltip, zt as getDataOpenClosed } from "./search.js";
 // node_modules/bits-ui/dist/bits/menu/utils.js
 var SELECTION_KEYS = [ENTER, " "];
 var FIRST_KEYS = [
@@ -1757,6 +1757,141 @@ function Menu_sub_trigger($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
+// src/lib/components/ui/kbd/kbd.svelte
+function Kbd($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
+		$$renderer.push(`<kbd${attributes({
+			"data-slot": "kbd",
+			class: clsx(cn("bg-muted text-muted-foreground in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 h-5 w-fit min-w-5 gap-1 rounded-sm px-1 font-sans text-xs font-medium [&_svg:not([class*='size-'])]:size-3 pointer-events-none inline-flex items-center justify-center select-none", className)),
+			...restProps
+		})}>`);
+		children?.($$renderer);
+		$$renderer.push(`<!----></kbd>`);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/app/ToolButton.svelte
+function ToolButton($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { label, shortcut, hint, side = "top", class: className = "", children, $$slots, $$events, ...rest } = $$props;
+		if (Tooltip) {
+			$$renderer.push("<!--[-->");
+			Tooltip($$renderer, {
+				children: ($$renderer) => {
+					{
+						function child($$renderer, { props }) {
+							Button($$renderer, spread_props([mergeProps(props, rest), {
+								variant: "ghost",
+								size: "room",
+								class: "icon " + className,
+								"aria-label": label,
+								children: ($$renderer) => {
+									children($$renderer);
+									$$renderer.push(`<!---->`);
+								},
+								$$slots: { default: true }
+							}]));
+						}
+						if (Tooltip_trigger) {
+							$$renderer.push("<!--[-->");
+							Tooltip_trigger($$renderer, {
+								child,
+								$$slots: { child: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					}
+					$$renderer.push(` `);
+					if (Tooltip_content) {
+						$$renderer.push("<!--[-->");
+						Tooltip_content($$renderer, {
+							class: "room-tip",
+							side,
+							sideOffset: 7,
+							collisionPadding: 10,
+							children: ($$renderer) => {
+								$$renderer.push(`<!---->${escape_html(hint || label)}`);
+								if (shortcut) {
+									$$renderer.push("<!--[0-->");
+									Kbd($$renderer, {
+										children: ($$renderer) => {
+											$$renderer.push(`<!---->${escape_html(shortcut)}`);
+										},
+										$$slots: { default: true }
+									});
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]-->`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push("<!--]-->");
+		} else {
+			$$renderer.push("<!--[!-->");
+			$$renderer.push("<!--]-->");
+		}
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/pin.svelte
+var __iconData$6 = {
+	"name": "pin",
+	"size": 24,
+	"node": [["path", { "d": "M12 17v5" }], ["path", { "d": "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" }]]
+};
+__iconData$6.node;
+function Pin($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/pin-off.svelte
+var __iconData$5 = {
+	"name": "pin-off",
+	"size": 24,
+	"node": [
+		["path", { "d": "M12 17v5" }],
+		["path", { "d": "M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89" }],
+		["path", { "d": "m2 2 20 20" }],
+		["path", { "d": "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" }]
+	]
+};
+__iconData$5.node;
+function Pin_off($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
+var __iconData$4 = {
+	"name": "panel-left-close",
+	"size": 24,
+	"node": [
+		["rect", {
+			"width": "18",
+			"height": "18",
+			"x": "3",
+			"y": "3",
+			"rx": "2"
+		}],
+		["path", { "d": "M9 3v18" }],
+		["path", { "d": "m16 15-3-3 3-3" }]
+	],
+	"aliases": ["sidebar-close"]
+};
+__iconData$4.node;
+function Panel_left_close($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+}
 // src/lib/components/ui/context-menu/context-menu-portal.svelte
 function Context_menu_portal($$renderer, $$props) {
 	let { $$slots, $$events, ...restProps } = $$props;
@@ -2126,20 +2261,6 @@ function Context_menu($$renderer, $$props) {
 		bind_props($$props, { open });
 	});
 }
-// src/lib/components/ui/kbd/kbd.svelte
-function Kbd($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<kbd${attributes({
-			"data-slot": "kbd",
-			class: clsx(cn("bg-muted text-muted-foreground in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 h-5 w-fit min-w-5 gap-1 rounded-sm px-1 font-sans text-xs font-medium [&_svg:not([class*='size-'])]:size-3 pointer-events-none inline-flex items-center justify-center select-none", className)),
-			...restProps
-		})}>`);
-		children?.($$renderer);
-		$$renderer.push(`<!----></kbd>`);
-		bind_props($$props, { ref });
-	});
-}
 // src/lib/components/app/Brand.svelte
 function Brand($$renderer, $$props) {
 	let { compact = false } = $$props;
@@ -2317,5 +2438,5 @@ function Ellipsis($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { MenuRootState as S, Context_menu_content as _, Menu as a, MenuContentState as b, Context_menu as c, Context_menu_sub_trigger as d, Context_menu_sub_content as f, Context_menu_item as g, Context_menu_label as h, Settings as i, Context_menu_trigger as l, Context_menu_separator as m, Message_square as n, Brand as o, Context_menu_shortcut as p, Star as r, Kbd as s, Ellipsis as t, Context_menu_sub as u, Menu_item as v, MenuMenuState as x, DropdownMenuTriggerState as y };
+export { DropdownMenuTriggerState as C, MenuRootState as E, Menu_item as S, MenuMenuState as T, Panel_left_close as _, Menu as a, ToolButton as b, Context_menu_trigger as c, Context_menu_sub_content as d, Context_menu_shortcut as f, Context_menu_content as g, Context_menu_item as h, Settings as i, Context_menu_sub as l, Context_menu_label as m, Message_square as n, Brand as o, Context_menu_separator as p, Star as r, Context_menu as s, Ellipsis as t, Context_menu_sub_trigger as u, Pin_off as v, MenuContentState as w, Kbd as x, Pin as y };
 

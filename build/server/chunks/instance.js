@@ -5,7 +5,7 @@ import { A as handle_error_and_jsonify, B as has_custom_transporters, C as is_pr
 import { t as uneval$1 } from "./uneval.js";
 import { H as set_headers_cookie, S as prerender_template_nonce, V as set_headers_after_response, W as capture_error, _ as load_response_header_not_serialized, b as prerender_endpoint_not_prerenderable, c as cookies_set_after_response, f as header_already_set, g as load_promise_not_serializable, l as csp_report_only_missing_report, o as client_address_unsupported, p as load_fetch_cors, s as cookies_serialize_before_route, u as endpoint_invalid_response, v as prerender_actions, x as prerender_nonce, y as prerender_endpoint_methods } from "./server-errors.js";
 import { i as set_env, n as explicit_public_env, r as rendered_env } from "./config.js";
-import { Vt as escape_html$1, a as derived, u as render } from "./server2.js";
+import { Ht as escape_html$1, a as derived, u as render } from "./server2.js";
 import { t as afterNavigate } from "./navigation.js";
 // node_modules/@sveltejs/kit/src/runtime/server/endpoint.js
 /**
@@ -213,7 +213,7 @@ function server_data_serializer(event, state) {
 	let promise_id = 1;
 	let max_nodes = -1;
 	const iterator = create_async_iterator();
-	const global = "__sveltekit_ctru0t";
+	const global = "__sveltekit_ufla0p";
 	/** @type {(js: JavaScriptTag, id: number) => any} */
 	const defer = is_devalue_5 ? (_, id) => `${global}.defer(${id})` : (js, id) => js`globalThis[${global}].defer(${id})`;
 	/** @param {number} index */
@@ -1489,7 +1489,7 @@ async function render_response({ branch, fetched, page_config, status, error = n
 			"crossorigin"
 		]);
 	}
-	const global = "__sveltekit_ctru0t";
+	const global = "__sveltekit_ufla0p";
 	const { data, chunks } = data_serializer.get_data(csp);
 	if (page_config.ssr && page_config.csr) body += `\n\t\t\t${fetched.map((item) => serialize_data(item, resolve_opts.filterSerializedResponseHeaders, is_prerendering(state))).join("\n			")}`;
 	if (page_config.csr && client) {
@@ -1513,7 +1513,7 @@ async function render_response({ branch, fetched, page_config, status, error = n
 			}
 		}
 		const blocks = [];
-		const properties = [`base: ${base_expression}`, `version: ${s("1797227577637")}`];
+		const properties = [`base: ${base_expression}`, `version: ${s("1797228372785")}`];
 		if (assets) properties.push(`assets: ${s(assets)}`);
 		if (client.uses_env_dynamic_public) properties.push(`env: ${load_env_eagerly ? "null" : uneval$1(rendered_env)}`);
 		if (chunks) {

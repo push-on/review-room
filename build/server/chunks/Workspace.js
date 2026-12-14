@@ -1,9 +1,9 @@
 import { a as TOOLS, i as lanes, o as bounds, r as cutMap, t as alignedTime } from "./history.js";
-import { Bt as clsx, Mt as clsx$1, Rt as run, Vt as escape_html, _ as setContext, a as derived, c as head, d as spread_props, dt as snapshot, g as hasContext, h as getContext, i as bind_props, jt as attr, l as props_id, n as attr_style, r as attributes, s as ensure_array_like, t as attr_class } from "./server2.js";
-import { A as cn, C as errorText, D as typing, E as tcode, N as tick, O as userColor, S as clock, T as stamp, _ as STATUS, a as app, b as byTime, c as prefs, d as settings, f as switchFavorite, g as COLORS, h as watchProject, i as tv, j as Icon, k as within, l as protect, n as Button, o as panelNames, p as togglePin, s as panels, t as Trash, u as resetLayout, v as ago, w as media, x as bytes, y as api } from "./trash.js";
-import { $t as toast, A as Popover, At as boolToStr, B as Floating_layer_anchor, Bt as createAttachmentKey, C as Choice, Ct as ARROW_RIGHT, D as Chevron_down, E as Chevron_up, Et as HOME, F as X, H as getFloatingContentCSSVars, Jt as mergeProps$1, L as Popper_layer_force_mount, Lt as watch$2, M as Popover_content, Mt as createBitsAttrs, N as Label, O as Segments, P as Input, R as Popper_layer, Rt as Context$1, S as stepRate, St as ARROW_LEFT, T as Check, Tt as ENTER, U as Floating_layer, Vt as DOMContext$1, Wt as afterTick$1, Xt as boxWith$1, _ as kinds, an as createSubscriber, b as still, c as Film, d as panelOptions, dt as registerBitAgent, f as percent, g as kindOf, h as volumeLabel, i as MediaIcon, in as SvelteMap, it as getEventTargetClosest, j as Popover_trigger, jt as boolToTrueOrUndef, k as Toggle_group_item, kt as boolToEmptyStrOrUndef, lt as createId, m as statusOptions, mt as cssEscape, n as Shield_check, nn as StyleToObject, nt as getFirstNonCommentChild, o as Image$1, on, ot as Portal, p as speedOptions, pt as RovingFocusGroup, qt as srOnlyStyles$1, r as Chevron_right, s as Audio_lines, st as resolveDirProp, t as Search, ut as noop$2, v as pinLabel, w as Separator, wt as ARROW_UP, x as rates, xt as ARROW_DOWN, y as pinsOf, zt as attachRef$1 } from "./search.js";
-import { D as Tooltip_trigger, E as Tooltip, L as afterSleep, R as Info, _ as confirmAction, a as Play, c as Checkbox, d as Range, f as Slider, g as askText, i as Settings_2, k as Tooltip_content, l as Minus, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, y as Textarea, z as Circle_check } from "./rotate-ccw.js";
-import { S as MenuRootState, _ as Context_menu_content, a as Menu$1, b as MenuContentState, c as Context_menu, d as Context_menu_sub_trigger, f as Context_menu_sub_content, g as Context_menu_item, h as Context_menu_label, i as Settings, l as Context_menu_trigger, m as Context_menu_separator, n as Message_square, o as Brand, p as Context_menu_shortcut, r as Star, s as Kbd, t as Ellipsis, u as Context_menu_sub, v as Menu_item, x as MenuMenuState, y as DropdownMenuTriggerState } from "./ellipsis.js";
+import { Ht as escape_html, Mt as attr, Nt as clsx$1, Vt as clsx, _ as setContext, a as derived, c as head, d as spread_props, ft as snapshot, g as hasContext, h as getContext, i as bind_props, l as props_id, n as attr_style, r as attributes, s as ensure_array_like, t as attr_class, zt as run } from "./server2.js";
+import { A as cn, C as errorText, D as typing, E as tcode, O as userColor, P as tick, S as clock, T as stamp, _ as STATUS, a as app, b as byTime, c as prefs, d as settings, f as switchFavorite, g as COLORS, h as watchProject, i as tv, j as Icon, k as within, l as protect, n as Button, o as panelNames, p as togglePin, s as panels, t as Trash, u as resetLayout, v as ago, w as media, x as bytes, y as api } from "./trash.js";
+import { A as Chevron_down, At as HOME, C as still, D as Separator, Dt as ARROW_RIGHT, E as Choice, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, G as Floating_layer_anchor, Gt as DOMContext$1, Ht as Context$1, I as Label, It as createBitsAttrs, J as Floating_layer, Jt as afterTick$1, L as Input, M as Toggle_group_item, N as Popover, Nt as boolToEmptyStrOrUndef, O as Check, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps$1, R as X, S as pinsOf, T as stepRate, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef$1, Vt as watch$2, W as Popper_layer, Wt as createAttachmentKey, Zt as srOnlyStyles$1, _ as statusOptions, b as kinds, cn as SvelteMap, d as Film, dt as Portal, en as boxWith$1, ft as resolveDirProp, g as speedOptions, gt as registerBitAgent, h as percent, ht as noop$2, j as Segments, k as Chevron_up, kt as ENTER, l as Image$1, ln as createSubscriber, lt as getEventTargetClosest, m as panelOptions, mt as createId, n as Shield_check, on as StyleToObject, q as getFloatingContentCSSVars, r as Chevron_right, rn as toast, s as MediaIcon, st as getFirstNonCommentChild, t as Search, u as Audio_lines, un as on, v as volumeLabel, vt as RovingFocusGroup, w as rates, x as pinLabel, y as kindOf, yt as cssEscape } from "./search.js";
+import { F as Circle_check, N as afterSleep, P as Info, _ as confirmAction, a as Play, c as Checkbox, d as Range, f as Slider, g as askText, i as Settings_2, l as Minus, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, y as Textarea } from "./rotate-ccw.js";
+import { C as DropdownMenuTriggerState, E as MenuRootState, S as Menu_item, T as MenuMenuState, _ as Panel_left_close, a as Menu$1, b as ToolButton, c as Context_menu_trigger, d as Context_menu_sub_content, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, l as Context_menu_sub, m as Context_menu_label, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, u as Context_menu_sub_trigger, v as Pin_off, w as MenuContentState, x as Kbd, y as Pin } from "./ellipsis.js";
 import { r as goto } from "./navigation.js";
 // node_modules/bits-ui/dist/bits/avatar/avatar.svelte.js
 var avatarAttrs = createBitsAttrs({
@@ -6122,78 +6122,6 @@ function nearbyVersions(ids, selected, count = 5) {
 	const start = Math.max(0, Math.min(pos - Math.floor(count / 2), ids.length - count));
 	return ids.slice(start, start + count);
 }
-// src/lib/components/app/ToolButton.svelte
-function ToolButton($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { label, shortcut, hint, side = "top", class: className = "", children, $$slots, $$events, ...rest } = $$props;
-		if (Tooltip) {
-			$$renderer.push("<!--[-->");
-			Tooltip($$renderer, {
-				children: ($$renderer) => {
-					{
-						function child($$renderer, { props }) {
-							Button($$renderer, spread_props([mergeProps$1(props, rest), {
-								variant: "ghost",
-								size: "room",
-								class: "icon " + className,
-								"aria-label": label,
-								children: ($$renderer) => {
-									children($$renderer);
-									$$renderer.push(`<!---->`);
-								},
-								$$slots: { default: true }
-							}]));
-						}
-						if (Tooltip_trigger) {
-							$$renderer.push("<!--[-->");
-							Tooltip_trigger($$renderer, {
-								child,
-								$$slots: { child: true }
-							});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
-					}
-					$$renderer.push(` `);
-					if (Tooltip_content) {
-						$$renderer.push("<!--[-->");
-						Tooltip_content($$renderer, {
-							class: "room-tip",
-							side,
-							sideOffset: 7,
-							collisionPadding: 10,
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->${escape_html(hint || label)}`);
-								if (shortcut) {
-									$$renderer.push("<!--[0-->");
-									Kbd($$renderer, {
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->${escape_html(shortcut)}`);
-										},
-										$$slots: { default: true }
-									});
-								} else $$renderer.push("<!--[-1-->");
-								$$renderer.push(`<!--]-->`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push("<!--]-->");
-		} else {
-			$$renderer.push("<!--[!-->");
-			$$renderer.push("<!--]-->");
-		}
-	});
-}
 // src/lib/components/ui/command/command.svelte
 function Command($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -6711,7 +6639,7 @@ function VersionResults($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-ccw-clock.svelte
-var __iconData$68 = {
+var __iconData$65 = {
 	"name": "rotate-ccw-clock",
 	"size": 24,
 	"node": [
@@ -6721,32 +6649,32 @@ var __iconData$68 = {
 	],
 	"aliases": ["history"]
 };
-__iconData$68.node;
+__iconData$65.node;
 function Rotate_ccw_clock($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$68 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-left.svelte
-var __iconData$67 = {
+var __iconData$64 = {
 	"name": "chevron-left",
 	"size": 24,
 	"node": [["path", { "d": "m15 18-6-6 6-6" }]]
 };
-__iconData$67.node;
+__iconData$64.node;
 function Chevron_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$67 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevrons-right.svelte
-var __iconData$66 = {
+var __iconData$63 = {
 	"name": "chevrons-right",
 	"size": 24,
 	"node": [["path", { "d": "m6 17 5-5-5-5" }], ["path", { "d": "m13 17 5-5-5-5" }]]
 };
-__iconData$66.node;
+__iconData$63.node;
 function Chevrons_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
 }
 // src/lib/components/review/VersionPicker.svelte
 function VersionPicker($$renderer, $$props) {
@@ -6961,28 +6889,6 @@ function VersionPicker($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
-var __iconData$65 = {
-	"name": "panel-left-close",
-	"size": 24,
-	"node": [
-		["rect", {
-			"width": "18",
-			"height": "18",
-			"x": "3",
-			"y": "3",
-			"rx": "2"
-		}],
-		["path", { "d": "M9 3v18" }],
-		["path", { "d": "m16 15-3-3 3-3" }]
-	],
-	"aliases": ["sidebar-close"]
-};
-__iconData$65.node;
-function Panel_left_close($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
-}
 // src/lib/components/ui/dropdown-menu/dropdown-menu-portal.svelte
 function Dropdown_menu_portal($$renderer, $$props) {
 	let { $$slots, $$events, ...restProps } = $$props;
@@ -7170,7 +7076,7 @@ function Dropdown_menu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/panels-top-left.svelte
-var __iconData$64 = {
+var __iconData$62 = {
 	"name": "panels-top-left",
 	"size": 24,
 	"node": [
@@ -7186,13 +7092,13 @@ var __iconData$64 = {
 	],
 	"aliases": ["layout"]
 };
-__iconData$64.node;
+__iconData$62.node;
 function Panels_top_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan.svelte
-var __iconData$63 = {
+var __iconData$61 = {
 	"name": "scan",
 	"size": 24,
 	"node": [
@@ -7202,13 +7108,13 @@ var __iconData$63 = {
 		["path", { "d": "M7 21H5a2 2 0 0 1-2-2v-2" }]
 	]
 };
-__iconData$63.node;
+__iconData$61.node;
 function Scan($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/maximize.svelte
-var __iconData$62 = {
+var __iconData$60 = {
 	"name": "maximize",
 	"size": 24,
 	"node": [
@@ -7218,13 +7124,13 @@ var __iconData$62 = {
 		["path", { "d": "M16 21h3a2 2 0 0 0 2-2v-3" }]
 	]
 };
-__iconData$62.node;
+__iconData$60.node;
 function Maximize($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal.svelte
-var __iconData$61 = {
+var __iconData$59 = {
 	"name": "link-horizontal",
 	"size": 24,
 	"node": [
@@ -7239,13 +7145,13 @@ var __iconData$61 = {
 	],
 	"aliases": ["link-2"]
 };
-__iconData$61.node;
+__iconData$59.node;
 function Link_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/keyboard.svelte
-var __iconData$60 = {
+var __iconData$58 = {
 	"name": "keyboard",
 	"size": 24,
 	"node": [
@@ -7266,10 +7172,10 @@ var __iconData$60 = {
 		}]
 	]
 };
-__iconData$60.node;
+__iconData$58.node;
 function Keyboard($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
 }
 // src/lib/components/review/ViewMenu.svelte
 function ViewMenu($$renderer, $$props) {
@@ -7533,33 +7439,6 @@ function ViewMenu($$renderer, $$props) {
 		} while (!$$settled);
 		$$renderer.subsume($$inner_renderer);
 	});
-}
-// node_modules/@lucide/svelte/dist/icons/pin.svelte
-var __iconData$59 = {
-	"name": "pin",
-	"size": 24,
-	"node": [["path", { "d": "M12 17v5" }], ["path", { "d": "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" }]]
-};
-__iconData$59.node;
-function Pin($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/pin-off.svelte
-var __iconData$58 = {
-	"name": "pin-off",
-	"size": 24,
-	"node": [
-		["path", { "d": "M12 17v5" }],
-		["path", { "d": "M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89" }],
-		["path", { "d": "m2 2 20 20" }],
-		["path", { "d": "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" }]
-	]
-};
-__iconData$58.node;
-function Pin_off($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
 }
 // src/lib/components/review/PinToggle.svelte
 function PinToggle($$renderer, $$props) {

@@ -3,6 +3,9 @@
 Read [AGENTS.md](AGENTS.md) for the review loop, the MCP tools, the data format and the API.
 Follow [the product choices in section 9](AGENTS.md#9-product-choices-for-future-app-changes) for all UI work.
 
+Use Review Room for all user-facing image, video and audio previews. Share version-specific links.
+Keep each revision on the same asset and leave raw sources private unless the user requests them.
+
 ## Working on the app
 
 - Default to dark mode with cyan. Respect saved appearance and panel choices. Use media icons in every

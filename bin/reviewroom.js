@@ -563,7 +563,9 @@ function mcp() {
 						capabilities: { tools: {} },
 						serverInfo: { name: 'review-room', version: VERSION },
 						instructions:
-							'Review Room holds video, image and audio reviews. Use list_comments with structured for full geometry or time ranges. Open comments are fix tasks. Loop: list_comments, get_frame for each visual note (read every pin note and the replies), fix in the source, render, add_video with the same asset (becomes the next version), check it, reply saying what changed, resolve only what you fixed and checked, then set_status needs-review. Coordinates are 0-1 fractions of the frame (0,0 top left). Full guide: AGENTS.md in the app folder.'
+							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
+							'Use list_comments with structured for full geometry or time ranges. Read every pin and reply. Inspect visual notes with get_frame and audio notes at their time or range. Coordinates are 0-1 fractions from the top left. ' +
+							'Fix the source and register the next version with the same project and asset. Check it, reply with what changed, resolve only verified fixes and set_status needs-review. See AGENTS.md for the full workflow.'
 					});
 				else if (m.method === 'ping') ok({});
 				else if (m.method === 'tools/list') ok({ tools: TOOLS });
