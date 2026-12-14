@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -26,7 +27,7 @@
 	import Monitor from '@lucide/svelte/icons/monitor';
 	import Reset from '@lucide/svelte/icons/rotate-ccw';
 
-	let { owner }: { owner: boolean } = $props();
+	let { owner, version }: { owner: boolean; version: string } = $props();
 
 	const items: { id: SettingsTab; label: string; icon: typeof X; admin?: boolean }[] = [
 		{ id: 'appearance', label: 'Appearance', icon: Palette },
@@ -90,7 +91,7 @@
 						</Button>
 					{/if}
 				{/each}
-				<small>Review Room 3.0</small>
+				<small>Review Room {version}{dev ? ' · Dev' : ''}</small>
 			</nav>
 			<div class="settings-body">
 				{#if tab === 'appearance'}

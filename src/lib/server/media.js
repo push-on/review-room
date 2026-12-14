@@ -21,7 +21,7 @@ import { cleanChanges } from '../history.js';
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {import('../types.js').Version} Version */
 /** @typedef {import('../types.js').Kind} Kind */
-/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string}} ImportOptions */
+/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string}} ImportOptions */
 export const VIDEO_EXT = ['.mp4', '.mov', '.webm', '.m4v'];
 export const AUDIO_EXT = ['.wav', '.mp3', '.m4a'];
 export const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -337,6 +337,36 @@ function reuseTile(origin, leaf, dest) {
 	return false;
 }
 
+// Look for the same source before reserving any space. Different storage choices
+// stay separate so a requested managed copy never depends on a local link.
+/** @param {Store} store @param {any} project @param {string} source @param {string} kind
+ * @param {boolean} linked @param {number} bytes @param {string} [knownDigest] */
+function matchingReference(store, project, source, kind, linked, bytes, knownDigest) {
+	const real = linked ? fs.realpathSync(source) : '';
+	let hash = knownDigest;
+	for (const a of project.assets) {
+		for (const v of a.versions) {
+			if (!!v.linked !== linked || v.pair || (v.kind || 'video') !== kind || v.size !== bytes) continue;
+			// Older managed uploads have no recorded digest. Only check those during
+			// preflight. Never hash a large media file while holding the library lock.
+			if (!linked && knownDigest && !v.referenceDigest) continue;
+			let file;
+			try {
+				file = sourceOf(store, project.id, a.id, v);
+			} catch {
+				continue;
+			}
+			if (
+				linked
+					? file === real
+					: fs.existsSync(file) && (v.referenceDigest ?? digest(file)) === (hash ??= digest(source))
+			) {
+				return { asset: a.id, version: v.n };
+			}
+		}
+	}
+}
+
 /** @param {Store} store @param {string} pid @param {string} source @param {string} name @param {ImportOptions} [opt] */
 export function estimate(store, pid, source, name, opt = {}) {
 	const project = store.require(pid);
@@ -344,12 +374,25 @@ export function estimate(store, pid, source, name, opt = {}) {
 	const mode = opt.stage ? 'copy' : opt.mode || project.mode || settings(store.root).mode;
 	if (!['copy', 'link'].includes(mode)) throw new HttpError(400, 'Choose copy or link');
 	const bytes = fs.statSync(source).size + (opt.reference ? fs.statSync(opt.reference).size : 0);
+	if (opt.referenceFor !== undefined) {
+		const target = project.assets.find((/** @type {any} */ a) => a.id === opt.referenceFor);
+		if (!target) throw new HttpError(404, 'Unknown review asset');
+		if (opt.asset || opt.reference || opt.stage || kind === 'audio' || target.versions.at(-1)?.kind === 'audio')
+			throw new HttpError(400, 'Provide a separate image or video as the reference');
+		const reuse = matchingReference(store, project, source, kind, mode === 'link', bytes);
+		if (reuse?.asset === opt.referenceFor) throw new HttpError(400, 'Use a different asset for the reference');
+		if (reuse) return { kind, mode, bytes, added: 0, root: store.root, reuse };
+	}
 	return { kind, mode, bytes, added: mode === 'copy' ? bytes : 0, root: store.root };
 }
 
 /** @param {Store} store @param {string} pid @param {string} source @param {string} name @param {ImportOptions} [opt] */
 export function ingest(store, pid, source, name, opt = {}) {
-	const { kind, mode, bytes, added } = estimate(store, pid, source, name, opt);
+	const { kind, mode, bytes, added, reuse } = estimate(store, pid, source, name, opt);
+	if (reuse && opt.referenceFor) {
+		const attachment = store.addReference(pid, opt.referenceFor, reuse.asset, reuse.version);
+		return { asset: reuse.asset, v: reuse.version, attachment };
+	}
 	const linked = mode === 'link',
 		isImage = kind === 'pair' || kind === 'image',
 		ext = path.extname(name).toLowerCase();
@@ -400,6 +443,7 @@ export function ingest(store, pid, source, name, opt = {}) {
 			return dst;
 		};
 		const main = prepare(source, 'render', ext);
+		const referenceDigest = opt.referenceFor && !linked ? digest(main) : undefined;
 		const ref = opt.reference && prepare(opt.reference, 'reference', '.png');
 		const info = probe(main, kind === 'audio');
 		const w = info.w || 0,
@@ -476,6 +520,14 @@ export function ingest(store, pid, source, name, opt = {}) {
 		const moved = [];
 		try {
 			return store.edit(pid, (p) => {
+				// Recheck under the lock in case another import completed while we probed the file.
+				if (opt.referenceFor) {
+					const match = matchingReference(store, p, main, kind, linked, bytes, referenceDigest);
+					if (match) {
+						const attachment = store.attachReference(p, opt.referenceFor, match.asset, match.version);
+						return { asset: match.asset, v: match.version, attachment };
+					}
+				}
 				let a = opt.asset ? p.assets.find((/** @type {any} */ a) => a.id === opt.asset) : null;
 				if (opt.asset && !a) throw new HttpError(404, 'Unknown asset');
 				const parent = a?.versions.at(-1);
@@ -509,7 +561,8 @@ export function ingest(store, pid, source, name, opt = {}) {
 					name: path.basename(name),
 					created: now(),
 					size: bytes,
-					status: 'needs-review',
+					referenceDigest,
+					status: opt.referenceFor ? '' : 'needs-review',
 					summary,
 					changes,
 					addresses,
@@ -529,6 +582,10 @@ export function ingest(store, pid, source, name, opt = {}) {
 				} else if (info.channels) v.peaks = prefix + '.peaks.json';
 				if (info.fps) a.fps = info.fps;
 				a.versions.push(v);
+				// Save the new source and its attachment in the same transaction.
+				const attachment = opt.referenceFor
+					? store.attachReference(p, opt.referenceFor, a.id, n)
+					: undefined;
 				const cacheSize = [...previews.entries()].reduce(
 					(n, [f, b]) => n + (TILE_FILE.test(f) ? b.length : 0),
 					0
@@ -579,7 +636,7 @@ export function ingest(store, pid, source, name, opt = {}) {
 							if (TILE_FILE.test(f)) fs.writeFileSync(path.join(content, f), data);
 					commit(content, ref ? '.pair' : '.image');
 				} else if (!linked) commit(main, ext);
-				return { asset: a.id, v: n };
+				return { asset: a.id, v: n, ...(attachment && { attachment }) };
 			});
 		} catch (e) {
 			for (const [from, to] of moved.reverse()) fs.renameSync(to, from);

@@ -79,7 +79,15 @@ export type Version = {
 	peaks?: string;
 	rate?: number;
 };
+export type AttachedReference = {
+	id: string;
+	asset: string;
+	version: number;
+	created: string;
+};
 export type Asset = {
+	references?: AttachedReference[];
+	referenceEvent?: string;
 	id: string;
 	title: string;
 	created: string;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	import './layout.css';
 	import './room.css';
 	import { onMount } from 'svelte';
@@ -22,7 +23,7 @@
 </script>
 
 <svelte:head>
-	<title>Review Room</title>
+	<title>{dev ? '[DEV] ' : ''}Review Room</title>
 	<link rel="icon" href="/icon.svg" />
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<meta name="theme-color" content="#141416" />
@@ -33,7 +34,7 @@
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
 	{#if app.dialog}
-		<Settings owner={data.role === 'owner'} />
+		<Settings owner={data.role === 'owner'} version={data.version} />
 	{/if}
 	<Prompts />
 </Tooltip.Provider>

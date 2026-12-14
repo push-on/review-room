@@ -51,6 +51,9 @@ export function protect(store, target, enabled) {
  * @param {any} p @param {Policy} cfg @param {Set<string>} busy @param {number} time */
 export function evaluate(p, cfg, busy, time) {
 	const pid = p.id;
+	const referenced = new Set();
+	for (const asset of p.assets)
+		for (const ref of asset.references || []) referenced.add(ref.asset + '/' + ref.version);
 	const activity = [stamp(p.created), stamp(p.activity || p.updated)];
 	/** @type {Map<string,any[]>} */
 	const comments = new Map();
@@ -84,15 +87,17 @@ export function evaluate(p, cfg, busy, time) {
 			const protectedBy = p.keep ? 'project' : a.keep ? 'asset' : v.keep ? 'version' : '';
 			const skip = protectedBy
 				? 'Protected ' + protectedBy
-				: v.status === 'approved'
-					? 'Approved'
-					: open
-						? 'Open notes'
-						: busy.has(pid)
-							? 'Active review or import'
-							: !Number.isFinite(last)
-								? 'Unknown activity'
-								: '';
+				: referenced.has(aid + '/' + v.n)
+					? 'Attached reference'
+					: v.status === 'approved'
+						? 'Approved'
+						: open
+							? 'Open notes'
+							: busy.has(pid)
+								? 'Active review or import'
+								: !Number.isFinite(last)
+									? 'Unknown activity'
+									: '';
 			const due = next && !skip ? last + cfg.days * DAY : null;
 			const target = { pid, aid, v: v.n };
 			rows.push({

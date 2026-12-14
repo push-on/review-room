@@ -2,8 +2,27 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { frameTime, scrub } from '../src/lib/scrub.js';
+import { frameTime, scrub, timelineScale } from '../src/lib/scrub.js';
 
+test('fractional reference clocks cannot trigger slider snap seeks and long videos keep a bounded scale', () => {
+	for (const duration of [0.027, 41.666625, 7200.13, 24 * 60 * 60]) {
+		const scale = timelineScale(duration);
+		assert.ok(scale.max <= 2000);
+		assert.equal(scale.position(-1), 0);
+		assert.equal(scale.position(duration + 1), scale.max);
+		assert.equal(scale.seconds(scale.max), duration);
+		for (const clock of [0.224613, 0.454876, 0.5549, 1.123456, duration / 2, duration - 0.001]) {
+			const step = scale.position(clock);
+			assert.ok(Number.isInteger(step) && step >= 0 && step <= scale.max);
+			assert.equal(scale.position(scale.seconds(step)), step);
+		}
+	}
+	for (const unknown of [0, Infinity, NaN]) {
+		const scale = timelineScale(unknown);
+		assert.equal(scale.position(1), 0);
+		assert.equal(scale.seconds(1), 0);
+	}
+});
 test('precision scrubbing has no jumps when entering or leaving fine control', () => {
 	const first = { x: 100, y: 500, value: 10, fine: false };
 	const up = scrub(first, 100, 430, 60, 600, 0, 60);
@@ -149,4 +168,69 @@ test('reference history keeps project versions separate and excludes unavailable
 	assert.equal(referenceTime(4, 10, 0.5), 4.5);
 	assert.equal(referenceTime(4, 10, -8), 0);
 	assert.equal(referenceTime(15, 10, 0), 10);
+});
+
+test('reference links select the pinned version, respect close and never redirect a detached link', async () => {
+	const { attachmentRows, initialReference, referenceOptions } = await import('../src/lib/references.js');
+	const assets = [
+		{ id: 'work', versions: [{ n: 1 }] },
+		{
+			id: 'source',
+			title: 'Reference',
+			versions: [
+				{ n: 1, kind: 'image' },
+				{ n: 2, kind: 'image' }
+			]
+		},
+		{ id: 'other', title: 'Other', versions: [{ n: 1, unavailable: true }] },
+		{ id: 'off', title: 'Off', versions: [{ n: 1 }] }
+	];
+	const entries = [
+		{ id: 'gone', asset: 'missing', version: 2 },
+		{ id: 'broken', asset: 'other', version: 1 },
+		{ id: 'original', asset: 'source', version: 1 }
+	];
+	const rows = attachmentRows(assets, entries, referenceOptions(assets, 'work'));
+	assert.equal(rows[0].source, undefined);
+	assert.equal(rows[0].title, 'missing');
+	assert.equal(rows[1].source, undefined);
+	assert.equal(rows[1].title, 'Other');
+	const resolve = (query) => initialReference(new URLSearchParams(query), rows);
+	assert.equal(resolve('v=1'), 'source:1');
+	assert.equal(resolve('v=1&ref=off'), '');
+	assert.equal(resolve('side=reference'), '');
+	assert.equal(resolve('ref=off&rv=1'), 'off:1');
+	assert.equal(resolve('ref=source&rv=2'), 'source:2');
+	assert.equal(resolve('ref=source&rv=1&attachment=original'), 'source:1');
+	assert.equal(resolve('ref=source&rv=1&attachment=expired'), null);
+	assert.equal(resolve('ref=source&rv=2&attachment=original'), null);
+	assert.equal(initialReference(new URLSearchParams(), rows.slice(0, 2)), '');
+});
+
+test('live attachment events preserve manual choices, fall back on removal and recover only the same ID', async () => {
+	const { referenceUpdate } = await import('../src/lib/references.js');
+	const a = { entry: { id: 'a' }, key: 'look:3', source: {} };
+	const b = { entry: { id: 'b' }, key: 'film:1', source: {} };
+	const missing = { ...a, source: undefined };
+	const untouched = { pending: undefined, awaiting: undefined };
+	assert.deepEqual(referenceUpdate([a, b], {}), untouched);
+	assert.deepEqual(referenceUpdate([a, b], { activeId: 'b' }), untouched);
+	assert.deepEqual(referenceUpdate([a, b], { selected: true }), { pending: a.key, awaiting: undefined });
+	assert.deepEqual(referenceUpdate([a, b], { pending: b.key, selected: true }), {
+		pending: a.key,
+		awaiting: undefined
+	});
+	assert.deepEqual(referenceUpdate([b], { activeId: 'a' }), { pending: b.key, awaiting: undefined });
+	assert.deepEqual(referenceUpdate([], { activeId: 'b' }), { pending: '', awaiting: undefined });
+	assert.deepEqual(referenceUpdate([b], { pending: a.key }), { pending: b.key, awaiting: undefined });
+	const outage = referenceUpdate([missing, b], { activeId: 'a', lost: true });
+	assert.deepEqual(outage, { pending: b.key, awaiting: 'a' });
+	assert.deepEqual(referenceUpdate([missing, b], outage), outage);
+	assert.deepEqual(referenceUpdate([a, b], outage), { pending: a.key, awaiting: undefined });
+	assert.deepEqual(referenceUpdate([b], { awaiting: 'a' }), untouched);
+	assert.deepEqual(referenceUpdate([{ ...a, entry: { id: 'replacement' } }, b], { awaiting: 'a' }), untouched);
+	assert.deepEqual(referenceUpdate([b, a], { selected: true, awaiting: 'a' }), {
+		pending: b.key,
+		awaiting: undefined
+	});
 });

@@ -9,6 +9,7 @@ import net from 'node:net';
 import { setTimeout as wait } from 'node:timers/promises';
 import os from 'node:os';
 import { ff } from '../src/lib/server/media.js';
+import { TOOLS } from '../src/lib/marks.js';
 
 test('MCP announces and exposes the preview tools for all review media', (t) => {
 	const data = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-tools-'));
@@ -26,7 +27,34 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 		.trim()
 		.split('\n')
 		.map((line) => JSON.parse(line).result);
-	for (const name of ['add_video', 'add_image', 'add_image_pair', 'add_audio']) {
+	const names = list.tools.map((tool) => tool.name);
+	const draw = list.tools.find((tool) => tool.name === 'add_comment').inputSchema.properties.draw.items
+		.properties;
+	assert.deepEqual(draw.tool.enum, TOOLS);
+	for (const field of ['pts', 'c', 'w', 'opacity', 'fill', 'head', 'angle', 'pressure', 'smooth', 'font', 'text'])
+		assert.ok(draw[field], field);
+	assert.equal(names.length, new Set(names).size);
+	for (const name of [
+		'list_projects',
+		'list_comments',
+		'get_frame',
+		'add_comment',
+		'reply',
+		'resolve',
+		'set_status',
+		'storage_usage',
+		'relink_media'
+	])
+		assert.ok(names.includes(name), name);
+	for (const name of [
+		'add_video',
+		'add_image',
+		'add_image_pair',
+		'add_audio',
+		'add_reference',
+		'list_references',
+		'remove_reference'
+	]) {
 		assert.ok(
 			list.tools.some((tool) => tool.name === name),
 			name
@@ -167,6 +195,196 @@ test(
 		assert.ok(update.includes(next.id));
 		assert.ok(!update.includes('poster.png'));
 		controller.abort();
+
+		await t.test(
+			'AI, CLI and browser share live references, reject bad inputs and keep source media',
+			async () => {
+				const refsPath = pathTo + '/assets/clip/references';
+				const targetRef = { project: 'studio', asset: 'clip' };
+				const usingPoster = { ...targetRef, reference_asset: 'poster', reference_version: 1 };
+				const listRefs = async () => (await parse(await get(refsPath))).references;
+				assert.deepEqual(await listRefs(), []);
+				assert.equal((await post(refsPath, { file: poster })).status, 400);
+				assert.equal((await post(refsPath, { reference_asset: 'tone', reference_version: 1 })).status, 400);
+				assert.equal(
+					(await post(refsPath, { reference_asset: 'poster', reference_version: 0 })).status,
+					400
+				);
+				const invalid = mcp([
+					['add_reference', targetRef],
+					['add_reference', { ...usingPoster, file: poster }],
+					['add_reference', { ...usingPoster, reference_version: 1.5 }],
+					['add_reference', { ...usingPoster, version: 1 }],
+					['add_reference', { ...usingPoster, dry_run: true }],
+					['add_reference', { ...targetRef, file: poster, mode: 'other' }],
+					['add_reference', { ...targetRef, file }],
+					['add_reference', { ...targetRef, file: clip + '.missing' }],
+					['add_reference', { ...usingPoster, project: 'unknown' }],
+					['add_reference', { ...usingPoster, asset: 'tone' }],
+					['remove_reference', { ...targetRef, reference_id: 'wrong' }]
+				]);
+				for (const r of invalid) assert.equal(r.isError, true, JSON.stringify(r));
+				assert.deepEqual(await listRefs(), []);
+				const refEvents = new AbortController();
+				const stream = await get('/api/events?project=studio&asset=clip', {
+					signal: AbortSignal.any([refEvents.signal, AbortSignal.timeout(8000)])
+				});
+				const refReader = stream.body.getReader();
+				assert.match(decoder.decode((await refReader.read()).value), /hello/);
+				const [attached, listed] = mcp([
+					['add_reference', usingPoster],
+					['list_references', targetRef]
+				]);
+				const ref = attached.structuredContent.reference;
+				assert.deepEqual(attached.structuredContent, JSON.parse(attached.content[0].text));
+				assert.equal(ref.asset, 'poster');
+				assert.equal(ref.version, 1);
+				assert.equal(ref.available, true);
+				assert.equal(
+					attached.structuredContent.url,
+					'/p/studio/a/clip?v=1&ref=poster&rv=1&attachment=' + ref.id
+				);
+				assert.deepEqual(listed.structuredContent.references, [ref]);
+				const event = decoder.decode((await refReader.read()).value);
+				refEvents.abort();
+				assert.match(event, /event: patch/);
+				assert.ok(event.includes(ref.id));
+				assert.ok(event.includes('referenceEvent'));
+				assert.deepEqual(await listRefs(), [ref]);
+				const page = await get(attached.structuredContent.url);
+				assert.ok(page.ok);
+				assert.match(await page.text(), /Reference · poster/i);
+				assert.equal(
+					(await parse(await post(refsPath, { reference_asset: 'poster', reference_version: 1 }))).id,
+					ref.id
+				);
+				const flags = ['--project', 'Studio', '--asset', 'clip'];
+				const readCli = (cmd, ...args) => JSON.parse(cli(cmd, ...args, ...flags));
+				assert.equal(
+					readCli('add-reference', '--from', 'poster', '--source-version', '1').reference.id,
+					ref.id
+				);
+				assert.deepEqual(readCli('list-references').references, [ref]);
+				assert.ok(
+					(
+						await get(refsPath, {
+							method: 'DELETE',
+							headers: { 'content-type': 'application/json' },
+							body: JSON.stringify({ reference_id: ref.id })
+						})
+					).ok
+				);
+				assert.deepEqual(await listRefs(), []);
+				assert.ok(
+					!(await (await get(attached.structuredContent.url)).text()).includes('Reference · poster')
+				);
+				const again = readCli('add-reference', poster, '--copy');
+				assert.equal(again.reference.asset, 'poster');
+				assert.notEqual(again.reference.id, ref.id);
+				assert.equal(readCli('remove-reference', again.reference.id).removed.id, again.reference.id);
+				const [dry] = mcp([['add_reference', { ...targetRef, file: poster, mode: 'link', dry_run: true }]]);
+				assert.equal(dry.structuredContent.added, 0);
+				assert.deepEqual(await listRefs(), []);
+				const [imported, duplicate] = mcp(
+					[1, 2].map(() => [
+						'add_reference',
+						{ ...targetRef, file: poster, mode: 'link', title: 'Linked reference' }
+					])
+				);
+				const linked = imported.structuredContent.reference;
+				assert.ok(linked.linked);
+				assert.equal(duplicate.structuredContent.reference.id, linked.id);
+				assert.deepEqual(await listRefs(), [linked]);
+				const [detached] = mcp([['remove_reference', { ...targetRef, reference_id: linked.id }]]);
+				assert.equal(detached.structuredContent.removed.id, linked.id);
+				assert.deepEqual(await listRefs(), []);
+				const after = await parse(await get(pathTo + '?asset=clip'));
+				assert.equal(after.assets.find((a) => a.id === 'clip').versions.length, 1);
+				assert.ok(after.assets.some((a) => a.id === linked.asset));
+				assert.equal(after.assets.length, 4);
+				assert.ok(!JSON.stringify(after).includes('rr-http-'));
+			}
+		);
+		await t.test(
+			'MCP covers all drawing tools, linked pairs, review status, frames and the feedback cycle',
+			() => {
+				const project = 'Studio',
+					asset = 'paired';
+				const query = { project, asset, structured: true, open_only: false };
+				const points = [
+					[0.1, 0.12],
+					[0.6, 0.55],
+					[0.8, 0.32]
+				];
+				const draw = TOOLS.map((tool) => ({
+					tool,
+					c: '#00ddee',
+					w: 3,
+					pts: points,
+					text: 'Test label',
+					head: 'both',
+					smooth: 0.6,
+					pressure: [0.5, 0.6, 0.7]
+				}));
+				const [pair, addNote, readNotes, projects, usage] = mcp([
+					[
+						'add_image_pair',
+						{ project, render: poster, reference: poster, title: 'Paired', mode: 'link' }
+					],
+					[
+						'add_comment',
+						{
+							project,
+							asset,
+							t: 0,
+							version: 1,
+							side: 'render',
+							text: 'Visual review',
+							draw,
+							pins: [{ x: 0.5, y: 0.2, note: 'Check edge' }]
+						}
+					],
+					['list_comments', query],
+					['list_projects', {}],
+					['storage_usage', {}]
+				]);
+				for (const r of [pair, addNote, readNotes, projects, usage])
+					assert.ok(!r.isError, r.content[0].text);
+				assert.match(projects.content[0].text, /paired v1/);
+				assert.equal(JSON.parse(usage.content[0].text).root, data);
+				const [visual] = JSON.parse(readNotes.content[0].text);
+				assert.deepEqual(
+					visual.draw.map((s) => s.tool),
+					TOOLS
+				);
+				assert.deepEqual(visual.draw.find((s) => s.tool === 'pen').pressure, [0.5, 0.6, 0.7]);
+				assert.equal(visual.draw.find((s) => s.tool === 'text').text, 'Test label');
+				assert.equal(visual.pins[0].note, 'Check edge');
+				const comment_id = visual.id;
+				const copy = path.join(fixture, 'poster-copy.png');
+				fs.copyFileSync(poster, copy);
+				const [frame, relocated, status, reply, resolved, closed, reopened, open] = mcp([
+					['get_frame', { comment_id }],
+					['relink_media', { project, asset, version: 1, file: copy, reference: true }],
+					['set_status', { project, asset, version: 1, status: 'rejected' }],
+					['reply', { comment_id, text: 'Checked in fixture', author: 'Test' }],
+					['resolve', { comment_id }],
+					['list_comments', query],
+					['resolve', { comment_id, reopen: true }],
+					['list_comments', { ...query, open_only: true }]
+				]);
+				for (const r of [frame, relocated, status, reply, resolved, closed, reopened, open])
+					assert.ok(!r.isError, r.content[0].text);
+				assert.equal(frame.content[0].mimeType, 'image/jpeg');
+				assert.equal(Buffer.from(frame.content[0].data, 'base64').readUInt16BE(), 0xffd8);
+				assert.match(frame.content[1].text, /Check edge/);
+				assert.match(status.content[0].text, /rejected/);
+				assert.equal(JSON.parse(closed.content[0].text)[0].status, 'resolved');
+				const [again] = JSON.parse(open.content[0].text);
+				assert.equal(again.status, 'open');
+				assert.equal(again.replies[0].text, 'Checked in fixture');
+			}
+		);
 
 		const store = (d) => post('/api/storage', d);
 		const save = (options) => store({ action: 'save', options });

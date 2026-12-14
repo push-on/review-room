@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
@@ -104,6 +105,19 @@
 			untrack(() => r.init());
 		}
 	});
+	// A remote attachment must not interrupt typing, a stroke, a seek or a save.
+	$effect(() => {
+		if (
+			r.pendingReference !== undefined &&
+			!r.busy &&
+			!r.mark.saving &&
+			!r.unavailable &&
+			!r.closed &&
+			!(r.left.pair && r.mark.dirty)
+		) {
+			untrack(() => r.applyPendingReference());
+		}
+	});
 	$effect(() => {
 		void p.playing;
 		void prefs.autoHide;
@@ -121,7 +135,9 @@
 	}
 </script>
 
-<svelte:head><title>{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title></svelte:head>
+<svelte:head>
+	<title>{dev ? '[DEV] ' : ''}{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title>
+</svelte:head>
 <svelte:window onkeydown={key} onpointermove={() => r.wake()} onpointerdown={() => r.wake()} />
 {#if r.closed || r.unavailable}
 	<main class="missing">

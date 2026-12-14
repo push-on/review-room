@@ -311,6 +311,12 @@
 			<h2>{actionTitle[confirm]}?</h2>
 			{#if confirm === 'trash'}
 				<p>These items and their feedback leave the library. Linked originals stay in place.</p>
+				{#if selectedVersions.some((v) => v.skip === 'Attached reference')}
+					<p class="danger">
+						Another review uses this selection as a reference. The comparison will be unavailable until
+						you restore the source.
+					</p>
+				{/if}
 				<p class="fine">
 					Moving to Trash frees 0 B. Permanent deletion could later free {bytes(
 						reclaimable(data, selectedVersions)
@@ -685,8 +691,8 @@
 					: 'Trash stays on disk until you permanently remove it.'} Existing Trash stays excluded on first opt-in.
 			</p>
 			<p class="fine">
-				Protection, approval, open notes, active reviews and imports prevent automatic removal. Opening a
-				file does not reset its age.
+				Cleanup skips protected items, approved versions, attached references, open notes, active reviews
+				and imports. Opening a file does not reset its age.
 			</p>
 			<div class="buttons">
 				<Button

@@ -1,14 +1,23 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<a class="wordmark" class:compact href="/" aria-label="Review Room library" title="Review Room">
+<a
+	class="wordmark"
+	class:compact
+	href="/"
+	aria-label="Review Room library"
+	title={dev ? 'Review Room · Development library' : 'Review Room'}
+>
 	<img src="/icon.svg" alt="" width="30" height="30" />
+	{#if dev}<span class="dev" aria-hidden="true">DEV</span>{/if}
 	{#if !compact}<span>Review Room</span>{/if}
 </a>
 
 <style>
 	.wordmark {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
@@ -19,6 +28,19 @@
 		font-weight: 690;
 		color: var(--ink);
 		flex-shrink: 0;
+	}
+	.dev {
+		position: absolute;
+		left: -2px;
+		bottom: -4px;
+		background: var(--note-color);
+		color: var(--paper);
+		font-size: 9px;
+		font-weight: 780;
+		letter-spacing: 0.04em;
+		line-height: 13px;
+		border-radius: 4px;
+		padding: 0 4px;
 	}
 	img {
 		border-radius: 24%;

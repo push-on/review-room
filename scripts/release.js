@@ -70,7 +70,48 @@ async function smokeTest(staging, dir) {
 		const storage = await get('/api/storage');
 		if (!storage.ok || (await storage.json()).root !== data)
 			throw Error('Installed storage worker did not use the temporary library.');
-		console.log('Verified clean install, library and media worker.');
+		// Exercise the installed MCP entry point in the same empty, temporary library.
+		const requests = ['initialize', 'tools/list', 'tools/call'].map((method, id) =>
+			JSON.stringify({
+				jsonrpc: '2.0',
+				id,
+				method,
+				params: id === 2 ? { name: 'list_projects', arguments: {} } : {}
+			})
+		);
+		const [init, catalog, projects] = execFileSync(process.execPath, [app, 'mcp', '--data', data], {
+			cwd: install,
+			encoding: 'utf8',
+			windowsHide: true,
+			input: requests.join('\n') + '\n'
+		})
+			.trim()
+			.split('\n')
+			.map((line) => JSON.parse(line).result);
+		if (init?.serverInfo?.version !== VERSION || projects?.content?.[0]?.text !== 'no projects')
+			throw Error('Installed MCP did not open the expected version and library.');
+		const available = new Set(catalog.tools.map((tool) => tool.name));
+		for (const name of [
+			'add_image',
+			'add_image_pair',
+			'add_video',
+			'add_audio',
+			'add_reference',
+			'list_references',
+			'remove_reference',
+			'set_status',
+			'add_comment',
+			'get_frame',
+			'list_projects',
+			'list_comments',
+			'reply',
+			'resolve',
+			'relink_media',
+			'storage_usage'
+		]) {
+			if (!available.has(name)) throw Error('Installed MCP is missing ' + name);
+		}
+		console.log('Verified clean install, library, media worker and ' + available.size + ' MCP tools.');
 	} finally {
 		if (server.pid && server.exitCode === null) {
 			const stopped = once(server, 'exit');

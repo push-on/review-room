@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { timelineScale } from '#lib/scrub.js';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
 	import { ImageTiles } from '#lib/client/image-tiles.js';
 	import { prefs } from '#lib/client/state.svelte.js';
@@ -19,6 +20,7 @@
 	let failed = $state(false);
 	let duration = $state(0);
 	let time = $state(0);
+	const scale = $derived(timelineScale(duration));
 	let paused = $state(true);
 	let drag: { x: number; y: number; cx: number; cy: number } | undefined;
 	$effect(() => {
@@ -177,15 +179,14 @@
 		<Slider
 			type="single"
 			thumbLabel="Reference time"
+			thumbValueText={clock(time, true) + ' of ' + clock(duration, true)}
 			min={0}
-			max={duration}
-			step={0.01}
-			value={time}
-			onValueChange={(t) => {
-				if (video) {
-					video.currentTime = t;
-					time = t;
-				}
+			max={scale.max}
+			value={scale.position(time)}
+			onValueChange={(unit) => {
+				if (!video || unit === scale.position(time)) return;
+				time = scale.seconds(unit);
+				video.currentTime = time;
 			}}
 		/>
 		<span class="mono">{clock(time)}</span>

@@ -11,7 +11,7 @@
 	import Loop from '@lucide/svelte/icons/repeat';
 	import { Slider } from '#lib/components/ui/slider/index.js';
 	import SeekPreview from './SeekPreview.svelte';
-	import { scrub, frameTime } from '#lib/scrub.js';
+	import { scrub, frameTime, timelineScale } from '#lib/scrub.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import type { Slot } from '#lib/client/playback.svelte.js';
@@ -41,9 +41,7 @@
 	const slim = $derived(!large && (!prefs.wave || r.cinema));
 	// Keep slider granularity independent of source duration. Pointer and key movement
 	// use the actual clock, including frames that fall between adjacent pixels.
-	const resolution = 2000;
-	const scaled = (time: number) => Math.round((resolution * time) / p.max);
-	const seconds = (unit: number) => (unit * p.max) / resolution;
+	const scale = $derived(timelineScale(p.max));
 	const buffer = $derived(
 		track.buffered.flatMap(([a, b]) => {
 			const from = p.onClock(i, a),
@@ -311,12 +309,12 @@
 						class="playhead"
 						thumbPositioning="exact"
 						min={0}
-						max={resolution}
-						value={scaled(p.clock)}
+						max={scale.max}
+						value={scale.position(p.clock)}
 						thumbLabel={'Seek v' + v.n}
 						thumbValueText={clock(p.clock, true) + ' of ' + clock(p.max, true)}
 						onValueChange={(unit) => {
-							if (!p.dragging) p.seek(seconds(unit));
+							if (!p.dragging) p.seek(scale.seconds(unit));
 						}}
 					/>
 					{#if p.start != null && p.end != null}
@@ -325,12 +323,12 @@
 							class="bounds"
 							thumbPositioning="exact"
 							min={0}
-							max={resolution}
-							value={[scaled(p.start), scaled(p.end)]}
+							max={scale.max}
+							value={[scale.position(p.start), scale.position(p.end)]}
 							thumbLabel={['Range start v' + v.n, 'Range end v' + v.n]}
 							thumbValueText={[clock(p.start, true), clock(p.end, true)]}
 							onValueChange={(values) => {
-								if (!p.dragging) p.range(seconds(values[0]), seconds(values[1]));
+								if (!p.dragging) p.range(scale.seconds(values[0]), scale.seconds(values[1]));
 							}}
 						/>
 					{/if}

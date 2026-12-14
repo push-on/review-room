@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createCanvas, Image } from '@napi-rs/canvas';
 import { ff, Store } from '../src/lib/server/core.js';
 import { generate, locate, relink } from '../src/lib/server/media.js';
@@ -214,4 +215,169 @@ test('a cut maps corresponding moments, deleted passages and missing ancestry ex
 	assert.equal(alignedTime(mapping, 2.5, false), null);
 	assert.equal(cutMap([{ n: 1 }, { n: 3, parent: 2 }], 1, 3), null);
 	assert.throws(() => cleanChanges([{ kind: 'cut', from: 3, removed: -1 }]), /Invalid/);
+});
+
+test(
+	'references stay pinned across revisions, cleanup, relinking, manual removal and restore',
+	requiresMedia,
+	(t) => {
+		const { dir, store, pid, sample, add } = workspace(t);
+		const first = sample('first.png', 'color=blue:size=256x144', '-frames:v', '1');
+		const second = sample('second.png', 'color=yellow:size=256x144', '-frames:v', '1');
+		const clip = sample('preview.mp4', 'testsrc2=size=320x180:duration=1', '-c:v', 'libx264');
+		const { asset: target } = add(clip, { mode: 'link' });
+		const { asset: source } = add(first, { mode: 'link' });
+		const comment = store.addComment(pid, { asset: source, t: 0, text: 'Keep this source note' });
+		const initial = store.addReference(pid, target, source);
+		const selection = () => store.require(pid).assets.find((a) => a.id === target);
+		const token = selection().referenceEvent;
+		assert.equal(initial.version, 1);
+		assert.equal(store.addReference(pid, target, source, 1).id, initial.id);
+		assert.notEqual(selection().referenceEvent, token);
+		assert.equal(selection().versions.length, 1);
+		assert.deepEqual(selection().references, [initial]);
+		assert.equal(store.listReferences(pid, target)[0].available, true);
+		assert.throws(() => store.addReference(pid, target, target), /different asset/);
+		for (const version of [0, -1, 1.5, '1', null, 5])
+			assert.throws(() => store.addReference(pid, target, source, version), /version/);
+		assert.throws(() => store.addReference(pid, target, 'other'), /no asset/);
+		assert.throws(() => store.removeReference(pid, source, initial.id), /attachment/);
+		add(second, { asset: source, mode: 'link' });
+		add(clip, { asset: target, mode: 'link' });
+		assert.deepEqual(selection().references, [initial]);
+		const newer = store.addReference(pid, target, source);
+		assert.deepEqual(
+			store.listReferences(pid, target).map((r) => r.version),
+			[2, 1]
+		);
+		assert.equal(store.removeReference(pid, target, newer.id).id, newer.id);
+		const report = inventory(store, [], { days: 30, inactive: true }, Date.now() + 60 * 86400000);
+		const pinned = report.rows.find((r) => r.aid === source && r.v === 1);
+		assert.equal(pinned.skip, 'Attached reference');
+		assert.equal(pinned.eligible, false);
+		assert.ok(!pinned.whole);
+		assert.throws(
+			() => moveToTrash(store, { pid, aid: source, v: 1 }, Date.now() + 60 * 86400000, { busy: new Set() }),
+			/eligible/
+		);
+		const moved = path.join(dir, 'moved.png');
+		fs.renameSync(first, moved);
+		assert.equal(store.listReferences(pid, target)[0].available, false);
+		const view = store.view(store.require(pid), target);
+		assert.equal(view.assets.find((a) => a.id === source).versions[0].unavailable, true);
+		assert.throws(() => store.addReference(pid, target, source, 1), /missing|changed/);
+		assert.deepEqual(selection().references, [initial]);
+		relink(store, pid, source, 1, moved);
+		assert.equal(store.listReferences(pid, target)[0].available, true);
+		const id = moveToTrash(store, { pid, aid: source, v: 1 });
+		assert.equal(store.listReferences(pid, target)[0].available, false);
+		restore(store, id);
+		assert.equal(store.listReferences(pid, target)[0].available, true);
+		assert.equal(store.findComment(comment.id).c.text, 'Keep this source note');
+		store.removeReference(pid, target, initial.id);
+		assert.equal(store.listReferences(pid, target).length, 0);
+		assert.equal(selection().versions.length, 2);
+		assert.equal(store.findComment(comment.id).c.text, 'Keep this source note');
+		assert.ok(fs.statSync(moved).isFile());
+		assert.throws(() => store.removeReference(pid, target, initial.id), /attachment/);
+	}
+);
+
+test('file attachments follow library mode, reuse data and roll back failed imports', requiresMedia, (t) => {
+	const { dir, store, pid, add, sample } = workspace(t);
+	const work = sample('render.png', 'color=green:size=320x200', '-frames:v', '1');
+	const motion = sample('guide.mp4', 'testsrc2=size=320x180:duration=1', '-c:v', 'libx264');
+	const other = sample('style.png', 'color=red:size=440x220', '-frames:v', '1');
+	const mix = sample('tone.wav', 'sine=frequency=300:duration=1');
+	const { asset: target } = add(work, { mode: 'copy' });
+	const { asset: audio } = add(mix, { mode: 'link' });
+	const options = { referenceFor: target, title: 'Style' };
+	const current = () => store.require(pid);
+	const baseline = current();
+	assert.throws(() => add(other, { referenceFor: audio }), /image or video/);
+	assert.throws(() => add(mix, options), /image or video/);
+	assert.throws(() => add(other, { referenceFor: 'missing' }), /Unknown/);
+	assert.throws(() => add(work, { ...options, mode: 'copy' }), /different asset/);
+	assert.throws(() => store.addReference(pid, audio, target), /image/);
+	assert.throws(() => store.addReference(pid, target, audio), /image/);
+	assert.deepEqual(current(), baseline);
+	saveSettings(store, { mode: 'copy', limitGB: 0.000001 });
+	assert.throws(() => add(motion, options), /limit|space/i);
+	assert.deepEqual(current(), baseline);
+	assert.equal(inventory(store).reserved, 0);
+	saveSettings(store, { limitGB: 0 });
+	const managed = add(motion, options);
+	assert.ok(managed.attachment.id);
+	assert.equal(current().assets.length, 3);
+	assert.equal(current().assets.at(-1).versions[0].status, '');
+	assert.equal(current().assets[0].versions.length, 1);
+	assert.equal(store.listReferences(pid, target)[0].kind, 'video');
+	assert.ok(!store.listReferences(pid, target)[0].linked);
+	assert.ok(!JSON.stringify(store.view(current(), target)).includes('referenceDigest'));
+	const copy = path.join(dir, 'renamed.mp4');
+	fs.copyFileSync(motion, copy);
+	assert.equal(add(copy, options).attachment.id, managed.attachment.id);
+	assert.equal(current().assets.length, 3);
+	saveSettings(store, { mode: 'link' });
+	const link = add(other, options);
+	assert.equal(store.listReferences(pid, target)[0].linked, true);
+	assert.equal(add(other, options).attachment.id, link.attachment.id);
+	assert.equal(current().assets.length, 4);
+	const bad = path.join(dir, 'broken.png');
+	fs.writeFileSync(bad, 'not a png');
+	const previous = current();
+	assert.throws(() => add(bad, options));
+	assert.deepEqual(current(), previous);
+	assert.equal(inventory(store).reserved, 0);
+	assert.equal(inventory(store).bytes.temporary, 0);
+	const saved = locate(store, pid, managed.asset, 'v1.mp4').file;
+	fs.renameSync(saved, saved + '.absent');
+	assert.equal(store.listReferences(pid, target).find((r) => r.asset === managed.asset).available, false);
+	assert.equal(
+		store.view(current(), target).assets.find((a) => a.id === managed.asset).versions[0].unavailable,
+		true
+	);
+	assert.throws(() => store.addReference(pid, target, managed.asset, 1), /unavailable/);
+	assert.deepEqual(current(), previous);
+});
+
+test('simultaneous CLI imports share one managed reference and leave no reservations', requiresMedia, async (t) => {
+	const { store, pid, add, sample } = workspace(t);
+	const work = sample('work.png', 'color=black:size=300x180', '-frames:v', '1');
+	const source = sample('reference.mp4', 'testsrc2=size=320x180:duration=1', '-c:v', 'libx264');
+	const { asset } = add(work, { mode: 'link' });
+	const call = promisify(execFile);
+	const imports = await Promise.all(
+		Array.from({ length: 3 }, async () => {
+			const { stdout } = await call(
+				process.execPath,
+				[
+					'bin/reviewroom.js',
+					'add-reference',
+					source,
+					'--project',
+					pid,
+					'--asset',
+					asset,
+					'--copy',
+					'--data',
+					store.root
+				],
+				{ windowsHide: true }
+			);
+			return JSON.parse(stdout).reference;
+		})
+	);
+	const [first] = imports;
+	assert.ok(first.available && !first.linked);
+	assert.deepEqual(
+		imports.map((r) => r.id),
+		[first.id, first.id, first.id]
+	);
+	assert.equal(store.require(pid).assets.length, 2);
+	assert.deepEqual(store.listReferences(pid, asset), [first]);
+	const report = inventory(store);
+	assert.equal(report.reserved, 0);
+	assert.equal(report.bytes.temporary, 0);
+	assert.equal(report.bytes.media, fs.statSync(source).size);
 });

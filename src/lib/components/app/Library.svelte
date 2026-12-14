@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	import { onDestroy, tick } from 'svelte';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import ToolButton from './ToolButton.svelte';
@@ -263,7 +264,7 @@
 </script>
 
 <svelte:window onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
-<svelte:head><title>{title} · Review Room</title></svelte:head>
+<svelte:head><title>{dev ? '[DEV] ' : ''}{title} · Review Room</title></svelte:head>
 
 <Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
 	<div class="library" class:auto class:collapsed={!sidebarOpen}>

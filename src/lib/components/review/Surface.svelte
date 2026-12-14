@@ -372,7 +372,7 @@
 			class="surface"
 			style:cursor
 			role="group"
-			aria-label={v.name}
+			aria-label={i && r.reference ? v.pair?.name || v.name : v.name}
 			onpointerdown={pressed}
 			onpointermove={moved}
 			onpointerup={(e) => release(e)}

@@ -1,4 +1,10 @@
-import { referenceOptions, rememberReference } from '#lib/references.js';
+import {
+	attachmentRows,
+	initialReference,
+	referenceOptions,
+	referenceUpdate,
+	rememberReference
+} from '#lib/references.js';
 import { alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
 import { goto } from '$app/navigation';
@@ -92,6 +98,15 @@ export class Review {
 	left = $derived(this.asset?.versions.find((v) => v.n === this.numbers[0])!);
 	right = $derived(this.asset?.versions.find((v) => v.n === this.numbers[1]));
 	availableReferences = $derived.by(() => referenceOptions(this.project.assets, this.aid));
+	attachedReferences = $derived.by(() => {
+		const entries = this.asset?.references;
+		return entries?.length ? attachmentRows(this.project.assets, entries, this.availableReferences) : [];
+	});
+	pendingReference = $state<string>();
+	private missingAttachment = false;
+	// Remember the attachment ID across a temporary link outage. An explicit
+	// selection or detach cancels recovery, even if the same file turns up later.
+	private awaitingSource?: string;
 	localReferences = $state.raw<LocalReference[]>([]);
 	recentReferences = $state.raw<string[]>([]);
 	private referenceKey = $state('');
@@ -208,8 +223,14 @@ export class Review {
 		this.numbers = compare
 			? [Number(query.get('l') ?? versions[0].n), Number(query.get('r') ?? last)]
 			: [Number(query.get('v') ?? last)];
-		if (!compare && !this.audio && query.has('ref')) {
-			this.referenceKey = query.get('ref') + ':' + query.get('rv');
+		if (!compare && !this.audio) {
+			const key = initialReference(query, this.attachedReferences);
+			this.missingAttachment = key === null;
+			this.referenceKey = key ?? '';
+			const preferred = this.attachedReferences[0];
+			if (!query.has('ref') && query.get('side') !== 'reference' && preferred && !preferred.source) {
+				this.awaitingSource = preferred.entry.id;
+			}
 			this.referenceOffset = within(Number(query.get('refOffset')) || 0, -86400, 86400);
 		}
 		this.player = new Playback(versions, this.left || versions[0], this.right);
@@ -255,10 +276,21 @@ export class Review {
 				if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable)
 					this.previousVersion = newest.n;
 				const active = this.external;
+				const event = this.asset?.referenceEvent;
+				const attached = active && this.attachedReferences.find((row) => row.key === active.key);
 				this.project = p;
-				if (active && !this.external && !this.unavailable) {
-					this.setReference();
-					toast.info('Reference is no longer available.');
+				if (!this.unavailable && !this.comparing && !this.audio) {
+					const lost = !!active && !this.external;
+					const update = referenceUpdate(this.attachedReferences, {
+						selected: event !== this.asset.referenceEvent,
+						activeId: attached?.entry.id,
+						lost,
+						pending: this.pendingReference,
+						awaiting: this.awaitingSource
+					});
+					this.pendingReference = update.pending;
+					this.awaitingSource = update.awaiting;
+					if (lost) toast.info('Reference is no longer available.');
 				}
 				this.closed = false;
 				if (this.unavailable) this.player.pause();
@@ -307,7 +339,8 @@ export class Review {
 		} catch {
 			/* Private browsing may disable storage. */
 		}
-		if (this.referenceKey && !this.external) {
+		if (this.missingAttachment || (this.referenceKey && !this.external)) {
+			this.awaitingSource = this.attachedReferences.find((row) => row.key === this.referenceKey)?.entry.id;
 			this.referenceKey = '';
 			toast.info('Reference is no longer available.');
 		}
@@ -422,9 +455,21 @@ export class Review {
 		this.localReferences = [item, ...this.localReferences].slice(0, 6);
 		this.setReference(item);
 	}
-	setReference(source?: ReferenceSource) {
-		if (this.audio || this.comparing || this.mark.saving || this.mark.active) return;
-		if (source && source.version) {
+	applyPendingReference() {
+		const key = this.pendingReference;
+		if (key === undefined) return;
+		this.pendingReference = undefined;
+		if (key && key === this.external?.key) {
+			this.updateViewLink();
+			return;
+		}
+		this.setReference(key ? this.findReference(key) : undefined, false);
+	}
+	setReference(source?: ReferenceSource, remember = true) {
+		if (this.audio || this.comparing || this.mark.saving || this.mark.active || this.unavailable) return;
+		this.pendingReference = undefined;
+		if (remember) this.awaitingSource = undefined;
+		if (remember && source?.version) {
 			this.recentReferences = rememberReference(this.recentReferences, source.key);
 			try {
 				localStorage.setItem(this.referenceStore, JSON.stringify(this.recentReferences));
@@ -440,7 +485,8 @@ export class Review {
 		this.blink = 0;
 		this.display = 'split';
 		this.divider = 50;
-		if (this.left.pair) this.target(0, source ? 'render' : 'both');
+		if (this.left.pair && this.side !== (source ? 'render' : 'both'))
+			this.target(0, source ? 'render' : 'both');
 		this.updateViewLink();
 	}
 	private updateViewLink() {
@@ -695,8 +741,10 @@ export class Review {
 		if (this.external?.version) {
 			q.set('ref', this.external.aid);
 			q.set('rv', String(this.external.version.n));
+			const row = this.attachedReferences.find((item) => item.key === this.external?.key);
+			if (row) q.set('attachment', row.entry.id);
 			if (this.referenceOffset) q.set('refOffset', String(this.referenceOffset));
-		}
+		} else if (!this.comparing && this.attachedReferences.length) q.set('ref', 'off');
 		if (this.double && (!this.external || this.external.version)) {
 			q.set('mode', this.display);
 			if (this.display === 'wipe') q.set('wipe', String(this.divider));

@@ -21,7 +21,8 @@ Keep revisions on the same asset. Never include raw source files unless explicit
   test data and loopback port 8766. On Windows run `Start Development.cmd` in the linked checkout.
   Keep the strict port check. If the port is occupied, inspect the listener before proceeding.
 - Point development CLI, workers and MCP at this worktree and its own ignored `data` folder.
-  For MCP tests run `node bin/reviewroom.js mcp --data ./data` from the development worktree.
+  For MCP tests run `node bin/reviewroom.js mcp --data ./data` from the development worktree
+  or launch `Start Development.cmd mcp` on Windows. Development tabs have a `[DEV]` title.
   Use fixtures and verify the root returned by `/api/storage` before any test write. The normal
   Review Room MCP connection is for actual user reviews only.
 - Run checks and builds in the development checkout. Publishing a package and replacing a running
@@ -91,6 +92,9 @@ or the title.
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
 | `add_image_pair` | `project`, `render`, `reference`, `asset?`, `title?`, `left?`, `right?`, `areas?` | compare equal-size PNGs with optional named crops |
+| `add_reference` | `project`, `asset`, either `reference_asset` with optional `reference_version` or `file` with optional `mode`, `title` and `dry_run` | attach an image or video to all cuts of the reviewed asset and open it in connected reviews |
+| `list_references` | `project`, `asset` | list attachment IDs, pinned versions and availability in selection order |
+| `remove_reference` | `project`, `asset`, `reference_id` | detach by ID, keeping the source, history and comments |
 | `storage_usage` | none | read-only usage, limits and eligible cleanup entries |
 | `relink_media` | `project`, `asset`, `version`, `file`, `reference?` | reconnect a moved linked file with identical contents |
 | `add_video` | `project`, `file` (absolute path), `asset?`, `title?` | upload a render. With `asset` it becomes that video's next version; without, a new video. Creates the project if missing |
@@ -103,6 +107,26 @@ Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses
 See [the version and import notes](docs/implementation.md). Errors return `isError: true` with a message.
 
 ---
+
+### Attaching references
+
+Use `list_projects` to identify the target and an existing source in the same project.
+Keep the reviewed ID in `asset`. For example, to compare every cut of `film` to exactly v2 of `look`, call
+
+```json
+{"project":"launch","asset":"film","reference_asset":"look","reference_version":2}
+```
+
+The `add_reference` result includes `reference.id` and a relative `url`. Verify the URL on the
+intended server. When the review is already open it keeps its selected cut. New links target
+the latest reviewed cut. A source revision never silently changes the pinned version. Reattaching
+a source brings it to the front. A paired PNG used as a source contributes its render.
+
+Only use `file` for an explicitly requested local reference that the project may see. Use an
+absolute path. Check `dry_run: true` first when space matters. File registration respects library
+and project storage settings. Use `mode: "link"` for a stable file. Browser-only references stay
+private to that tab. For removal, pass the attachment ID from `list_references` as `reference_id`.
+Detach keeps the source in the library. A missing source may need to be restored or relinked.
 
 ## 4. The fix loop
 
@@ -149,7 +173,8 @@ Coordinates are fractions of the frame: `x` 0 = left, 1 = right; `y` 0 = top, 1 
 
 `text` may be empty if the note contains a mark. Use `pen`, `highlight`, `arrow`, `line`, `rect`, `ellipse`, `polygon`
 or `text`. Arrows and lines use two endpoints. Rectangles and ellipses use opposite corners. Specify a
-six-digit hex colour `c` and a width `w` from 0.5 to 24. Text marks need a text value.
+six-digit hex colour `c` and a width `w` from 0.5 to 24. Text marks need a text value and two
+box corners. Pen paths can include per-point `pressure` and `smooth` between 0 and 1.
 
 ---
 
@@ -162,6 +187,10 @@ node bin/reviewroom.js frame <comment-id> -o note.jpg [--clean]
 node bin/reviewroom.js add cut_v2.mp4 --project P [--asset A] [--title "Title"] [--link|--copy] [--dry-run]
 node bin/reviewroom.js add artwork.webp final-mix.wav --project P
 node bin/reviewroom.js add-pair render.png reference.png --project P [--areas areas.json]
+node bin/reviewroom.js add-reference --project P --asset A --from SOURCE [--source-version N]
+node bin/reviewroom.js add-reference guide.mp4 --project P --asset A [--link|--copy] [--dry-run]
+node bin/reviewroom.js list-references --project P --asset A
+node bin/reviewroom.js remove-reference ID --project P --asset A
 node bin/reviewroom.js comment "Check transition" --project P --asset A --time 8 --end 10
 node bin/reviewroom.js storage [--json]
 node bin/reviewroom.js relink moved.mp4 --project P --asset A --version N [--reference]
@@ -221,6 +250,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | GET / PATCH | `/api/projects/<p>` | full project (`?rev=N` → `{same:true}` if unchanged) / `{title}` |
 | POST | `/api/projects/<p>/upload?name=f.mp4[&asset=a][&title=T]` | raw file body → `{asset, v}` |
 | PATCH / DELETE | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}` / to `data/trash` (`?v=N` one version) |
+| GET / POST / DELETE | `/api/projects/<p>/assets/<a>/references` | List attachments. Owners can pin `{reference_asset, reference_version}` or detach `{reference_id}`. Use CLI or MCP for local file registration. |
 | POST | `/api/projects/<p>/comments` | `{asset, v, t, pins, draw, text, author}` |
 | PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
 | GET | `/api/events[?project=<p>]` | full project changes. Add `&asset=<a>` to receive revisioned patches |
@@ -286,6 +316,8 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   previous status. Leave media, notes, reference selection and other versions unchanged.
 - Keep Reference separate from version history. A project reference pins a specific asset and version.
   A local reference remains in the open review only. Keep it out of the library and shared links.
+  Persist owner and MCP attachments across target versions. Delay switching while a draft is being
+  edited. Guard attached sources against automatic cleanup and warn before a manual move to Trash.
   Reference comparisons leave annotations on the reviewed asset and keep the reference when switching cuts.
 - Use the same media icons in the filter button and its menu. Only video and audio show durations,
   including in the project grid, filmstrip and file details.

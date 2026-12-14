@@ -57,6 +57,18 @@ Click the red **Reject** icon in the top bar to mark just the current version **
 
 **Reference** in the top bar opens a separate image or video comparison. Search another asset in this project by name or version, or choose **Open image or video** for a local file. Project references appear in recent selections and in copied view links. Local files stay in this review until you leave or reload. They are never uploaded or copied into the library.
 
+To share a reference across all cuts, use the pin beside a project image or video. **Attached references** lists the exact versions. New attachments appear in open reviews after the current edit. Closing the comparison hides it for you. Detaching it removes it from the review and keeps the source. Only the owner can attach or detach sources.
+
+The CLI and the `add_reference`, `list_references` and `remove_reference` MCP tools have the same behaviour. These examples pin a project image, estimate the space for a linked file and list the saved references.
+
+```sh
+reviewroom add-reference --project launch --asset film --from look --source-version 2
+reviewroom add-reference guide.mp4 --project launch --asset film --link --dry-run
+reviewroom list-references --project launch --asset film
+```
+
+Remove `--dry-run` to register the file as a project asset. Anyone with access to this project can then see it. Use `reviewroom remove-reference ID --project launch --asset film` to detach it. The ID comes from the list command.
+
 Use side-by-side, wipe, **S** to flip A/B, or Difference for equal-size stills. **Shift + S** changes the reviewed version while keeping the reference. Two videos play together with sound from the review. Adjust the reference offset under **Synced**. A video beside a still has its own playback controls. The reference is read-only and the review keeps its notes.
 
 Each version has a file type icon. Search the version picker, comparison picker or **Changes** by version number, status, date, filename or change text. Filter to open comments or jump straight to the latest version. Each note and its replies stay with the reviewed version.
@@ -87,7 +99,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 1. **Avoid new duplicates.** Use **Link in place** for stable local exports. It reads the original at its existing path and keeps only records and generated previews. Choose **Managed copy** for a snapshot if an export may be overwritten or removed. Copies are the initial default. Override this per project or file. Browser uploads always copy.
 2. **Set limits.** Choose a library cap, cache budget, drive free-space reserve and warning percentage. Zero disables a size limit. Trash and temporary imports count toward usage. Review Room can evict generated cache first, then decline a new copy if it still cannot fit. You can continue writing notes.
 3. **Remove manually.** Select projects, assets or versions and move them to Trash. The shield protects a selection. Restore brings back version links, notes and drawings. Permanent deletion removes the selected review history and managed files. Shared files survive until the last reference is removed. Linked originals are never deleted.
-4. **Automate deliberately.** In **Settings → Cleanup**, preview the rule, then save it. The suggested 30 days run from supersession or later review activity. Approved, protected, open-note and active work is skipped. Including entire inactive projects is a separate choice. Checks run on startup and daily while the server runs.
+4. **Automate deliberately.** In **Settings → Cleanup**, preview the rule, then save it. The suggested 30 days run from supersession or later review activity. Cleanup skips attached references, approvals, protected items, open notes and active work. Including entire inactive projects is a separate choice. Checks run on startup and daily while the server runs.
 5. **Reclaim space.** Moving to Trash alone frees no space. Automatic permanent deletion is a separate opt-in for future Trash entries. With a 30-day inactivity rule and seven days in Trash, the earliest automatic reclamation is day 37. Existing Trash stays excluded when you enable the rule.
 
 ```sh
@@ -112,6 +124,8 @@ cd review-room
 npm ci
 npm run dev
 ```
+
+When someone is reviewing, work in a separate Git worktree with its own dependencies and data. On Windows, `Start Development.cmd` in that worktree serves `http://127.0.0.1:8766` with `[DEV]` in the tab title. `Start Development.cmd mcp` starts its stdio tools against the same test data. Keep the live server on 8765 and its library running independently. Check `/api/storage` for the expected root before any test writes.
 
 For the production app, run `npm run build` and `npm start`. Use `npm run check`, `npm run build` and `npm test` to verify changes. `npm run benchmark` measures local HTTP performance using disposable fixtures. `npm run release -- --dry-run` tests a clean install. Maintainers can publish the tested build with `npm run release` from a clean, pushed `main`.
 

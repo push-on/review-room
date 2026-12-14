@@ -94,6 +94,17 @@ try {
 		});
 	}
 
+	// Compare normal navigation with opening a linked, version-pinned comparison.
+	for (const [index, asset] of aids.entries()) {
+		const source = aids[(index + 1) % aids.length];
+		await timed('attachReference', project + '/assets/' + asset + '/references', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ reference_asset: source, reference_version: 1 })
+		});
+		await timed('comparisonHtml', '/p/' + pid + '/a/' + asset + '?v=1');
+	}
+
 	const uploads = [];
 	let indexing = false;
 	for (let i = 0; i < 40; i++) {

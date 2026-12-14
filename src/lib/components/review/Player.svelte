@@ -3,7 +3,6 @@
 	import type { Slot, Peaks } from '#lib/client/playback.svelte.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import { media } from '#lib/client/util.js';
-	import Captions from './Captions.svelte';
 	import { untrack } from 'svelte';
 	let { r, i }: { r: Review; i: Slot } = $props();
 	const p = $derived(r.player),
@@ -88,11 +87,13 @@
 {:else}
 	<!-- svelte-ignore a11y_media_has_caption -->
 	<video bind:this={element} playsinline preload="auto" {poster}></video>
-	{#if track.showCaptions && track.captions}<Captions
-			data={track.captions}
-			time={p.at(i) ?? 0}
-			raised={r.overlay && r.visible('transport')}
-		/>{/if}
+	{#if track.showCaptions && track.captions}
+		{#await import('./Captions.svelte') then { default: Captions }}
+			<Captions data={track.captions} time={p.at(i) ?? 0} raised={r.overlay && r.visible('transport')} />
+		{:catch}
+			<span role="status">Captions unavailable</span>
+		{/await}
+	{/if}
 {/if}
 
 <style>

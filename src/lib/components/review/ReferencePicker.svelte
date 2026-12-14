@@ -3,7 +3,12 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
-	import { media } from '#lib/client/util.js';
+	import type { AttachedReference } from '#lib/types.js';
+	import { toast } from 'svelte-sonner';
+	import Pin from '@lucide/svelte/icons/pin';
+	import PinOff from '@lucide/svelte/icons/pin-off';
+	import Missing from '@lucide/svelte/icons/file-question-mark';
+	import { api, media } from '#lib/client/util.js';
 	import Menu from '../app/Menu.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import Reference from '@lucide/svelte/icons/gallery-horizontal-end';
@@ -13,33 +18,65 @@
 	let { r }: { r: Review } = $props();
 	let file = $state<HTMLInputElement | null>(null);
 	let search = $state('');
-	const sources = $derived.by(() => {
-		const recent = r.recentReferences
-			.map((key) => r.findReference(key))
-			.filter((v): v is ReferenceSource => !!v);
-		return [
-			...r.localReferences,
-			...recent,
-			...r.availableReferences.filter((item) => !r.recentReferences.includes(item.key))
-		];
-	});
-	const results = $derived(
-		sources.filter((item) => {
-			const haystack = [
-				item.title,
-				item.version?.name,
-				item.video ? 'video' : 'image',
-				item.version ? 'v' + item.version.n : 'local'
+	let saving = $state(false);
+	type Row = {
+		key: string;
+		title: string;
+		source?: ReferenceSource;
+		entry?: AttachedReference;
+		group: string;
+	};
+	const results = $derived.by(() => {
+		const attached = new Set(r.attachedReferences.map((row) => row.key));
+		const recent = new Set(r.recentReferences);
+		const rows: Row[] = r.attachedReferences.map((row) => ({ ...row, group: 'Attached references' }));
+		const add = (source: ReferenceSource, group: string) =>
+			rows.push({ key: source.key, title: source.title, source, group });
+		for (const source of r.localReferences) add(source, 'Recent references');
+		for (const key of recent) {
+			const source = r.findReference(key);
+			if (source && !attached.has(key)) add(source, 'Recent references');
+		}
+		for (const source of r.availableReferences) {
+			if (!attached.has(source.key) && !recent.has(source.key)) add(source, 'This project');
+		}
+		const terms = search.trim().toLowerCase().split(/\s+/);
+		return rows.filter(({ title, source, entry, group }) => {
+			const version = entry?.version ?? source?.version?.n;
+			const text = [
+				title,
+				source?.version?.name,
+				group,
+				source ? (source.video ? 'video' : source.version?.pair ? 'image pair' : 'image') : 'unavailable',
+				version ? 'v' + version : 'local'
 			]
 				.join(' ')
 				.toLowerCase();
-			return search
-				.trim()
-				.toLowerCase()
-				.split(/\s+/)
-				.every((term) => haystack.includes(term));
-		})
-	);
+			return terms.every((term) => text.includes(term));
+		});
+	});
+	async function toggle(row: Row, close: () => void) {
+		if (!r.owner || saving) return;
+		const { source, entry } = row;
+		if (!entry && !source?.version) return;
+		saving = true;
+		try {
+			const path = '/api/projects/' + r.pid + '/assets/' + r.aid + '/references';
+			if (entry) {
+				await api('DELETE', path, { reference_id: entry.id });
+				toast.success('Reference detached. Source kept.');
+			} else if (source?.version) {
+				await api('POST', path, { reference_asset: source.aid, reference_version: source.version.n });
+				search = '';
+				close();
+				toast.success('Reference attached to all versions');
+			}
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : 'Could not update the reference.');
+		} finally {
+			saving = false;
+		}
+	}
 </script>
 
 <Input
@@ -55,7 +92,9 @@
 	}}
 />
 <Menu label="Reference" class="icon reference-picker" active={!!r.external} width={350}>
-	{#snippet trigger()}<Reference />{/snippet}
+	{#snippet trigger()}<Reference />{#if r.attachedReferences.length}<span class="count" aria-hidden="true">
+				{r.attachedReferences.length > 9 ? '9+' : r.attachedReferences.length}
+			</span>{/if}{/snippet}
 	{#snippet children(close)}
 		<div class="reference-list">
 			<div class="row">
@@ -109,38 +148,62 @@
 				bind:value={search}
 			/>
 			<div class="results">
-				{#each results as item, i (item.key)}
-					{@const recent = !item.version || r.recentReferences.includes(item.key)}
-					{#if !i || (!recent && r.recentReferences.includes(results[i - 1]?.key)) || (!recent && !results[i - 1]?.version)}
-						<div class="kicker">{recent ? 'Recent references' : 'This project'}</div>
-					{/if}
-					<Button
-						size="room"
-						variant="ghost"
-						class={'menu-item source' + (r.external?.key === item.key ? ' chosen' : '')}
-						aria-pressed={r.external?.key === item.key}
-						onclick={() => {
-							r.setReference(item);
-							search = '';
-							close();
-						}}
-					>
-						{#if item.version?.poster}<img
-								loading="lazy"
-								alt=""
-								src={media(r.pid, item.aid, item.version.poster)}
-							/>{/if}
-						<span class="info">
-							<span class="cut">{item.title}</span>
-							<span class="meta">
-								<MediaIcon kind={item.video ? 'video' : 'image'} small />
-								{#if item.version}v{item.version.n}<span class="cut">
-										{item.version.name}
-									</span>{:else}Local file{/if}
+				{#each results as row, i (row.key)}
+					{@const item = row.source}
+					{@const n = row.entry?.version ?? item?.version?.n}
+					{#if row.group !== results[i - 1]?.group}<div class="kicker">{row.group}</div>{/if}
+					<div class="source-row">
+						<Button
+							size="room"
+							variant="ghost"
+							class={'menu-item source' + (r.external?.key === row.key ? ' chosen' : '')}
+							aria-pressed={r.external?.key === row.key}
+							disabled={!item}
+							onclick={() => {
+								if (!item) return;
+								r.setReference(item);
+								search = '';
+								close();
+							}}
+						>
+							{#if item?.version?.poster}<img
+									loading="lazy"
+									alt=""
+									src={media(r.pid, item.aid, item.version.poster)}
+								/>{/if}
+							<span class="info">
+								<span class="cut">{row.title}</span>
+								<span class="meta">
+									{#if !item}<Missing />v{n} · Unavailable
+									{:else}
+										<MediaIcon
+											kind={item.video ? 'video' : item.version?.pair ? 'pair' : 'image'}
+											filename={item.version?.name}
+											small
+										/>
+										{#if item.version}v{n}<span class="cut" title={item.version.name}>
+												{item.version.name}
+											</span>{:else}Local file{/if}
+									{/if}
+								</span>
 							</span>
-						</span>
-						{#if r.external?.key === item.key}<Check />{/if}
-					</Button>
+							{#if r.external?.key === row.key}<Check />{/if}
+						</Button>
+						{#if r.owner && n}
+							{@const label = (row.entry ? 'Detach ' : 'Attach ') + row.title + ' v' + n}
+							<Button
+								size="room"
+								variant="ghost"
+								class="icon small"
+								disabled={saving}
+								aria-label={label}
+								title={row.entry ? 'Detach reference and keep source' : 'Attach to all versions'}
+								onclick={() => toggle(row, close)}
+							>
+								{#if row.entry}<PinOff />{:else}<Pin />{/if}
+							</Button>
+						{/if}
+					</div>
 				{:else}
 					<p class="fine">
 						{search ? 'No matching references' : 'No other images or videos in this project.'}
@@ -152,6 +215,28 @@
 </Menu>
 
 <style>
+	:global(.reference-picker) {
+		position: relative;
+	}
+	.count {
+		position: absolute;
+		right: -1px;
+		top: 0;
+		font-size: 9px;
+		font-weight: 700;
+		line-height: 13px;
+		background: var(--solid);
+		color: white;
+		border-radius: 7px;
+		min-width: 13px;
+		padding: 0 2px;
+	}
+	.source-row {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 3px;
+	}
 	.reference-list {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -174,6 +259,8 @@
 		background: var(--tint);
 	}
 	.reference-list :global(.source) {
+		min-width: 0;
+		flex: 1;
 		min-height: 50px;
 		text-align: left;
 		white-space: normal;
@@ -187,15 +274,30 @@
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
+	/* Let the popover do the scrolling when there is little room under the header. */
+	@media (max-height: 580px) {
+		.results {
+			max-height: none;
+			overflow: visible;
+		}
+	}
 	.info {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 3px;
 		min-width: 0;
 		flex: 1;
 	}
 	.meta {
+		min-width: 0;
 		font-size: 11px;
 		color: var(--second);
+	}
+	@media (max-width: 480px) {
+		.source-row :global(.icon.small) {
+			width: 40px;
+			min-height: 44px;
+		}
 	}
 	img {
 		width: 48px;

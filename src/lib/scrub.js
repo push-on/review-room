@@ -15,3 +15,27 @@ export function scrub(previous, x, y, span, width, start, end) {
 export function frameTime(seconds, fps, max) {
 	return Math.min(max, Math.max(0, Math.round(seconds * fps) / fps));
 }
+
+/**
+ * Bits UI enumerates its slider steps and snaps an invalid value through
+ * onValueChange. A raw media clock is rarely an exact step, so reflecting it
+ * directly can seek the player on every timeupdate. Keep both players on a
+ * fixed integer scale and convert to seconds only for user input.
+ * @param {number} duration
+ */
+export function timelineScale(duration) {
+	const max = 2000;
+	const span = Number.isFinite(duration) && duration > 0 ? duration : 0;
+	return {
+		max,
+		/** @param {number} seconds */
+		position(seconds) {
+			if (!span || !Number.isFinite(seconds)) return 0;
+			return Math.round(max * Math.min(1, Math.max(0, seconds / span)));
+		},
+		/** @param {number} unit */
+		seconds(unit) {
+			return span * Math.min(1, Math.max(0, unit / max));
+		}
+	};
+}

@@ -1,6 +1,6 @@
 # Review Room 3.0
 
-This describes the shipped behaviour and the decisions made after the [requirements](review-room-requirements.md) and [product plan](review-room-product-plan.md). Start with the [user guide](../README.md) for setup and shortcuts.
+This describes the app behaviour and the decisions made after the [requirements](review-room-requirements.md) and [product plan](review-room-product-plan.md). Start with the [user guide](../README.md) for setup and shortcuts.
 
 ## Reviewing a revision
 
@@ -37,6 +37,14 @@ Times use seconds on the **new** timeline. A cut at 8 removes four seconds from 
 
 Playback and timing depend on browser decoding. Stepping uses the reported frame rate. Variable-frame-rate sources may require checking the exact sample in the editor. The quality menu offers the original and a locally generated proxy up to 720p. Local caption files last for the current player session.
 
+## Attached references
+
+A reference points to another image, paired render or video in the same project. Each reviewed asset keeps an ordered `references` list with `id`, source `asset`, pinned `version` and `created`. Old projects work with an empty list. No migration is required. A second attachment of the same source version reuses its ID. A new `referenceEvent` lets open reviews recognize an explicit reselection. Unrelated edits leave the current comparison alone. The playback position, review version and annotation target stay on the reviewed asset.
+
+- **Open a comparison.** Plain review links select the first available attachment. An exact link uses `ref` and `rv`, plus `attachment` for a saved attachment. A stale attachment link cannot reopen a detached comparison. `ref=off` remembers a closed panel for that link. Version comparison and paired-image feedback remain separate.
+- **Register a file.** The local CLI and MCP can register a separate project asset in the same transaction as its attachment. Link and copy follow the project or library default. A stable link can be reused by resolved path. Managed imports check for matching content before reserving a new copy. A dedicated reference starts without a pending review status. A browser file picker uses a temporary object URL and never registers a project asset.
+- **Keep work safe.** Automatic cleanup skips an attached source version. A manual removal leaves the attachment unavailable for restore or relinking. Detaching alone leaves all media, comments and versions intact. The browser permits only owners to change the attachment list and accepts only same-project IDs.
+
 ## Storage decisions
 
 | Question | Version 3 behaviour |
@@ -47,7 +55,7 @@ Playback and timing depend on browser decoding. Stepping uses the reported frame
 | What counts toward usage? | Managed sources, previews, metadata, temporary jobs and Trash. Reused files count once. Selected bulk removals include shared bytes only if the last reference will disappear. A dry run estimates raw media before reuse and previews. |
 | What happens at the limit? | Size limits and the free-space floor start disabled. The default warning threshold is 80%. Imports reserve space and can evict regenerable cache first. An over-budget import fails without adding a version. Notes and replies remain available. |
 | Which work can expire? | Superseded versions after 30 days by default **if enabled**. Count from the later of supersession and review activity. Opening a review blocks automatic cleanup while active. Viewing alone does not reset the clock. Whole inactive projects require separate selection. |
-| What is excluded? | Protected items, approved versions, open notes, active reviews and imports, and unknown dates. A project with an excluded item cannot expire as a whole. Favourites have no effect on retention. |
+| What is excluded? | Protected items, approved versions, attached references, open notes, active reviews and imports, and unknown dates. A project with an excluded item cannot expire as a whole. Favourites have no effect on retention. |
 | When is space reclaimed? | Manual permanent deletion or a second opt-in for future Trash entries. A seven-day grace period after a 30-day rule means at least 37 days. The server checks at startup and daily. Missed runs catch up on startup. |
 | What persists after removal? | Trash holds review metadata, drawings, replies and managed files for restore. A permanent purge removes this feedback too. Reserved IDs prevent old links pointing to an unrelated upload. Legacy Trash needs manual recovery. |
 
@@ -69,6 +77,6 @@ One local Windows run of `npm run benchmark` used Node 26.14.0, 20 assets and 10
 
 These results exclude browser paint, decoded frames, pointer latency and LAN conditions. Repeat the benchmark on the target machine before drawing conclusions about a particular workload.
 
-To verify changes, use an isolated data folder with `npm run check`, `npm run build` and `npm test`. The suite exercises CLI, MCP, HTTP, annotations, fractional-frame seeking, alignment, recovery, storage accounting and cleanup races. FFmpeg and FFprobe must be installed for media coverage. The release dry run additionally builds and installs a temporary package and opens a fresh library with its own worker.
+To verify changes, use an isolated data folder with `npm run check`, `npm run build` and `npm test`. The suite exercises CLI, MCP, HTTP, annotations, fractional-frame seeking, alignment, recovery, storage accounting and cleanup races. FFmpeg and FFprobe must be installed for media coverage. The release dry run additionally builds and installs a temporary package and opens a fresh library with its own worker. It also checks the installed MCP version, tool list and library selection.
 
 For a manual pass, check a landscape and portrait export, a native-size still, a paired 4K image and a stereo mix. Exercise drag and keyboard seeking, switching versions, range looping, a marked note, undo, reply, resolution, restored drafts and panel resizing. Use disposable media for removal and restore tests. Keep real test exports and private paths out of the repository.
