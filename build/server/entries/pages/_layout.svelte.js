@@ -1,7 +1,7 @@
 import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, l as head, m as html, n as attr_style, o as derived, p as stringify, r as attributes, t as attr_class, u as props_id, v as setContext } from "../../chunks/server2.js";
-import { A as cn, C as errorText, T as stamp, _ as STATUS, a as app, c as prefs, j as Icon, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, x as bytes, y as api } from "../../chunks/trash.js";
-import { $ as Focus_scope, I as Label, L as Input, M as Toggle_group_item, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as cn$1, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, en as boxWith$1, g as Choice, ht as noop$1, in as toastState, it as Escape_layer, j as Segments, l as panelOptions, ln as createSubscriber, mt as createId, n as Shield_check, nn as SonnerState, p as volumeLabel, rn as toast, s as kindOptions, sn as MediaQuery, t as Search, u as percent, un as on, v as Check, x as MediaIcon } from "../../chunks/search.js";
-import { A as DialogActionState, C as Dialog_footer, D as Dialog_overlay, E as Dialog_description, F as Circle_check, M as DialogRootState, N as afterSleep, O as Dialog_title, P as Info, S as Dialog_header, T as Dialog_content, a as Play, b as Dialog, c as Checkbox, d as Range, h as answer, i as Settings_2, j as DialogContentState, k as AlertDialogCancelState, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, v as prompts, w as Dialog_description$1, x as Dialog_title$1, y as Textarea } from "../../chunks/rotate-ccw.js";
+import { E as stamp, F as toastState, I as cn, M as Icon, N as SonnerState, P as toast, S as bytes, a as app, b as api, c as prefs, j as cn$1, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, v as STATUS, w as errorText } from "../../chunks/trash.js";
+import { $ as Focus_scope, I as Label, L as Input, M as Toggle_group_item, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as createSubscriber, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, en as boxWith$1, g as Choice, ht as noop$1, it as Escape_layer, j as Segments, l as panelOptions, mt as createId, n as Shield_check, on, p as volumeLabel, rn as MediaQuery, s as kindOptions, t as Search, u as percent, v as Check, x as MediaIcon } from "../../chunks/search.js";
+import { A as DialogContentState, C as Dialog_description$1, D as Dialog_title, E as Dialog_overlay, M as afterSleep, N as Info, O as AlertDialogCancelState, P as Circle_check, S as Dialog_footer, T as Dialog_description, _ as prompts, a as Play, b as Dialog_title$1, f as Switch, i as Settings_2, j as DialogRootState, k as DialogActionState, l as Disclosure, m as answer, n as Sliders_horizontal, o as Undo_2, p as ColorPicker, r as Palette, s as Checkbox, t as Rotate_ccw, u as Range, v as Textarea, w as Dialog_content, x as Dialog_header, y as Dialog } from "../../chunks/rotate-ccw.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
 import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
 import { t as page } from "../../chunks/state.js";
@@ -916,19 +916,19 @@ function Toast($$renderer, $$props) {
 		});
 		function LoadingIcon($$renderer) {
 			if (loadingIcon) {
-				$$renderer.push(`<!--[0--><div${attr_class(clsx(cn$1(classes()?.loader, toast?.classes?.loader, "sonner-loader")))}${attr("data-visible", toastType() === "loading")}>`);
+				$$renderer.push(`<!--[0--><div${attr_class(clsx(cn(classes()?.loader, toast?.classes?.loader, "sonner-loader")))}${attr("data-visible", toastType() === "loading")}>`);
 				loadingIcon($$renderer);
 				$$renderer.push(`<!----></div>`);
 			} else {
 				$$renderer.push("<!--[-1-->");
 				Loader($$renderer, {
-					class: cn$1(classes()?.loader, toast.classes?.loader),
+					class: cn(classes()?.loader, toast.classes?.loader),
 					visible: toastType() === "loading"
 				});
 			}
 			$$renderer.push(`<!--]-->`);
 		}
-		$$renderer.push(`<li${attr("tabindex", 0)}${attr_class(clsx(cn$1(restProps.class, toastClass(), classes()?.toast, toast?.classes?.toast, classes()?.[toastType()], toast?.classes?.[toastType()])))}${attr("aria-live", toast.important ? "assertive" : "polite")} aria-atomic="true" data-sonner-toast=""${attr("data-rich-colors", toast.richColors ?? defaultRichColors)}${attr("data-styled", !(toast.component || toast.unstyled || unstyled))}${attr("data-mounted", mounted)}${attr("data-promise", Boolean(toast.promise))}${attr("data-swiped", isSwiped)}${attr("data-removed", removed)}${attr("data-visible", isVisible())}${attr("data-y-position", coords()[0])}${attr("data-x-position", coords()[1])}${attr("data-index", index)}${attr("data-front", isFront())}${attr("data-swiping", swiping)}${attr("data-dismissible", dismissible())}${attr("data-type", toastType())}${attr("data-invert", invert())}${attr("data-swipe-out", swipeOut)}${attr("data-swipe-direction", swipeOutDirection)}${attr("data-expanded", Boolean(expanded || expandByDefault && mounted))}${attr_style(`${restProps.style} ${toast.style}`, {
+		$$renderer.push(`<li${attr("tabindex", 0)}${attr_class(clsx(cn(restProps.class, toastClass(), classes()?.toast, toast?.classes?.toast, classes()?.[toastType()], toast?.classes?.[toastType()])))}${attr("aria-live", toast.important ? "assertive" : "polite")} aria-atomic="true" data-sonner-toast=""${attr("data-rich-colors", toast.richColors ?? defaultRichColors)}${attr("data-styled", !(toast.component || toast.unstyled || unstyled))}${attr("data-mounted", mounted)}${attr("data-promise", Boolean(toast.promise))}${attr("data-swiped", isSwiped)}${attr("data-removed", removed)}${attr("data-visible", isVisible())}${attr("data-y-position", coords()[0])}${attr("data-x-position", coords()[1])}${attr("data-index", index)}${attr("data-front", isFront())}${attr("data-swiping", swiping)}${attr("data-dismissible", dismissible())}${attr("data-type", toastType())}${attr("data-invert", invert())}${attr("data-swipe-out", swipeOut)}${attr("data-swipe-direction", swipeOutDirection)}${attr("data-expanded", Boolean(expanded || expandByDefault && mounted))}${attr_style(`${restProps.style} ${toast.style}`, {
 			"--index": index,
 			"--toasts-before": index,
 			"--z-index": toastState.toasts.length - index,
@@ -936,7 +936,7 @@ function Toast($$renderer, $$props) {
 			"--initial-height": expandByDefault ? "auto" : `${initialHeight}px`
 		})}>`);
 		if (closeButton() && !toast.component && toastType() !== "loading" && closeIcon !== null) {
-			$$renderer.push(`<!--[0--><button${attr("aria-label", closeButtonAriaLabel)}${attr("data-disabled", disabled())} data-close-button=""${attr_class(clsx(cn$1(classes()?.closeButton, toast?.classes?.closeButton)))}>`);
+			$$renderer.push(`<!--[0--><button${attr("aria-label", closeButtonAriaLabel)}${attr("data-disabled", disabled())} data-close-button=""${attr_class(clsx(cn(classes()?.closeButton, toast?.classes?.closeButton)))}>`);
 			closeIcon?.($$renderer);
 			$$renderer.push(`<!----></button>`);
 		} else $$renderer.push("<!--[-1-->");
@@ -955,7 +955,7 @@ function Toast($$renderer, $$props) {
 		} else {
 			$$renderer.push("<!--[-1-->");
 			if ((toastType() || toast.icon || toast.promise) && toast.icon !== null && (icon() !== null || toast.icon)) {
-				$$renderer.push(`<!--[0--><div data-icon=""${attr_class(clsx(cn$1(classes()?.icon, toast?.classes?.icon)))}>`);
+				$$renderer.push(`<!--[0--><div data-icon=""${attr_class(clsx(cn(classes()?.icon, toast?.classes?.icon)))}>`);
 				if (toastType() === "loading") {
 					$$renderer.push("<!--[0-->");
 					if (toast.icon) {
@@ -1011,7 +1011,7 @@ function Toast($$renderer, $$props) {
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--></div>`);
 			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <div data-content=""${attr_class(clsx(cn$1(classes()?.content, toast?.classes?.content)))}><div data-title=""${attr_class(clsx(cn$1(classes()?.title, toast?.classes?.title)))}>`);
+			$$renderer.push(`<!--]--> <div data-content=""${attr_class(clsx(cn(classes()?.content, toast?.classes?.content)))}><div data-title=""${attr_class(clsx(cn(classes()?.title, toast?.classes?.title)))}>`);
 			if (toast.title) {
 				$$renderer.push("<!--[0-->");
 				if (typeof toast.title !== "string") {
@@ -1030,7 +1030,7 @@ function Toast($$renderer, $$props) {
 			} else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]--></div> `);
 			if (toast.description) {
-				$$renderer.push(`<!--[0--><div data-description=""${attr_class(clsx(cn$1(descriptionClass, toastDescriptionClass(), classes()?.description, toast.classes?.description)))}>`);
+				$$renderer.push(`<!--[0--><div data-description=""${attr_class(clsx(cn(descriptionClass, toastDescriptionClass(), classes()?.description, toast.classes?.description)))}>`);
 				if (typeof toast.description !== "string") {
 					$$renderer.push("<!--[0-->");
 					const Description = toast.description;
@@ -1058,7 +1058,7 @@ function Toast($$renderer, $$props) {
 						$$renderer.push("<!--[!-->");
 						$$renderer.push("<!--]-->");
 					}
-				} else if (isAction(toast.cancel)) $$renderer.push(`<!--[1--><button data-button="" data-cancel=""${attr_style(toast.cancelButtonStyle ?? cancelButtonStyle)}${attr_class(clsx(cn$1(classes()?.cancelButton, toast?.classes?.cancelButton)))}>${escape_html(toast.cancel.label)}</button>`);
+				} else if (isAction(toast.cancel)) $$renderer.push(`<!--[1--><button data-button="" data-cancel=""${attr_style(toast.cancelButtonStyle ?? cancelButtonStyle)}${attr_class(clsx(cn(classes()?.cancelButton, toast?.classes?.cancelButton)))}>${escape_html(toast.cancel.label)}</button>`);
 				else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]-->`);
 			} else $$renderer.push("<!--[-1-->");
@@ -1075,7 +1075,7 @@ function Toast($$renderer, $$props) {
 						$$renderer.push("<!--[!-->");
 						$$renderer.push("<!--]-->");
 					}
-				} else if (isAction(toast.action)) $$renderer.push(`<!--[1--><button data-button=""${attr_style(toast.actionButtonStyle ?? actionButtonStyle)}${attr_class(clsx(cn$1(classes()?.actionButton, toast?.classes?.actionButton)))}>${escape_html(toast.action.label)}</button>`);
+				} else if (isAction(toast.action)) $$renderer.push(`<!--[1--><button data-button=""${attr_style(toast.actionButtonStyle ?? actionButtonStyle)}${attr_class(clsx(cn(classes()?.actionButton, toast?.classes?.actionButton)))}>${escape_html(toast.action.label)}</button>`);
 				else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]-->`);
 			} else $$renderer.push("<!--[-1-->");
@@ -1312,19 +1312,19 @@ function Toaster($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/loader-circle.svelte
-var __iconData$6 = {
+var __iconData$7 = {
 	"name": "loader-circle",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-6.219-8.56" }]],
 	"aliases": ["loader-2"]
 };
-__iconData$6.node;
+__iconData$7.node;
 function Loader_circle($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/octagon-x.svelte
-var __iconData$5 = {
+var __iconData$6 = {
 	"name": "octagon-x",
 	"size": 24,
 	"node": [
@@ -1334,10 +1334,10 @@ var __iconData$5 = {
 	],
 	"aliases": ["x-octagon"]
 };
-__iconData$5.node;
+__iconData$6.node;
 function Octagon_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // src/lib/components/ui/sonner/sonner.svelte
 function Sonner_1($$renderer, $$props) {
@@ -1561,7 +1561,7 @@ function Alert_dialog_action($$renderer, $$props) {
 				Alert_dialog_action$1($$renderer, spread_props([
 					{
 						"data-slot": "alert-dialog-action",
-						class: cn(buttonVariants({
+						class: cn$1(buttonVariants({
 							variant,
 							size
 						}), "", className)
@@ -1604,7 +1604,7 @@ function Alert_dialog_cancel($$renderer, $$props) {
 				Alert_dialog_cancel$1($$renderer, spread_props([
 					{
 						"data-slot": "alert-dialog-cancel",
-						class: cn(buttonVariants({
+						class: cn$1(buttonVariants({
 							variant,
 							size
 						}), "", className)
@@ -1647,7 +1647,7 @@ function Alert_dialog_overlay($$renderer, $$props) {
 				Dialog_overlay($$renderer, spread_props([
 					{
 						"data-slot": "alert-dialog-overlay",
-						class: cn("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50", className)
+						class: cn$1("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50", className)
 					},
 					restProps,
 					{
@@ -1704,7 +1704,7 @@ function Alert_dialog_content($$renderer, $$props) {
 							{
 								"data-slot": "alert-dialog-content",
 								"data-size": size,
-								class: cn("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 bg-popover text-popover-foreground ring-foreground/10 gap-6 rounded-xl p-6 ring-1 duration-100 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none", className)
+								class: cn$1("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 bg-popover text-popover-foreground ring-foreground/10 gap-6 rounded-xl p-6 ring-1 duration-100 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none", className)
 							},
 							restProps,
 							{
@@ -1747,7 +1747,7 @@ function Alert_dialog_description($$renderer, $$props) {
 				Dialog_description($$renderer, spread_props([
 					{
 						"data-slot": "alert-dialog-description",
-						class: cn("text-muted-foreground *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)
+						class: cn$1("text-muted-foreground *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)
 					},
 					restProps,
 					{
@@ -1781,7 +1781,7 @@ function Alert_dialog_footer($$renderer, $$props) {
 		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
 		$$renderer.push(`<div${attributes({
 			"data-slot": "alert-dialog-footer",
-			class: clsx(cn("flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end", className)),
+			class: clsx(cn$1("flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end", className)),
 			...restProps
 		})}>`);
 		children?.($$renderer);
@@ -1795,7 +1795,7 @@ function Alert_dialog_header($$renderer, $$props) {
 		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
 		$$renderer.push(`<div${attributes({
 			"data-slot": "alert-dialog-header",
-			class: clsx(cn("grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]", className)),
+			class: clsx(cn$1("grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]", className)),
 			...restProps
 		})}>`);
 		children?.($$renderer);
@@ -1815,7 +1815,7 @@ function Alert_dialog_title($$renderer, $$props) {
 				Dialog_title($$renderer, spread_props([
 					{
 						"data-slot": "alert-dialog-title",
-						class: cn("text-lg font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)
+						class: cn$1("text-lg font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)
 					},
 					restProps,
 					{
@@ -2182,18 +2182,18 @@ function reclaimable(inventory, versions, trash = []) {
 	return total;
 }
 // node_modules/@lucide/svelte/dist/icons/shield.svelte
-var __iconData$4 = {
+var __iconData$5 = {
 	"name": "shield",
 	"size": 24,
 	"node": [["path", { "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" }]]
 };
-__iconData$4.node;
+__iconData$5.node;
 function Shield($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/refresh-cw.svelte
-var __iconData$3 = {
+var __iconData$4 = {
 	"name": "refresh-cw",
 	"size": 24,
 	"node": [
@@ -2203,8 +2203,24 @@ var __iconData$3 = {
 		["path", { "d": "M8 16H3v5" }]
 	]
 };
-__iconData$3.node;
+__iconData$4.node;
 function Refresh_cw($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/layers.svelte
+var __iconData$3 = {
+	"name": "layers",
+	"size": 24,
+	"node": [
+		["path", { "d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" }],
+		["path", { "d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" }],
+		["path", { "d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" }]
+	],
+	"aliases": ["layers-3"]
+};
+__iconData$3.node;
+function Layers($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
@@ -3853,24 +3869,6 @@ function Settings($$renderer, $$props) {
 													},
 													set checked($$value) {
 														prefs.frameClock = $$value;
-														$$settled = false;
-													}
-												});
-												$$renderer.push(`<!---->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push(`<!----> `);
-										Label($$renderer, {
-											class: "setting toggler",
-											children: ($$renderer) => {
-												$$renderer.push(`<!---->Show revision lanes`);
-												Switch($$renderer, {
-													get checked() {
-														return prefs.showChanges;
-													},
-													set checked($$value) {
-														prefs.showChanges = $$value;
 														$$settled = false;
 													}
 												});

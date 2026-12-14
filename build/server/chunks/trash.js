@@ -1,4 +1,4 @@
-import { Lt as fallback, Pt as clsx, Vt as to_array, a as bind_props, b as lifecycle_function_unavailable, c as ensure_array_like, f as spread_props, g as getContext, o as derived, r as attributes, s as element, y as ssr_context } from "./server2.js";
+import { Bt as run, Lt as fallback, Pt as clsx, Vt as to_array, a as bind_props, b as lifecycle_function_unavailable, c as ensure_array_like, f as spread_props, g as getContext, o as derived, r as attributes, s as element, y as ssr_context } from "./server2.js";
 // node_modules/svelte/src/index-server.js
 /** @import { SSRContext } from '#server' */
 /** @import { Renderer } from './internal/server/renderer.js' */
@@ -13,6 +13,285 @@ function unmount() {
 	lifecycle_function_unavailable("unmount");
 }
 async function tick() {}
+// node_modules/svelte-sonner/dist/internal/helpers.js
+function cn$1(...classes) {
+	return classes.filter(Boolean).join(" ");
+}
+var isBrowser = typeof document !== "undefined";
+// node_modules/svelte-sonner/dist/toast-state.svelte.js
+var toastsCounter = 0;
+function getToastId(data) {
+	return typeof data?.id === "number" || typeof data?.id === "string" && data.id.length > 0 ? data.id : toastsCounter++;
+}
+var ToastState = class {
+	toasts = [];
+	heights = [];
+	#pendingRemovals = /* @__PURE__ */ new Map();
+	#findToastIdx = (id) => {
+		const idx = this.toasts.findIndex((toast) => toast.id === id);
+		if (idx === -1) return null;
+		return idx;
+	};
+	#findHeightIdx = (toastId) => this.heights.findIndex((height) => height.toastId === toastId);
+	addToast = (data) => {
+		if (!isBrowser) return;
+		this.toasts.unshift(data);
+	};
+	updateToast = ({ id, data, type, message }) => {
+		const toastIdx = this.toasts.findIndex((toast) => toast.id === id);
+		const toastToUpdate = this.toasts[toastIdx];
+		this.toasts[toastIdx] = {
+			...toastToUpdate,
+			...data,
+			id,
+			title: message,
+			type,
+			dismiss: false,
+			delete: false,
+			updated: true
+		};
+	};
+	markDismissed = (id) => {
+		const toastIdx = this.#findToastIdx(id);
+		if (toastIdx === null) return;
+		const toast = this.toasts[toastIdx];
+		if (!toast) return;
+		if (!toast.dismiss || !toast.delete) this.toasts[toastIdx] = {
+			...toast,
+			dismiss: true,
+			delete: true
+		};
+	};
+	scheduleRemoval = (id, delay) => {
+		this.cancelRemoval(id);
+		this.#pendingRemovals.set(id, setTimeout(() => {
+			this.#pendingRemovals.delete(id);
+			this.remove(id);
+		}, delay));
+	};
+	cancelRemoval = (id) => {
+		const timeout = this.#pendingRemovals.get(id);
+		if (timeout !== void 0) {
+			clearTimeout(timeout);
+			this.#pendingRemovals.delete(id);
+		}
+	};
+	create = (data) => {
+		const { message, ...rest } = data;
+		const id = getToastId(data);
+		const dismissible = data.dismissible !== void 0 ? data.dismissible : data.dismissable !== void 0 ? data.dismissable : true;
+		const type = data.type === void 0 ? "default" : data.type;
+		run(() => {
+			this.cancelRemoval(id);
+			const alreadyExists = this.toasts.find((toast) => toast.id === id);
+			if (alreadyExists?.dismiss || alreadyExists?.delete) {
+				this.remove(id);
+				this.addToast({
+					...rest,
+					id,
+					title: message,
+					dismissible,
+					type,
+					updated: true
+				});
+			} else if (alreadyExists) this.updateToast({
+				id,
+				data,
+				type,
+				message,
+				dismissible
+			});
+			else this.addToast({
+				...rest,
+				id,
+				title: message,
+				dismissible,
+				type
+			});
+		});
+		return id;
+	};
+	dismiss = (id) => {
+		run(() => {
+			if (id === void 0) {
+				this.toasts = this.toasts.map((toast) => toast.dismiss ? toast : {
+					...toast,
+					dismiss: true
+				});
+				return;
+			}
+			const toastIdx = this.toasts.findIndex((toast) => toast.id === id);
+			if (this.toasts[toastIdx]) this.toasts[toastIdx] = {
+				...this.toasts[toastIdx],
+				dismiss: true
+			};
+		});
+		return id;
+	};
+	remove = (id) => {
+		if (id === void 0) {
+			this.toasts = [];
+			return;
+		}
+		const toastIdx = this.#findToastIdx(id);
+		if (toastIdx === null) return;
+		this.toasts.splice(toastIdx, 1);
+		return id;
+	};
+	message = (message, data) => {
+		return this.create({
+			...data,
+			type: "default",
+			message
+		});
+	};
+	error = (message, data) => {
+		return this.create({
+			...data,
+			type: "error",
+			message
+		});
+	};
+	success = (message, data) => {
+		return this.create({
+			...data,
+			type: "success",
+			message
+		});
+	};
+	info = (message, data) => {
+		return this.create({
+			...data,
+			type: "info",
+			message
+		});
+	};
+	warning = (message, data) => {
+		return this.create({
+			...data,
+			type: "warning",
+			message
+		});
+	};
+	loading = (message, data) => {
+		return this.create({
+			...data,
+			type: "loading",
+			message
+		});
+	};
+	promise = (promise, data) => {
+		if (!data) return;
+		let id = void 0;
+		if (data.loading !== void 0) id = this.create({
+			...data,
+			promise,
+			type: "loading",
+			message: typeof data.loading === "string" ? data.loading : data.loading()
+		});
+		const p = promise instanceof Promise ? promise : promise();
+		let shouldDismiss = id !== void 0;
+		p.then((response) => {
+			if (typeof response === "object" && response && "ok" in response && typeof response.ok === "boolean" && !response.ok) {
+				shouldDismiss = false;
+				const message = constructPromiseErrorMessage(response);
+				this.create({
+					id,
+					type: "error",
+					message
+				});
+			} else if (data.success !== void 0) {
+				shouldDismiss = false;
+				const message = typeof data.success === "function" ? data.success(response) : data.success;
+				this.create({
+					id,
+					type: "success",
+					message
+				});
+			}
+		}).catch((error) => {
+			if (data.error !== void 0) {
+				shouldDismiss = false;
+				const message = typeof data.error === "function" ? data.error(error) : data.error;
+				this.create({
+					id,
+					type: "error",
+					message
+				});
+			}
+		}).finally(() => {
+			if (shouldDismiss) {
+				this.dismiss(id);
+				id = void 0;
+			}
+			data.finally?.();
+		});
+		return id;
+	};
+	custom = (component, data) => {
+		const id = getToastId(data);
+		this.create({
+			component,
+			...data,
+			id
+		});
+		return id;
+	};
+	removeHeight = (id) => {
+		this.heights = this.heights.filter((height) => height.toastId !== id);
+	};
+	setHeight = (data) => {
+		run(() => {
+			const heightIdx = this.#findHeightIdx(data.toastId);
+			if (heightIdx !== -1) {
+				this.heights[heightIdx] = data;
+				return;
+			}
+			const order = new Map(this.toasts.map((toast, idx) => [toast.id, idx]));
+			const toastOrder = order.get(data.toastId) ?? -1;
+			const insertIdx = this.heights.findIndex((height) => (order.get(height.toastId) ?? 1e400) > toastOrder);
+			if (insertIdx === -1) this.heights.push(data);
+			else this.heights.splice(insertIdx, 0, data);
+		});
+	};
+	reset = () => {
+		this.toasts = [];
+		this.heights = [];
+		this.#pendingRemovals.forEach((timeout) => clearTimeout(timeout));
+		this.#pendingRemovals.clear();
+	};
+};
+function constructPromiseErrorMessage(response) {
+	if (response && typeof response === "object" && "status" in response) return `HTTP error! Status: ${response.status}`;
+	return `Error! ${response}`;
+}
+var toastState = new ToastState();
+function toastFunction(message, data) {
+	return toastState.message(message, data);
+}
+var SonnerState = class {
+	/**
+	* A derived state of the toasts that are not dismissed.
+	*/
+	#activeToasts = derived(() => toastState.toasts.filter((toast) => !toast.dismiss));
+	get toasts() {
+		return this.#activeToasts();
+	}
+};
+var toast = Object.assign(toastFunction, {
+	success: toastState.success,
+	info: toastState.info,
+	warning: toastState.warning,
+	error: toastState.error,
+	custom: toastState.custom,
+	message: toastState.message,
+	promise: toastState.promise,
+	dismiss: toastState.dismiss,
+	loading: toastState.loading,
+	getActiveToasts: () => {
+		return toastState.toasts.filter((toast) => !toast.dismiss);
+	}
+});
 // node_modules/@lucide/svelte/dist/utils/defaultAttributes.js
 /**
 * @file
@@ -1430,6 +1709,91 @@ var errorText = (e) => e instanceof Error ? e.message : "Something went wrong";
 var typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
 var byTime = (a, b) => a.t - b.t || a.created.localeCompare(b.created);
 var within = (x, min, max) => Math.max(min, Math.min(x, max));
+// src/lib/client/favorites.ts
+function connectFavorites(library, initial, render) {
+	const marker = "rr:favorites:" + library;
+	const pending = [];
+	let saved = {
+		revision: -1,
+		keys: initial
+	};
+	let legacy = initial;
+	let closed = false;
+	try {
+		if (localStorage.getItem(marker) !== null) legacy = [];
+	} catch {}
+	function show() {
+		if (closed) return;
+		const keys = new Set(saved.keys);
+		for (const change of pending) if (change.favorite) keys.add(change.key);
+		else keys.delete(change.key);
+		render([...keys]);
+	}
+	function accept(state) {
+		if (state.revision <= saved.revision) return;
+		saved = state;
+		try {
+			localStorage.setItem(marker, String(state.revision));
+		} catch {}
+	}
+	let updating;
+	function refresh() {
+		if (closed || updating) return;
+		updating = (async () => {
+			try {
+				const data = legacy.length ? await api("POST", "/api/favorites", { import: legacy }) : await api("GET", "/api/favorites?state=1");
+				legacy = [];
+				accept(data);
+				show();
+			} catch {
+				if (legacy.length && !closed) toast.error("Could not sync favourites. Your stars are still in this browser.");
+			} finally {
+				updating = void 0;
+			}
+		})();
+	}
+	async function changed(revision) {
+		await updating;
+		if (revision > saved.revision) refresh();
+	}
+	function storage(e) {
+		if (e.key === marker) changed(Number(e.newValue));
+	}
+	refresh();
+	window.addEventListener("focus", refresh);
+	window.addEventListener("online", refresh);
+	window.addEventListener("storage", storage);
+	let queue = Promise.resolve();
+	return {
+		changed,
+		toggle(key, favorite) {
+			const change = {
+				key,
+				favorite
+			};
+			pending.push(change);
+			show();
+			queue = queue.then(async () => {
+				await updating;
+				try {
+					if (legacy.length) throw new Error("Sync pending");
+					accept(await api("POST", "/api/favorites", change));
+				} catch {
+					if (!closed) toast.error("Could not save this favourite. Try again.");
+				} finally {
+					pending.shift();
+					show();
+				}
+			});
+		},
+		dispose() {
+			closed = true;
+			window.removeEventListener("focus", refresh);
+			window.removeEventListener("online", refresh);
+			window.removeEventListener("storage", storage);
+		}
+	};
+}
 // src/lib/client/state.svelte.ts
 var panelNames = {
 	header: "Header",
@@ -1488,8 +1852,7 @@ var prefs = {
 	],
 	presets: [],
 	fit: "fit",
-	playback: "original",
-	showChanges: true
+	playback: "original"
 };
 function settings(tab = "appearance", target = null) {
 	app.destination = target;
@@ -1514,7 +1877,12 @@ function togglePin(panel) {
 	const config = prefs.layout[app.device];
 	config[panel] = config[panel] === "pinned" ? "auto" : "pinned";
 }
-function usePreferences(library) {
+var libraryStars;
+function toggleLibraryFavorite(key) {
+	if (libraryStars) libraryStars.toggle(key, !prefs.favorites.includes(key));
+	else switchFavorite(prefs.favorites, key);
+}
+function usePreferences(library, owner) {
 	const key = "rr:preferences:" + library;
 	app.library = library;
 	try {
@@ -1530,8 +1898,14 @@ function usePreferences(library) {
 	}
 	resize();
 	window.addEventListener("resize", resize);
+	prefs.favorites = Array.isArray(prefs.favorites) ? prefs.favorites.filter((key) => typeof key === "string" && /^[a-z0-9][a-z0-9-]{0,63}(\/[a-z0-9][a-z0-9-]{0,63})?$/.test(key)) : [];
+	if (owner) libraryStars = connectFavorites(library, [...prefs.favorites], (keys) => prefs.favorites = keys);
 	app.ready = true;
-	return () => window.removeEventListener("resize", resize);
+	return () => {
+		window.removeEventListener("resize", resize);
+		libraryStars?.dispose();
+		libraryStars = void 0;
+	};
 }
 function merge(source, diff) {
 	if (!diff.changed.length && !diff.removed.length) return source;
@@ -1544,6 +1918,7 @@ function merge(source, diff) {
 function watchProject(pid, aid, get, onChange) {
 	const es = new EventSource(`/api/events?project=${pid}&asset=${aid}`);
 	const abort = new AbortController();
+	es.addEventListener("favorites", (e) => libraryStars?.changed(Number(e.data)));
 	let tick;
 	async function sync() {
 		try {
@@ -5862,5 +6237,5 @@ function Trash($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { cn as A, errorText as C, typing as D, tcode as E, unmount as F, mount as M, onDestroy as N, userColor as O, tick as P, clock as S, stamp as T, STATUS as _, app as a, byTime as b, prefs as c, settings as d, switchFavorite as f, COLORS as g, watchProject as h, tv as i, Icon as j, within as k, protect as l, usePreferences as m, Button as n, panelNames as o, togglePin as p, buttonVariants as r, panels as s, Trash as t, resetLayout as u, ago as v, media as w, bytes as x, api as y };
+export { within as A, unmount as B, clock as C, tcode as D, stamp as E, toastState as F, cn$1 as I, mount as L, Icon as M, SonnerState as N, typing as O, toast as P, onDestroy as R, bytes as S, media as T, COLORS as _, app as a, api as b, prefs as c, settings as d, switchFavorite as f, watchProject as g, usePreferences as h, tv as i, cn as j, userColor as k, protect as l, togglePin as m, Button as n, panelNames as o, toggleLibraryFavorite as p, buttonVariants as r, panels as s, Trash as t, resetLayout as u, STATUS as v, errorText as w, byTime as x, ago as y, tick as z };
 

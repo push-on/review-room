@@ -9,6 +9,8 @@
 //   reviewroom storage [--json] | relink FILE --project P --asset A --version N [--reference]
 //   reviewroom relocate --to NEW_FOLDER                   copy and verify before switching --data
 //   reviewroom list | comments [--project P] [--asset A] [--open] [--json]
+//   reviewroom favorites [--kind image|pair|audio|video|project] [--project P] [--query TEXT] [--paths] [--limit N] [--offset N] [--json]
+//   reviewroom favorite --project P [--asset A] [--remove]
 //   reviewroom reply ID "text" [--by NAME] [--resolve] | resolve ID [--reopen]
 //   reviewroom status PROJECT ASSET STATUS [--version N] | frame ID [-o out.jpg] | key [--new]
 //   reviewroom mcp                                       MCP server on stdio (for Claude and other AI tools)
@@ -21,8 +23,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { estimate, relink } from '../src/lib/server/media.js';
 import { inventory } from '../src/lib/server/retention.js';
 import { relocate } from '../src/lib/server/migration.js';
+import { favoriteKinds, favoriteState, listFavorites, updateFavorites } from '../src/lib/server/favorites.js';
 import {
 	Store,
+	SAFE,
 	HttpError,
 	STATUSES,
 	VERSION,
@@ -47,6 +51,8 @@ function parse(argv) {
 					'share',
 					'open',
 					'json',
+					'paths',
+					'remove',
 					'resolve',
 					'reopen',
 					'new',
@@ -122,16 +128,44 @@ function commentText(list) {
 }
 function projectList() {
 	const lines = [];
-	for (const id of S.ids()) {
-		const p = S.load(id);
-		lines.push(`${id}  "${p.title}"  (${p.comments.filter((c) => c.status === 'open').length} open comments)`);
+	const stars = new Set();
+	try {
+		for (const key of favoriteState(S).keys) stars.add(key);
+	} catch {
+		lines.push('Favourites unavailable. Showing projects without stars.');
+	}
+	for (const id of S.allIds()) {
+		const p = S.snapshot(id);
+		if (!p) continue;
+		lines.push(`${id}  "${p.title}"  (${p.comments.filter((c) => c.status === 'open').length} open comments)${stars.has(id) ? ' [favorite]' : ''}`);
 		for (const a of p.assets)
-			for (const v of a.versions)
+			for (const v of a.versions) {
+				const star = v === a.versions.at(-1) && stars.has(id + '/' + a.id);
 				lines.push(
-					`   ${a.id} v${v.n}  ${(v.status || '-').padEnd(12)} ${v.pair || v.image ? `${v.w}×${v.h} ${v.pair ? 'image pair' : 'image'}` : `${v.kind || 'video'} ${v.dur ?? '?'}s`}  ${v.name}${v.linked ? ' [linked]' : ''}${a.references?.length && v === a.versions.at(-1) ? ' [' + a.references.length + ' attached]' : ''}${v.summary ? ' — ' + v.summary : ''}`
+					`   ${a.id} v${v.n}  ${(v.status || '-').padEnd(12)} ${v.pair || v.image ? `${v.w}×${v.h} ${v.pair ? 'image pair' : 'image'}` : `${v.kind || 'video'} ${v.dur ?? '?'}s`}  ${v.name}${star ? ' [favorite]' : ''}${v.linked ? ' [linked]' : ''}${a.references?.length && v === a.versions.at(-1) ? ' [' + a.references.length + ' attached]' : ''}${v.summary ? ' — ' + v.summary : ''}`
 				);
+			}
 	}
 	return lines.join('\n') || 'no projects';
+}
+function setFavorite({ project, asset, favorite }) {
+	if (typeof project !== 'string' || !project.trim() || typeof favorite !== 'boolean' ||
+		(asset !== undefined && (typeof asset !== 'string' || !SAFE.test(asset))))
+		throw new HttpError(400, 'Provide a project, optional asset ID and boolean favorite');
+	const p = S.snapshot(project) || S.findProject(project);
+	if (!p) throw new HttpError(404, 'Unknown project');
+	if (asset) Store.asset(p, asset);
+	const key = asset ? p.id + '/' + asset : p.id;
+	updateFavorites(S, { key, favorite });
+	return { project: p.id, asset, favorite };
+}
+function favoriteText({ favorites, hint, next_offset }) {
+	if (!favorites.length) return hint || 'No matching favourites';
+	const lines = favorites.map((f) =>
+		[f.title, f.kind, f.url, f.file, f.reference_file, f.unavailable && '[unavailable]'].filter(Boolean).join('  ')
+	);
+	if (next_offset !== null) lines.push('More results available with --offset ' + next_offset);
+	return lines.join('\n');
 }
 function addMedia(project, files, options = {}, kind) {
 	if (!project || !files.length || !files.every(Boolean))
@@ -458,8 +492,39 @@ const TOOLS = [
 	},
 	{
 		name: 'list_projects',
-		description: 'List projects with video, audio, images, comparisons, versions and review status.',
+		description: 'List projects, assets, versions and review status. For favs and starred images use list_favorites instead.',
 		inputSchema: { type: 'object', properties: {} }
+	},
+	{
+		name: 'list_favorites',
+		description: 'Find the owner’s favourites, fav images or starred media across the library in one call. Use kind="image" for stills and image pairs. Returns exact version links, newest stars first. Project stars do not select their contents.',
+		annotations: { readOnlyHint: true },
+		inputSchema: {
+			type: 'object',
+			additionalProperties: false,
+			properties: {
+				kind: { type: 'string', enum: favoriteKinds, default: 'all' },
+				project: { type: 'string', description: 'Optional exact project ID or title' },
+				query: { type: 'string', description: 'Match words in project, asset or filename' },
+				include_paths: { type: 'boolean', default: false, description: 'Include verified local original and paired reference paths when the task needs files' },
+				limit: { type: 'integer', minimum: 1, maximum: 200, default: 50 },
+				offset: { type: 'integer', minimum: 0, default: 0, description: 'Use next_offset for another page' }
+			}
+		}
+	},
+	{
+		name: 'set_favorite',
+		description: 'Only when asked, star or unstar an asset or project for the owner. Does not change approval or cleanup protection.',
+		inputSchema: {
+			type: 'object',
+			additionalProperties: false,
+			properties: {
+				project: { type: 'string', description: 'Project ID or title' },
+				asset: { type: 'string', description: 'Asset ID. Omit only to change the project star.' },
+				favorite: { type: 'boolean', description: 'True to star, false to remove the star' }
+			},
+			required: ['project', 'favorite']
+		}
 	},
 	{
 		name: 'list_comments',
@@ -628,6 +693,14 @@ function callTool(name, a) {
 		}
 		case 'list_projects':
 			return text(projectList());
+		case 'list_favorites':
+		case 'set_favorite': {
+			const fields = TOOLS.find((tool) => tool.name === name).inputSchema.properties;
+			if (!a || typeof a !== 'object' || Array.isArray(a) || Object.keys(a).some((key) => !Object.hasOwn(fields, key)))
+				throw new HttpError(400, 'Unexpected arguments for ' + name);
+			const result = name === 'list_favorites' ? listFavorites(S, a) : setFavorite(a);
+			return { ...text(JSON.stringify(result)), structuredContent: result };
+		}
 		case 'list_comments': {
 			const list = commentList({ project: a.project, asset: a.asset, open: a.open_only !== false });
 			return text(a.structured ? JSON.stringify(list) : commentText(list));
@@ -717,6 +790,7 @@ function mcp() {
 						capabilities: { tools: {} },
 						serverInfo: { name: 'review-room', version: VERSION },
 						instructions:
+							'For favs, favourites or starred images, call list_favorites with kind="image" first. Add include_paths=true if you need the original files. Only use set_favorite when explicitly asked to change a star. ' +
 							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
 							'Use add_reference to pin an image or video to an existing review across versions, list_references to see attachments, and remove_reference to detach by ID. Prefer a project asset. Only register approved files. ' +
 							'Use list_comments with structured for full geometry or time ranges. Read every pin and reply. Inspect visual notes with get_frame and audio notes at their time or range. Coordinates are 0-1 fractions from the top left. ' +
@@ -888,6 +962,22 @@ try {
 		case 'list':
 			console.log(projectList());
 			break;
+		case 'favourites':
+		case 'favorites': {
+			const result = listFavorites(S, {
+				project: opt.project, query: opt.query, kind: opt.kind, include_paths: !!opt.paths,
+				limit: opt.limit === undefined ? undefined : Number(opt.limit),
+				offset: opt.offset === undefined ? undefined : Number(opt.offset)
+			});
+			console.log(opt.json ? JSON.stringify(result) : favoriteText(result));
+			break;
+		}
+		case 'favourite':
+		case 'favorite':
+			if (('asset' in opt && !opt.asset) || ('remove' in opt && opt.remove !== true))
+				die('usage: favorite --project P [--asset A] [--remove]');
+			console.log(JSON.stringify(setFavorite({ project: opt.project, asset: opt.asset, favorite: !opt.remove })));
+			break;
 		case 'comments': {
 			const list = commentList({ project: opt.project, asset: opt.asset, open: opt.open });
 			console.log(opt.json ? JSON.stringify(list, null, 1) : commentText(list));
@@ -916,8 +1006,9 @@ try {
 			console.log(
 				fs
 					.readFileSync(fileURLToPath(import.meta.url), 'utf8')
-					.split('\n')
-					.slice(1, 13)
+					.split(/\r?\nimport /, 1)[0]
+					.split(/\r?\n/)
+					.slice(1)
 					.map((l) => l.replace(/^\/\/ ?/, ''))
 					.join('\n')
 			);

@@ -10,6 +10,11 @@ Use Review Room for every image, video and audio preview shown to the user. Add 
 output with the matching MCP tool or CLI command and give the verified link to its exact version.
 Keep revisions on the same asset. Never include raw source files unless explicitly requested.
 
+For **fav images**, **favourites** or **starred images**, call `list_favorites` with `{"kind":"image"}`
+first. Pass `include_paths: true` when the task needs local files. Skip the full project listing and
+thumbnail search. If the current MCP client predates this tool, run
+`node bin/reviewroom.js favorites --kind image --json` against the same library.
+
 ---
 
 ## Keep active reviews online during development
@@ -88,6 +93,8 @@ or the title.
 | Tool | Arguments | Use |
 |---|---|---|
 | `list_projects` | none | projects, assets, versions and status |
+| `list_favorites` | `kind?`, `project?`, `query?`, `include_paths?`, `limit?`, `offset?` | find the owner's starred assets or projects across the library with exact version links |
+| `set_favorite` | `project`, `asset?`, `favorite` | only when explicitly asked, star or unstar a single asset or project |
 | `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry and range boundaries |
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
@@ -107,6 +114,21 @@ Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses
 See [the version and import notes](docs/implementation.md). Errors return `isError: true` with a message.
 
 ---
+
+### Finding favourites
+
+Use `list_favorites({"kind":"image","query":"heel light"})` to match words in the project title, asset
+title, IDs or filenames across projects. Add `project` for an exact ID or title. Image results include
+matched pairs. Use `pair`, `video`, `audio` or `project` to narrow other requests. Omit `kind` for all stars.
+The default page holds 50 results. Pass `next_offset` as `offset` until it is null if the user needs all.
+
+Each starred asset follows its latest active version. A starred project selects only the project.
+Use the returned `url` on the verified Review Room host. Local `file` and `reference_file` fields are
+opt-in. A missing or changed source returns `unavailable` when paths are requested. Never substitute
+an unstarred file, an approved version or a thumbnail. A star does not change review or cleanup status.
+
+When upgrading from 3.0.5 or earlier, open the updated library once in the same owner browser and
+origin that had the stars. Leave active edits alone. Guest selections remain in the guest browser.
 
 ### Attaching references
 
@@ -182,6 +204,8 @@ box corners. Pen paths can include per-point `pressure` and `smooth` between 0 a
 
 ```
 node bin/reviewroom.js list
+node bin/reviewroom.js favorites --kind image [--project P] [--query TEXT] [--paths] [--limit N] [--offset N] --json
+node bin/reviewroom.js favorite --project P [--asset A] [--remove]
 node bin/reviewroom.js comments [--project P] [--asset A] [--open] [--json]
 node bin/reviewroom.js frame <comment-id> -o note.jpg [--clean]
 node bin/reviewroom.js add cut_v2.mp4 --project P [--asset A] [--title "Title"] [--link|--copy] [--dry-run]
@@ -246,6 +270,8 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | Method | Path | Body / notes |
 |---|---|---|
 | GET | `/api/info` | version, your role (`owner` / `guest`) |
+| GET | `/api/favorites?kind=image` | owner-only results with optional project, query, limit and offset. File paths stay private |
+| POST | `/api/favorites` | owner-only `{key:"project/asset",favorite:true}` or use just the project ID as the key |
 | GET / POST | `/api/projects` | list / `{title}` |
 | GET / PATCH | `/api/projects/<p>` | full project (`?rev=N` → `{same:true}` if unchanged) / `{title}` |
 | POST | `/api/projects/<p>/upload?name=f.mp4[&asset=a][&title=T]` | raw file body → `{asset, v}` |
@@ -301,6 +327,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   volume, speed, quality, captions, theater and fullscreen. Keep speed **on the player** for video and
   audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
   to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
+- Keep one progress bar with comment markers above the playback controls for a single video.
+  Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked
+  edit rows, including when an upload contains changes. Preserve A/B seeking in comparison mode.
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.

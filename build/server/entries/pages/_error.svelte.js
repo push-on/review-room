@@ -1,6 +1,6 @@
 import { Pt as clsx, Ut as escape_html, a as bind_props, l as head, r as attributes } from "../../chunks/server2.js";
 import { t as page } from "../../chunks/state.js";
-import { A as cn, d as settings, i as tv, n as Button, t as Trash } from "../../chunks/trash.js";
+import { d as settings, i as tv, j as cn, n as Button, t as Trash } from "../../chunks/trash.js";
 import { t as File_question_mark } from "../../chunks/file-question-mark.js";
 // src/lib/components/ui/empty/empty-content.svelte
 function Empty_content($$renderer, $$props) {

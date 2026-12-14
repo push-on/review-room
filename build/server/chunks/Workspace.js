@@ -1,8 +1,8 @@
-import { a as TOOLS, i as lanes, o as bounds, r as cutMap, t as alignedTime } from "./history.js";
+import { a as bounds, i as TOOLS, r as cutMap, t as alignedTime } from "./history.js";
 import { Bt as run, Ht as clsx, Nt as attr, Pt as clsx$1, Ut as escape_html, _ as hasContext, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, i as await_block, l as head, n as attr_style, o as derived, pt as snapshot, r as attributes, t as attr_class, u as props_id, v as setContext } from "./server2.js";
-import { A as cn, C as errorText, D as typing, E as tcode, O as userColor, P as tick, S as clock, T as stamp, _ as STATUS, a as app, b as byTime, c as prefs, d as settings, f as switchFavorite, g as COLORS, h as watchProject, i as tv, j as Icon, k as within, l as protect, n as Button, o as panelNames, p as togglePin, s as panels, t as Trash, u as resetLayout, v as ago, w as media, x as bytes, y as api } from "./trash.js";
-import { A as still, At as HOME, C as Image$1, D as kinds, Dt as ARROW_RIGHT, E as kindOf, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, G as Floating_layer_anchor, Gt as DOMContext$1, Ht as Context$1, I as Label, It as createBitsAttrs, J as Floating_layer, Jt as afterTick$1, L as Input, M as Toggle_group_item, N as Popover, Nt as boolToEmptyStrOrUndef, O as pinLabel, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps$1, R as X, T as Film, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef$1, Vt as watch$2, W as Popper_layer, Wt as createAttachmentKey, Zt as srOnlyStyles$1, _ as Separator, b as Chevron_down, cn as SvelteMap, d as speedOptions, dt as Portal, en as boxWith$1, f as statusOptions, ft as resolveDirProp, g as Choice, gt as registerBitAgent, h as stepRate, ht as noop$2, j as Segments, k as pinsOf, kt as ENTER, l as panelOptions, ln as createSubscriber, lt as getEventTargetClosest, m as rates, mt as createId, n as Shield_check, on as StyleToObject, p as volumeLabel, q as getFloatingContentCSSVars, r as Chevron_right, rn as toast, st as getFirstNonCommentChild, t as Search, u as percent, un as on, v as Check, vt as RovingFocusGroup, w as Audio_lines, x as MediaIcon, y as Chevron_up, yt as cssEscape } from "./search.js";
-import { F as Circle_check, N as afterSleep, P as Info, _ as confirmAction, a as Play, c as Checkbox, d as Range, f as Slider, g as askText, i as Settings_2, l as Minus, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, y as Textarea } from "./rotate-ccw.js";
+import { A as within, C as clock, D as tcode, E as stamp, M as Icon, O as typing, P as toast, S as bytes, T as media, _ as COLORS, a as app, b as api, c as prefs, d as settings, f as switchFavorite, g as watchProject, i as tv, j as cn, k as userColor, l as protect, m as togglePin, n as Button, o as panelNames, s as panels, t as Trash, u as resetLayout, v as STATUS, w as errorText, x as byTime, y as ago, z as tick } from "./trash.js";
+import { A as still, At as HOME, C as Image$1, D as kinds, Dt as ARROW_RIGHT, E as kindOf, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, G as Floating_layer_anchor, Gt as DOMContext$1, Ht as Context$1, I as Label, It as createBitsAttrs, J as Floating_layer, Jt as afterTick$1, L as Input, M as Toggle_group_item, N as Popover, Nt as boolToEmptyStrOrUndef, O as pinLabel, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps$1, R as X, T as Film, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef$1, Vt as watch$2, W as Popper_layer, Wt as createAttachmentKey, Zt as srOnlyStyles$1, _ as Separator, an as createSubscriber, b as Chevron_down, d as speedOptions, dt as Portal, en as boxWith$1, f as statusOptions, ft as resolveDirProp, g as Choice, gt as registerBitAgent, h as stepRate, ht as noop$2, in as SvelteMap, j as Segments, k as pinsOf, kt as ENTER, l as panelOptions, lt as getEventTargetClosest, m as rates, mt as createId, n as Shield_check, nn as StyleToObject, on, p as volumeLabel, q as getFloatingContentCSSVars, r as Chevron_right, st as getFirstNonCommentChild, t as Search, u as percent, v as Check, vt as RovingFocusGroup, w as Audio_lines, x as MediaIcon, y as Chevron_up, yt as cssEscape } from "./search.js";
+import { M as afterSleep, N as Info, P as Circle_check, a as Play, c as Minus, d as Slider, f as Switch, g as confirmAction, h as askText, i as Settings_2, l as Disclosure, n as Sliders_horizontal, o as Undo_2, p as ColorPicker, r as Palette, s as Checkbox, t as Rotate_ccw, u as Range, v as Textarea } from "./rotate-ccw.js";
 import { C as DropdownMenuTriggerState, E as MenuRootState, S as Menu_item, T as MenuMenuState, _ as Panel_left_close, a as Menu$1, b as ToolButton, c as Context_menu_trigger, d as Context_menu_sub_content, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, l as Context_menu_sub, m as Context_menu_label, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, u as Context_menu_sub_trigger, v as Pin_off, w as MenuContentState, x as Kbd, y as Pin } from "./ellipsis.js";
 import { r as goto } from "./navigation.js";
 import { t as File_question_mark } from "./file-question-mark.js";
@@ -2181,7 +2181,7 @@ function rememberReference(previous, key) {
 	return [key, ...previous.filter((k) => k !== key)].slice(0, 6);
 }
 // node_modules/@lucide/svelte/dist/icons/pause.svelte
-var __iconData$70 = {
+var __iconData$67 = {
 	"name": "pause",
 	"size": 24,
 	"node": [["rect", {
@@ -2198,10 +2198,10 @@ var __iconData$70 = {
 		"rx": "1"
 	}]]
 };
-__iconData$70.node;
+__iconData$67.node;
 function Pause($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$70 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$67 }]));
 }
 // src/lib/components/review/ReferencePane.svelte
 function ReferencePane($$renderer, $$props) {
@@ -2236,7 +2236,7 @@ function ReferencePane($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-left-right.svelte
-var __iconData$69 = {
+var __iconData$66 = {
 	"name": "arrow-left-right",
 	"size": 24,
 	"node": [
@@ -2246,10 +2246,10 @@ var __iconData$69 = {
 		["path", { "d": "M20 17H4" }]
 	]
 };
-__iconData$69.node;
+__iconData$66.node;
 function Arrow_left_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$69 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
 }
 // src/lib/components/review/QuickVersion.svelte
 function QuickVersion($$renderer, $$props) {
@@ -5833,7 +5833,7 @@ var Review = class {
 		return this.#cinema($$value);
 	}
 	get overlay() {
-		return !this.still && !this.audio && !this.comparing && (!this.external || this.cinema) && !this.mark.writing && !this.unavailable && this.mark.tool === "hand" && (!prefs.wave || this.cinema) && !(prefs.showChanges && this.version.changes?.length && !this.cinema);
+		return !this.still && !this.audio && !this.comparing && (!this.external || this.cinema) && !this.mark.writing && !this.unavailable && this.mark.tool === "hand" && (!prefs.wave || this.cinema);
 	}
 	toggleTheater() {
 		this.focus = false;
@@ -6570,7 +6570,7 @@ var Review = class {
 	}
 };
 // node_modules/@lucide/svelte/dist/icons/circle-x.svelte
-var __iconData$68 = {
+var __iconData$65 = {
 	"name": "circle-x",
 	"size": 24,
 	"node": [
@@ -6584,13 +6584,13 @@ var __iconData$68 = {
 	],
 	"aliases": ["x-circle"]
 };
-__iconData$68.node;
+__iconData$65.node;
 function Circle_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$68 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/gallery-horizontal-end.svelte
-var __iconData$67 = {
+var __iconData$64 = {
 	"name": "gallery-horizontal-end",
 	"size": 24,
 	"node": [
@@ -6605,13 +6605,13 @@ var __iconData$67 = {
 		}]
 	]
 };
-__iconData$67.node;
+__iconData$64.node;
 function Gallery_horizontal_end($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$67 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/file-plus-corner.svelte
-var __iconData$66 = {
+var __iconData$63 = {
 	"name": "file-plus-corner",
 	"size": 24,
 	"node": [
@@ -6622,13 +6622,13 @@ var __iconData$66 = {
 	],
 	"aliases": ["file-plus-2"]
 };
-__iconData$66.node;
+__iconData$63.node;
 function File_plus_corner($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right-close.svelte
-var __iconData$65 = {
+var __iconData$62 = {
 	"name": "panel-right-close",
 	"size": 24,
 	"node": [
@@ -6643,10 +6643,10 @@ var __iconData$65 = {
 		["path", { "d": "m8 9 3 3-3 3" }]
 	]
 };
-__iconData$65.node;
+__iconData$62.node;
 function Panel_right_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
 }
 // src/lib/components/review/ReferencePicker.svelte
 function ReferencePicker($$renderer, $$props) {
@@ -7441,7 +7441,7 @@ function VersionResults($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-ccw-clock.svelte
-var __iconData$64 = {
+var __iconData$61 = {
 	"name": "rotate-ccw-clock",
 	"size": 24,
 	"node": [
@@ -7451,32 +7451,32 @@ var __iconData$64 = {
 	],
 	"aliases": ["history"]
 };
-__iconData$64.node;
+__iconData$61.node;
 function Rotate_ccw_clock($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-left.svelte
-var __iconData$63 = {
+var __iconData$60 = {
 	"name": "chevron-left",
 	"size": 24,
 	"node": [["path", { "d": "m15 18-6-6 6-6" }]]
 };
-__iconData$63.node;
+__iconData$60.node;
 function Chevron_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevrons-right.svelte
-var __iconData$62 = {
+var __iconData$59 = {
 	"name": "chevrons-right",
 	"size": 24,
 	"node": [["path", { "d": "m6 17 5-5-5-5" }], ["path", { "d": "m13 17 5-5-5-5" }]]
 };
-__iconData$62.node;
+__iconData$59.node;
 function Chevrons_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
 }
 // src/lib/components/review/VersionPicker.svelte
 function VersionPicker($$renderer, $$props) {
@@ -7878,7 +7878,7 @@ function Dropdown_menu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/panels-top-left.svelte
-var __iconData$61 = {
+var __iconData$58 = {
 	"name": "panels-top-left",
 	"size": 24,
 	"node": [
@@ -7894,13 +7894,13 @@ var __iconData$61 = {
 	],
 	"aliases": ["layout"]
 };
-__iconData$61.node;
+__iconData$58.node;
 function Panels_top_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan.svelte
-var __iconData$60 = {
+var __iconData$57 = {
 	"name": "scan",
 	"size": 24,
 	"node": [
@@ -7910,13 +7910,13 @@ var __iconData$60 = {
 		["path", { "d": "M7 21H5a2 2 0 0 1-2-2v-2" }]
 	]
 };
-__iconData$60.node;
+__iconData$57.node;
 function Scan($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/maximize.svelte
-var __iconData$59 = {
+var __iconData$56 = {
 	"name": "maximize",
 	"size": 24,
 	"node": [
@@ -7926,13 +7926,13 @@ var __iconData$59 = {
 		["path", { "d": "M16 21h3a2 2 0 0 0 2-2v-3" }]
 	]
 };
-__iconData$59.node;
+__iconData$56.node;
 function Maximize($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal.svelte
-var __iconData$58 = {
+var __iconData$55 = {
 	"name": "link-horizontal",
 	"size": 24,
 	"node": [
@@ -7947,13 +7947,13 @@ var __iconData$58 = {
 	],
 	"aliases": ["link-2"]
 };
-__iconData$58.node;
+__iconData$55.node;
 function Link_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/keyboard.svelte
-var __iconData$57 = {
+var __iconData$54 = {
 	"name": "keyboard",
 	"size": 24,
 	"node": [
@@ -7974,10 +7974,10 @@ var __iconData$57 = {
 		}]
 	]
 };
-__iconData$57.node;
+__iconData$54.node;
 function Keyboard($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
 }
 // src/lib/components/review/ViewMenu.svelte
 function ViewMenu($$renderer, $$props) {
@@ -8271,7 +8271,7 @@ function PinToggle($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/columns-2.svelte
-var __iconData$56 = {
+var __iconData$53 = {
 	"name": "columns-2",
 	"size": 24,
 	"node": [["rect", {
@@ -8283,10 +8283,10 @@ var __iconData$56 = {
 	}], ["path", { "d": "M12 3v18" }]],
 	"aliases": ["columns"]
 };
-__iconData$56.node;
+__iconData$53.node;
 function Columns_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
 }
 // src/lib/components/review/Header.svelte
 function Header($$renderer, $$props) {
@@ -8670,7 +8670,7 @@ function Header($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/square-axis-vertical.svelte
-var __iconData$55 = {
+var __iconData$52 = {
 	"name": "square-axis-vertical",
 	"size": 24,
 	"node": [
@@ -8680,13 +8680,13 @@ var __iconData$55 = {
 	],
 	"aliases": ["square-split-horizontal", "split-square-horizontal"]
 };
-__iconData$55.node;
+__iconData$52.node;
 function Square_axis_vertical($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/carets-to-axis-dashed-horizontal.svelte
-var __iconData$54 = {
+var __iconData$51 = {
 	"name": "carets-to-axis-dashed-horizontal",
 	"size": 24,
 	"node": [
@@ -8699,13 +8699,13 @@ var __iconData$54 = {
 	],
 	"aliases": ["flip-horizontal-2", "triangles-centerline-dashed-horizontal"]
 };
-__iconData$54.node;
+__iconData$51.node;
 function Carets_to_axis_dashed_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/blend.svelte
-var __iconData$53 = {
+var __iconData$50 = {
 	"name": "blend",
 	"size": 24,
 	"node": [["circle", {
@@ -8718,25 +8718,25 @@ var __iconData$53 = {
 		"r": "7"
 	}]]
 };
-__iconData$53.node;
+__iconData$50.node;
 function Blend($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal-broken.svelte
-var __iconData$52 = {
+var __iconData$49 = {
 	"name": "link-horizontal-broken",
 	"size": 24,
 	"node": [["path", { "d": "M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2" }]],
 	"aliases": ["unlink-2"]
 };
-__iconData$52.node;
+__iconData$49.node;
 function Link_horizontal_broken($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/volume-2.svelte
-var __iconData$51 = {
+var __iconData$48 = {
 	"name": "volume-2",
 	"size": 24,
 	"node": [
@@ -8745,13 +8745,13 @@ var __iconData$51 = {
 		["path", { "d": "M19.364 18.364a9 9 0 0 0 0-12.728" }]
 	]
 };
-__iconData$51.node;
+__iconData$48.node;
 function Volume_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/map-pin.svelte
-var __iconData$50 = {
+var __iconData$47 = {
 	"name": "map-pin",
 	"size": 24,
 	"node": [["path", { "d": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }], ["circle", {
@@ -8760,13 +8760,13 @@ var __iconData$50 = {
 		"r": "3"
 	}]]
 };
-__iconData$50.node;
+__iconData$47.node;
 function Map_pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/timer.svelte
-var __iconData$49 = {
+var __iconData$46 = {
 	"name": "timer",
 	"size": 24,
 	"node": [
@@ -8789,10 +8789,10 @@ var __iconData$49 = {
 		}]
 	]
 };
-__iconData$49.node;
+__iconData$46.node;
 function Timer($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
 }
 // src/lib/components/review/CompareBar.svelte
 function CompareBar($$renderer, $$props) {
@@ -9187,18 +9187,18 @@ function CompareBar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/mouse-pointer-2.svelte
-var __iconData$48 = {
+var __iconData$45 = {
 	"name": "mouse-pointer-2",
 	"size": 24,
 	"node": [["path", { "d": "M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" }]]
 };
-__iconData$48.node;
+__iconData$45.node;
 function Mouse_pointer_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/hand.svelte
-var __iconData$47 = {
+var __iconData$44 = {
 	"name": "hand",
 	"size": 24,
 	"node": [
@@ -9208,13 +9208,13 @@ var __iconData$47 = {
 		["path", { "d": "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" }]
 	]
 };
-__iconData$47.node;
+__iconData$44.node;
 function Hand($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/zoom-in.svelte
-var __iconData$46 = {
+var __iconData$43 = {
 	"name": "zoom-in",
 	"size": 24,
 	"node": [
@@ -9243,13 +9243,13 @@ var __iconData$46 = {
 		}]
 	]
 };
-__iconData$46.node;
+__iconData$43.node;
 function Zoom_in($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/zoom-out.svelte
-var __iconData$45 = {
+var __iconData$42 = {
 	"name": "zoom-out",
 	"size": 24,
 	"node": [
@@ -9272,13 +9272,13 @@ var __iconData$45 = {
 		}]
 	]
 };
-__iconData$45.node;
+__iconData$42.node;
 function Zoom_out($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/type.svelte
-var __iconData$44 = {
+var __iconData$41 = {
 	"name": "type",
 	"size": 24,
 	"node": [
@@ -9287,57 +9287,57 @@ var __iconData$44 = {
 		["path", { "d": "M9 20h6" }]
 	]
 };
-__iconData$44.node;
+__iconData$41.node;
 function Type($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pencil.svelte
-var __iconData$43 = {
+var __iconData$40 = {
 	"name": "pencil",
 	"size": 24,
 	"node": [["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }], ["path", { "d": "m15 5 4 4" }]]
 };
-__iconData$43.node;
+__iconData$40.node;
 function Pencil($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/highlighter.svelte
-var __iconData$42 = {
+var __iconData$39 = {
 	"name": "highlighter",
 	"size": 24,
 	"node": [["path", { "d": "m9 11-6 6v3h9l3-3" }], ["path", { "d": "m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" }]]
 };
-__iconData$42.node;
+__iconData$39.node;
 function Highlighter($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/move-up-right.svelte
-var __iconData$41 = {
+var __iconData$38 = {
 	"name": "move-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M13 5h6v6" }], ["path", { "d": "M19 5 5 19" }]]
 };
-__iconData$41.node;
+__iconData$38.node;
 function Move_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/slash.svelte
-var __iconData$40 = {
+var __iconData$37 = {
 	"name": "slash",
 	"size": 24,
 	"node": [["path", { "d": "M22 2 2 22" }]]
 };
-__iconData$40.node;
+__iconData$37.node;
 function Slash($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/square.svelte
-var __iconData$39 = {
+var __iconData$36 = {
 	"name": "square",
 	"size": 24,
 	"node": [["rect", {
@@ -9348,13 +9348,13 @@ var __iconData$39 = {
 		"rx": "2"
 	}]]
 };
-__iconData$39.node;
+__iconData$36.node;
 function Square($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/circle.svelte
-var __iconData$38 = {
+var __iconData$35 = {
 	"name": "circle",
 	"size": 24,
 	"node": [["circle", {
@@ -9363,35 +9363,35 @@ var __iconData$38 = {
 		"r": "10"
 	}]]
 };
-__iconData$38.node;
+__iconData$35.node;
 function Circle($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pentagon.svelte
-var __iconData$37 = {
+var __iconData$34 = {
 	"name": "pentagon",
 	"size": 24,
 	"node": [["path", { "d": "M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z" }]]
 };
-__iconData$37.node;
+__iconData$34.node;
 function Pentagon($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eraser.svelte
-var __iconData$36 = {
+var __iconData$33 = {
 	"name": "eraser",
 	"size": 24,
 	"node": [["path", { "d": "M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" }], ["path", { "d": "m5.082 11.09 8.828 8.828" }]]
 };
-__iconData$36.node;
+__iconData$33.node;
 function Eraser($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scissors.svelte
-var __iconData$35 = {
+var __iconData$32 = {
 	"name": "scissors",
 	"size": 24,
 	"node": [
@@ -9410,10 +9410,10 @@ var __iconData$35 = {
 		["path", { "d": "M14.8 14.8 20 20" }]
 	]
 };
-__iconData$35.node;
+__iconData$32.node;
 function Scissors($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
 }
 // src/lib/client/tool-icons.ts
 var symbols = {
@@ -9434,7 +9434,7 @@ var symbols = {
 };
 var tools = Object.keys(symbols);
 // node_modules/@lucide/svelte/dist/icons/copy.svelte
-var __iconData$34 = {
+var __iconData$31 = {
 	"name": "copy",
 	"size": 24,
 	"node": [["rect", {
@@ -9446,35 +9446,35 @@ var __iconData$34 = {
 		"ry": "2"
 	}], ["path", { "d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]]
 };
-__iconData$34.node;
+__iconData$31.node;
 function Copy($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/plus.svelte
-var __iconData$33 = {
+var __iconData$30 = {
 	"name": "plus",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }], ["path", { "d": "M12 5v14" }]]
 };
-__iconData$33.node;
+__iconData$30.node;
 function Plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-cw.svelte
-var __iconData$32 = {
+var __iconData$29 = {
 	"name": "rotate-cw",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" }], ["path", { "d": "M21 3v5h-5" }]]
 };
-__iconData$32.node;
+__iconData$29.node;
 function Rotate_cw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-horizontal-distribute-center.svelte
-var __iconData$31 = {
+var __iconData$28 = {
 	"name": "align-horizontal-distribute-center",
 	"size": 24,
 	"node": [
@@ -9498,13 +9498,13 @@ var __iconData$31 = {
 		["path", { "d": "M7 5V2" }]
 	]
 };
-__iconData$31.node;
+__iconData$28.node;
 function Align_horizontal_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-vertical-distribute-center.svelte
-var __iconData$30 = {
+var __iconData$27 = {
 	"name": "align-vertical-distribute-center",
 	"size": 24,
 	"node": [
@@ -9528,13 +9528,13 @@ var __iconData$30 = {
 		}]
 	]
 };
-__iconData$30.node;
+__iconData$27.node;
 function Align_vertical_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/stamp.svelte
-var __iconData$29 = {
+var __iconData$26 = {
 	"name": "stamp",
 	"size": 24,
 	"node": [
@@ -9543,13 +9543,13 @@ var __iconData$29 = {
 		["path", { "d": "M5 22h14" }]
 	]
 };
-__iconData$29.node;
+__iconData$26.node;
 function Stamp($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/swatch-book.svelte
-var __iconData$28 = {
+var __iconData$25 = {
 	"name": "swatch-book",
 	"size": 24,
 	"node": [
@@ -9559,10 +9559,10 @@ var __iconData$28 = {
 		["path", { "d": "m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" }]
 	]
 };
-__iconData$28.node;
+__iconData$25.node;
 function Swatch_book($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
 }
 // src/lib/components/review/Properties.svelte
 function Properties($$renderer, $$props) {
@@ -10118,18 +10118,18 @@ function Properties($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/redo-2.svelte
-var __iconData$27 = {
+var __iconData$24 = {
 	"name": "redo-2",
 	"size": 24,
 	"node": [["path", { "d": "m15 14 5-5-5-5" }], ["path", { "d": "M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" }]]
 };
-__iconData$27.node;
+__iconData$24.node;
 function Redo_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eye.svelte
-var __iconData$26 = {
+var __iconData$23 = {
 	"name": "eye",
 	"size": 24,
 	"node": [["path", { "d": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" }], ["circle", {
@@ -10138,13 +10138,13 @@ var __iconData$26 = {
 		"r": "3"
 	}]]
 };
-__iconData$26.node;
+__iconData$23.node;
 function Eye($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eye-off.svelte
-var __iconData$25 = {
+var __iconData$22 = {
 	"name": "eye-off",
 	"size": 24,
 	"node": [
@@ -10154,13 +10154,13 @@ var __iconData$25 = {
 		["path", { "d": "m2 2 20 20" }]
 	]
 };
-__iconData$25.node;
+__iconData$22.node;
 function Eye_off($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/between-vertical-start.svelte
-var __iconData$24 = {
+var __iconData$21 = {
 	"name": "between-vertical-start",
 	"size": 24,
 	"node": [
@@ -10181,13 +10181,13 @@ var __iconData$24 = {
 		}]
 	]
 };
-__iconData$24.node;
+__iconData$21.node;
 function Between_vertical_start($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/message-square-plus.svelte
-var __iconData$23 = {
+var __iconData$20 = {
 	"name": "message-square-plus",
 	"size": 24,
 	"node": [
@@ -10196,10 +10196,10 @@ var __iconData$23 = {
 		["path", { "d": "M9 11h6" }]
 	]
 };
-__iconData$23.node;
+__iconData$20.node;
 function Message_square_plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
 }
 // src/lib/components/review/Tools.svelte
 function Tools($$renderer, $$props) {
@@ -10622,7 +10622,7 @@ function CanvasText($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/scan-search.svelte
-var __iconData$22 = {
+var __iconData$19 = {
 	"name": "scan-search",
 	"size": 24,
 	"node": [
@@ -10638,10 +10638,10 @@ var __iconData$22 = {
 		["path", { "d": "m16 16-1.9-1.9" }]
 	]
 };
-__iconData$22.node;
+__iconData$19.node;
 function Scan_search($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
 }
 // src/lib/components/review/PictureMenu.svelte
 function PictureMenu($$renderer, $$props) {
@@ -11373,7 +11373,7 @@ function Surface($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/locate.svelte
-var __iconData$21 = {
+var __iconData$18 = {
 	"name": "locate",
 	"size": 24,
 	"node": [
@@ -11408,13 +11408,13 @@ var __iconData$21 = {
 		}]
 	]
 };
-__iconData$21.node;
+__iconData$18.node;
 function Locate($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left.svelte
-var __iconData$20 = {
+var __iconData$17 = {
 	"name": "panel-left",
 	"size": 24,
 	"node": [["rect", {
@@ -11426,13 +11426,13 @@ var __iconData$20 = {
 	}], ["path", { "d": "M9 3v18" }]],
 	"aliases": ["sidebar"]
 };
-__iconData$20.node;
+__iconData$17.node;
 function Panel_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right.svelte
-var __iconData$19 = {
+var __iconData$16 = {
 	"name": "panel-right",
 	"size": 24,
 	"node": [["rect", {
@@ -11443,13 +11443,13 @@ var __iconData$19 = {
 		"rx": "2"
 	}], ["path", { "d": "M15 3v18" }]]
 };
-__iconData$19.node;
+__iconData$16.node;
 function Panel_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/repeat.svelte
-var __iconData$18 = {
+var __iconData$15 = {
 	"name": "repeat",
 	"size": 24,
 	"node": [
@@ -11459,10 +11459,10 @@ var __iconData$18 = {
 		["path", { "d": "M21 13v1a4 4 0 0 1-4 4H3" }]
 	]
 };
-__iconData$18.node;
+__iconData$15.node;
 function Repeat($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
 }
 tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -11905,15 +11905,15 @@ function Timeline($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/headphones.svelte
-var __iconData$17 = {
+var __iconData$14 = {
 	"name": "headphones",
 	"size": 24,
 	"node": [["path", { "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" }]]
 };
-__iconData$17.node;
+__iconData$14.node;
 function Headphones($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
 }
 // src/lib/components/review/AudioStage.svelte
 function AudioStage($$renderer, $$props) {
@@ -12053,15 +12053,15 @@ function AudioStage($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up-right.svelte
-var __iconData$16 = {
+var __iconData$13 = {
 	"name": "arrow-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M7 7h10v10" }], ["path", { "d": "M7 17 17 7" }]]
 };
-__iconData$16.node;
+__iconData$13.node;
 function Arrow_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
 }
 // src/lib/components/ui/tabs/tabs-content.svelte
 function Tabs_content($$renderer, $$props) {
@@ -12334,7 +12334,7 @@ function Avatar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/download.svelte
-var __iconData$15 = {
+var __iconData$12 = {
 	"name": "download",
 	"size": 24,
 	"node": [
@@ -12343,24 +12343,24 @@ var __iconData$15 = {
 		["path", { "d": "m7 10 5 5 5-5" }]
 	]
 };
-__iconData$15.node;
+__iconData$12.node;
 function Download($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up.svelte
-var __iconData$14 = {
+var __iconData$11 = {
 	"name": "arrow-up",
 	"size": 24,
 	"node": [["path", { "d": "m5 12 7-7 7 7" }], ["path", { "d": "M12 19V5" }]]
 };
-__iconData$14.node;
+__iconData$11.node;
 function Arrow_up($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/list-filter.svelte
-var __iconData$13 = {
+var __iconData$10 = {
 	"name": "list-filter",
 	"size": 24,
 	"node": [
@@ -12369,10 +12369,10 @@ var __iconData$13 = {
 		["path", { "d": "M9 19h6" }]
 	]
 };
-__iconData$13.node;
+__iconData$10.node;
 function List_filter($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
 // src/lib/components/review/CommentsPanel.svelte
 function CommentsPanel($$renderer, $$props) {
@@ -13327,7 +13327,7 @@ function SpeedControl($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/volume-x.svelte
-var __iconData$12 = {
+var __iconData$9 = {
 	"name": "volume-x",
 	"size": 24,
 	"node": [
@@ -13336,24 +13336,24 @@ var __iconData$12 = {
 		["path", { "d": "m16.5 9.5 5 5" }]
 	]
 };
-__iconData$12.node;
+__iconData$9.node;
 function Volume_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/gauge.svelte
-var __iconData$11 = {
+var __iconData$8 = {
 	"name": "gauge",
 	"size": 24,
 	"node": [["path", { "d": "m12 14 4-4" }], ["path", { "d": "M3.34 19a10 10 0 1 1 17.32 0" }]]
 };
-__iconData$11.node;
+__iconData$8.node;
 function Gauge($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/gallery-horizontal.svelte
-var __iconData$10 = {
+var __iconData$7 = {
 	"name": "gallery-horizontal",
 	"size": 24,
 	"node": [
@@ -13368,13 +13368,13 @@ var __iconData$10 = {
 		["path", { "d": "M22 3v18" }]
 	]
 };
-__iconData$10.node;
+__iconData$7.node;
 function Gallery_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan-eye.svelte
-var __iconData$9 = {
+var __iconData$6 = {
 	"name": "scan-eye",
 	"size": 24,
 	"node": [
@@ -13390,10 +13390,10 @@ var __iconData$9 = {
 		["path", { "d": "M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" }]
 	]
 };
-__iconData$9.node;
+__iconData$6.node;
 function Scan_eye($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // src/lib/components/review/TransportMenu.svelte
 function TransportMenu($$renderer, $$props) {
@@ -13810,66 +13810,6 @@ function TransportMenu($$renderer, $$props) {
 		}
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/mic.svelte
-var __iconData$8 = {
-	"name": "mic",
-	"size": 24,
-	"node": [
-		["path", { "d": "M12 19v3" }],
-		["path", { "d": "M19 10v2a7 7 0 0 1-14 0v-2" }],
-		["rect", {
-			"x": "9",
-			"y": "2",
-			"width": "6",
-			"height": "13",
-			"rx": "3"
-		}]
-	]
-};
-__iconData$8.node;
-function Mic($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/eighth-notes.svelte
-var __iconData$7 = {
-	"name": "eighth-notes",
-	"size": 24,
-	"node": [
-		["path", { "d": "M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" }],
-		["circle", {
-			"cx": "18",
-			"cy": "16",
-			"r": "3"
-		}],
-		["circle", {
-			"cx": "6",
-			"cy": "19",
-			"r": "3"
-		}]
-	],
-	"aliases": ["music"]
-};
-__iconData$7.node;
-function Eighth_notes($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/dot.svelte
-var __iconData$6 = {
-	"name": "dot",
-	"size": 24,
-	"node": [["circle", {
-		"cx": "12",
-		"cy": "12",
-		"r": "1"
-	}]]
-};
-__iconData$6.node;
-function Dot($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
-}
 // node_modules/@lucide/svelte/dist/icons/pencil-ruler.svelte
 var __iconData$5 = {
 	"name": "pencil-ruler",
@@ -14205,8 +14145,6 @@ function Transport($$renderer, $$props) {
 		const percent = derived(() => Math.round(view().dpr * view().scale * 1e3) / 10);
 		const captionTrack = derived(() => p().tracks[r.slot]);
 		let captionInput = null;
-		const changes = derived(() => r.version.changes || []);
-		const populated = derived(() => lanes.filter((l) => changes().some((c) => c.kind === l)));
 		const step = (n) => p().step(n, r.fps);
 		async function seek() {
 			const raw = await askText("Go to time", "Enter seconds, mm:ss or hh:mm:ss.", "Go", clock(p().clock, true), { limit: 18 });
@@ -14217,14 +14155,6 @@ function Transport($$renderer, $$props) {
 				p().seek(value);
 			} else toast.error("Enter a time such as 01:23.500.");
 		}
-		const laneIcons = {
-			captions: Captions,
-			graphics: Layers,
-			voice: Mic,
-			music: Eighth_notes,
-			cut: Scissors,
-			other: Dot
-		};
 		function zoom($$renderer) {
 			$$renderer.push(`<div class="group svelte-9d36ry">`);
 			Button($$renderer, {
@@ -14418,27 +14348,6 @@ function Transport($$renderer, $$props) {
 							$$slots: { default: true }
 						});
 						$$renderer.push(`<!---->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (populated().length) {
-						$$renderer.push("<!--[0-->");
-						Label($$renderer, {
-							class: "menu-item",
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Show change lanes<span class="spacer svelte-9d36ry"></span>`);
-								Switch($$renderer, {
-									get checked() {
-										return prefs.showChanges;
-									},
-									set checked($$value) {
-										prefs.showChanges = $$value;
-										$$settled = false;
-									}
-								});
-								$$renderer.push(`<!---->`);
-							},
-							$$slots: { default: true }
-						});
 					} else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]--> <div class="menu-volume svelte-9d36ry">`);
 					Button($$renderer, {
@@ -14749,53 +14658,6 @@ function Transport($$renderer, $$props) {
 											}
 											$$renderer.push(`<!--]-->`);
 										} else $$renderer.push("<!--[-1-->");
-										$$renderer.push(`<!--]--> `);
-										if (prefs.showChanges && populated().length && !r.cinema) {
-											$$renderer.push(`<!--[0--><div class="changes svelte-9d36ry"><!--[-->`);
-											const each_array_1 = ensure_array_like(populated());
-											for (let $$index_2 = 0, $$length = each_array_1.length; $$index_2 < $$length; $$index_2++) {
-												let k = each_array_1[$$index_2];
-												const Icon = laneIcons[k];
-												$$renderer.push(`<div class="change svelte-9d36ry"${attr("data-lane", k)}><span role="img"${attr("aria-label", k)}${attr("title", k)} class="svelte-9d36ry">`);
-												if (Icon) {
-													$$renderer.push("<!--[-->");
-													Icon($$renderer, { size: 14 });
-													$$renderer.push("<!--]-->");
-												} else {
-													$$renderer.push("<!--[!-->");
-													$$renderer.push("<!--]-->");
-												}
-												$$renderer.push(`</span> <div class="segments svelte-9d36ry"><!--[-->`);
-												const each_array_2 = ensure_array_like(changes().filter((c) => c.kind === k));
-												for (let $$index_1 = 0, $$length = each_array_2.length; $$index_1 < $$length; $$index_1++) {
-													let c = each_array_2[$$index_1];
-													const from = p().onClock(r.slot, c.from);
-													const until = p().onClock(r.slot, c.to ?? c.from);
-													if (from != null && until != null && until >= p().origin && from <= p().origin + p().span) {
-														$$renderer.push("<!--[0-->");
-														Button($$renderer, {
-															size: "room",
-															variant: "ghost",
-															style: `left:${100 * (from - p().origin) / p().span + "%"};width:${100 * (until - from) / p().span + "%"}`,
-															title: c.text,
-															"aria-label": "Review " + c.kind + " · " + c.text,
-															onclick: () => {
-																r.pointNote(c.from, c.to);
-																if (c.to) p().loop = true;
-																p().play();
-															},
-															children: ($$renderer) => {
-																$$renderer.push(`<!---->${escape_html(c.text)}`);
-															},
-															$$slots: { default: true }
-														});
-													} else $$renderer.push("<!--[-1-->");
-													$$renderer.push(`<!--]-->`);
-												}
-												$$renderer.push(`<!--]--></div></div>`);
-											}
-											$$renderer.push(`<!--]--></div>`);
-										} else $$renderer.push("<!--[-1-->");
 										$$renderer.push(`<!--]-->`);
 									} else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> `);
@@ -14895,15 +14757,15 @@ function Transport($$renderer, $$props) {
 												}
 												function children($$renderer, close) {
 													$$renderer.push(`<span class="kicker svelte-9d36ry">Viewing background</span> <!--[-->`);
-													const each_array_3 = ensure_array_like(Object.entries({
+													const each_array_1 = ensure_array_like(Object.entries({
 														Pearl: "#e6e5e3",
 														White: "#ffffff",
 														Grey: "#989898",
 														Charcoal: "#262629",
 														Black: "#000000"
 													}));
-													for (let $$index_3 = 0, $$length = each_array_3.length; $$index_3 < $$length; $$index_3++) {
-														let [name, c] = each_array_3[$$index_3];
+													for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+														let [name, c] = each_array_1[$$index_1];
 														Button($$renderer, {
 															size: "room",
 															variant: "ghost",

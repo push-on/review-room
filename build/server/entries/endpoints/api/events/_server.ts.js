@@ -1,4 +1,4 @@
-import { D as SAFE, d as store, i as bus, l as sessions, o as libraryChange, v as holdReview } from "../../../../chunks/app.js";
+import { A as SAFE, d as store, i as bus, l as sessions, o as libraryChange, x as holdReview } from "../../../../chunks/app.js";
 // src/routes/api/events/+server.ts
 var streams = /* @__PURE__ */ new Map();
 var MAX_STREAMS = 3;
@@ -30,7 +30,7 @@ function renewReview(pid) {
 }
 /** Compact subscribers get changed records plus revision numbers. Preserve
 * the original full-project event contract for existing integrations. */
-var GET = ({ url, request, getClientAddress }) => {
+var GET = ({ url, request, getClientAddress, locals }) => {
 	const pid = url.searchParams.get("project"), aid = url.searchParams.get("asset");
 	if (pid && !SAFE.test(pid)) return new Response("Invalid project", { status: 400 });
 	const compact = aid !== null;
@@ -45,7 +45,10 @@ var GET = ({ url, request, getClientAddress }) => {
 	const encode = (ev, data, id) => `id: ${id}\nevent: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;
 	const last = request.headers.get("last-event-id");
 	const current = token(project);
+	const ownerLibrary = locals.role === "owner" && !aid;
+	const starsEvent = (revision) => "event: favorites\ndata: " + revision + "\n\n";
 	let welcome = encode("hello", pid ? { rev: project?.rev ?? null } : {}, current);
+	if (ownerLibrary && libraryChange.favorites) welcome += starsEvent(libraryChange.favorites);
 	if (last && last !== current && !compact) welcome += encode("change", pid ? project : { id: libraryChange.project }, current);
 	if (count >= MAX_STREAMS) {
 		if (pid && aid && project && !request.signal.aborted) renewReview(pid);
@@ -104,11 +107,14 @@ var GET = ({ url, request, getClientAddress }) => {
 				previous = p;
 			};
 			bus.on("change", on);
+			const stars = (revision) => send(starsEvent(revision));
+			if (ownerLibrary) bus.on("favorites", stars);
 			const hb = setInterval(() => send("event: ping\ndata: {}\n\n"), 2e4);
 			stop = () => {
 				if (closed) return;
 				closed = true;
 				bus.off("change", on);
+				bus.off("favorites", stars);
 				clearInterval(hb);
 				release?.();
 				const remaining = (streams.get(client) ?? 1) - 1;

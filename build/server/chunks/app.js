@@ -1,10 +1,10 @@
 import { r as json } from "./exports.js";
-import fs from "node:fs";
+import fs, { watchFile } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { a as TOOLS, c as paintPin, n as cleanChanges, o as bounds, s as drawShapes } from "./history.js";
+import { a as bounds, i as TOOLS, n as cleanChanges, o as drawShapes, s as paintPin } from "./history.js";
 import { EventEmitter } from "node:events";
 import { Worker } from "node:worker_threads";
 import { t as building } from "./server.js";
@@ -298,7 +298,7 @@ function scan(root) {
 		} else if (key) reclaim.set(key, (reclaim.get(key) || 0) + size);
 		bytes[category] += size;
 	};
-	for (const entry of entries(root)) if (entry.isFile() && /^(config|settings|cleanup-log)\.json$/.test(entry.name)) {
+	for (const entry of entries(root)) if (entry.isFile() && /^(config|settings|cleanup-log|favorites)\.json$/.test(entry.name)) {
 		const file = managed(root, entry.name), stat = fs.lstatSync(file, { throwIfNoEntry: false });
 		if (stat) measure(file, stat);
 	}
@@ -1331,7 +1331,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.5";
+var VERSION = "3.0.6";
 var STATUSES = [
 	"needs-review",
 	"in-progress",
@@ -1513,6 +1513,10 @@ var Store = class Store {
 		const main = sourceOf(this, pid, aid, version);
 		const pair = version.pair && sourceOf(this, pid, aid, version, true);
 		if (!version.linked && (!fs.statSync(main, { throwIfNoEntry: false })?.isFile() || pair && !fs.statSync(pair, { throwIfNoEntry: false })?.isFile())) throw new HttpError(404, "Reference media unavailable");
+		return {
+			file: main,
+			...pair ? { reference_file: pair } : {}
+		};
 	}
 	/** @param {string} pid @param {string} target @param {string} source @param {number} [version] */
 	addReference(pid, target, source, version) {
@@ -1992,6 +1996,166 @@ async function representation(pid, aid, name, signal) {
 		release();
 	}
 }
+// src/lib/server/favorites.js
+/** @typedef {import('./core.js').Store} Store */
+/** @typedef {import('../types.js').Asset} Asset */
+/** @typedef {import('../types.js').Project} Project */
+/** @typedef {{revision:number,keys:string[],removed:string[]}} Index */
+/** @typedef {{project?:string,kind?:string,query?:string,limit?:number,offset?:number,include_paths?:boolean}} Search */
+var favoriteKinds = [
+	"all",
+	"image",
+	"pair",
+	"video",
+	"audio",
+	"project"
+];
+/** @param {unknown} key */
+function valid(key) {
+	if (typeof key !== "string") return false;
+	const parts = key.split("/");
+	return parts.length <= 2 && parts.every((part) => SAFE.test(part));
+}
+/** @param {Store} store @returns {Index} */
+function readIndex(store) {
+	const index = readJSON(managed(store.root, "favorites.json"), {
+		revision: 0,
+		keys: [],
+		removed: []
+	});
+	if (!Number.isSafeInteger(index?.revision) || index.revision < 0 || !Array.isArray(index.keys) || !index.keys.every(valid) || !Array.isArray(index.removed) || !index.removed.every(valid)) throw new HttpError(409, "Could not read the favourites index");
+	return index;
+}
+/** @param {Store} store */
+function favoriteState(store) {
+	const { revision, keys } = readIndex(store);
+	return {
+		revision,
+		keys
+	};
+}
+/** One operation per click. Never let a stale tab overwrite someone else's list.
+* Import legacy browser selections by union. An old profile cannot undo a later explicit removal.
+* @param {Store} store @param {{key:string, favorite:boolean} | {import:string[]}} change */
+function updateFavorites(store, change) {
+	const importing = "import" in change;
+	if (importing) {
+		if (!Array.isArray(change.import) || !change.import.every(valid)) throw new HttpError(400, "Expected project or project/asset identifiers");
+	} else if (!valid(change.key) || typeof change.favorite !== "boolean") throw new HttpError(400, "Expected a project or project/asset key and a boolean favorite");
+	return withLock(path.join(store.root, ".lock"), () => {
+		const index = readIndex(store);
+		const keys = new Set(index.keys);
+		const removed = new Set(index.removed);
+		if (importing) {
+			for (const key of change.import) if (!removed.has(key)) keys.add(key);
+		} else if (change.favorite) {
+			const [pid, aid] = change.key.split("/");
+			const project = store.require(pid);
+			if (aid && !project.assets.some((a) => a.id === aid && a.versions.length)) throw new HttpError(404, "Asset not found");
+			removed.delete(change.key);
+			keys.add(change.key);
+		} else if (keys.delete(change.key)) removed.add(change.key);
+		if (index.keys.length !== keys.size || index.removed.length !== removed.size) {
+			index.keys = [...keys];
+			index.removed = [...removed];
+			index.revision++;
+			writeJSON(managed(store.root, "favorites.json"), index);
+		}
+		return {
+			revision: index.revision,
+			keys: index.keys
+		};
+	});
+}
+/** Look up only the latest active revision of explicitly starred assets. Only
+* local CLI/MCP callers may opt in to resolving original paths, after paging.
+* @param {Store} store @param {Search} [options] */
+function listFavorites(store, options = {}) {
+	const { project = "", query = "", kind = "all", offset = 0, limit = 50, include_paths = false } = options;
+	if (typeof project !== "string" || typeof query !== "string" || !favoriteKinds.includes(kind) || typeof include_paths !== "boolean" || !Number.isSafeInteger(limit) || limit < 1 || limit > 200 || !Number.isSafeInteger(offset) || offset < 0) throw new HttpError(400, "Use a valid media type, a limit from 1 to 200 and a non-negative offset");
+	const { revision, keys } = favoriteState(store);
+	const scope = project.trim().toLowerCase();
+	const byId = scope && keys.some((key) => key === scope || key.startsWith(scope + "/"));
+	const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+	/** @type {Map<string,{project:Project,assets:Map<string,Asset>} | null>} */
+	const cache = /* @__PURE__ */ new Map();
+	const favorites = [];
+	let total = 0;
+	for (let i = keys.length - 1; i >= 0; i--) {
+		const [pid, aid] = keys[i].split("/");
+		if (byId && pid !== scope) continue;
+		if (kind === "project" && aid) continue;
+		if (!aid && kind !== "all" && kind !== "project") continue;
+		if (!cache.has(pid)) {
+			/** @type {Project | null} */
+			const p = store.snapshot(pid);
+			const match = p && (!scope || pid === scope || p.title.toLowerCase() === scope);
+			cache.set(pid, match ? {
+				project: p,
+				assets: new Map(p.assets.map((a) => [a.id, a]))
+			} : null);
+		}
+		const entry = cache.get(pid);
+		if (!entry) continue;
+		const p = entry.project;
+		const a = aid ? entry.assets.get(aid) : void 0;
+		const v = a?.versions.at(-1);
+		if (aid && !v) continue;
+		const type = !v ? "project" : v.pair ? "pair" : v.kind || "video";
+		if (kind !== "all" && kind !== type && !(kind === "image" && type === "pair")) continue;
+		if (terms.length) {
+			const text = [
+				pid,
+				p.title,
+				aid,
+				a?.title,
+				v?.name,
+				v?.pair?.name
+			].join(" ").toLowerCase();
+			if (!terms.every((term) => text.includes(term))) continue;
+		}
+		total++;
+		if (total <= offset || favorites.length >= limit) continue;
+		const base = {
+			project: pid,
+			project_title: p.title,
+			kind: type
+		};
+		const url = "/p/" + pid;
+		if (!v || !a) {
+			favorites.push({
+				...base,
+				title: p.title,
+				url
+			});
+			continue;
+		}
+		/** @type {{file?:string,reference_file?:string,unavailable?:boolean}} */
+		let paths = {};
+		if (include_paths) try {
+			paths = store.checkSource(pid, aid, v);
+		} catch {
+			paths = { unavailable: true };
+		}
+		favorites.push({
+			...base,
+			asset: aid,
+			title: a.title,
+			version: v.n,
+			name: v.name,
+			status: v.status,
+			url: url + "/a/" + aid + "?v=" + v.n,
+			...paths
+		});
+	}
+	return {
+		total,
+		offset,
+		next_offset: total > offset + favorites.length ? offset + favorites.length : null,
+		favorites,
+		...revision ? {} : { hint: "No synced stars yet. Open this library once in the owner browser where images were starred." }
+	};
+}
 // src/lib/server/app.ts
 var g = globalThis;
 var store = g.__rrStore ??= new Store(defaultRoot());
@@ -1999,8 +2163,26 @@ var bus = g.__rrBus ??= watch(store);
 function trackLibrary() {
 	const latest = {
 		token: newId(),
-		project: ""
+		project: "",
+		favorites: 0
 	};
+	const refreshStars = () => {
+		try {
+			const { revision } = favoriteState(store);
+			if (revision === latest.favorites) return;
+			latest.favorites = revision;
+			bus.emit("favorites", revision);
+		} catch (error) {
+			console.error("Review Room could not read favourites", error);
+		}
+	};
+	if (!building) {
+		watchFile(path.join(store.root, "favorites.json"), {
+			interval: 750,
+			persistent: false
+		}, refreshStars);
+		refreshStars();
+	}
 	bus.on("change", (project) => {
 		latest.token = newId();
 		latest.project = project;
@@ -2067,5 +2249,5 @@ async function body(e) {
 	if (!d || typeof d !== "object" || Array.isArray(d)) throw new HttpError(400, "body must be a JSON object");
 	return d;
 }
-export { release as C, SAFE as D, HttpError as E, newId as O, locate as S, validate as T, saveSettings as _, guardWrite as a, detect as b, route as c, store as d, job as f, protect as g, VERSION as h, bus as i, sessions as l, STATUSES as m, active as n, libraryChange as o, representation as p, body as r, needOwner as s, SHARE as t, startLibrary as u, holdReview as v, settings as w, ff as x, MIME as y };
+export { SAFE as A, detect as C, settings as D, release as E, validate as O, MIME as S, locate as T, STATUSES as _, guardWrite as a, saveSettings as b, route as c, store as d, favoriteState as f, representation as g, job as h, bus as i, newId as j, HttpError as k, sessions as l, updateFavorites as m, active as n, libraryChange as o, listFavorites as p, body as r, needOwner as s, SHARE as t, startLibrary as u, VERSION as v, ff as w, holdReview as x, protect as y };
 

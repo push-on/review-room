@@ -1,8 +1,8 @@
 import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, pt as snapshot, r as attributes, t as attr_class, u as props_id } from "./server2.js";
-import { A as cn, j as Icon, n as Button } from "./trash.js";
+import { M as Icon, j as cn, n as Button } from "./trash.js";
 import { $ as Focus_scope, At as HOME, Bt as getDataTransitionAttrs, Ct as isHTMLElement, Dt as ARROW_RIGHT, Et as ARROW_LEFT, F as Popover_content, Ft as boolToTrueOrUndef, Gt as DOMContext, Ht as Context, I as Label, It as createBitsAttrs, L as Input, Lt as getAriaChecked, N as Popover, Nt as boolToEmptyStrOrUndef, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Q as Text_selection_layer, Qt as mergeProps, R as X, Rt as getDataChecked, St as isElementOrSVGElement, Tt as ARROW_DOWN, Ut as attachRef, Vt as watch, X as isValidIndex, Y as Hidden_input, Z as Scroll_lock, _t as PresenceManager, a as Collapsible_trigger, at as Dismissible_layer, dt as Portal, en as boxWith, ft as resolveDirProp, gt as registerBitAgent, ht as noop, i as Collapsible, it as Escape_layer, mt as createId, o as Collapsible_content, pt as getBitsConfig, qt as getWindow, r as Chevron_right, v as Check, zt as getDataOpenClosed } from "./search.js";
 // node_modules/@lucide/svelte/dist/icons/circle-check.svelte
-var __iconData$10 = {
+var __iconData$9 = {
 	"name": "circle-check",
 	"size": 24,
 	"node": [["circle", {
@@ -12,13 +12,13 @@ var __iconData$10 = {
 	}], ["path", { "d": "m16 9-5.5 5.5L8 12" }]],
 	"aliases": ["check-circle-2"]
 };
-__iconData$10.node;
+__iconData$9.node;
 function Circle_check($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/info.svelte
-var __iconData$9 = {
+var __iconData$8 = {
 	"name": "info",
 	"size": 24,
 	"node": [
@@ -31,10 +31,10 @@ var __iconData$9 = {
 		["path", { "d": "M12 8h.01" }]
 	]
 };
-__iconData$9.node;
+__iconData$8.node;
 function Info($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
 }
 // node_modules/svelte-toolbelt/dist/utils/after-sleep.js
 /**
@@ -2597,7 +2597,7 @@ var askText = (title, message, submit, initial = "", options) => request({
 	...options
 });
 // node_modules/@lucide/svelte/dist/icons/pipette.svelte
-var __iconData$8 = {
+var __iconData$7 = {
 	"name": "pipette",
 	"size": 24,
 	"node": [
@@ -2606,10 +2606,10 @@ var __iconData$8 = {
 		["path", { "d": "m2 22 .414-.414" }]
 	]
 };
-__iconData$8.node;
+__iconData$7.node;
 function Pipette($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // src/lib/components/app/ColorPicker.svelte
 function ColorPicker($$renderer, $$props) {
@@ -3004,15 +3004,15 @@ function Disclosure($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/minus.svelte
-var __iconData$7 = {
+var __iconData$6 = {
 	"name": "minus",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }]]
 };
-__iconData$7.node;
+__iconData$6.node;
 function Minus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // src/lib/components/ui/checkbox/checkbox.svelte
 function Checkbox($$renderer, $$props) {
@@ -3088,29 +3088,13 @@ function Checkbox($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/undo-2.svelte
-var __iconData$6 = {
+var __iconData$5 = {
 	"name": "undo-2",
 	"size": 24,
 	"node": [["path", { "d": "M9 14 4 9l5-5" }], ["path", { "d": "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" }]]
 };
-__iconData$6.node;
-function Undo_2($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/layers.svelte
-var __iconData$5 = {
-	"name": "layers",
-	"size": 24,
-	"node": [
-		["path", { "d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" }],
-		["path", { "d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" }],
-		["path", { "d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" }]
-	],
-	"aliases": ["layers-3"]
-};
 __iconData$5.node;
-function Layers($$renderer, $$props) {
+function Undo_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
@@ -3218,5 +3202,5 @@ function Rotate_ccw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { DialogActionState as A, Dialog_footer as C, Dialog_overlay$1 as D, Dialog_description$1 as E, Circle_check as F, DialogRootState as M, afterSleep as N, Dialog_title$1 as O, Info as P, Dialog_header as S, Dialog_content as T, confirmAction as _, Play as a, Dialog as b, Checkbox as c, Range as d, Slider as f, askText as g, answer as h, Settings_2 as i, DialogContentState as j, AlertDialogCancelState as k, Minus as l, ColorPicker as m, Sliders_horizontal as n, Layers as o, Switch as p, Palette as r, Undo_2 as s, Rotate_ccw as t, Disclosure as u, prompts as v, Dialog_description as w, Dialog_title as x, Textarea as y };
+export { DialogContentState as A, Dialog_description as C, Dialog_title$1 as D, Dialog_overlay$1 as E, afterSleep as M, Info as N, AlertDialogCancelState as O, Circle_check as P, Dialog_footer as S, Dialog_description$1 as T, prompts as _, Play as a, Dialog_title as b, Minus as c, Slider as d, Switch as f, confirmAction as g, askText as h, Settings_2 as i, DialogRootState as j, DialogActionState as k, Disclosure as l, answer as m, Sliders_horizontal as n, Undo_2 as o, ColorPicker as p, Palette as r, Checkbox as s, Rotate_ccw as t, Range as u, Textarea as v, Dialog_content as w, Dialog_header as x, Dialog as y };
 

@@ -43,7 +43,25 @@ reviewroom add-pair revised.png reference.png --project "Launch" --asset front
 [{"label":"Label detail","x":320,"y":420,"width":960,"height":600}]
 ```
 
+## Find favourite images
+
+Star a card in a project and ask your agent to find your favourite images. The
+`list_favorites` MCP tool accepts `{"kind":"image"}` and returns the latest version of each
+starred still or image pair across projects. Starring a project selects only that project.
+Stars are independent of approval and cleanup protection.
+
+On the first visit after upgrading, use the same browser profile and address where you starred
+the images. Review Room imports existing owner stars automatically. Guests keep private browser
+stars. Reconnect an older MCP session to discover the new tools, or use the CLI immediately.
+
+```
+reviewroom favorites --kind image --json
+reviewroom favorites --kind image --project "Studio" --query "cover" --paths
+```
+
 ## Review
+
+The video player shows one progress bar with comment markers above the playback controls. Open **Changes** to search the edit history and jump to a specific revision or time.
 
 Hover the timeline for a thumbnail. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
 

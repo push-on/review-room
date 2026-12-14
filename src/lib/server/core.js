@@ -12,7 +12,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.5';
+export const VERSION = '3.0.6';
 export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved', 'rejected'];
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {
@@ -216,6 +216,7 @@ export class Store {
 		) {
 			throw new HttpError(404, 'Reference media unavailable');
 		}
+		return { file: main, ...(pair ? { reference_file: pair } : {}) };
 	}
 	/** @param {string} pid @param {string} target @param {string} source @param {number} [version] */
 	addReference(pid, target, source, version) {

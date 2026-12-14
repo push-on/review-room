@@ -1,6 +1,6 @@
 import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, l as head, o as derived, t as attr_class } from "./server2.js";
-import { C as errorText, N as onDestroy, P as tick, S as clock, _ as STATUS, a as app, c as prefs, d as settings, f as switchFavorite, j as Icon, l as protect, n as Button, t as Trash, v as ago, w as media, x as bytes } from "./trash.js";
-import { A as still, C as Image, D as kinds, E as kindOf, I as Label, L as Input, M as Toggle_group_item, R as X, S as Images, T as Film, a as Collapsible_trigger, f as statusOptions, g as Choice, i as Collapsible, j as Segments, n as Shield_check, o as Collapsible_content, r as Chevron_right, rn as toast, s as kindOptions, t as Search, v as Check, w as Audio_lines, x as MediaIcon } from "./search.js";
+import { C as clock, M as Icon, P as toast, R as onDestroy, S as bytes, T as media, a as app, c as prefs, d as settings, l as protect, n as Button, p as toggleLibraryFavorite, t as Trash, v as STATUS, w as errorText, y as ago, z as tick } from "./trash.js";
+import { A as still, C as Image, D as kinds, E as kindOf, I as Label, L as Input, M as Toggle_group_item, R as X, S as Images, T as Film, a as Collapsible_trigger, f as statusOptions, g as Choice, i as Collapsible, j as Segments, n as Shield_check, o as Collapsible_content, r as Chevron_right, s as kindOptions, t as Search, v as Check, w as Audio_lines, x as MediaIcon } from "./search.js";
 import { _ as Panel_left_close, a as Menu, b as ToolButton, c as Context_menu_trigger, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, v as Pin_off, x as Kbd, y as Pin } from "./ellipsis.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { i as invalidateAll, r as goto } from "./navigation.js";
@@ -769,7 +769,7 @@ function Library($$renderer, $$props) {
 															title: star ? "Remove favourite" : "Favourite",
 															"aria-label": "Favourite " + item.label,
 															"aria-pressed": star,
-															onclick: () => switchFavorite(prefs.favorites, item.favorite),
+															onclick: () => toggleLibraryFavorite(item.favorite),
 															children: ($$renderer) => {
 																Star($$renderer, {});
 															},
@@ -801,7 +801,7 @@ function Library($$renderer, $$props) {
 																	variant: "ghost",
 																	class: "menu-item",
 																	onclick: () => {
-																		switchFavorite(prefs.favorites, item.favorite);
+																		toggleLibraryFavorite(item.favorite);
 																		close();
 																	},
 																	children: ($$renderer) => {
@@ -955,7 +955,7 @@ function Library($$renderer, $$props) {
 														if (Context_menu_item) {
 															$$renderer.push("<!--[-->");
 															Context_menu_item($$renderer, {
-																onSelect: () => switchFavorite(prefs.favorites, item.favorite),
+																onSelect: () => toggleLibraryFavorite(item.favorite),
 																children: ($$renderer) => {
 																	Star($$renderer, {});
 																	$$renderer.push(`<!---->${escape_html(star ? "Remove favourite" : "Add to favourites")}`);

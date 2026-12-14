@@ -12,14 +12,14 @@ export function relocate(root, destination) {
 	if (!destination || fs.existsSync(dir)) throw new HttpError(409, 'Choose a new destination directory');
 	const parent = fs.realpathSync(path.dirname(dir));
 	const rel = path.relative(base, parent);
-	if (!rel || (!rel.startsWith('..' + path.sep) && !path.isAbsolute(rel)))
+	if (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel))
 		throw new HttpError(409, 'Choose a destination outside the library');
 	return withLock(path.join(root, '.lock'), () => {
 		const report = scan(root);
 		if (report.active.size) throw new HttpError(409, 'Finish all imports before relocating the library');
 		if (disk(parent) < report.used) throw new HttpError(507, 'Not enough room on the destination drive');
 		const folders = ['projects', 'trash'];
-		const files = ['config.json', 'settings.json', 'cleanup-log.json'];
+		const files = ['config.json', 'settings.json', 'cleanup-log.json', 'favorites.json'];
 		const links = new Map();
 		let copied = 0;
 		/** @param {string} src @param {string} dst */

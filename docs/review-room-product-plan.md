@@ -124,7 +124,7 @@ The [v2 website](https://v2.video/) describes a video versioning workflow. Its [
 | --- | --- | --- |
 | [Version feed](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/web/src/Feed.tsx) | Add a one-line change summary and linked note IDs per upload. Let reviewers jump from a note to the proposed fix. Keep private prompts out of guest views. | First |
 | [Drawing export](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/web/src/Ink.tsx) | Preserve actual marks in previews sent to agents. Generate these on demand to avoid a second library of screenshots. | First |
-| [Timeline](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/web/src/Timeline.tsx) | Optional lanes for captions, graphics, voice, music and cuts. Show only populated lanes. Click a change to replay its range. | Next |
+| [Timeline](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/web/src/Timeline.tsx) | Keep one progress bar with comment markers for a single video. Select timed edits in the Changes panel. | Implemented |
 | [Comparison](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/web/src/Compare.tsx) and [time mapping](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/web/src/lib.ts) | When an editor supplies a cut list, map corresponding moments. Otherwise label the view Same time and allow a manual offset. Mark removed passages and shorter endings explicitly. | Next |
 | [Media store](https://github.com/agentnativeinc/v2/blob/84d51af9047a6159c18c8f69d4e571481847bd8f/internal/store/store.go) | Reuse repeated reference images and generated previews by content hash. Check all live and restorable references before removing shared bytes. | Later |
 
@@ -172,7 +172,7 @@ Keep the SvelteKit app, existing media range support and visible-tile rendering.
 | 2 · Recover safely | Complete Trash records, restore, bulk removal, stable version IDs, then opt-in retention | Restore a version and all marks after a later upload. Simulate days 30 and 37, an interrupted purge and a new note arriving mid-cleanup. |
 | 3 · Unify review | Responsive layout, pinned and auto-hidden panels, shared icons and motion, left tools, editable drafts, faithful previews and still images | Complete the same mark, undo, post and reopen flow on video and stills. Existing review links still work. Pass the layout and reduced-motion checks. |
 | 4 · Add audio | Waveforms, range notes, loop, A/B, shared queue and agent support | A mixed project can be reviewed end to end by keyboard. A selected passage reopens at the same boundaries. |
-| 5 · Improve revisions | Change summaries, linked fixes, optional change lanes and cut-aware compare | Verify one shortened edit with a cut list and another without one. Never imply a match when none is known. |
+| 5 · Improve revisions | Change summaries, linked fixes, searchable edit history and cut-aware compare | Verify one shortened edit with a cut list and another without one. Never imply a match when none is known. |
 
 Define icon, spacing, focus and motion rules with the first Settings screen. Start measuring performance in milestone 1 and enforce the relevant budgets in each release. Prototype the toolbar alongside the storage work. Keep automatic purge disabled until the recovery tests pass.
 

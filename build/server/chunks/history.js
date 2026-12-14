@@ -179,5 +179,5 @@ function alignedTime(map, seconds, toOlder) {
 	}
 	return t;
 }
-export { TOOLS as a, paintPin as c, lanes as i, cleanChanges as n, bounds as o, cutMap as r, drawShapes as s, alignedTime as t };
+export { bounds as a, TOOLS as i, cleanChanges as n, drawShapes as o, cutMap as r, paintPin as s, alignedTime as t };
 
