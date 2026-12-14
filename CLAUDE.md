@@ -1,15 +1,25 @@
 # Review Room
 
-Read AGENTS.md for the review loop, the MCP tools, the data format and the API.
+Read [AGENTS.md](AGENTS.md) for the review loop, the MCP tools, the data format and the API.
+Follow [the product choices in section 9](AGENTS.md#9-product-choices-for-future-app-changes) for all UI work.
 
-Working on the app itself:
+## Working on the app
+
+- Default to dark mode with cyan. Respect saved appearance and panel choices. Use media icons in every
+  version list, including compare and history. Keep version metadata searchable and open notes filterable.
+- Keep icon-first controls, accessible tooltips, pinning, auto-hide and context menus. Preserve on-player
+  speed controls (`<`, `>`, `Shift+R`), thumbnail seeking, the active tool cursor and inline text on the
+  image or video. Respect keyboard focus while typing. Test compact, landscape and desktop layouts.
 - SvelteKit 3 + Svelte 5 runes. Imports use the `#lib/...` alias with full file paths and extensions
   (`#lib/components/ui/button/index.js`, `#lib/client/util.js`), never `$lib`.
-- UI: shadcn-svelte components only (`src/lib/components/ui`). Add new ones with `npx shadcn-svelte@latest add <name>`;
-  use Tailwind theme tokens (`bg-card`, `text-muted-foreground`...) so the look stays consistent. Icons: `@lucide/svelte`.
-- `src/lib/server/core.js` is plain JavaScript so the CLI and MCP server (`bin/reviewroom.js`) can import it without
-  a build. Keep all data rules there.
-- Keep the security model: owner = loopback client and loopback Host; guests only with the share key; writes need a
-  JSON (or video) content type and a same-origin Origin. Never write outside `data/`. Removing moves to `data/trash`.
-- After changes: `npm run check` (0 errors), then test in the browser (comment, pin, draw, reply, resolve, version
-  switch, compare) and the CLI/MCP.
+- Use shadcn-svelte first (`src/lib/components/ui`) and compose the existing wrappers in `components/app`.
+  For missing functionality use a maintained accessible library before building a custom control.
+  Use shared tokens and `@lucide/svelte` icons. Keep light, dark, keyboard, touch and reduced-motion support.
+- Keep store, file, media, quota and retention rules in plain JavaScript under `src/lib/server` for CLI, MCP
+  and web use. Run expensive media work through the server job queue. Keep generated caches disposable.
+- The owner requires a loopback client and host. Guests need the share key. Preserve same-origin write checks.
+  Treat linked sources as read-only. Managed removal moves to Trash. Only explicit owner policy or confirmation
+  can permanently delete reviews. Keep host paths out of reviewer responses.
+- Verify `npm run check`, `npm run build` and `npm test`. Use an isolated `REVIEWROOM_DATA` folder for
+  browser, CLI, MCP, storage and recovery tests. Check marks, replies, resolution, seeking, range notes,
+  comparison, version switches and responsive controls. Use `npm run release -- --dry-run` to verify packaging.

@@ -1,0 +1,415 @@
+<script lang="ts">
+	import VersionPicker from './VersionPicker.svelte';
+	import VersionResults from './VersionResults.svelte';
+	import MediaIcon from '../app/MediaIcon.svelte';
+	import ToolButton from '../app/ToolButton.svelte';
+	import Exit from '@lucide/svelte/icons/panel-left-close';
+	import * as Dropdown from '#lib/components/ui/dropdown-menu/index.js';
+	import Choice from '../app/Choice.svelte';
+	import { statusOptions } from '#lib/client/options.js';
+	import { goto } from '$app/navigation';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import type { Review } from '#lib/client/review.svelte.js';
+	import { STATUS } from '#lib/client/util.js';
+	import { type Status, kindOf } from '#lib/types.js';
+	import Brand from '../app/Brand.svelte';
+	import Menu from '../app/Menu.svelte';
+	import ViewMenu from './ViewMenu.svelte';
+	import PinToggle from './PinToggle.svelte';
+	import Back from '@lucide/svelte/icons/chevron-left';
+	import Next from '@lucide/svelte/icons/chevron-right';
+	import More from '@lucide/svelte/icons/chevron-down';
+	import Link from '@lucide/svelte/icons/link-2';
+	import Check from '@lucide/svelte/icons/check';
+	import Compare from '@lucide/svelte/icons/columns-2';
+	import Notes from '@lucide/svelte/icons/message-square';
+	import Gear from '@lucide/svelte/icons/settings';
+	import { settings } from '#lib/client/state.svelte.js';
+	let { r }: { r: Review } = $props();
+	const versions = $derived([...r.asset.versions].reverse());
+	const count = $derived(
+		r.notes.filter((c) => c.status === 'open' && (c.v === r.left.n || c.v === r.right?.n)).length
+	);
+</script>
+
+<header>
+	<div class="logo"><Brand compact /></div>
+	<Button
+		variant="ghost"
+		size="room"
+		class="icon back"
+		href={'/p/' + r.pid}
+		title={'Back to ' + r.project.title}
+		aria-label="Back to project"
+	>
+		<Back />
+	</Button>
+	<MediaIcon kind={kindOf(r.version)} filename={r.version.name} tile />
+	<div class="title">
+		<a class="cut project" href={'/p/' + r.pid}>{r.project.title}</a>
+		<Dropdown.Root>
+			<Dropdown.Trigger>
+				{#snippet child({ props })}
+					<Button {...props} size="room" variant="ghost" class="asset-name" aria-label="Switch asset">
+						<span class="cut">{r.asset.title}</span><More />
+					</Button>
+				{/snippet}
+			</Dropdown.Trigger>
+			<Dropdown.Content align="start" class="pop versions-list" sideOffset={6} collisionPadding={9}>
+				<Dropdown.Label class="kicker cut">{r.project.title}</Dropdown.Label>
+				{#each r.project.assets as a}
+					<Dropdown.Item
+						class={'menu-item' + (a.id === r.aid ? ' chosen' : '')}
+						onSelect={() => goto('/p/' + r.pid + '/a/' + a.id)}
+					>
+						<MediaIcon
+							kind={kindOf(a.versions.at(-1)!)}
+							filename={a.versions.at(-1)!.name}
+							small
+						/><span class="cut">{a.title}</span><span class="spacer"></span>
+						{#if a.id === r.aid}<Check />{/if}
+					</Dropdown.Item>
+				{/each}
+			</Dropdown.Content>
+		</Dropdown.Root>
+	</div>
+	<div class="versions">
+		<VersionPicker {r} slot={0} />
+		{#if r.comparing}<VersionPicker {r} slot={1} />{/if}
+	</div>
+	<div class="status">
+		<Choice
+			label={'Status for v' + r.version.n + ' · ' + STATUS[r.version.status]}
+			value={r.version.status}
+			options={statusOptions}
+			status
+			onchange={(v) => r.status(v as Status)}
+		/>
+	</div>
+	<span class="spacer"></span>
+	{#if r.queue}
+		<div class="queue">
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small"
+				aria-label="Previous open note"
+				disabled={!r.queueItems.length}
+				onclick={() => r.navigateQueue(-1)}
+			>
+				<Back />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="fine mono"
+				title="Exit review queue"
+				onclick={() => (r.queue = false)}
+			>
+				{r.queueItems.length
+					? (r.index >= 0 ? r.index + 1 : Math.min(r.queuePosition + 1, r.queueItems.length)) +
+						' / ' +
+						r.queueItems.length
+					: 'Done'}
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small"
+				aria-label="Next open note"
+				disabled={!r.queueItems.length}
+				onclick={() => r.navigateQueue(1)}
+			>
+				<Next />
+			</Button>
+		</div>
+	{/if}
+	{#if r.double || versions.length > 1}
+		<Menu label="Compare" class="icon compare" active={r.double} width={356}>
+			{#snippet trigger()}<Compare />{/snippet}
+			{#snippet children(close)}
+				{#if r.comparing}
+					<Button
+						size="room"
+						variant="ghost"
+						class="menu-item"
+						onclick={() => {
+							r.goVersion(r.version.n, r.player.at(r.slot) ?? 0);
+							close();
+						}}
+					>
+						<Exit />Exit comparison · v{r.version.n}
+					</Button><Separator class="hr"></Separator>
+				{/if}
+				{#if r.version.pair}
+					<Button
+						size="room"
+						variant="ghost"
+						class={'menu-item' + (r.reference ? ' chosen' : '')}
+						onclick={() => {
+							r.goVersion(r.version.n);
+							close();
+						}}
+					>
+						<Compare />Against reference
+					</Button>
+					{#if r.reference}
+						<Button
+							size="room"
+							variant="ghost"
+							class="menu-item"
+							onclick={() => {
+								r.display = 'blink';
+								r.blink = 0;
+								close();
+							}}
+						>
+							Show {r.left.pair?.left} only
+						</Button>
+						<Button
+							size="room"
+							variant="ghost"
+							class="menu-item"
+							onclick={() => {
+								r.display = 'blink';
+								r.blink = 1;
+								close();
+							}}
+						>
+							Show {r.left.pair?.right} only
+						</Button>
+					{/if}
+				{/if}
+				{#if versions.length > 1}
+					<span class="kicker">Compare v{r.version.n} against version</span>
+					<VersionResults
+						{r}
+						exclude={r.version.n}
+						select={(n) => {
+							close();
+							r.compare(Math.min(n, r.version.n), Math.max(n, r.version.n));
+						}}
+					/>
+				{/if}
+			{/snippet}
+		</Menu>
+	{/if}
+	<ToolButton
+		side="bottom"
+		class="comments"
+		hint="Notes"
+		label={'Notes · ' + count + ' open'}
+		aria-pressed={r.visible('notes')}
+		onclick={() => (r.visible('notes') ? r.toggle('notes', false) : r.open())}
+	>
+		<Notes />{#if count}<span class="amount">{count}</span>{/if}
+	</ToolButton>
+	<Button
+		size="room"
+		variant="ghost"
+		class="icon link"
+		title="Copy view link"
+		aria-label="Copy view link"
+		onclick={() => r.copy()}
+	>
+		<Link />
+	</Button>
+	<Button
+		size="room"
+		variant="ghost"
+		class="icon gear"
+		title="Settings"
+		aria-label="Settings"
+		onclick={() => settings()}
+	>
+		<Gear />
+	</Button>
+	<ViewMenu {r} />
+	<div class="pin"><PinToggle panel="header" /></div>
+</header>
+
+<style>
+	header,
+	.queue,
+	.versions,
+	.status,
+	.logo,
+	.pin {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-width: 0;
+	}
+	header {
+		min-height: 58px;
+		padding: 7px 12px;
+		width: 100%;
+	}
+	.logo,
+	.pin,
+	.status,
+	.versions {
+		flex: none;
+	}
+	.logo {
+		margin-right: 3px;
+	}
+	.status :global(.pick) {
+		font-size: 12px;
+		padding: 4px 9px;
+		min-height: 28px;
+	}
+	.versions :global(button[data-state='open']) {
+		background: var(--tint);
+		color: var(--iris);
+	}
+	.title {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		min-width: 65px;
+		max-width: 23vw;
+		padding-right: 4px;
+		line-height: 1.3;
+	}
+	.title :global(.asset-name) {
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		max-width: 100%;
+		font-size: 14px;
+		letter-spacing: -0.025em;
+		font-weight: 620;
+	}
+	.title :global(.asset-name svg) {
+		width: 14px;
+		height: 14px;
+		color: var(--hint);
+	}
+	.project {
+		font-size: 11px;
+		color: var(--second);
+		max-width: 100%;
+	}
+	.project:hover {
+		text-decoration: underline;
+	}
+	.queue {
+		background: var(--well);
+		border-radius: 9px;
+		gap: 2px;
+		flex: none;
+		white-space: nowrap;
+	}
+	header :global(.comments) {
+		position: relative;
+	}
+	.amount {
+		position: absolute;
+		right: -3px;
+		top: -2px;
+		background: var(--solid);
+		color: white;
+		line-height: 16px;
+		min-width: 16px;
+		padding: 0 3px;
+		border-radius: 8px;
+		font-size: 10px;
+		font-variant-numeric: tabular-nums;
+	}
+	@media (max-width: 1250px) {
+		header :global(.gear) {
+			display: none;
+		}
+		.status :global(.pick .current) {
+			display: none;
+		}
+	}
+	@media (max-width: 1050px) {
+		.logo,
+		header :global(.link) {
+			display: none;
+		}
+		.title {
+			max-width: 21vw;
+		}
+		header :global(.comments),
+		:global(header .compare) {
+			padding: 6px;
+		}
+		.pin {
+			display: none;
+		}
+	}
+	@media (max-width: 870px) {
+		header {
+			padding: 5px;
+			gap: 3px;
+		}
+		.queue {
+			display: none;
+		}
+	}
+	@media (max-width: 767px) {
+		.status,
+		.amount {
+			display: none;
+		}
+		.title {
+			flex: 1;
+			max-width: none;
+			min-width: 32px;
+		}
+		header > .spacer {
+			display: none;
+		}
+		.versions :global(button.btn) {
+			min-width: 44px;
+			padding: 4px;
+			font-size: 12px;
+			gap: 0;
+		}
+		.versions :global(button.btn svg) {
+			display: none;
+		}
+		.versions {
+			gap: 2px;
+		}
+		header :global(.comments),
+		:global(header .compare) {
+			min-width: 44px;
+		}
+	}
+	@media (max-width: 440px) {
+		header {
+			gap: 2px;
+			padding-inline: 2px;
+		}
+		.versions :global(.btn.version-toggle) {
+			font-size: 11px;
+			min-width: 39px;
+		}
+		.title :global(.asset-name) {
+			font-size: 13px;
+		}
+	}
+	@media (max-width: 350px) {
+		.title .project {
+			display: none;
+		}
+		header :global(.back) {
+			min-width: 31px;
+			width: 31px;
+		}
+	}
+	@media (max-height: 500px) {
+		header {
+			min-height: 40px;
+			padding: 3px;
+		}
+		.project {
+			display: none;
+		}
+	}
+</style>

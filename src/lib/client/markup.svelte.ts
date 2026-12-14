@@ -1,0 +1,510 @@
+import type { Comment, Mode, Pin, Point, Shape, Side, Tool } from '#lib/types.js';
+import { pinsOf } from '#lib/types.js';
+import { bounds } from '#lib/marks.js';
+import { toast } from 'svelte-sonner';
+import { layoutLabel } from './lettering.js';
+import { confirmAction } from './prompts.svelte.js';
+import { prefs } from './state.svelte.js';
+import { within, COLORS } from './util.js';
+import {
+	uid,
+	freehand,
+	findMark,
+	hit,
+	trim,
+	limit,
+	point,
+	resizeShape,
+	shiftShape,
+	constrain,
+	distance
+} from './geometry.js';
+
+export type Draft = {
+	text: string;
+	draw: Shape[];
+	pins: Pin[];
+	edit?: string;
+	start?: number;
+	end?: number;
+	revision?: string;
+};
+const fresh = (): Draft => ({ text: '', draw: [], pins: [] });
+type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: string[] };
+
+export class Markup {
+	constructor(private aspect: () => number) {}
+	tool = $state<Mode>('hand');
+	color = $state(COLORS[0]);
+	size = $state(2);
+	opacity = $state(1);
+	fill = $state(false);
+	head = $state<Shape['head']>('end');
+	font = $state(28);
+	label = $state('');
+	inline = $state.raw<{
+		slot: 0 | 1;
+		id: string;
+		value: string;
+		anchor: Point;
+		aspect: number;
+		shape: Shape;
+		before: Draft;
+		existing: boolean;
+	} | null>(null);
+	selected = $state<string[]>([]);
+	show = $state(true);
+	data = $state.raw<Draft>(fresh());
+	preview = $state.raw<Shape | null>(null);
+	polygon = $state.raw<Point[]>([]);
+	active = $state(false);
+	writing = $state(false);
+	saving = $state(false);
+	dirty = $derived(!!(this.data.edit || this.data.text.trim() || this.data.draw.length || this.data.pins.length));
+	selectedShapes = $derived(this.data.draw.filter((s) => this.selected.includes(s.id!)));
+	selectedPin = $derived(this.data.pins.find((q) => this.selected.includes(q.id!)));
+	targetTool = $derived(this.tool === 'select' ? this.selectedShapes[0]?.tool : this.tool);
+	private undoSteps = $state.raw<Draft[]>([]);
+	private redoSteps = $state.raw<Draft[]>([]);
+	canUndo = $derived(!!this.undoSteps.length || !!this.polygon.length);
+	canRedo = $derived(!!this.redoSteps.length);
+	private key = '';
+	private step?: Step;
+	private beforeProperty?: Draft;
+	private timer?: ReturnType<typeof setTimeout>;
+	private failed = false;
+	private storeLater() {
+		clearTimeout(this.timer);
+		this.timer = setTimeout(() => this.flush(), 200);
+	}
+	flush() {
+		clearTimeout(this.timer);
+		if (!this.key) return;
+		try {
+			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.data));
+			else localStorage.removeItem(this.key);
+		} catch {
+			if (!this.failed) toast.error('Browser storage is full. Keep this tab open until you post.');
+			this.failed = true;
+		}
+	}
+	load(library: string, pid: string, aid: string, n: number, side: Side) {
+		const key = ['rr:draft', library, pid, aid, n, side].join(':');
+		if (!library || key === this.key) return;
+		this.finishText();
+		this.cancel();
+		this.flush();
+		this.key = key;
+		this.data = fresh();
+		this.resetHistory();
+		try {
+			const text = localStorage.getItem(key);
+			if (text) {
+				const saved: Draft = JSON.parse(text);
+				if (Array.isArray(saved.draw) && Array.isArray(saved.pins) && typeof saved.text === 'string')
+					this.data = saved;
+			}
+		} catch {
+			/* Ignore an older or unreadable draft. */
+		}
+	}
+	resetHistory() {
+		this.inline = null;
+		this.beforeProperty = undefined;
+		this.selected = [];
+		this.undoSteps = [];
+		this.redoSteps = [];
+		this.writing = false;
+		this.polygon = [];
+		this.preview = null;
+	}
+	async discard() {
+		const key = this.key;
+		if (
+			this.dirty &&
+			!(await confirmAction(
+				'Discard draft?',
+				'Your unsent text, drawings and pins will be removed.',
+				'Discard'
+			))
+		)
+			return false;
+		if (key !== this.key || this.saving) return false;
+		return this.clear();
+	}
+	clear() {
+		this.cancel();
+		this.data = fresh();
+		this.resetHistory();
+		this.flush();
+		return true;
+	}
+	async edit(c: Comment) {
+		if (this.data.edit === c.id) {
+			this.writing = true;
+			return true;
+		}
+		if (!(await this.discard())) return false;
+		this.data = {
+			edit: c.id,
+			text: c.text,
+			draw: c.draw.map((s) => ({ ...s, id: s.id || uid() })),
+			pins: pinsOf(c).map((q) => ({ ...q, id: q.id || uid() })),
+			start: c.t,
+			end: c.end,
+			revision: c.edited || c.created
+		};
+		this.writing = true;
+		this.choose('select');
+		this.flush();
+		return true;
+	}
+	choose(mode: Mode) {
+		if (this.inline) this.finishText();
+		if (this.tool !== mode) this.cancel();
+		if (mode === 'text') this.label = '';
+		this.tool = mode;
+		if (mode !== 'select') this.selected = [];
+		if (mode !== 'hand' && mode !== 'zoom') this.show = true;
+	}
+	when(start: number, end?: number) {
+		if (this.data.start == null) this.data = { ...this.data, start, end };
+	}
+	change(patch: Partial<Draft>) {
+		this.data = { ...this.data, ...patch };
+		this.storeLater();
+	}
+	private record(from: Draft) {
+		if (from === this.data) return;
+		this.undoSteps = [...this.undoSteps.slice(-59), from];
+		this.redoSteps = [];
+		this.storeLater();
+	}
+	private apply(patch: Partial<Draft>) {
+		const from = this.data;
+		this.data = { ...from, ...patch };
+		this.record(from);
+	}
+	undo() {
+		if (this.polygon.length) {
+			this.polygon = this.polygon.slice(0, -1);
+			this.preview = this.polygon.length ? this.shape('polygon', this.polygon) : null;
+			return;
+		}
+		const item = this.undoSteps.at(-1);
+		if (item) {
+			this.redoSteps = [...this.redoSteps, this.data];
+			this.undoSteps = this.undoSteps.slice(0, -1);
+			this.data = item;
+			this.selected = [];
+			this.storeLater();
+		}
+	}
+	redo() {
+		const item = this.redoSteps.at(-1);
+		if (item) {
+			this.undoSteps = [...this.undoSteps, this.data];
+			this.redoSteps = this.redoSteps.slice(0, -1);
+			this.data = item;
+			this.selected = [];
+			this.storeLater();
+		}
+	}
+	private styleShape(shape: Shape, patch: Partial<Shape>) {
+		const updated = { ...shape, ...patch };
+		if (shape.tool !== 'text' || (patch.font == null && patch.text == null)) return updated;
+		// Always resize from the starting position, even when the last preview hit a frame edge.
+		const initial = this.beforeProperty?.draw.find((s) => s.id === shape.id) ?? shape;
+		return layoutLabel(updated, initial.pts[0], patch.text ?? initial.text ?? '', this.aspect());
+	}
+	previewProperty(patch: Partial<Shape>) {
+		if (!this.beforeProperty) this.beforeProperty = this.data;
+		if (patch.c) this.color = patch.c;
+		if (patch.smooth != null) prefs.smooth = patch.smooth;
+		if (patch.w != null) this.size = patch.w;
+		if (patch.font != null) this.font = patch.font;
+		if (patch.opacity != null) this.opacity = patch.opacity;
+		if (this.selectedShapes.length)
+			this.change({
+				draw: this.data.draw.map((s) => (this.selected.includes(s.id!) ? this.styleShape(s, patch) : s))
+			});
+	}
+	commitProperty() {
+		if (this.beforeProperty) this.record(this.beforeProperty);
+		this.beforeProperty = undefined;
+	}
+	property(patch: Partial<Shape>) {
+		if (patch.c) this.color = patch.c;
+		if (patch.w) this.size = patch.w;
+		if (patch.opacity) this.opacity = patch.opacity;
+		if (patch.head) this.head = patch.head;
+		if (patch.fill != null) this.fill = patch.fill;
+		if (patch.font) this.font = patch.font;
+		if (patch.text != null) this.label = patch.text;
+		this.each((s) => this.styleShape(s, patch));
+	}
+	private each(fn: (s: Shape) => Shape) {
+		if (!this.selectedShapes.length) return;
+		this.apply({ draw: this.data.draw.map((s) => (this.selected.includes(s.id!) ? fn(s) : s)) });
+	}
+	resize(f: number) {
+		this.each((s) => resizeShape(s, f));
+	}
+	rotate(degrees: number) {
+		this.each((s) => ({ ...s, angle: ((s.angle || 0) + degrees) % 360 }));
+	}
+	select(ids: string[]) {
+		this.selected = ids;
+		const s = this.selectedShapes[0];
+		if (s) {
+			this.color = s.c;
+			this.opacity = s.opacity ?? 1;
+			this.size = s.w || 2;
+			this.fill = !!s.fill;
+			this.head = s.head || 'end';
+			if (s.tool === 'text') {
+				this.label = s.text || '';
+				this.font = s.font || 28;
+			}
+		}
+	}
+	duplicate() {
+		if (!this.selected.length || this.data.draw.length + this.selectedShapes.length > 200) return;
+		const draw = this.selectedShapes.map((s) => ({ ...shiftShape(s, 0.02, 0.02), id: uid() }));
+		const pins = this.data.pins
+			.filter((q) => this.selected.includes(q.id!))
+			.map((q) => ({ ...q, x: limit(q.x + 0.02), y: limit(q.y + 0.02), id: uid() }));
+		if (pins.length + this.data.pins.length > 20) return;
+		this.apply({ draw: [...this.data.draw, ...draw], pins: [...this.data.pins, ...pins] });
+		this.select([...draw, ...pins].map((m) => m.id));
+	}
+	distribute(axis: 'cx' | 'cy') {
+		const items = this.selectedShapes.map((s) => ({ s, v: bounds(s.pts)[axis] })).sort((a, b) => a.v - b.v);
+		if (items.length < 3) return;
+		const space = (items.at(-1)!.v - items[0].v) / (items.length - 1);
+		this.each((s) => {
+			const i = items.findIndex((q) => q.s === s),
+				d = items[0].v + i * space - items[i].v;
+			return shiftShape(s, axis === 'cx' ? d : 0, axis === 'cy' ? d : 0);
+		});
+	}
+	remove(ids = this.selected) {
+		if (!ids.length) return;
+		this.apply({
+			draw: this.data.draw.filter((s) => !ids.includes(s.id!)),
+			pins: this.data.pins.filter((q) => !ids.includes(q.id!))
+		});
+		this.selected = this.selected.filter((id) => !ids.includes(id));
+	}
+	nudge(dx: number, dy: number) {
+		const from = this.data;
+		this.translate(from, dx, dy);
+		this.record(from);
+	}
+	private translate(from: Draft, dx: number, dy: number) {
+		this.data = {
+			...this.data,
+			draw: from.draw.map((s) => (this.selected.includes(s.id!) ? shiftShape(s, dx, dy) : s)),
+			pins: from.pins.map((q) =>
+				this.selected.includes(q.id!) ? { ...q, x: limit(q.x + dx), y: limit(q.y + dy) } : q
+			)
+		};
+	}
+	private shape(tool: Tool, pts: Point[]): Shape {
+		return {
+			id: uid(),
+			tool,
+			pts,
+			c: this.color,
+			w: this.size,
+			opacity: this.opacity,
+			fill: this.fill,
+			head: this.head,
+			...(tool === 'text' ? { font: this.font, text: this.label } : {}),
+			smooth: prefs.smooth
+		};
+	}
+	private add(s: Shape) {
+		if (this.data.draw.length >= 200) {
+			toast.error('Post these 200 marks before adding more.');
+			return;
+		}
+		this.apply({ draw: [...this.data.draw, s] });
+		prefs.recent = [s.c, ...prefs.recent.filter((c) => c !== s.c)].slice(0, 6);
+	}
+	finishPolygon() {
+		if (this.polygon.length >= 3) this.add(this.shape('polygon', this.polygon));
+		this.polygon = [];
+		this.preview = null;
+	}
+	private erase(p: Point, w: number, h: number, partial: boolean) {
+		const id = findMark(p, this.data.draw, this.data.pins, w, h);
+		if (partial) {
+			const draw = this.data.draw.flatMap((s) =>
+				freehand(s) && hit(p, s, w, h, 14) ? trim(s, p, w, h) : [s]
+			);
+			if (
+				(draw.length <= 200 && draw.some((s, i) => s !== this.data.draw[i])) ||
+				draw.length < this.data.draw.length
+			)
+				this.data = { ...this.data, draw };
+		} else if (id)
+			this.data = {
+				...this.data,
+				draw: this.data.draw.filter((s) => s.id !== id),
+				pins: this.data.pins.filter((q) => q.id !== id)
+			};
+	}
+	startText(slot: 0 | 1, p: Point, w: number, h: number, existing?: Shape) {
+		if (this.saving || this.inline || w <= 0 || h <= 0) return;
+		if (!existing && this.data.draw.length >= 200) {
+			toast.error('Post these 200 marks before adding more.');
+			return;
+		}
+		this.cancel();
+		this.writing = false;
+		this.show = true;
+		const value = existing?.text ?? (this.tool === 'text' ? this.label : '');
+		this.selected = [];
+		this.tool = 'text';
+		this.label = '';
+		const base = existing || this.shape('text', [p, p]);
+		this.font = base.font || 28;
+		this.color = base.c;
+		this.opacity = base.opacity ?? 1;
+		const anchor = base.pts[0];
+		const shape = layoutLabel(base, anchor, value, w / h);
+		this.inline = {
+			slot,
+			id: base.id!,
+			value,
+			anchor,
+			aspect: w / h,
+			shape,
+			before: this.data,
+			existing: !!existing
+		};
+		if (value && !existing) this.typeText(value);
+	}
+	typeText(value: string) {
+		const draft = this.inline;
+		if (!draft) return;
+		const shape = layoutLabel(draft.shape, draft.anchor, value, draft.aspect);
+		this.inline = { ...draft, value, shape };
+		const draw = !value.trim()
+			? draft.before.draw
+			: draft.existing
+				? draft.before.draw.map((s) => (s.id === draft.id ? shape : s))
+				: [...draft.before.draw, shape];
+		this.change({ draw });
+	}
+	finishText(cancel = false) {
+		const draft = this.inline;
+		if (!draft) return;
+		this.inline = null;
+		const save = !cancel && !!draft.value.trim();
+		if (save) {
+			if (this.data !== draft.before) this.record(draft.before);
+			prefs.recent = [draft.shape.c, ...prefs.recent.filter((c) => c !== draft.shape.c)].slice(0, 6);
+		} else this.data = draft.before;
+		if (save || draft.existing) {
+			this.tool = 'select';
+			this.select([draft.id]);
+		} else {
+			this.tool = 'text';
+			this.label = '';
+		}
+		this.flush();
+	}
+	begin(p: Point, w: number, h: number, shift: boolean, pressure?: number) {
+		const mode = this.tool;
+		if (this.saving || mode === 'hand' || mode === 'zoom') return;
+		this.show = true;
+		if (mode === 'polygon') {
+			if (this.polygon.length >= 3 && distance(p, this.polygon[0], w, h) < 12) this.finishPolygon();
+			else if (this.polygon.length < 4000) {
+				this.polygon = [...this.polygon, p];
+				this.preview = this.shape(mode, this.polygon);
+			}
+			return;
+		}
+		if (mode === 'text') return;
+		if (mode === 'pin' && this.data.pins.length >= 20) {
+			toast.error('A note can have up to 20 pins.');
+			return;
+		}
+		this.step = { from: this.data, start: p, mode, selected: this.selected };
+		this.active = true;
+		if (mode === 'select') {
+			const id = findMark(p, this.data.draw, this.data.pins, w, h);
+			if (!id) this.select([]);
+			else if (shift)
+				this.select(
+					this.selected.includes(id) ? this.selected.filter((key) => key !== id) : [...this.selected, id]
+				);
+			else if (!this.selected.includes(id)) this.select([id]);
+		} else if (mode === 'eraser' || mode === 'trim') this.erase(p, w, h, mode === 'trim');
+		else if (mode === 'pin') {
+			const id = uid();
+			this.data = { ...this.data, pins: [...this.data.pins, { id, x: p[0], y: p[1], note: '' }] };
+			this.selected = [id];
+		} else {
+			const shape = this.shape(mode, [p, p]);
+			if (mode === 'pen' && pressure != null && prefs.pressure) shape.pressure = [pressure, pressure];
+			this.step.shape = shape;
+			this.preview = shape;
+		}
+	}
+	move(p: Point, w: number, h: number, shift: boolean, pressure?: number) {
+		const g = this.step;
+		if (!g) return;
+		if (g.mode === 'pin') {
+			this.data = {
+				...this.data,
+				pins: this.data.pins.map((q) => (q.id === this.selected[0] ? { ...q, x: p[0], y: p[1] } : q))
+			};
+		} else if (g.mode === 'select') {
+			if (this.selected.length) this.translate(g.from, p[0] - g.start[0], p[1] - g.start[1]);
+		} else if (g.mode === 'eraser' || g.mode === 'trim') this.erase(p, w, h, g.mode === 'trim');
+		else if (g.shape) {
+			const s = g.shape;
+			if (freehand(s)) {
+				if (distance(s.pts.at(-1)!, p, w, h) < 1) return;
+				if (s.pts.length === 4000) {
+					s.pts = s.pts.filter((_, i) => i % 2 === 0);
+					s.pressure = s.pressure?.filter((_, i) => i % 2 === 0);
+				}
+				s.pts.push(p);
+				s.pressure?.push(pressure ?? 0.5);
+			} else s.pts[1] = shift ? constrain(g.start, p, w, h, s.tool === 'line' || s.tool === 'arrow') : p;
+			this.preview = { ...s };
+		}
+	}
+	end() {
+		if (!this.step) return;
+		const { from, shape } = this.step;
+		if (shape) {
+			if (freehand(shape) || distance(shape.pts[0], shape.pts[1], 1000, 1000) > 0.05) this.add(shape);
+		} else if (this.data !== from) this.record(from);
+		this.step = undefined;
+		this.active = false;
+		this.preview = null;
+		this.flush();
+	}
+	cancel() {
+		if (this.step) {
+			this.data = this.step.from;
+			this.selected = this.step.selected;
+			this.step = undefined;
+			this.active = false;
+			this.preview = null;
+			return true;
+		}
+		if (this.polygon.length) {
+			this.polygon = [];
+			this.preview = null;
+			return true;
+		}
+		return false;
+	}
+}

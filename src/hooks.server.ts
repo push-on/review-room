@@ -1,6 +1,8 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { timingSafeEqual } from 'node:crypto';
-import { store, SHARE } from '#lib/server/app.js';
+import { store, SHARE, startLibrary } from '#lib/server/app.js';
+
+export const init = startLibrary;
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 const hostname = (h: string | null) => {
@@ -19,7 +21,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	try {
 		addr = event.getClientAddress().replace(/^::ffff:/, '');
 	} catch {}
-	const local = (addr === '127.0.0.1' || addr === '::1') && LOOPBACK.has(hostname(event.request.headers.get('host')));
+	const local =
+		(addr === '127.0.0.1' || addr === '::1') && LOOPBACK.has(hostname(event.request.headers.get('host')));
 	if (local) {
 		event.locals.role = 'owner';
 		return resolve(event);
@@ -33,7 +36,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 				u.searchParams.delete('key');
 				return new Response(null, {
 					status: 302,
-					headers: { location: u.pathname + u.search, 'set-cookie': `rr_key=${q}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000` }
+					headers: {
+						location: u.pathname + u.search,
+						'set-cookie': `rr_key=${q}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
+					}
 				});
 			}
 			event.locals.role = 'guest';
@@ -42,6 +48,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 	const msg = 'This review room needs the share link. Ask the owner for it.';
 	return event.url.pathname.startsWith('/api/')
-		? new Response(JSON.stringify({ error: msg }), { status: 401, headers: { 'content-type': 'application/json' } })
-		: new Response(`<!doctype html><meta charset="utf-8"><title>Review Room</title><body style="font:16px system-ui;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0"><p>${msg}</p>`, { status: 401, headers: { 'content-type': 'text/html; charset=utf-8' } });
+		? new Response(JSON.stringify({ error: msg }), {
+				status: 401,
+				headers: { 'content-type': 'application/json' }
+			})
+		: new Response(
+				`<!doctype html><meta charset="utf-8"><title>Review Room</title><body style="font:16px system-ui;background:#111;color:#eee;display:grid;place-items:center;height:100vh;margin:0"><p>${msg}</p>`,
+				{ status: 401, headers: { 'content-type': 'text/html; charset=utf-8' } }
+			);
 };

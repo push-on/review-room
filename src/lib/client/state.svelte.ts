@@ -1,14 +1,167 @@
-/** App-wide client state: breadcrumbs. */
+import type { Mode, Project, Target } from '#lib/types.js';
+import { api } from './util.js';
+
+export type SettingsTab = 'appearance' | 'playback' | 'storage' | 'cleanup' | 'trash';
+export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
+export type Position = 'pinned' | 'auto' | 'hidden';
+export type Device = 'wide' | 'medium' | 'narrow';
+export const panelNames: Record<Panel, string> = {
+	header: 'Header',
+	tools: 'Tools',
+	notes: 'Notes',
+	transport: 'Playback controls',
+	filmstrip: 'Filmstrip'
+};
+export const panels = Object.keys(panelNames) as Panel[];
+export const layouts = (device: Device) =>
+	({
+		header: 'auto',
+		tools: device === 'narrow' ? 'auto' : 'pinned',
+		notes: 'auto',
+		transport: 'auto',
+		filmstrip: 'auto',
+		width: 344
+	}) as Record<Panel, Position> & { width: number };
+export const REVIEWER = 'Reviewer';
 export const app = $state({
-	crumbs: [] as { label: string; href?: string }[]
+	crumbs: [] as { label: string; href?: string }[],
+	dialog: null as SettingsTab | null,
+	destination: null as Target | null,
+	device: 'wide' as Device,
+	ready: false,
+	library: '',
+	generation: 0
+});
+export const prefs = $state({
+	favorites: [] as string[],
+	favoritesTools: [] as Mode[],
+	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
+	autoHide: true,
+	motion: true,
+	volume: 80,
+	rate: 1,
+	muted: false,
+	wave: false,
+	preview: true,
+	frameClock: false,
+	accent: 'cyan',
+	videoTrack: 'accent',
+	background: '#262629',
+	grid: true,
+	reviewer: 'Reviewer',
+	pressure: true,
+	smooth: 0.65,
+	recent: [] as string[],
+	stamps: ['Align', 'Remove', 'Move up'],
+	presets: [] as { tool: Mode; color: string; size: number; opacity: number; fill: boolean; font: number }[],
+	fit: 'fit' as 'fit' | 'native',
+	playback: 'original' as 'original' | 'proxy',
+	showChanges: true
 });
 
-/** Name on comments written in the browser (the AI signs its own). */
-export const REVIEWER = 'Reviewer';
+export function settings(tab: SettingsTab = 'appearance', target: Target | null = null) {
+	app.destination = target;
+	app.dialog = tab;
+}
+export function resetLayout() {
+	prefs.layout = { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') };
+	prefs.favoritesTools = [];
+	prefs.autoHide = true;
+}
+export function switchFavorite<T extends string>(list: T[], id: T) {
+	const i = list.indexOf(id);
+	if (i < 0) list.push(id);
+	else list.splice(i, 1);
+}
+export function togglePin(panel: Panel) {
+	const config = prefs.layout[app.device];
+	config[panel] = config[panel] === 'pinned' ? 'auto' : 'pinned';
+}
+export function usePreferences(library: string) {
+	const key = 'rr:preferences:' + library;
+	app.library = library;
+	try {
+		const saved = JSON.parse(localStorage.getItem(key) || '{}');
+		// Early builds saved the original defaults on every visit, even before a choice was made.
+		if (!('videoTrack' in saved)) {
+			if (saved.accent === 'blue') delete saved.accent;
+			if (saved.background === '#e6e5e3') delete saved.background;
+		}
+		for (const prop of Object.keys(prefs) as (keyof typeof prefs)[]) {
+			if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null)
+				Object.assign(prefs, { [prop]: saved[prop] });
+		}
+	} catch {
+		/* Defaults work when local storage is unavailable. */
+	}
+	function resize() {
+		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
+	}
+	resize();
+	window.addEventListener('resize', resize);
+	app.ready = true;
+	return () => window.removeEventListener('resize', resize);
+}
 
-/** Live updates: the server pushes the whole project whenever anyone (browser, CLI, MCP) changes it. */
 export function subscribe(pid: string | null, onChange: (data: any) => void) {
-	const es = new EventSource(pid ? `/api/events?project=${encodeURIComponent(pid)}` : '/api/events');
-	es.addEventListener('change', (e) => onChange(JSON.parse((e as MessageEvent).data)));
+	const es = new EventSource(pid ? '/api/events?project=' + encodeURIComponent(pid) : '/api/events');
+	es.addEventListener('change', (e) => onChange(JSON.parse(e.data)));
 	return () => es.close();
+}
+
+type Difference<T> = { changed: T[]; removed: string[] };
+function merge<T extends { id: string }>(source: T[], diff: Difference<T>) {
+	if (!diff.changed.length && !diff.removed.length) return source;
+	const next = new Map(source.map((x) => [x.id, x]));
+	for (const id of diff.removed) next.delete(id);
+	for (const change of diff.changed) next.set(change.id, change);
+	return [...next.values()];
+}
+
+/** Recover missing revisions on initial connection, reconnect and invalidation. */
+export function watchProject(pid: string, aid: string, get: () => Project, onChange: (p: Project | null) => void) {
+	const es = new EventSource(`/api/events?project=${pid}&asset=${aid}`);
+	const abort = new AbortController();
+	let tick: ReturnType<typeof setTimeout>;
+	async function sync() {
+		try {
+			const response = await fetch(`/api/projects/${pid}?asset=${aid}&rev=${get().rev}`, {
+				signal: abort.signal
+			});
+			if (response.status === 404) return onChange(null);
+			if (!response.ok) throw Error('offline');
+			const data = await response.json();
+			if (!data.same && data.rev >= get().rev) onChange(data);
+		} catch {
+			if (!abort.signal.aborted) tick = setTimeout(sync, 2500);
+		}
+	}
+	es.addEventListener('hello', (e) => {
+		if (JSON.parse(e.data).rev !== get().rev) void sync();
+	});
+	es.addEventListener('change', (e) => onChange(JSON.parse(e.data)));
+	es.addEventListener('patch', (e) => {
+		const { base, assets, comments, ...fields } = JSON.parse(e.data);
+		const current = get();
+		if (current.rev !== base) {
+			void sync();
+			return;
+		}
+		onChange({
+			...current,
+			...fields,
+			assets: merge(current.assets, assets),
+			comments: merge(current.comments, comments)
+		});
+	});
+	return () => {
+		es.close();
+		clearTimeout(tick);
+		abort.abort();
+	};
+}
+
+export async function protect(target: Target, enabled: boolean) {
+	await api('POST', '/api/storage', { action: 'protect', target, enabled });
+	app.generation++;
 }

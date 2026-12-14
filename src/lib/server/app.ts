@@ -1,11 +1,37 @@
 // One store and one change watcher per server process (kept across dev hot reloads).
 import { json, type RequestEvent } from '@sveltejs/kit';
 import { Store, watch, defaultRoot, HttpError } from './core.js';
+import { settings } from './space.js';
+import { job } from './jobs.js';
+import { building } from '$app/env';
 import type { EventEmitter } from 'node:events';
 
-const g = globalThis as unknown as { __rrStore?: Store; __rrBus?: EventEmitter };
+const g = globalThis as unknown as {
+	__rrStore?: Store;
+	__rrBus?: EventEmitter;
+	__rrActive?: Map<string, number>;
+	__rrStarted?: boolean;
+};
 export const store: Store = (g.__rrStore ??= new Store(defaultRoot()));
 export const bus: EventEmitter = (g.__rrBus ??= watch(store));
+export const sessions = (g.__rrActive ??= new Map<string, number>());
+export const active = () => [...sessions.keys()];
+
+export async function startLibrary() {
+	if (building || g.__rrStarted) return;
+	g.__rrStarted = true;
+	await job({ type: 'recover' });
+	const run = async () => {
+		try {
+			const policy = settings(store.root);
+			if (policy.cleanup || policy.purge) await job({ type: 'cleanup', active: active() });
+		} catch (error) {
+			console.error('Review Room cleanup failed', error);
+		}
+	};
+	await run();
+	setInterval(run, 86400000).unref();
+}
 export const SHARE = process.env.REVIEWROOM_SHARE === '1';
 
 /** Wraps an endpoint so HttpError becomes a JSON error response. */
@@ -14,7 +40,10 @@ export function route<E extends RequestEvent>(fn: (e: E) => Response | Promise<R
 		try {
 			return await fn(e);
 		} catch (err) {
-			if (err instanceof HttpError) return json({ error: err.message }, { status: (err as HttpError & { code: number }).code });
+			if (err instanceof HttpError)
+				return json({ error: err.message }, { status: (err as HttpError & { code: number }).code });
+			if (err instanceof RangeError || err instanceof SyntaxError)
+				return json({ error: 'Invalid request data' }, { status: 400 });
 			throw err;
 		}
 	};
@@ -31,7 +60,8 @@ export function guardWrite(e: RequestEvent, kinds = ['application/json']) {
 		if (host !== e.request.headers.get('host')) throw new HttpError(403, 'cross-site request refused');
 	}
 	const ct = (e.request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-	if (!kinds.some((k) => ct === k || (k.endsWith('/') && ct.startsWith(k)))) throw new HttpError(415, `Content-Type must be ${kinds.join(' or ')}`);
+	if (!kinds.some((k) => ct === k || (k.endsWith('/') && ct.startsWith(k))))
+		throw new HttpError(415, `Content-Type must be ${kinds.join(' or ')}`);
 }
 
 export function needOwner(e: RequestEvent) {

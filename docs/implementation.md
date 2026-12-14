@@ -1,0 +1,74 @@
+# Review Room 3.0
+
+This describes the shipped behaviour and the decisions made after the [requirements](review-room-requirements.md) and [product plan](review-room-product-plan.md). Start with the [user guide](../README.md) for setup and shortcuts.
+
+## Reviewing a revision
+
+Each piece has one asset ID, a media kind and numbered versions. A new cut, mix or still revision stays on the same asset. A paired PNG reference and an older version serve different purposes. Choose the comparison target before leaving a mark. Feedback stays attached to its original version.
+
+Pass a short change summary, any comment IDs addressed and an optional list of edits. For example, the editor can enter this command after rendering a second cut.
+
+```sh
+reviewroom add new-cut.mp4 --project launch --asset film --summary "Trim the intro and retime the title" --addresses 9382327ca6 --changes changes.json
+```
+
+```json
+[
+  {"kind":"cut","from":8,"removed":4,"text":"Shortened the hold"},
+  {"kind":"graphics","from":9,"to":11,"text":"Retimed the title"}
+]
+```
+
+Times use seconds on the **new** timeline. A cut at 8 removes four seconds from the preceding version. Time 8 on the new cut corresponds to 12 on the old one. The removed interval has no matching frame. Comparison also supports same-time alignment and a manual offset. A missing revision in the chain disables automatic cut mapping. The tool does not infer retimes, insertions or rearrangements.
+
+`captions`, `graphics`, `voice`, `music`, `cut` and `other` changes create optional lanes. Only populated lanes appear. MCP takes `summary`, `addresses` and `changes` directly. A proposed fix keeps its linked note open until somebody checks and resolves it.
+
+## Player and controls
+
+- **Video.** An overlay holds playback, expandable volume, elapsed and total time, a buffered progress bar, quality, captions, playback preferences, theater mode and fullscreen. At compact widths secondary controls move into the settings menu. Hover creates a second muted, paused decoder only while needed. Drag upward on the track to enter precision seeking without jumping. Detailed review lanes and waveforms can occupy a separate row.
+- **Stills.** Pan, zoom and place marks in source coordinates. Compare reference and revision views, inspect saved regions, and use split, wipe or blink. Images of different sizes have independent cameras. Difference mode is limited to matched dimensions.
+- **Audio.** Inspect waveform peaks, select a point or passage, switch version or listening channel and loop the selection. The waveform level display is a review aid. It does not certify programme loudness.
+- **Feedback.** The toolbar supports colour and width presets, opacity, text stamps, smoothing, pressure, shapes, pins, two erasers, multi-selection and object transforms. Drafts are local. Posted comments and replies are shared. Use the project’s open count to work through notes across assets.
+- **UI.** Shared shadcn-svelte controls cover menus, selects, sliders, tabs, toggles, dialogs, resizable panes, tooltips, form fields and progress. Lucide supplies icons. Vanilla Colorful adds two-dimensional colour picking and Media Captions renders local SRT and WebVTT. Canvas, native media and pointer handling supply the specialised review surfaces.
+- **Preferences.** Dark mode, Cyan and a charcoal image backdrop are the defaults. Light and system themes and Ocean blue, Lagoon, Violet, Raspberry and Amber accents remain available. Video progress follows the accent or uses a separate red. Media, status, marker and change colours have separate roles. Workspaces store panel layout per screen-size range. The app and system reduced-motion settings disable nonessential animation. The image inspection backdrop is independent of the theme.
+- **Speed.** Both video and audio have direct speed controls beside the clock. Plus and minus step through 0.25× to 4× and clicking the rate resets playback. On compact screens a single tap advances the rate and cycles back to 1× after 4×. The keyboard shortcuts are `<`, `>` and `Shift+R`. Right-click the bottom toolbar for an exact speed.
+- **Direct editing.** The cursor shows a small icon for the selected tool. Right-click the picture for actions at that point or right-click the timeline for time-based actions. The text tool places a transparent editing field on the media and stores its normalised position, line breaks and font with the drawing. Double-click to edit, then press Enter to finish or Escape to cancel.
+- **Version history.** Video, audio, image and pair icons accompany individual version rows. The version and comparison pickers and the Changes panel use the same metadata search and open-comments filter. Nearby shortcuts use surviving version numbers, so removing one version leaves the others reachable.
+
+Playback and timing depend on browser decoding. Stepping uses the reported frame rate. Variable-frame-rate sources may require checking the exact sample in the editor. The quality menu offers the original and a locally generated proxy up to 720p. Local caption files last for the current player session.
+
+## Storage decisions
+
+| Question | Version 3 behaviour |
+| --- | --- |
+| Where do preferences live? | Viewing preferences and unsent feedback use browser storage. Owner policy lives in the selected data folder and applies to CLI, MCP and HTTP imports. |
+| How do I avoid copying a video? | Select Link in place or use `--link`. File override wins over project and library defaults. A managed snapshot remains the default. A browser upload always uses managed storage. |
+| What happens when a link changes? | The review and comments remain. A moved file can be reconnected by matching content. Changed content needs a new revision. Review Room never removes external originals. |
+| What counts toward usage? | Managed sources, previews, metadata, temporary jobs and Trash. Reused files count once. Selected bulk removals include shared bytes only if the last reference will disappear. A dry run estimates raw media before reuse and previews. |
+| What happens at the limit? | Size limits and the free-space floor start disabled. The default warning threshold is 80%. Imports reserve space and can evict regenerable cache first. An over-budget import fails without adding a version. Notes and replies remain available. |
+| Which work can expire? | Superseded versions after 30 days by default **if enabled**. Count from the later of supersession and review activity. Opening a review blocks automatic cleanup while active. Viewing alone does not reset the clock. Whole inactive projects require separate selection. |
+| What is excluded? | Protected items, approved versions, open notes, active reviews and imports, and unknown dates. A project with an excluded item cannot expire as a whole. Favourites have no effect on retention. |
+| When is space reclaimed? | Manual permanent deletion or a second opt-in for future Trash entries. A seven-day grace period after a 30-day rule means at least 37 days. The server checks at startup and daily. Missed runs catch up on startup. |
+| What persists after removal? | Trash holds review metadata, drawings, replies and managed files for restore. A permanent purge removes this feedback too. Reserved IDs prevent old links pointing to an unrelated upload. Legacy Trash needs manual recovery. |
+
+Preview before enabling scheduled cleanup. The owner can preview and run once without scheduling. The server rechecks eligibility at execution. Recovery uses a saved manifest for interrupted moves and restores. An interrupted permanent deletion can be retried. The relocation command verifies the new copy before any manual switch and leaves the prior library intact.
+
+## Performance and verification
+
+A queue runs up to two worker threads for expensive web jobs. It coalesces matching preview requests. The browser requests visible tiles and retains a decoded image budget of 48 MiB per pane plus any extra tiles needed to draw the visible area. Waveforms and proxies are generated on demand. An active review loads the active notes and a compact project queue. Routine edits send revisioned patches. Missing revisions and reconnects fetch a fresh snapshot.
+
+One local Windows run of `npm run benchmark` used Node 26.14.0, 20 assets and 100 starting notes. The active review response was 14,166 bytes versus 33,278 bytes for the full project. These are loopback HTTP measurements on one machine.
+
+| Request | Samples | Median | 95th percentile |
+| --- | ---: | ---: | ---: |
+| Project HTML | 20 | 8.9 ms | 11.1 ms |
+| Review HTML | 20 | 8.5 ms | 11.5 ms |
+| Active asset data | 20 | 3.8 ms | 4.4 ms |
+| Initial video byte range | 20 | 1.4 ms | 3.0 ms |
+| Post a note during two 4K image imports | 40 | 2.8 ms | 3.9 ms |
+
+These results exclude browser paint, decoded frames, pointer latency and LAN conditions. Repeat the benchmark on the target machine before drawing conclusions about a particular workload.
+
+To verify changes, use an isolated data folder with `npm run check`, `npm run build` and `npm test`. The suite exercises CLI, MCP, HTTP, annotations, fractional-frame seeking, alignment, recovery, storage accounting and cleanup races. FFmpeg and FFprobe must be installed for media coverage. The release dry run additionally builds and installs a temporary package and opens a fresh library with its own worker.
+
+For a manual pass, check a landscape and portrait export, a native-size still, a paired 4K image and a stereo mix. Exercise drag and keyboard seeking, switching versions, range looping, a marked note, undo, reply, resolution, restored drafts and panel resizing. Use disposable media for removal and restore tests. Keep real test exports and private paths out of the repository.

@@ -1,29 +1,51 @@
 import { json } from '@sveltejs/kit';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { store, route, guardWrite, needOwner } from '#lib/server/app.js';
-import { HttpError, VIDEO_EXT, newId } from '#lib/server/core.js';
+import { detect, HttpError } from '#lib/server/core.js';
+import { job } from '#lib/server/jobs.js';
+import { release } from '#lib/server/space.js';
 
-// Raw file body: POST /api/projects/<p>/upload?name=cut.mp4[&asset=<id>][&title=...]
+// A browser always sends bytes. Linking a host file is exclusively a CLI/MCP operation.
 export const POST = route(async (e) => {
 	needOwner(e);
-	guardWrite(e, ['video/', 'application/octet-stream']);
-	const q = e.url.searchParams;
+	guardWrite(e, ['video/', 'audio/', 'image/', 'application/octet-stream']);
+	const q = e.url.searchParams,
+		pid = e.params.pid!;
 	const name = path.basename(q.get('name') || 'video.mp4');
-	const ext = path.extname(name).toLowerCase();
-	if (!VIDEO_EXT.includes(ext)) throw new HttpError(400, `unsupported file type (use ${VIDEO_EXT.join(', ')})`);
-	store.require(e.params.pid!);
-	if (!e.request.body) throw new HttpError(400, 'empty upload');
-	const dir = path.join(store.root, 'tmp');
-	fs.mkdirSync(dir, { recursive: true });
-	const tmp = path.join(dir, newId() + ext);
+	detect(name);
+	store.require(pid);
+	if (!e.request.body) throw new HttpError(400, 'Empty upload');
+	const bytes = Number(e.request.headers.get('content-length') || q.get('size'));
+	if (!Number.isSafeInteger(bytes) || bytes <= 0)
+		throw new HttpError(411, 'Provide Content-Length or the size in bytes');
+	const stage = await job<string>({ type: 'reserve', pid, bytes }, e.request.signal);
 	try {
-		await pipeline(Readable.fromWeb(e.request.body as import('node:stream/web').ReadableStream), fs.createWriteStream(tmp));
-		if (!fs.statSync(tmp).size) throw new HttpError(400, 'empty upload');
-		return json(store.addVideo(e.params.pid!, tmp, name, { asset: q.get('asset'), title: q.get('title'), move: true }), { status: 201 });
+		const file = path.join(stage, 'upload' + path.extname(name).toLowerCase());
+		let sent = 0;
+		const guard = new Transform({
+			transform(chunk, _enc, next) {
+				sent += chunk.length;
+				next(sent > bytes ? new HttpError(413, 'Upload exceeds reserved bytes') : null, chunk);
+			}
+		});
+		await pipeline(
+			Readable.fromWeb(e.request.body as import('node:stream/web').ReadableStream),
+			guard,
+			fs.createWriteStream(file, { flags: 'wx' })
+		);
+		if (sent !== bytes) throw new HttpError(400, 'Incomplete upload. Please retry.');
+		const options = {
+			stage,
+			asset: q.get('asset'),
+			title: q.get('title'),
+			summary: q.get('summary'),
+			addresses: q.getAll('note')
+		};
+		return json(await job({ type: 'import', pid, file, name, options }, e.request.signal), { status: 201 });
 	} finally {
-		fs.rmSync(tmp, { force: true });
+		release(store.root, stage);
 	}
 });

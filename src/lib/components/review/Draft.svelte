@@ -1,0 +1,218 @@
+<script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import type { Review } from '#lib/client/review.svelte.js';
+	import { clock } from '#lib/client/util.js';
+	import Send from '@lucide/svelte/icons/arrow-up';
+	import Trash from '@lucide/svelte/icons/trash-2';
+	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Minus from '@lucide/svelte/icons/minus';
+	import X from '@lucide/svelte/icons/x';
+	let { r }: { r: Review } = $props();
+	const m = $derived(r.mark),
+		d = $derived(m.data);
+	const count = $derived(d.draw.length + d.pins.length);
+	const canPost = $derived(!!(d.text.trim() || count) && !m.saving && !m.active);
+	function note(i: number, value: string) {
+		m.change({ pins: d.pins.map((q, j) => (j === i ? { ...q, note: value } : q)) });
+	}
+</script>
+
+{#if (m.dirty || m.writing) && !m.active && !m.inline}
+	<div class="draft" data-compose data-chrome="draft" class:expanded={m.writing}>
+		{#if m.writing}
+			<div class="top">
+				<b>
+					{d.edit ? 'Edit note' : 'New note'} · v{r.version.n}{r.reference
+						? ' · ' + (r.side === 'both' ? 'Both' : r.side === 'render' ? 'A' : 'B')
+						: ''}
+				</b>
+				{#if !r.still}<Button
+						size="room"
+						variant="ghost"
+						class="fine mono"
+						title="Go to note time"
+						onclick={() => r.restoreTime()}
+					>
+						{clock(d.start ?? 0, true)}{d.end ? ' – ' + clock(d.end, true) : ''}
+					</Button>{/if}
+				<span class="spacer"></span>
+				<Button
+					size="room"
+					variant="ghost"
+					class="icon small"
+					title="Minimise draft"
+					aria-label="Minimise draft"
+					onclick={() => (m.writing = false)}
+				>
+					<Minus />
+				</Button>
+			</div>
+			<Textarea
+				id="comment-draft"
+				rows={3}
+				class="field"
+				aria-label="Note"
+				placeholder="Leave feedback…"
+				maxlength={5000}
+				disabled={m.saving}
+				value={d.text}
+				oninput={(e) => m.change({ text: e.currentTarget.value })}
+				onkeydown={(e) => {
+					if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canPost) {
+						e.preventDefault();
+						void r.post();
+					}
+				}}
+			></Textarea>
+			{#each d.pins as pin, j (pin.id)}
+				<Label class="pin">
+					<b>{String.fromCharCode(97 + j)}</b>
+					<Input
+						class="field"
+						type="text"
+						placeholder={'Pin ' + String.fromCharCode(97 + j) + ' · Optional detail'}
+						maxlength={500}
+						value={pin.note}
+						aria-label={'Pin ' + String.fromCharCode(97 + j) + ' note'}
+						oninput={(e) => note(j, e.currentTarget.value)}
+					/>
+					<Button
+						size="room"
+						variant="ghost"
+						class="icon small"
+						aria-label="Remove pin"
+						onclick={() => m.remove([pin.id!])}
+					>
+						<X />
+					</Button>
+				</Label>
+			{/each}
+		{/if}
+		<div class="bottom">
+			{#if !m.writing}
+				<Button
+					size="room"
+					variant="secondary"
+					class="btn mini"
+					onclick={() => r.write()}
+					title="Open draft"
+					aria-label={'Open draft' + (count ? ' · ' + count + (count === 1 ? ' mark' : ' marks') : '')}
+				>
+					<Note /><span class="draft-label">{d.text || d.edit ? 'Draft' : 'Add note'}</span>{count
+						? ' · ' + count
+						: ''}
+				</Button>
+				{#if !r.still && d.start != null}<Button
+						size="room"
+						variant="ghost"
+						class="fine mono"
+						title="Go to note time"
+						onclick={() => r.restoreTime()}
+					>
+						{clock(d.start, true)}
+					</Button>{/if}
+			{:else}
+				<span class="fine">{count ? count + (count === 1 ? ' mark' : ' marks') : 'Ctrl / ⌘ + Enter'}</span>
+			{/if}
+			<span class="spacer"></span>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small danger"
+				disabled={m.saving}
+				title="Discard draft"
+				aria-label="Discard draft"
+				onclick={() => m.discard()}
+			>
+				<Trash />
+			</Button>
+			<Button size="room" variant="default" class="action mini" disabled={!canPost} onclick={() => r.post()}>
+				<Send />{m.saving ? 'Saving…' : d.edit ? 'Save' : 'Post'}
+			</Button>
+		</div>
+	</div>
+{/if}
+
+<style>
+	.draft {
+		position: absolute;
+		left: 50%;
+		bottom: 14px;
+		transform: translateX(-50%);
+		z-index: 6;
+		background: var(--lift);
+		box-shadow: var(--fade);
+		padding: 6px 8px;
+		border: 1px solid var(--edge2);
+		border-radius: 14px;
+		max-width: calc(100% - 12px);
+		animation: fade-in 150ms var(--curve);
+	}
+	.draft.expanded {
+		width: 410px;
+		padding: 12px;
+		max-height: min(410px, calc(100% - 18px));
+		overflow: auto;
+	}
+	.top,
+	.bottom,
+	.draft :global(.pin) {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-size: 12px;
+		line-height: 1.3;
+	}
+	.top {
+		margin-bottom: 8px;
+	}
+	.expanded .bottom,
+	.draft :global(.pin) {
+		margin-top: 9px;
+	}
+	.draft :global(textarea.field) {
+		width: 100%;
+		resize: vertical;
+		line-height: 1.5;
+		min-height: 76px;
+	}
+	.draft :global(.pin input) {
+		flex: 1;
+	}
+	.draft :global(.pin b) {
+		background: #ffce3b;
+		color: #181818;
+		width: 22px;
+		height: 22px;
+		text-align: center;
+		border-radius: 50%;
+		line-height: 22px;
+	}
+	.draft :global(.mono) {
+		white-space: nowrap;
+	}
+	@media (max-width: 767px) {
+		.draft {
+			bottom: 6px;
+		}
+		.draft:not(.expanded) :global(.fine) {
+			display: none;
+		}
+		.draft:not(.expanded) .bottom {
+			gap: 3px;
+		}
+		.draft:not(.expanded) .draft-label {
+			display: none;
+		}
+		.draft:not(.expanded) :global(.mini) {
+			padding: 6px 9px;
+			gap: 4px;
+		}
+		.draft.expanded {
+			padding: 8px;
+		}
+	}
+</style>

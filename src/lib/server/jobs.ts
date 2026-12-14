@@ -1,0 +1,106 @@
+import { Worker } from 'node:worker_threads';
+import path from 'node:path';
+import { HttpError, defaultRoot } from './core.js';
+
+type Task = {
+	payload: Record<string, unknown>;
+	accept: (data: any) => void;
+	reject: (e: Error) => void;
+	signal?: AbortSignal;
+};
+type Slot = { worker: Worker; current?: Task; idle?: NodeJS.Timeout };
+const slots = new Set<Slot>();
+const pending: Task[] = [];
+type Render = { controller: AbortController; clients: number; result: Promise<Uint8Array | undefined> };
+const rendering = new Map<string, Render>();
+
+function start() {
+	const worker = new Worker(path.join(process.env.REVIEWROOM_APP || process.cwd(), 'src/lib/server/worker.js'), {
+		workerData: { root: defaultRoot() }
+	});
+	const slot: Slot = { worker };
+	slots.add(slot);
+	worker.on('message', (msg) => {
+		if (msg.ok) slot.current?.accept(msg.result);
+		else slot.current?.reject(new HttpError(msg.code, msg.error));
+		slot.current = undefined;
+		slot.idle = setTimeout(() => {
+			slots.delete(slot);
+			void worker.terminate();
+		}, 30000);
+		slot.idle.unref();
+		pump();
+	});
+	worker.on('error', (err) => {
+		console.error(err);
+		slot.current?.reject(new HttpError(500, 'Media worker failed'));
+	});
+	worker.on('exit', () => {
+		slots.delete(slot);
+		slot.current?.reject(new HttpError(500, 'Media worker stopped'));
+		pump();
+	});
+	return slot;
+}
+
+function pump() {
+	while (pending.length) {
+		const slot = [...slots].find((s) => !s.current) || (slots.size < 2 ? start() : null);
+		if (!slot) return;
+		const task = pending.shift()!;
+		if (task.signal?.aborted) {
+			task.reject(new HttpError(499, 'Request cancelled'));
+			continue;
+		}
+		clearTimeout(slot.idle);
+		slot.current = task;
+		slot.worker.postMessage(task.payload);
+	}
+}
+
+export function job<T = unknown>(payload: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
+	return new Promise<T>((accept, reject) => {
+		if (signal?.aborted) return reject(new HttpError(499, 'Request cancelled'));
+		if (pending.length > 16) {
+			for (let i = pending.length - 1; i >= 0; i--)
+				if (pending[i].signal?.aborted) {
+					pending[i].reject(new HttpError(499, 'Request cancelled'));
+					pending.splice(i, 1);
+				}
+		}
+		if (pending.length >= 128) return reject(new HttpError(503, 'Media queue busy. Retry shortly.'));
+		pending.push({ payload, accept, reject, signal });
+		pump();
+	});
+}
+
+/** One in-flight render per tile, waveform or proxy, including concurrent range requests. */
+export async function representation(pid: string, aid: string, name: string, signal: AbortSignal) {
+	const key = pid + '/' + aid + '/' + name;
+	let entry = rendering.get(key);
+	if (!entry || entry.controller.signal.aborted) {
+		const controller = new AbortController();
+		const result = job<Uint8Array | undefined>({ type: 'generate', pid, aid, name }, controller.signal);
+		entry = { controller, clients: 0, result };
+		rendering.set(key, entry);
+	}
+	const task = entry;
+	task.clients++;
+	let finished = false;
+	const release = () => {
+		if (finished) return;
+		finished = true;
+		signal.removeEventListener('abort', release);
+		if (!--task.clients) {
+			if (signal.aborted) task.controller.abort();
+			if (rendering.get(key) === task) rendering.delete(key);
+		}
+	};
+	if (signal.aborted) release();
+	else signal.addEventListener('abort', release, { once: true });
+	try {
+		return await task.result;
+	} finally {
+		release();
+	}
+}

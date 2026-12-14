@@ -1,0 +1,825 @@
+import { stepRate } from '#lib/speed.js';
+import { goto } from '$app/navigation';
+import { tick } from 'svelte';
+import { confirmAction, askText } from './prompts.svelte.js';
+import { toast } from 'svelte-sonner';
+import {
+	still,
+	pinsOf,
+	type Comment,
+	type Point,
+	type Project,
+	type Version,
+	type Status,
+	type Side,
+	type Mode
+} from '#lib/types.js';
+import { bounds } from '#lib/marks.js';
+import { api, byTime, errorText, within, STATUS, typing } from './util.js';
+import { Markup } from './markup.svelte.js';
+import { Playback, type Slot } from './playback.svelte.js';
+import { app, prefs, watchProject, type Panel } from './state.svelte.js';
+
+export type Display = 'split' | 'wipe' | 'blink' | 'difference';
+type Camera = { x: number; y: number; scale: number };
+type Tab = 'notes' | 'changes' | 'details';
+type Filter = 'all' | 'open' | 'resolved';
+export const shortcuts: Partial<Record<string, Mode>> = {
+	v: 'select',
+	h: 'hand',
+	z: 'zoom',
+	p: 'pin',
+	t: 'text',
+	b: 'pen',
+	u: 'highlight',
+	a: 'arrow',
+	n: 'line',
+	r: 'rect',
+	o: 'ellipse',
+	g: 'polygon',
+	e: 'eraser',
+	x: 'trim'
+};
+export const toolNames: Record<Mode, string> = {
+	select: 'Select',
+	hand: 'Hand',
+	zoom: 'Zoom',
+	pin: 'Pin',
+	text: 'Text',
+	pen: 'Pen',
+	highlight: 'Highlighter',
+	arrow: 'Arrow',
+	line: 'Line',
+	rect: 'Rectangle',
+	ellipse: 'Ellipse',
+	polygon: 'Polygon',
+	eraser: 'Eraser',
+	trim: 'Stroke eraser'
+};
+export const shortcut = (mode: Mode) =>
+	Object.keys(shortcuts)
+		.find((k) => shortcuts[k] === mode)
+		?.toUpperCase();
+
+export class Review {
+	project = $state.raw<Project>(null!);
+	aid: string;
+	owner: boolean;
+	pid: string;
+	path: string;
+	query: URLSearchParams;
+	numbers: [number, number?];
+	comparing = false;
+	asset = $derived(this.project.assets.find((a) => a.id === this.aid)!);
+	left = $derived(this.asset?.versions.find((v) => v.n === this.numbers[0])!);
+	right = $derived(this.asset?.versions.find((v) => v.n === this.numbers[1]));
+	reference = $derived(!!this.left?.pair && !this.comparing);
+	double = $derived(this.reference || this.comparing);
+	still = $derived(!!this.left && still(this.left));
+	audio = $derived(this.left?.kind === 'audio');
+	slot = $state<Slot>(0);
+	side = $state<Side>('both');
+	version = $derived(this.slot && this.right ? this.right : this.left);
+	fps = $derived(this.audio ? 100 : this.version?.fps || this.asset?.fps || 30);
+	unavailable = $derived(!this.left || (this.comparing && !this.right));
+	closed = $state(false);
+	mark = new Markup((): number => (this.version?.w || 1920) / (this.version?.h || 1080));
+	player: Playback;
+	notes = $derived(this.project.comments.filter((c) => c.asset === this.aid).sort(byTime));
+	comment = $state('');
+	selected = $derived(this.notes.find((c) => c.id === this.comment));
+	queue = $state(false);
+	queuePosition = $state(0);
+	queueItems = $derived(this.project.queue || []);
+	index = $derived(this.queueItems.findIndex((c) => c.id === this.comment));
+	author = $state('');
+	filter = $state<Filter>('all');
+	allVersions = $state(false);
+	tab = $state<Tab>('notes');
+	thread = $state('');
+	reply = $state('');
+	lastFocused = $state('');
+	focus = $state(false);
+	full = $state(false);
+	idle = $state(false);
+	notesOpen = $state(false);
+	toolsOpen = $state(false);
+	stripOpen = $state(false);
+	gesturing = $state(false);
+	tempHand = $state(false);
+	layout = $derived(prefs.layout[app.device]);
+	private timer?: ReturnType<typeof setTimeout>;
+	private leaving: Partial<Record<Panel, ReturnType<typeof setTimeout>>> = {};
+	display = $state<Display>('split');
+	blink = $state<Slot>(0);
+	divider = $state(50);
+	lock = $state(true);
+	sameSize = $derived(!this.right || (this.right.w === this.left?.w && this.right.h === this.left?.h));
+	dpr = $state(1);
+	width = $state(0);
+	height = $state(0);
+	stacked = $derived(
+		this.double && this.display === 'split' && this.width < 620 && this.height > this.width * 0.96
+	);
+	paneWidth = $derived(
+		Math.max(
+			1,
+			this.double && this.display === 'split' && !this.stacked ? Math.floor((this.width - 2) / 2) : this.width
+		)
+	);
+	paneHeight = $derived(Math.max(1, this.stacked ? Math.floor((this.height - 2) / 2) : this.height));
+	cameras = $state<[Camera | null, Camera | null]>([null, null]);
+	detail = $state(-1);
+	areas = $derived(this.version?.pair?.areas || this.version?.image?.areas || []);
+	cursor = $state<Point | null>(null);
+	retry = $state(0);
+	proxy = $state(false);
+	theater = $state(false);
+	cinema = $derived(!this.audio && !this.still && (this.theater || this.full));
+	get overlay() {
+		return (
+			!this.still &&
+			!this.audio &&
+			!this.comparing &&
+			!this.mark.writing &&
+			!this.unavailable &&
+			this.mark.tool === 'hand' &&
+			(!prefs.wave || this.cinema) &&
+			!(prefs.showChanges && this.version.changes?.length && !this.cinema)
+		);
+	}
+	toggleTheater() {
+		this.focus = false;
+		if (this.full) {
+			this.theater = false;
+			void this.fullscreen();
+		} else this.theater = !this.theater;
+		if (this.theater) {
+			this.notesOpen = false;
+			this.toolsOpen = false;
+			this.stripOpen = false;
+		}
+		this.wake();
+	}
+	constructor(project: Project, aid: string, owner: boolean, query: URLSearchParams, compare: boolean) {
+		this.project = project;
+		this.aid = aid;
+		this.owner = owner;
+		this.query = query;
+		this.pid = project.id;
+		this.path = '/p/' + this.pid + '/a/' + aid;
+		const versions = this.asset.versions,
+			last = versions.at(-1)!.n;
+		this.comparing = compare;
+		this.numbers = compare
+			? [Number(query.get('l') ?? versions[0].n), Number(query.get('r') ?? last)]
+			: [Number(query.get('v') ?? last)];
+		this.player = new Playback(versions, this.left || versions[0], this.right);
+		this.slot = compare && query.get('target') !== 'a' ? 1 : 0;
+		this.side =
+			this.reference && query.get('side') === 'reference'
+				? 'reference'
+				: this.reference && query.get('side') === 'render'
+					? 'render'
+					: 'both';
+		this.queue = query.has('queue');
+		this.lock = this.sameSize;
+		const mode = query.get('mode');
+		if (this.double && mode && ['split', 'blink', 'wipe', 'difference'].includes(mode))
+			this.display = mode as Display;
+		this.blink = query.get('show') === 'b' ? 1 : 0;
+		if (this.double && query.has('wipe')) {
+			this.display = 'wipe';
+			this.divider = within(Number(query.get('wipe')) || 50, 0, 100);
+		}
+		if (query.has('offset')) {
+			this.player.aligned = false;
+			this.player.offset = within(Number(query.get('offset')) || 0, -86400, 86400);
+		}
+		if (query.has('sound')) this.player.sound = this.comparing && query.get('sound') === 'b' ? 1 : 0;
+		if (query.has('t')) this.player.clock = within(Number(query.get('t')) || 0, 0, this.player.max);
+		if (query.has('end')) this.player.range(this.player.clock, Number(query.get('end')) || 0);
+	}
+	connect() {
+		const stop = watchProject(
+			this.pid,
+			this.aid,
+			() => this.project,
+			(p) => {
+				if (!p) {
+					this.closed = true;
+					this.player.pause();
+					return;
+				}
+				if (this.index >= 0) this.queuePosition = this.index;
+				this.project = p;
+				this.closed = false;
+				if (this.unavailable) this.player.pause();
+			}
+		);
+		const save = () => this.mark.flush();
+		const resize = () => {
+			this.dpr = window.devicePixelRatio || 1;
+			this.full = !!document.fullscreenElement;
+		};
+		const hide = () => {
+			if (document.hidden) {
+				save();
+				this.player.pause();
+			}
+		};
+		resize();
+		window.addEventListener('resize', resize);
+		window.addEventListener('pagehide', save);
+		document.addEventListener('visibilitychange', hide);
+		document.addEventListener('fullscreenchange', resize);
+		return () => {
+			this.mark.cancel();
+			save();
+			stop();
+			this.player.dispose();
+			window.removeEventListener('resize', resize);
+			window.removeEventListener('pagehide', save);
+			document.removeEventListener('visibilitychange', hide);
+			document.removeEventListener('fullscreenchange', resize);
+			clearTimeout(this.timer);
+			for (const t of Object.values(this.leaving)) clearTimeout(t);
+		};
+	}
+	init() {
+		this.proxy = prefs.playback === 'proxy' && !this.audio && !this.still;
+		if (this.unavailable) return;
+		this.loadDraft();
+		const query = this.query;
+		const detail = query.get('detail');
+		if (detail) this.detail = this.areas.findIndex((a) => a.label === detail);
+		const loc = query.get('view')?.split(',').map(Number);
+		if (loc?.length === 3 && loc.every(Number.isFinite) && loc[2] > 0)
+			this.pan(this.slot, loc[0], loc[1], within(loc[2], 0.001, 16) / this.dpr);
+		else if (this.detail < 0 && this.still && prefs.fit === 'native') this.native();
+		const c = this.notes.find((x) => x.id === query.get('c'));
+		if (c) this.select(c, undefined, !loc);
+		else if (query.has('c')) toast.info('This note is no longer available.');
+		else if (this.mark.dirty && this.mark.data.start != null) this.restoreTime();
+	}
+	loadDraft() {
+		this.mark.load(app.library, this.pid, this.aid, this.version.n, this.side);
+	}
+	get busy() {
+		return (
+			!!this.mark.inline ||
+			this.mark.active ||
+			this.gesturing ||
+			this.mark.writing ||
+			this.player.dragging ||
+			!!app.dialog ||
+			!!this.thread
+		);
+	}
+	visible(panel: Panel) {
+		const state = this.layout[panel];
+		if (this.cinema) {
+			if (panel === 'transport') return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+			if (panel === 'notes') return this.notesOpen;
+			if (panel === 'tools') return this.toolsOpen;
+			return false;
+		}
+		if (state === 'pinned') return true;
+		if (state === 'hidden' || this.focus) return false;
+		if (panel === 'notes') return this.notesOpen;
+		if (panel === 'tools') return this.toolsOpen;
+		if (panel === 'filmstrip') return this.stripOpen;
+		return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+	}
+	wake() {
+		this.idle = false;
+		clearTimeout(this.timer);
+		if (!this.player.playing || !prefs.autoHide) return;
+		this.timer = setTimeout(() => {
+			if (
+				this.busy ||
+				document.querySelector(
+					'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome]:focus-within:has(:focus-visible), [data-chrome]:hover'
+				)
+			)
+				this.wake();
+			else this.idle = true;
+		}, 2000);
+	}
+	toggle(panel: Panel, open = true) {
+		if (open) {
+			this.focus = false;
+			this.wake();
+		}
+		if (this.layout[panel] === 'hidden' && open) this.layout[panel] = 'auto';
+		if (this.layout[panel] === 'pinned' && !open) this.layout[panel] = 'auto';
+		if (panel === 'notes') this.notesOpen = open;
+		if (panel === 'tools') this.toolsOpen = open;
+		if (panel === 'filmstrip') this.stripOpen = open;
+	}
+	enter(panel: Panel) {
+		clearTimeout(this.leaving[panel]);
+		this.wake();
+	}
+	leave(panel: Panel) {
+		clearTimeout(this.leaving[panel]);
+		if (this.layout[panel] !== 'auto' || !prefs.autoHide) return;
+		this.leaving[panel] = setTimeout(() => {
+			if (
+				this.layout[panel] !== 'auto' ||
+				!prefs.autoHide ||
+				this.busy ||
+				document.querySelector(
+					'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome="' +
+						panel +
+						'"]:focus-within:has(:focus-visible)'
+				)
+			)
+				return;
+			if (panel === 'notes' && this.queue) return;
+			this.toggle(panel, false);
+		}, 400);
+	}
+	open(tab: Tab = 'notes') {
+		this.tab = tab;
+		this.toggle('notes');
+	}
+	versionAt(which: Slot) {
+		return which && this.right ? this.right : this.left;
+	}
+	target(which: Slot, side: Side = 'both') {
+		if (this.mark.saving) return;
+		this.slot = this.comparing ? which : 0;
+		this.side = this.reference ? side : 'both';
+		if (this.display === 'blink' && (!this.reference || side !== 'both')) this.blink = which;
+		this.loadDraft();
+		this.comment = '';
+	}
+	accepts(which: Slot) {
+		return this.reference
+			? this.side === 'both' || this.side === (which ? 'reference' : 'render')
+			: this.slot === which;
+	}
+	notesFor(n: number) {
+		return this.notes.filter((c) => c.v === n);
+	}
+	num(c: Comment) {
+		return this.notesFor(c.v).findIndex((x) => x.id === c.id) + 1;
+	}
+	notesAt(which: Slot) {
+		const v = this.versionAt(which);
+		const t = this.player.at(which);
+		return this.notesFor(v.n).filter(
+			(c) =>
+				(!this.author || c.author === this.author) &&
+				(!this.mark.data.edit || c.id !== this.mark.data.edit) &&
+				(!c.side || c.side === 'both' || c.side === (this.reference && which ? 'reference' : 'render')) &&
+				(this.still ||
+					(t !== null &&
+						(c.end ? t >= c.t - 0.001 && t <= c.end : Math.abs(t - c.t) < 0.65 / (v.fps || 30))))
+		);
+	}
+	getView(which: Slot) {
+		const v = this.versionAt(which),
+			w = v?.w || 1920,
+			h = v?.h || 1080;
+		const width = this.paneWidth,
+			height = this.paneHeight,
+			dpr = this.dpr;
+		const area = this.detail >= 0 && this.sameSize ? this.areas[this.detail] : null;
+		const target = area || { x: 0, y: 0, width: w, height: h };
+		const fit = Math.min(width / target.width, height / target.height);
+		const c = this.cameras[this.lock ? 0 : which] || {
+			x: target.x + target.width / 2,
+			y: target.y + target.height / 2,
+			scale: fit
+		};
+		return { ...c, width, height, dpr, w, h };
+	}
+	pan(which: Slot, x: number, y: number, scale: number) {
+		const { w, h } = this.getView(which);
+		this.cameras[this.lock ? 0 : which] = {
+			x: within(x, 0, w),
+			y: within(y, 0, h),
+			scale: within(scale, 0.0001, 16 / this.dpr)
+		};
+	}
+	zoom(factor: number, which: Slot = this.slot, at?: Point) {
+		const v = this.getView(which);
+		const s = within(v.scale * factor, Math.min(v.width / v.w, v.height / v.h) * 0.5, 16 / this.dpr);
+		const x = at?.[0] ?? v.width / 2,
+			y = at?.[1] ?? v.height / 2;
+		this.pan(
+			which,
+			v.x + (x - v.width / 2) * (1 / v.scale - 1 / s),
+			v.y + (y - v.height / 2) * (1 / v.scale - 1 / s),
+			s
+		);
+	}
+	native() {
+		for (const i of (this.lock ? [0] : [0, 1]) as Slot[]) {
+			const v = this.getView(i);
+			this.pan(i, v.x, v.y, 1 / this.dpr);
+		}
+	}
+	fit(index = -1) {
+		this.cameras = [null, null];
+		this.detail = index;
+	}
+	center(c: Comment, pin?: number) {
+		const pins = pinsOf(c);
+		const pts: Point[] =
+			pin != null && pins[pin]
+				? [[pins[pin].x, pins[pin].y]]
+				: [...pins.map((q) => [q.x, q.y] as Point), ...c.draw.flatMap((s) => s.pts)];
+		if (!pts.length || !this.still) return;
+		const { left, top, right, bottom, cx, cy } = bounds(pts);
+		const { w, h, width, height } = this.getView(this.slot);
+		const scale = Math.min(
+			1 / this.dpr,
+			width / ((right - left) * w + 220),
+			height / ((bottom - top) * h + 220)
+		);
+		this.pan(this.slot, cx * w, cy * h, scale);
+	}
+	pointNote(t: number, end?: number, which = this.slot) {
+		const p = this.player;
+		p.pause();
+		let from = p.onClock(which, t);
+		if (from == null || from < 0 || from > p.max) {
+			p.setAlignment(false);
+			from = t;
+			toast.info('Showing the same timestamp. This passage is outside the aligned section.');
+		}
+		p.clearRange();
+		if (end != null) p.range(from, p.onClock(which, end) ?? from);
+		p.seek(from);
+	}
+	restoreTime() {
+		const { start, end } = this.mark.data;
+		if (start != null && !this.still) this.pointNote(start, end);
+	}
+	select(c: Comment, pin?: number, center = true) {
+		if (this.mark.saving) return;
+		if ((c.v !== this.left.n && c.v !== this.right?.n) || (c.side === 'reference' && this.comparing)) {
+			void goto(this.path + '?v=' + c.v + '&c=' + c.id + (this.queue ? '&queue=1' : ''));
+			return;
+		}
+		const i = this.right?.n === c.v || (this.reference && c.side === 'reference') ? 1 : 0;
+		this.target(i, c.side || 'both');
+		this.mark.show = true;
+		this.comment = c.id;
+		if (!this.still) this.pointNote(c.t, c.end);
+		if (center) this.center(c, pin);
+		this.open();
+		this.filter = 'all';
+		this.author = '';
+		this.lastFocused = c.id;
+		void tick().then(() =>
+			document
+				.querySelector('[data-comment="' + CSS.escape(c.id) + '"]')
+				?.scrollIntoView({ block: 'nearest' })
+		);
+	}
+	openByVersion = $derived.by(() => {
+		const counts = new Map<number, number>();
+		for (const note of this.notes)
+			if (note.status === 'open') counts.set(note.v, (counts.get(note.v) || 0) + 1);
+		return counts;
+	});
+	switchVersion(n: number, slot: Slot = this.slot) {
+		if (this.comparing) {
+			this.compare(slot ? this.left.n : n, slot ? n : this.right!.n, slot);
+		} else this.goVersion(n, this.still ? undefined : this.player.clock);
+	}
+	stepVersion(dir: number) {
+		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : null;
+		const versions = this.asset.versions.filter((v) => v.n !== other);
+		const selected = versions.findIndex((v) => v.n === this.version.n);
+		const next = versions[selected + dir];
+		if (next) this.switchVersion(next.n);
+	}
+	navigateQueue(step: number) {
+		const count = this.queueItems.length;
+		if (!count) {
+			toast.success('All notes resolved');
+			return;
+		}
+		const index = this.index < 0 ? this.queuePosition + (step < 0 ? -1 : 0) : this.index + step;
+		const item = this.queueItems[((index % count) + count) % count];
+		this.queue = true;
+		if (this.aid === item.asset) {
+			const c = this.notes.find((x) => x.id === item.id);
+			if (c) {
+				this.select(c);
+				return;
+			}
+		}
+		void goto('/p/' + this.pid + '/a/' + item.asset + '?v=' + item.v + '&c=' + item.id + '&queue=1');
+	}
+	goVersion(n: number, t?: number) {
+		void goto(this.path + '?v=' + n + (t == null ? '' : '&t=' + t));
+	}
+	compare(a: number, b: number, slot?: Slot) {
+		if (a !== b)
+			void goto(
+				this.path +
+					'/compare?l=' +
+					a +
+					'&r=' +
+					b +
+					'&target=' +
+					((slot == null ? a === this.version.n : slot === 0) ? 'a' : 'b') +
+					'&t=' +
+					this.player.clock
+			);
+	}
+	stepAsset(direction: number) {
+		const list = this.project.assets;
+		const i = list.findIndex((a) => a.id === this.aid);
+		if (list.length > 1)
+			void goto('/p/' + this.pid + '/a/' + list[(i + direction + list.length) % list.length].id);
+	}
+	link(c?: Comment) {
+		const url = new URL(c || !this.comparing ? this.path : this.path + '/compare', location.origin);
+		const q = url.searchParams;
+		if (c) {
+			q.set('v', String(c.v));
+			q.set('c', c.id);
+			return url.href;
+		}
+		if (this.comparing) {
+			q.set('l', String(this.left.n));
+			q.set('r', String(this.right!.n));
+			q.set('target', this.slot ? 'b' : 'a');
+			q.set('sound', this.player.sound ? 'b' : 'a');
+			if (!this.player.aligned) q.set('offset', String(this.player.offset));
+		} else q.set('v', String(this.left.n));
+		if (this.side !== 'both') q.set('side', this.side);
+		if (this.double) {
+			q.set('mode', this.display);
+			if (this.display === 'wipe') q.set('wipe', String(this.divider));
+			if (this.display === 'blink') q.set('show', this.blink ? 'b' : 'a');
+		}
+		if (!this.still) {
+			q.set('t', String(this.player.valid ? this.player.start! : this.player.clock));
+			if (this.player.valid) q.set('end', String(this.player.end));
+		}
+		if (this.cameras[this.lock ? 0 : this.slot]) {
+			const v = this.getView(this.slot);
+			q.set('view', [v.x, v.y, (v.scale * v.dpr).toFixed(6)].join(','));
+		} else if (this.areas[this.detail]) q.set('detail', this.areas[this.detail].label);
+		if (this.comment) q.set('c', this.comment);
+		return url.href;
+	}
+	async copy(text = this.link()) {
+		try {
+			await navigator.clipboard.writeText(text);
+			toast.success('Copied to clipboard');
+		} catch {
+			await askText('Copy text', 'Select and copy this text to your clipboard.', 'Done', text, {
+				readOnly: true
+			});
+		}
+	}
+	async status(status: Status) {
+		const n = this.version.n;
+		try {
+			await api('PATCH', '/api/projects/' + this.pid + '/assets/' + this.aid + '?compact=1', {
+				status: status || 'none',
+				v: n
+			});
+			toast.success('v' + n + ' · ' + STATUS[status]);
+		} catch (e) {
+			toast.error(errorText(e));
+		}
+	}
+	lockTime() {
+		const p = this.player,
+			m = this.mark;
+		if (m.saving) return false;
+		if (!this.still) {
+			p.pause();
+			if (!m.dirty && !m.polygon.length) {
+				const t = p.at(this.slot, p.valid ? p.start! : p.clock);
+				const end = p.valid ? p.at(this.slot, p.end!) : null;
+				if (t == null || p.gap(this.slot, t) || (p.valid && (end == null || p.gap(this.slot, end)))) {
+					toast.info('Choose a moment inside the target version.');
+					return false;
+				}
+				m.change({ start: t, end: end ?? undefined });
+			}
+			const t = m.data.start;
+			if (t != null && Math.abs((p.at(this.slot) ?? -1) - t) > 0.5 / this.fps) this.restoreTime();
+		}
+		this.comment = '';
+		return true;
+	}
+	write() {
+		if (!this.lockTime()) return;
+		this.mark.writing = true;
+		void tick().then(() => document.getElementById('comment-draft')?.focus());
+	}
+	async post() {
+		this.mark.finishText();
+		const m = this.mark,
+			d = m.data;
+		if (!m.dirty || m.saving) return;
+		const edit = d.edit;
+		if (edit) {
+			const existing = this.notes.find((c) => c.id === edit);
+			if (!existing || (existing.edited || existing.created) !== d.revision) {
+				toast.error('The note changed while you were editing. Your draft is still here.');
+				return;
+			}
+		}
+		m.saving = true;
+		try {
+			const note = await api<Comment>(
+				edit ? 'PATCH' : 'POST',
+				'/api/projects/' + this.pid + '/comments' + (edit ? '/' + edit : ''),
+				{
+					author: prefs.reviewer.trim() || 'Reviewer',
+					asset: this.aid,
+					v: this.version.n,
+					side: this.side,
+					t: d.start ?? 0,
+					end: d.end,
+					text: d.text.trim(),
+					draw: d.draw,
+					pins: d.pins,
+					revision: d.revision
+				}
+			);
+			m.clear();
+			this.comment = note.id;
+			this.filter = 'all';
+			this.author = '';
+			if (!this.project.comments.some((c) => c.id === note.id))
+				this.project = { ...this.project, comments: [...this.project.comments, note] };
+			toast.success(edit ? 'Saved changes' : 'Note posted');
+		} catch (e) {
+			toast.error(errorText(e));
+		} finally {
+			m.saving = false;
+		}
+	}
+	async change(c: Comment, body: Record<string, unknown> | null) {
+		if (
+			!body &&
+			!(await confirmAction(
+				'Delete note?',
+				'This permanently removes the note, its marks and all replies.',
+				'Delete note'
+			))
+		)
+			return;
+		try {
+			await api(
+				body ? 'PATCH' : 'DELETE',
+				'/api/projects/' + this.pid + '/comments/' + c.id,
+				body ? { ...body, author: prefs.reviewer.trim() || 'Reviewer' } : undefined
+			);
+			if (body?.reply) {
+				this.reply = '';
+				this.thread = '';
+				toast.success('Reply posted');
+			}
+			if (body?.status) toast.success(body.status === 'resolved' ? 'Resolved' : 'Reopened');
+			if (!body && this.comment === c.id) this.comment = '';
+		} catch (e) {
+			toast.error(errorText(e));
+		}
+	}
+	async fullscreen() {
+		try {
+			if (document.fullscreenElement) await document.exitFullscreen();
+			else await document.documentElement.requestFullscreen();
+		} catch {
+			this.focus = !this.focus;
+		}
+	}
+	keys(e: KeyboardEvent) {
+		if (
+			this.closed ||
+			this.unavailable ||
+			app.dialog ||
+			e.defaultPrevented ||
+			document.querySelector(
+				'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog]'
+			)
+		)
+			return;
+		const k = e.key.toLowerCase(),
+			ctrl = e.ctrlKey || e.metaKey,
+			m = this.mark,
+			p = this.player;
+		if (
+			(e.target as HTMLElement)?.closest(
+				'[data-slot=slider],[role=combobox],[role=separator],[role=tablist],[data-slot=toggle-group]'
+			) &&
+			/^(arrow|home|end|page)/.test(k)
+		)
+			return;
+		if (typing(e)) {
+			if (
+				e.key === 'Escape' &&
+				e.target instanceof HTMLElement &&
+				(e.target.id === 'comment-draft' || e.target.closest('[data-compose]'))
+			) {
+				e.preventDefault();
+				m.writing = false;
+				e.target.blur();
+			}
+			return;
+		}
+		if ((e.target as HTMLElement)?.closest('button,a,summary') && (k === 'enter' || k === ' ')) return;
+		if (k === 'escape') {
+			if (m.cancel()) return;
+			if (m.writing) m.writing = false;
+			else if (m.selected.length) m.selected = [];
+			else if (this.thread) this.thread = '';
+			else if (this.focus) this.focus = false;
+			else if (this.theater) this.theater = false;
+			else if (this.notesOpen && this.layout.notes !== 'pinned') this.notesOpen = false;
+			else if (m.tool !== 'hand') m.choose('hand');
+			else if (p.valid) p.clearRange();
+			return;
+		}
+		if (ctrl) {
+			if (k === 'z') {
+				e.preventDefault();
+				if (e.shiftKey) m.redo();
+				else m.undo();
+			}
+			if (k === 'd' && m.selected.length) {
+				e.preventDefault();
+				m.duplicate();
+			}
+			return;
+		}
+		if (e.altKey) return;
+		const dx = k === 'arrowleft' ? -1 : k === 'arrowright' ? 1 : 0,
+			dy = k === 'arrowup' ? -1 : k === 'arrowdown' ? 1 : 0;
+		if (m.selected.length && (dx || dy)) {
+			const n = e.shiftKey ? 10 : 1;
+			m.nudge((dx * n) / (this.version.w || 1920), (dy * n) / (this.version.h || 1080));
+		} else if (k === 'delete' || k === 'backspace') m.remove();
+		else if (k === 'enter' && m.polygon.length) m.finishPolygon();
+		else if (k === 'c') this.write();
+		else if (k === 'f') void this.fullscreen();
+		else if (k === 't' && e.shiftKey && !this.still && !this.audio) this.toggleTheater();
+		else if (k === 'm' && e.shiftKey && !this.still) prefs.muted = !prefs.muted;
+		else if (
+			!this.still &&
+			(k === '>' || k === '<' || (e.shiftKey && ['Period', 'Comma', 'KeyR'].includes(e.code)))
+		) {
+			prefs.rate = stepRate(
+				prefs.rate,
+				k === 'r' || e.code === 'KeyR' ? 0 : k === '<' || e.code === 'Comma' ? -1 : 1
+			);
+			if (this.focus || this.layout.transport === 'hidden')
+				toast(prefs.rate + '× speed', { id: 'rate', duration: 1000 });
+		} else if (k === 'tab') return;
+		else if (k === '\\') this.focus = !this.focus;
+		else if (k === '[' || k === ']' || k === '{' || k === '}') {
+			const step = k === '[' || k === '{' ? -1 : 1;
+			if (this.queue || e.shiftKey) this.navigateQueue(step);
+			else this.stepVersion(step);
+		} else if (k === 'm') m.show = !m.show;
+		else if (k === 's' && this.double) {
+			if (this.audio) p.sound = p.sound ? 0 : 1;
+			else {
+				this.display = 'blink';
+				this.blink = this.blink ? 0 : 1;
+			}
+		} else if (k === '0') {
+			if (this.audio) p.setZoom(1);
+			else this.fit();
+		} else if (k === '1' && !this.audio) this.native();
+		else if (k === '-' || k === '=' || k === '+') {
+			const by = k === '-' ? 0.8 : 1.25;
+			if (this.audio) p.setZoom(p.zoom * by);
+			else this.zoom(by);
+		} else if (this.still && dx) this.stepAsset(dx);
+		else if (this.still && (k === ',' || k === '.') && this.areas.length)
+			this.fit(
+				((this.detail + 1 + (k === ',' ? -1 : 1) + this.areas.length + 1) % (this.areas.length + 1)) - 1
+			);
+		else if (!this.still && k === ' ') {
+			if (!e.repeat) p.toggle();
+		} else if (!this.still && dx) p.step(dx * (e.shiftKey ? 10 : 1), this.fps);
+		else if (!this.still && k === 'i') p.mark('start');
+		else if (!this.still && k === 'o' && (e.shiftKey || this.audio || p.start != null)) p.mark('end');
+		else if (!this.still && k === 'k') p.pause();
+		else if (!this.still && k === 'j') p.play(true);
+		else if (!this.still && k === 'l') p.play();
+		else if (!this.audio && shortcuts[k]) {
+			this.theater = false;
+			m.choose(shortcuts[k]!);
+			if (app.device === 'narrow') this.toggle('tools');
+		} else return;
+		this.wake();
+		e.preventDefault();
+	}
+}

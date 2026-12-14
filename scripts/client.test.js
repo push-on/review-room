@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { frameTime, scrub } from '../src/lib/scrub.js';
+
+test('precision scrubbing has no jumps when entering or leaving fine control', () => {
+	const first = { x: 100, y: 500, value: 10, fine: false };
+	const up = scrub(first, 100, 430, 60, 600, 0, 60);
+	assert.equal(up.value, 10);
+	assert.equal(up.fine, true);
+	const right = scrub(up, 180, 431, 60, 600, 0, 60);
+	assert.equal(right.value, 11);
+	const down = scrub(right, 180, 490, 60, 600, 0, 60);
+	assert.equal(down.value, 11);
+	assert.equal(down.fine, false);
+	assert.equal(scrub(down, 260, 500, 60, 600, 0, 60).value, 19);
+});
+
+test('zoomed scrubbing stays in the displayed interval and snaps to fractional frame rates', () => {
+	const first = { x: 50, y: 0, value: 200, fine: false };
+	assert.equal(scrub(first, -1000, 0, 10, 500, 195, 205).value, 195);
+	assert.equal(scrub(first, 1000, 0, 10, 500, 195, 205).value, 205);
+	const fps = 24000 / 1001;
+	assert.equal(frameTime(1, fps, 60), 24 / fps);
+	assert.equal(frameTime(-2, fps, 60), 0);
+	assert.equal(frameTime(83, fps, 60), 60);
+});
+
+test('app screens share the shadcn-svelte control layer', () => {
+	for (const dir of ['src/lib/components/app', 'src/lib/components/review', 'src/routes']) {
+		for (const file of fs.readdirSync(dir, { recursive: true })) {
+			if (!file.endsWith('.svelte')) continue;
+			const content = fs.readFileSync(path.join(dir, file), 'utf8');
+			assert.doesNotMatch(
+				content,
+				/<(?:button|input|select|textarea|dialog|details|summary|progress|label|hr|kbd)\b/,
+				file
+			);
+			assert.doesNotMatch(content, /\b(?:confirm|prompt|alert)\(/, file);
+		}
+	}
+});
+
+test('the version picker and change history search the same revision metadata', async () => {
+	const { matchesVersion, nearbyVersions } = await import('../src/lib/version-search.js');
+	const revision = {
+		n: 12,
+		created: '2026-12-14T09:30:00.000Z',
+		status: 'in-progress',
+		name: 'mix_final.wav',
+		summary: 'Adjust the bridge',
+		changes: [{ kind: 'music', text: 'Raise piano' }]
+	};
+	for (const term of [
+		'v12',
+		'12',
+		'DEC 14',
+		'2026-12',
+		'In progress',
+		'mix_final',
+		'bridge',
+		'piano',
+		'music',
+		'v12 piano'
+	]) {
+		assert.equal(matchesVersion(revision, 'In progress', term, 'Dec 14, 2026'), true, term);
+	}
+	for (const term of ['1', 'v1', 'approved', 'v7 piano']) {
+		assert.equal(matchesVersion(revision, 'In progress', term, 'Dec 14, 2026'), false, term);
+	}
+	const remaining = [1, 3, 5, 6, 7, 9, 11, 12];
+	assert.deepEqual(nearbyVersions(remaining, 6), [3, 5, 6, 7, 9]);
+	assert.deepEqual(nearbyVersions(remaining, 1), [1, 3, 5, 6, 7]);
+	assert.deepEqual(nearbyVersions(remaining, 12), [6, 7, 9, 11, 12]);
+});
+
+test('the text tool edits on the media and shares a tool icon with the cursor', () => {
+	const read = (file) => fs.readFileSync(path.join('src/lib', file), 'utf8');
+	const surface = read('components/review/Surface.svelte');
+	const tools = read('components/review/Tools.svelte');
+	assert.match(surface, /<CanvasText\b/);
+	assert.match(read('components/review/CanvasText.svelte'), /<Textarea\b/);
+	assert.doesNotMatch(read('client/markup.svelte.ts'), /askText|window\.prompt/);
+	for (const file of [tools, surface, read('components/review/PictureMenu.svelte')]) {
+		assert.match(file, /client\/tool-icons/);
+	}
+	for (const file of ['app/Library', 'review/Surface', 'review/Timeline', 'review/Transport']) {
+		assert.match(read('components/' + file + '.svelte'), /ui\/context-menu/, file);
+	}
+});
+
+test('playback speed steps, resets and cycles consistently on the compact player', async () => {
+	const { stepRate, rates } = await import('../src/lib/speed.js');
+	for (const [i, rate] of rates.entries()) {
+		assert.equal(stepRate(rate, -1), rates[Math.max(0, i - 1)]);
+		assert.equal(stepRate(rate, 1), rates[i + 1] ?? 4);
+		assert.equal(stepRate(rate, 1, true), rates[i + 1] ?? 1);
+		assert.equal(stepRate(rate, 0), 1);
+	}
+	assert.equal(stepRate(1, 1), 1.25);
+	assert.equal(stepRate(2, -1), 1.75);
+	assert.equal(stepRate(1.1, 1), 1.25);
+	assert.equal(stepRate(Number.NaN, -1), 1);
+});

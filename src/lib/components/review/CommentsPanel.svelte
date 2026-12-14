@@ -1,205 +1,858 @@
 <script lang="ts">
-	// Comment list + composer, shared by the player and the compare view.
-	import { toast } from 'svelte-sonner';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { matchesVersion } from '#lib/version-search.js';
+	import { stamp } from '#lib/client/util.js';
+	import MediaIcon from '../app/MediaIcon.svelte';
+	import Details from '@lucide/svelte/icons/info';
+	import History from '@lucide/svelte/icons/history';
+	import Message from '@lucide/svelte/icons/message-square';
+	import Search from '@lucide/svelte/icons/search';
+	import OpenItem from '@lucide/svelte/icons/arrow-up-right';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
-	import * as Empty from '#lib/components/ui/empty/index.js';
-	import Tip from '#lib/components/app/Tip.svelte';
-	import CommentCard from './CommentCard.svelte';
-	import { REVIEWER } from '#lib/client/state.svelte.js';
-	import type { Composer } from '#lib/client/composer.svelte.js';
-	import { SIZES } from '#lib/client/draw.js';
-	import { api, tcode, COLORS } from '#lib/client/util.js';
-	import type { Asset, Comment, Project, Tool } from '#lib/types.js';
-	import PinIcon from '@lucide/svelte/icons/map-pin';
-	import PenIcon from '@lucide/svelte/icons/pen-line';
-	import ArrowIcon from '@lucide/svelte/icons/move-up-right';
-	import SquareIcon from '@lucide/svelte/icons/square';
-	import CircleIcon from '@lucide/svelte/icons/circle';
-	import UndoIcon from '@lucide/svelte/icons/undo-2';
-	import XIcon from '@lucide/svelte/icons/x';
-	import MessageIcon from '@lucide/svelte/icons/message-square-dashed';
+	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import Disclosure from '../app/Disclosure.svelte';
+	import Segments from '../app/Segments.svelte';
+	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import Choice from '../app/Choice.svelte';
+	import { statusOptions } from '#lib/client/options.js';
+	import { confirmAction } from '#lib/client/prompts.svelte.js';
+	import { tick } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import { type Review } from '#lib/client/review.svelte.js';
+	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
+	import { app, prefs, protect, settings } from '#lib/client/state.svelte.js';
+	import { kinds, kindOf, pinLabel, pinsOf, type Comment, type Status } from '#lib/types.js';
+	import Menu from '../app/Menu.svelte';
+	import PinToggle from './PinToggle.svelte';
+	import X from '@lucide/svelte/icons/x';
+	import Check from '@lucide/svelte/icons/check';
+	import Circle from '@lucide/svelte/icons/circle-check';
+	import More from '@lucide/svelte/icons/ellipsis';
+	import Edit from '@lucide/svelte/icons/pencil';
+	import Trash from '@lucide/svelte/icons/trash-2';
+	import Download from '@lucide/svelte/icons/download';
+	import Shield from '@lucide/svelte/icons/shield-check';
+	import Link from '@lucide/svelte/icons/link-2';
+	import Arrow from '@lucide/svelte/icons/arrow-up';
+	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Filter from '@lucide/svelte/icons/list-filter';
+	import Chevron from '@lucide/svelte/icons/chevron-right';
+	import Prev from '@lucide/svelte/icons/chevron-left';
 
-	let {
-		project = $bindable(), asset, scope, current, target, targets, allVersions = $bindable(), fps, owner, composer,
-		sel = $bindable(null), time, filter = $bindable('all'), onselect, onseek, onpause, ontarget
-	}: {
-		project: Project; asset: Asset; scope: number[]; current: number; target: number; targets?: number[]; allVersions?: boolean;
-		fps: number; owner: boolean; composer: Composer; sel?: string | null; time: number; filter?: 'all' | 'open' | 'resolved';
-		onselect: (c: Comment) => void; onseek: (t: number) => void; onpause: () => void; ontarget?: (v: number) => void;
-	} = $props();
+	import Copy from '@lucide/svelte/icons/copy';
 
-	let textarea = $state<HTMLTextAreaElement | null>(null);
-	const numOf = (c: Comment) =>
-		project.comments.filter((x) => x.asset === c.asset && x.v === c.v).sort((a, b) => a.t - b.t || a.created.localeCompare(b.created)).indexOf(c) + 1;
-	const inScope = $derived(project.comments.filter((c) => c.asset === asset.id && scope.includes(c.v)));
-	const counts = $derived({ all: inScope.length, open: inScope.filter((c) => c.status === 'open').length, resolved: inScope.filter((c) => c.status === 'resolved').length });
-	const visible = $derived(
-		inScope
-			.filter((c) => filter === 'all' || c.status === filter)
-			.sort((a, b) => (a.v === current ? 0 : 1) - (b.v === current ? 0 : 1) || b.v - a.v || a.t - b.t || a.created.localeCompare(b.created))
+	let { r }: { r: Review } = $props();
+	const list = $derived(
+		r.notes.filter(
+			(c) => (r.allVersions || c.v === r.left.n || c.v === r.right?.n) && (!r.author || c.author === r.author)
+		)
 	);
-	const updated = (c: Comment) => {
-		const i = project.comments.findIndex((x) => x.id === c.id);
-		if (i >= 0) project.comments[i] = c;
-	};
-	const deleted = (id: string) => (project.comments = project.comments.filter((c) => c.id !== id));
+	const shown = $derived(list.filter((c) => r.filter === 'all' || r.filter === c.status));
+	const authors = $derived([...new Set(r.notes.map((c) => c.author))]);
+	const versions = $derived([...r.asset.versions].reverse());
+	const v = $derived(r.version);
+	const target = $derived({ pid: r.pid, aid: r.aid, v: v.n });
+	const size = $derived(v.w ? v.w + ' × ' + v.h : '');
+	const canEdit = (c: Comment) => r.owner || c.author === (prefs.reviewer.trim() || 'Reviewer');
+	const tabs = ['notes', 'changes', 'details'] as const;
+	const tabIcon = { notes: Message, changes: History, details: Details };
+	let historyQuery = $state(''),
+		onlyOpen = $state(false);
+	const historyResults = $derived(
+		versions.filter(
+			(ver) =>
+				(!onlyOpen || r.openByVersion.has(ver.n)) &&
+				matchesVersion(ver, STATUS[ver.status], historyQuery, stamp(Date.parse(ver.created)))
+		)
+	);
+	let cap = $state(60);
 
-	const lock = () => {
-		if (composer.at === null) {
-			onpause();
-			composer.at = time;
+	$effect(() => {
+		if (!r.lastFocused) return;
+		const id = r.lastFocused,
+			index = shown.findIndex((c) => c.id === id);
+		if (index >= 0) {
+			if (index >= cap) cap = index + 25;
+			void tick().then(() =>
+				document
+					.querySelector('[data-comment="' + CSS.escape(id) + '"]')
+					?.scrollIntoView({ block: 'nearest' })
+			);
 		}
-	};
-	async function send() {
-		const text = composer.text.trim();
-		const pins = $state.snapshot(composer.pins);
-		if (!text && !pins.some((q) => q.note.trim())) {
-			toast.error('Write the comment first');
-			textarea?.focus();
+	});
+	async function edit(c: Comment) {
+		if ((c.v !== r.left.n && c.v !== r.right?.n) || (r.comparing && c.side === 'reference')) {
+			r.select(c);
 			return;
 		}
+		r.select(c);
+		if (await r.mark.edit(c)) compose();
+	}
+	function compose() {
+		if (r.layout.notes !== 'pinned' || app.device === 'narrow') r.toggle('notes', false);
+		r.write();
+	}
+	async function protection() {
 		try {
-			const c = await api<Comment>('POST', `/api/projects/${project.id}/comments`, {
-				asset: asset.id, v: target, t: +(composer.at ?? time).toFixed(3), pins, draw: $state.snapshot(composer.shapes), text, author: REVIEWER
-			});
-			if (!project.comments.some((x) => x.id === c.id)) project.comments.push(c);
-			composer.text = '';
-			composer.clear();
-			composer.tool = null;
-			if (filter === 'resolved') filter = 'all';
-			sel = c.id;
-			toast.success('Comment added');
+			await protect(target, !v.keep);
+			toast.success(v.keep ? 'Protection removed' : 'Version protected');
 		} catch (e) {
-			toast.error((e as Error).message);
+			toast.error(errorText(e));
 		}
 	}
-	export function focus() {
-		textarea?.focus();
+
+	async function reply(c: Comment) {
+		if (r.thread === c.id) {
+			r.thread = '';
+			return;
+		}
+		if (
+			r.reply &&
+			r.thread !== c.id &&
+			!(await confirmAction(
+				'Discard reply?',
+				'Your unsent reply will be lost when you switch notes.',
+				'Discard'
+			))
+		)
+			return;
+		r.reply = '';
+		r.thread = c.id;
+		void tick().then(() => document.getElementById('reply')?.focus());
 	}
-	const tools: { id: Tool | 'pin'; label: string; icon: typeof PinIcon }[] = [
-		{ id: 'pin', label: 'Pins · click the frame to add one or more', icon: PinIcon },
-		{ id: 'pen', label: 'Draw freehand', icon: PenIcon },
-		{ id: 'arrow', label: 'Arrow', icon: ArrowIcon },
-		{ id: 'rect', label: 'Box', icon: SquareIcon },
-		{ id: 'ellipse', label: 'Circle', icon: CircleIcon }
-	];
+	function copyCommand(reference = false) {
+		const verb = v.pair
+			? 'add-pair "updated.png" "reference.png"'
+			: 'add "new-version' + v.file.slice(v.file.lastIndexOf('.')) + '"';
+		const command = reference ? 'relink "' + v.name.replace(/["$`]/g, '') + '" --version ' + v.n : verb;
+		void r.copy('reviewroom ' + command + ' --project ' + r.pid + ' --asset ' + r.aid);
+	}
 </script>
 
-<aside class="bg-card flex min-h-[60vh] min-w-0 flex-col border-t lg:min-h-0 lg:border-t-0 lg:border-l">
-	<div class="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
-		<Tabs.Root bind:value={filter}>
-			<Tabs.List>
-				<Tabs.Trigger value="all" class="text-sm">All {counts.all || ''}</Tabs.Trigger>
-				<Tabs.Trigger value="open" class="text-sm">Open {counts.open || ''}</Tabs.Trigger>
-				<Tabs.Trigger value="resolved" class="text-sm">Resolved {counts.resolved || ''}</Tabs.Trigger>
+<div class="notes-panel">
+	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
+		<div class="tabs">
+			<Tabs.List variant="line" aria-label="Review panel">
+				{#each tabs as tab}
+					{@const Icon = tabIcon[tab]}
+					<Tabs.Trigger
+						class="tab"
+						value={tab}
+						aria-label={tab}
+						title={tab === 'changes' ? 'Change history' : tab === 'notes' ? 'Notes' : 'Details'}
+					>
+						<Icon />{#if tab === r.tab}<span>{tab}</span>{/if}
+					</Tabs.Trigger>
+				{/each}
 			</Tabs.List>
-		</Tabs.Root>
-		<span class="flex-1"></span>
-		{#if allVersions !== undefined}
-			<Tip text="Also show comments written on other versions">
-				<div class="flex items-center gap-2">
-					<Checkbox id="allv" bind:checked={allVersions} />
-					<Label for="allv" class="text-muted-foreground text-sm font-normal">All versions</Label>
-				</div>
-			</Tip>
-		{/if}
-	</div>
-
-	<div class="grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto p-3.5">
-		{#each visible as c (c.id)}
-			<CommentCard {c} num={numOf(c)} {fps} pid={project.id} selected={sel === c.id} {owner} old={!targets && c.v !== current} tag={!!targets} onselect={() => onselect(c)} onupdated={updated} ondeleted={deleted} />
-		{:else}
-			<Empty.Root class="border border-dashed">
-				<Empty.Header>
-					<Empty.Media variant="icon"><MessageIcon /></Empty.Media>
-					<Empty.Title>{filter === 'all' ? 'No comments yet' : `No ${filter} comments`}</Empty.Title>
-					{#if filter === 'all'}<Empty.Description>Pause on a frame, drop pins or draw to mark it, and write below.</Empty.Description>{/if}
-				</Empty.Header>
-			</Empty.Root>
-		{/each}
-	</div>
-
-	<div class="grid gap-2.5 border-t p-3.5">
-		{#if targets}
-			<div class="flex items-center gap-2 text-sm">
-				<span class="text-muted-foreground">Comment on</span>
-				<div class="bg-muted/60 flex items-center gap-0.5 rounded-lg p-0.5">
-					{#each targets as n (n)}
-						<button class="h-7 rounded-sm px-3 font-semibold transition {target === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}" onclick={() => ontarget?.(n)}>v{n}</button>
-					{/each}
-				</div>
-			</div>
-		{/if}
-		<div class="flex flex-wrap items-center gap-1.5">
-			<div class="bg-muted/60 flex items-center gap-0.5 rounded-lg p-0.5">
-				{#each tools as t (t.id)}
-					<Tip text={t.label}>
-						<button
-							class="flex size-8 items-center justify-center rounded-sm transition [&_svg]:size-4 {composer.tool === t.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}"
-							aria-label={t.label}
-							aria-pressed={composer.tool === t.id}
-							onclick={() => (composer.tool = composer.tool === t.id ? null : t.id)}><t.icon /></button
-						>
-					</Tip>
-				{/each}
-			</div>
-			<div class="flex items-center gap-1">
-				{#each COLORS as col (col)}
-					<Tip text="Colour">
-						<button class="size-6 rounded-full border-2 transition {composer.color === col ? 'border-foreground scale-110' : 'border-transparent'}" style="background:{col}" aria-label="Colour {col}" onclick={() => (composer.color = col)}></button>
-					</Tip>
-				{/each}
-			</div>
-			<div class="bg-muted/60 flex items-center gap-0.5 rounded-lg p-0.5">
-				{#each SIZES as s (s)}
-					<Tip text="Brush size {s}">
-						<button class="flex size-8 items-center justify-center rounded-sm transition {composer.size === s ? 'bg-muted-foreground/30' : 'hover:bg-muted'}" aria-label="Brush size {s}" onclick={() => (composer.size = s)}>
-							<span class="rounded-full" style="width:{3 + s * 3}px;height:{3 + s * 3}px;background:{composer.color}"></span>
-						</button>
-					</Tip>
-				{/each}
-			</div>
-			<span class="flex-1"></span>
-			<Tip text="Undo last mark · Ctrl+Z"><Button size="icon-sm" variant="ghost" disabled={!composer.marking} onclick={() => composer.undo()} aria-label="Undo"><UndoIcon /></Button></Tip>
-			<Tip text="Clear marks · Esc"><Button size="icon-sm" variant="ghost" disabled={!composer.marking} onclick={() => composer.clear()} aria-label="Clear"><XIcon /></Button></Tip>
+			<span class="spacer"></span>
+			<PinToggle panel="notes" />
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small"
+				aria-label="Close panel"
+				title="Close panel"
+				onclick={() => r.toggle('notes', false)}
+			>
+				<X />
+			</Button>
 		</div>
-		{#if composer.pins.length}
-			<div class="grid max-h-40 gap-1.5 overflow-y-auto">
-				{#each composer.pins as q, i (i)}
-					<div class="flex items-center gap-2">
-						<span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-neutral-900">{String.fromCharCode(97 + i)}</span>
-						<Input bind:value={q.note} placeholder="Note for pin {String.fromCharCode(97 + i)} (optional)" class="h-8" onkeydown={(e) => e.stopPropagation()} />
-						<Tip text="Remove pin"><Button size="icon-sm" variant="ghost" onclick={() => composer.removePin(i)} aria-label="Remove pin"><XIcon /></Button></Tip>
+		<Tabs.Content class="review-tab" value="notes">
+			<div class="filters">
+				<Segments label="Filter notes" value={r.filter} onchange={(v) => (r.filter = v as typeof r.filter)}>
+					<Segment value="all">All {list.length}</Segment>
+					<Segment value="open">Open {list.filter((c) => c.status === 'open').length}</Segment>
+					<Segment value="resolved">Resolved</Segment>
+				</Segments>
+				<span class="spacer"></span>
+				<Menu label="Filter notes and marks" active={!!(r.author || r.allVersions)} class="icon small">
+					{#snippet trigger()}<Filter />{/snippet}
+					{#snippet children(close)}
+						<Label class="menu-item"><Checkbox bind:checked={r.allVersions} />All versions</Label>
+						<Separator class="hr"></Separator>
+						<span class="kicker">Notes and marks by</span>
+						{#each ['', ...authors] as author}
+							<Button
+								size="room"
+								variant="ghost"
+								class={'menu-item' + (r.author === author ? ' chosen' : '')}
+								onclick={() => {
+									r.author = author;
+									close();
+								}}
+							>
+								{author || 'Everyone'}
+							</Button>
+						{/each}
+					{/snippet}
+				</Menu>
+			</div>
+			{#if r.queue || r.queueItems.length}
+				<div class="queue">
+					<Button
+						size="room"
+						variant="ghost"
+						class="icon small"
+						aria-label="Previous open note"
+						disabled={!r.queueItems.length}
+						onclick={() => r.navigateQueue(-1)}
+					>
+						<Prev />
+					</Button>
+					<Button
+						size="room"
+						variant="ghost"
+						class="queue-name"
+						onclick={() => r.navigateQueue(1)}
+						disabled={!r.queueItems.length}
+					>
+						{r.queueItems.length
+							? 'Project queue · ' +
+								(r.index >= 0
+									? r.index + 1 + ' of ' + r.queueItems.length
+									: r.queueItems.length + ' open')
+							: 'All notes resolved'}
+					</Button>
+					<Button
+						size="room"
+						variant="ghost"
+						class="icon small"
+						aria-label="Next open note"
+						disabled={!r.queueItems.length}
+						onclick={() => r.navigateQueue(1)}
+					>
+						<Chevron />
+					</Button>
+				</div>
+			{/if}
+			<div class="scroll" role="feed" aria-label="Feedback">
+				{#each shown.slice(0, cap) as c (c.id)}
+					{@const n = r.num(c)}
+					{@const pins = pinsOf(c)}
+					{@const fixes = versions.filter((v) => v.addresses?.includes(c.id))}
+					<article
+						data-comment={c.id}
+						class:active={r.comment === c.id}
+						aria-label={'Note ' + n + ' by ' + c.author}
+					>
+						<div class="who">
+							<Avatar.Root class="avatar">
+								<Avatar.Fallback style={'background:' + userColor(c.author)}>
+									{c.author.slice(0, 1).toUpperCase()}
+								</Avatar.Fallback>
+							</Avatar.Root>
+							<b class="cut">{c.author}</b><time title={c.created}>{ago(c.created)}</time>
+							<span class="spacer"></span>
+							<Button
+								size="room"
+								variant="ghost"
+								class={'icon small' + (c.status === 'resolved' ? ' done' : '')}
+								aria-label={c.status === 'open' ? 'Resolve' : 'Reopen'}
+								title={c.status === 'open' ? 'Resolve' : 'Reopen'}
+								onclick={() => r.change(c, { status: c.status === 'open' ? 'resolved' : 'open' })}
+							>
+								<Circle />
+							</Button>
+							<Menu label={'Actions for note ' + n} class="icon small">
+								{#snippet trigger()}<More />{/snippet}
+								{#snippet children(close)}
+									<Button
+										size="room"
+										variant="ghost"
+										class="menu-item"
+										onclick={() => {
+											void r.copy(r.link(c));
+											close();
+										}}
+									>
+										<Link />Copy note link
+									</Button>
+									{#if canEdit(c)}
+										<Button
+											size="room"
+											variant="ghost"
+											class="menu-item"
+											onclick={() => {
+												close();
+												edit(c);
+											}}
+										>
+											<Edit />Edit note and marks
+										</Button>
+									{/if}
+									{#if r.owner}<Button
+											size="room"
+											variant="destructive"
+											class="menu-item danger"
+											onclick={() => {
+												close();
+												void r.change(c, null);
+											}}
+										>
+											<Trash />Delete note
+										</Button>{/if}
+								{/snippet}
+							</Menu>
+						</div>
+						<Button size="room" variant="ghost" class="body" onclick={() => r.select(c)}>
+							<span class="meta mono">
+								#{n} · v{c.v}{r.still
+									? ''
+									: ' · ' +
+										clock(c.t, true) +
+										(c.end ? ' – ' + clock(c.end, true) : '')}{c.side && c.side !== 'both'
+									? ' · ' + c.side
+									: ''}
+							</span>
+							{#if c.text}<span>{c.text}</span>{/if}
+							{#if c.draw.length}<span class="fine">
+									{c.draw.length}
+									{c.draw.length === 1 ? 'drawing' : 'drawings'}
+								</span>{/if}
+						</Button>
+						{#each pins as pin, j}
+							<Button size="room" variant="ghost" class="pin" onclick={() => r.select(c, j)}>
+								<b>{pinLabel(n, j, pins.length)}</b>{pin.note || 'Show pin'}
+							</Button>
+						{/each}
+						{#each fixes as fix}
+							<Button size="room" variant="ghost" class="fix" onclick={() => r.goVersion(fix.n, c.t)}>
+								Check proposed fix · v{fix.n}<Chevron />
+							</Button>
+						{/each}
+						{#if c.history?.length}
+							<Disclosure class="edits">
+								{#snippet title()}Edited · {c.history?.length} earlier {c.history?.length === 1
+										? 'entry'
+										: 'entries'}{/snippet}
+								{#each [...c.history].reverse() as h}
+									<p class="fine">
+										{h.text || 'No text'} · {h.pins?.length || 0} pins · {h.draw?.length || 0} drawings
+									</p>
+								{/each}
+							</Disclosure>
+						{/if}
+						{#each c.replies as rep}
+							<div class="reply">
+								<b>{rep.author}</b> <time>{ago(rep.created)}</time>
+								<p>{rep.text}</p>
+							</div>
+						{/each}
+						{#if r.thread === c.id}
+							<form
+								onsubmit={(e) => {
+									e.preventDefault();
+									if (r.reply.trim()) void r.change(c, { reply: r.reply.trim() });
+								}}
+							>
+								<Input
+									class="field"
+									id="reply"
+									type="text"
+									bind:value={r.reply}
+									maxlength={5000}
+									aria-label="Reply"
+									placeholder="Write a reply…"
+								/>
+								<Button
+									size="room"
+									variant="default"
+									type="submit"
+									class="action mini"
+									aria-label="Post reply"
+									disabled={!r.reply.trim()}
+								>
+									<Arrow />
+								</Button>
+							</form>
+						{:else}
+							<Button size="room" variant="ghost" class="reply-link" onclick={() => reply(c)}>
+								Reply
+							</Button>
+						{/if}
+					</article>
+				{:else}
+					<div class="empty">
+						<Note /><b>{list.length ? 'No matching notes' : 'No notes here yet'}</b>
+						<span class="fine">
+							{list.length ? 'Check your filters.' : 'Press C to leave feedback.'}
+						</span>
 					</div>
 				{/each}
+				{#if shown.length > cap}<Button
+						size="room"
+						variant="secondary"
+						class="btn more"
+						onclick={() => (cap += 60)}
+					>
+						Show more
+					</Button>{/if}
 			</div>
-		{/if}
-		<Textarea
-			bind:ref={textarea}
-			bind:value={composer.text}
-			rows={3}
-			class="text-base"
-			placeholder="Leave a comment..."
-			onfocus={onpause}
-			oninput={() => composer.text && lock()}
-			onkeydown={(e) => {
-				e.stopPropagation();
-				if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send();
-				if (e.key === 'Escape') textarea?.blur();
-			}}
-		/>
-		<div class="flex items-center gap-2">
-			<Tip text="The comment goes on this frame · click to jump back">
-				<button class="bg-muted rounded-md px-2.5 py-1 font-mono text-sm font-semibold text-amber-400" onclick={() => onseek(composer.at ?? time)}>{tcode(composer.at ?? time, fps)}</button>
-			</Tip>
-			<span class="text-muted-foreground text-sm">{[composer.pins.length ? `${composer.pins.length} pin${composer.pins.length > 1 ? 's' : ''}` : '', composer.shapes.length ? `${composer.shapes.length} mark${composer.shapes.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}</span>
-			<span class="flex-1"></span>
-			<Tip text="Send · Ctrl+Enter"><Button onclick={send}>Comment</Button></Tip>
-		</div>
-	</div>
-</aside>
+			<div class="foot">
+				<Button size="room" variant="secondary" class="btn" onclick={compose}>
+					<Note />{r.mark.dirty ? 'Continue draft' : 'Add note'}<span class="spacer"></span><Kbd>C</Kbd>
+				</Button>
+			</div>
+		</Tabs.Content>
+		<Tabs.Content class="review-tab" value="changes">
+			<div class="history-filters">
+				<Label class="field history-query">
+					<Search class="symbol" /><Input
+						aria-label="Search change history"
+						type="search"
+						placeholder="Search versions"
+						bind:value={historyQuery}
+					/>
+				</Label>
+				<Button
+					variant="ghost"
+					size="room"
+					class="icon"
+					title="Only versions with open comments"
+					aria-label="Only versions with open comments"
+					aria-pressed={onlyOpen}
+					onclick={() => (onlyOpen = !onlyOpen)}
+				>
+					<Filter />
+				</Button>
+			</div>
+			<div class="scroll">
+				{#each historyResults as ver}
+					<article class:active={v.n === ver.n}>
+						<div class="who">
+							<MediaIcon kind={kindOf(ver)} filename={ver.name} small /><b>v{ver.n}</b><span
+								class="status-dot"
+								title={STATUS[ver.status]}
+								data-status={ver.status}
+							></span><time title={stamp(Date.parse(ver.created))}>{ago(ver.created)}</time>
+							{#if r.openByVersion.has(ver.n)}<Message size={13} />{r.openByVersion.get(
+									ver.n
+								)}{/if}<span class="spacer"></span>
+							<Button
+								size="room"
+								variant="secondary"
+								class="icon small"
+								title={'Open v' + ver.n}
+								aria-label={'Open v' + ver.n}
+								onclick={() => r.goVersion(ver.n)}
+							>
+								<OpenItem />
+							</Button>
+						</div>
+						<p>{ver.summary || ver.name}</p>
+						{#each ver.changes || [] as change}
+							<Button
+								size="room"
+								variant="ghost"
+								class="item"
+								onclick={() => {
+									if (ver.n !== v.n) {
+										r.goVersion(ver.n, change.from);
+										return;
+									}
+									r.pointNote(change.from, change.to);
+									if (change.to) r.player.loop = true;
+								}}
+							>
+								<span class="meta mono">
+									{change.kind} · {clock(change.from, true)}{change.removed
+										? ' · −' + change.removed + 's'
+										: ''}
+								</span>{change.text}
+							</Button>
+						{/each}
+						{#each ver.addresses || [] as id}
+							{@const c = r.notes.find((n) => n.id === id)}
+							{#if c}<Button size="room" variant="ghost" class="item" onclick={() => r.select(c)}>
+									<span class="meta">Original note · v{c.v}</span>{c.text || 'View annotation'}
+								</Button>{/if}
+						{/each}
+						{#if v.n !== ver.n}<Button
+								size="room"
+								variant="ghost"
+								class="fix"
+								onclick={() => r.compare(Math.min(v.n, ver.n), Math.max(v.n, ver.n))}
+							>
+								Compare with v{v.n}<Chevron />
+							</Button>{/if}
+					</article>
+				{:else}<p class="fine">No matching versions</p>{/each}
+			</div>
+		</Tabs.Content>
+		<Tabs.Content class="review-tab" value="details">
+			<div class="scroll detail">
+				<span class="kicker">
+					<MediaIcon kind={kindOf(v)} filename={v.name} small />
+					{kinds[kindOf(v)]} · v{v.n}
+				</span>
+				<h3>{v.name}</h3>
+				{#if v.unavailable}<p class="danger">
+						The original moved or changed. Relink an identical file to keep these notes in place.
+					</p>{/if}
+				<Label class="line">
+					Status
+					<Choice
+						label="Status"
+						value={v.status}
+						options={statusOptions}
+						status
+						onchange={(s) => r.status(s as Status)}
+					/>
+				</Label>
+				{#each Object.entries( { Storage: v.linked ? 'Linked' : 'Managed copy', Size: bytes(v.size), Dimensions: size, Duration: v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
+					{#if value}<div class="line"><span>{name}</span><strong>{value}</strong></div>{/if}
+				{/each}
+				{#if !v.unavailable}
+					<Button
+						variant="ghost"
+						size="room"
+						class="menu-item"
+						href={media(r.pid, r.aid, v.file)}
+						download={v.name}
+					>
+						<Download />Download original
+					</Button>
+					{#if v.pair}<Button
+							variant="ghost"
+							size="room"
+							class="menu-item"
+							href={media(r.pid, r.aid, v.pair.reference)}
+							download={v.pair.name}
+						>
+							<Download />Download reference
+						</Button>{/if}
+				{/if}
+				<Button size="room" variant="ghost" class="menu-item" onclick={() => r.copy()}>
+					<Link />Copy view link
+				</Button>
+				{#if r.owner}
+					<Separator class="hr"></Separator>
+					<Button size="room" variant="ghost" class="menu-item" onclick={() => copyCommand()}>
+						<Copy />Copy new version command
+					</Button>
+					{#if v.linked}<Button
+							size="room"
+							variant="ghost"
+							class="menu-item"
+							onclick={() => copyCommand(true)}
+						>
+							<Copy />Copy relink command
+						</Button>{/if}
+					<Button
+						size="room"
+						variant="ghost"
+						class="menu-item"
+						disabled={!!(r.asset.keep || r.project.keep)}
+						onclick={protection}
+					>
+						<Shield />{r.asset.keep || r.project.keep
+							? 'Protected by parent'
+							: v.keep
+								? 'Remove protection'
+								: 'Protect version'}
+					</Button>
+					<Button
+						size="room"
+						variant="destructive"
+						class="menu-item danger"
+						onclick={() => settings('storage', target)}
+					>
+						<Trash />Manage storage & Trash
+					</Button>
+				{/if}
+			</div>
+		</Tabs.Content>
+	</Tabs.Root>
+</div>
+
+<style>
+	.history-filters {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		padding: 10px 12px 4px;
+	}
+	.history-filters :global(.history-query) {
+		display: flex;
+		flex: 1;
+		gap: 8px;
+		align-items: center;
+		min-width: 0;
+	}
+	.history-filters :global(.history-query input) {
+		min-width: 0;
+		width: 100%;
+	}
+	.tabs :global(.tab svg) {
+		width: 17px;
+		height: 17px;
+	}
+	.tabs :global(.tab) {
+		min-width: 40px;
+		gap: 6px;
+	}
+	.notes-panel {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
+		background: var(--paper);
+		color: var(--ink);
+		line-height: 1.45;
+		font-size: 13px;
+	}
+	.notes-panel :global(.review-tabs),
+	.notes-panel :global(.review-tab) {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-height: 0;
+		gap: 0;
+	}
+	.tabs :global([data-slot='tabs-list']) {
+		height: 100%;
+		padding: 0;
+		gap: 0;
+	}
+	.tabs :global(.tab:after) {
+		display: none;
+	}
+	.tabs,
+	.filters,
+	.queue,
+	.who,
+	.notes-panel :global(.pin),
+	form,
+	.line,
+	.notes-panel :global(.fix) {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.tabs {
+		height: 47px;
+		flex: none;
+		padding: 0 10px;
+		border-bottom: 1px solid var(--edge);
+		gap: 3px;
+	}
+	.notes-panel :global(.tab) {
+		flex: 0 0 auto;
+		min-width: 36px;
+		height: 100%;
+		padding: 0 6px;
+		color: var(--second);
+		text-transform: capitalize;
+		font-size: 12px;
+		border-bottom: 2px solid transparent;
+	}
+	.notes-panel :global(.tab:focus-visible) {
+		outline-offset: -3px;
+	}
+	@media (max-width: 767px), (pointer: coarse) {
+		.notes-panel :global(.tab) {
+			min-width: 44px;
+		}
+	}
+	.notes-panel :global(.tab[data-state='active']) {
+		border-color: var(--iris);
+		color: var(--iris);
+		font-weight: 640;
+	}
+	.filters {
+		padding: 10px 12px 7px;
+	}
+	.queue {
+		padding: 0 12px 6px;
+		justify-content: space-between;
+	}
+	.notes-panel :global(.queue-name),
+	.notes-panel :global(.reply-link) {
+		color: var(--iris);
+		font-size: 12px;
+	}
+	.scroll {
+		overflow: auto;
+		min-height: 0;
+		flex: 1;
+		overscroll-behavior: contain;
+		scrollbar-gutter: stable;
+		padding: 4px 8px;
+	}
+	article {
+		border-radius: 12px;
+		border: 1px solid transparent;
+		border-bottom-color: var(--edge);
+		padding: 12px;
+		overflow-wrap: anywhere;
+	}
+	article:hover {
+		background: var(--shelf);
+	}
+	article.active {
+		border-color: color-mix(in srgb, var(--iris) 33%, transparent);
+		background: var(--tint);
+	}
+	.who :global(.avatar) {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		color: #101116;
+		border-radius: 50%;
+		font-size: 11px;
+		font-weight: 630;
+		flex: none;
+	}
+	.who b,
+	.reply b {
+		font-size: 12px;
+		font-weight: 620;
+	}
+	.who :global(svg) {
+		height: 16px;
+		width: 16px;
+	}
+	time,
+	article :global(.edits) {
+		font-size: 11px;
+		color: var(--hint);
+		white-space: nowrap;
+	}
+	article :global(.edits) {
+		margin: 8px 0;
+		white-space: normal;
+	}
+	.notes-panel :global(.done) {
+		color: var(--green);
+		background: color-mix(in srgb, var(--green) 10%, transparent);
+	}
+	.notes-panel :global(.body),
+	.notes-panel :global(.item) {
+		display: flex;
+		flex-direction: column;
+		align-items: start;
+		gap: 4px;
+		padding: 7px 0;
+		width: 100%;
+		text-align: left;
+		font-weight: 430;
+		line-height: 1.5;
+		white-space: pre-wrap;
+	}
+	.meta {
+		font-size: 11px;
+		font-weight: 580;
+		color: var(--iris);
+	}
+	.notes-panel :global(.pin) {
+		font-size: 12px;
+		color: var(--second);
+		text-align: left;
+		margin: 4px 0;
+	}
+	article :global(.pin b) {
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		min-width: 23px;
+		min-height: 23px;
+		padding: 3px;
+		background: var(--well);
+		font-size: 10px;
+	}
+	.notes-panel :global(.fix) {
+		font-size: 12px;
+		margin: 7px 0;
+		color: var(--iris);
+	}
+	.reply {
+		padding: 5px 0 5px 10px;
+		border-left: 2px solid var(--edge2);
+		margin: 7px 0;
+	}
+	.reply p,
+	article p {
+		white-space: pre-wrap;
+		margin: 4px 0;
+	}
+	.notes-panel :global(.reply-link) {
+		margin-top: 4px;
+	}
+	form :global(input) {
+		flex: 1;
+	}
+	.empty {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
+		padding: 40px 0;
+	}
+	.empty :global(svg) {
+		width: 26px;
+		height: 26px;
+		color: var(--hint);
+		margin-bottom: 6px;
+	}
+	.foot {
+		padding: 10px;
+		border-top: 1px solid var(--edge);
+	}
+	.foot :global(.btn),
+	.notes-panel :global(.more) {
+		width: 100%;
+	}
+	:global(kbd) {
+		font-size: 11px;
+		color: var(--hint);
+	}
+	.detail {
+		padding: 18px 15px;
+	}
+	.detail h3 {
+		font-size: 16px;
+		overflow-wrap: anywhere;
+		margin: 4px 0 13px;
+		font-weight: 620;
+	}
+	.line {
+		justify-content: space-between;
+		gap: 14px;
+		color: var(--second);
+		padding: 8px 0;
+		border-bottom: 1px solid var(--edge);
+	}
+	.line strong {
+		color: var(--ink);
+		font-weight: 550;
+		text-align: right;
+	}
+	@media (max-width: 767px) {
+		.tabs {
+			gap: 0;
+		}
+		.filters {
+			padding: 4px;
+		}
+		.filters :global(.switcher button) {
+			padding: 5px;
+		}
+		.notes-panel :global(.pin),
+		.notes-panel :global(.reply-link) {
+			min-height: 40px;
+		}
+		.queue {
+			padding: 0 8px;
+		}
+		.notes-panel :global(.tab) {
+			font-size: 13px;
+		}
+	}
+</style>

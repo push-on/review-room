@@ -1,10 +1,10 @@
-﻿{
+{
  "name": "Review Room",
- "short_name": "Review",
- "description": "Video review with timecoded comments, drawings and versions",
+ "short_name": "Review Room",
+ "description": "Review video, images and audio with pinned feedback and version comparisons.",
  "start_url": "/",
  "display": "standalone",
- "background_color": "#0a0a0a",
- "theme_color": "#0a0a0a",
+ "background_color": "#141416",
+ "theme_color": "#141416",
  "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
 }

@@ -1,0 +1,21 @@
+<script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { app, prefs, panelNames, togglePin, type Panel } from '#lib/client/state.svelte.js';
+	import Pin from '@lucide/svelte/icons/pin';
+	import Unpin from '@lucide/svelte/icons/pin-off';
+	let { panel }: { panel: Panel } = $props();
+	const fixed = $derived(prefs.layout[app.device][panel] === 'pinned');
+	const label = $derived((fixed ? 'Unpin ' : 'Pin ') + panelNames[panel].toLowerCase());
+</script>
+
+<Button
+	size="room"
+	variant="ghost"
+	class="icon small"
+	title={label}
+	aria-label={label}
+	aria-pressed={fixed}
+	onclick={() => togglePin(panel)}
+>
+	{#if fixed}<Unpin />{:else}<Pin />{/if}
+</Button>

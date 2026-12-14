@@ -10,6 +10,7 @@ export const PATCH = route(async (e) => {
 		store.renameAsset(e.params.pid!, e.params.aid!, String(d.title || ''));
 	}
 	if ('status' in d) store.setStatus(e.params.pid!, e.params.aid!, String(d.status ?? ''), d.v);
+	if (e.url.searchParams.has('compact')) return json({ ok: true });
 	return json(store.require(e.params.pid!));
 });
 

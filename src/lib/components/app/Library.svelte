@@ -1,0 +1,1109 @@
+<script lang="ts">
+	import * as Context from '#lib/components/ui/context-menu/index.js';
+	import MediaIcon from './MediaIcon.svelte';
+	import { Progress } from '#lib/components/ui/progress/index.js';
+	import Segments from '../app/Segments.svelte';
+	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import Choice from '../app/Choice.svelte';
+	import { kindOptions, statusOptions } from '#lib/client/options.js';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { toast } from 'svelte-sonner';
+	import { app, prefs, protect, settings, switchFavorite } from '#lib/client/state.svelte.js';
+	import { STATUS, ago, api, bytes, clock, errorText, media, typing } from '#lib/client/util.js';
+	import { kindOf, kinds, type Kind, type Project, type Summary, type Target, type Status } from '#lib/types.js';
+	import Brand from './Brand.svelte';
+	import Menu from './Menu.svelte';
+	import Gear from '@lucide/svelte/icons/settings';
+	import Grid from '@lucide/svelte/icons/layout-grid';
+	import List from '@lucide/svelte/icons/list';
+	import Folder from '@lucide/svelte/icons/folder';
+	import Clock from '@lucide/svelte/icons/clock-3';
+	import Star from '@lucide/svelte/icons/star';
+	import Note from '@lucide/svelte/icons/message-square';
+	import Drive from '@lucide/svelte/icons/hard-drive';
+	import Trash from '@lucide/svelte/icons/trash-2';
+	import Check from '@lucide/svelte/icons/check';
+	import Search from '@lucide/svelte/icons/search';
+	import More from '@lucide/svelte/icons/ellipsis';
+	import Film from '@lucide/svelte/icons/film';
+	import Photos from '@lucide/svelte/icons/images';
+	import Image from '@lucide/svelte/icons/image';
+	import Wave from '@lucide/svelte/icons/audio-lines';
+	import Shield from '@lucide/svelte/icons/shield-check';
+	import Link from '@lucide/svelte/icons/link';
+	import Alert from '@lucide/svelte/icons/triangle-alert';
+	import Arrow from '@lucide/svelte/icons/chevron-right';
+	import Back from '@lucide/svelte/icons/arrow-left';
+	import Sort from '@lucide/svelte/icons/arrow-up-down';
+	import X from '@lucide/svelte/icons/x';
+
+	let { owner, projects = [], project }: { owner: boolean; projects?: Summary[]; project?: Project } = $props();
+	type Entry = {
+		href: string;
+		label: string;
+		detail: string;
+		open: number;
+		first?: string;
+		poster?: string | null;
+		favorite: string;
+		updated: string;
+		size: number;
+		needs: number;
+		kind: Kind;
+		target: Target;
+		status?: Status;
+		version?: number;
+		keep?: boolean;
+		linked?: boolean;
+		missing?: boolean;
+		duration?: number;
+	};
+	const icons = { image: Image, video: Film, audio: Wave, pair: Photos };
+	const buckets = [
+		{ name: 'All projects', icon: Folder },
+		{ name: 'Needs review', icon: Clock },
+		{ name: 'Open notes', icon: Note },
+		{ name: 'Favourites', icon: Star }
+	];
+	let meter = $state<{ used: number; free: number; limit: number; warning: number; trash: number }>();
+	let search = $state<HTMLInputElement | null>(null);
+	let query = $state(''),
+		sort = $state('Recent'),
+		type = $state(''),
+		status = $state(''),
+		group = $state(0);
+	const title = $derived(project?.title || ['Projects', 'Needs review', 'Open notes', 'Favourites'][group]);
+	const all = $derived.by((): Entry[] => {
+		if (!project)
+			return projects.map((p) => ({
+				label: p.title,
+				href: '/p/' + p.id,
+				open: p.open,
+				first: p.first,
+				poster: p.poster,
+				updated: p.updated,
+				detail: `${p.assets} ${p.assets === 1 ? 'asset' : 'assets'}`,
+				favorite: p.id,
+				target: { pid: p.id },
+				kind: p.kind || 'video',
+				size: p.bytes || 0,
+				needs: p.needs || 0,
+				keep: p.keep
+			}));
+		const p = project;
+		return p.assets.map((a) => {
+			const v = a.versions.at(-1)!;
+			const note = p.queue?.find((c) => c.asset === a.id);
+			const href = '/p/' + p.id + '/a/' + a.id;
+			return {
+				label: a.title,
+				href,
+				open: a.open || 0,
+				first: note ? href + '?v=' + note.v + '&c=' + note.id + '&queue=1' : '',
+				poster: !v.unavailable && v.poster ? media(p.id, a.id, v.poster) : '',
+				updated: v.activity || v.created,
+				detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1000} kHz` : kinds[kindOf(v)],
+				duration: v.dur,
+				version: v.n,
+				favorite: p.id + '/' + a.id,
+				target: { pid: p.id, aid: a.id },
+				kind: kindOf(v),
+				status: v.status,
+				keep: a.keep || p.keep,
+				linked: v.linked,
+				missing: v.unavailable,
+				size: a.versions.reduce((s, x) => s + (x.linked ? 0 : x.size), 0),
+				needs: v.status === 'needs-review' ? 1 : 0
+			};
+		});
+	});
+	const filter = (item: Entry, g: number) =>
+		g === 0 ||
+		(g === 1 && !!item.needs) ||
+		(g === 2 && !!item.open) ||
+		(g === 3 && prefs.favorites.includes(item.favorite));
+	const shown = $derived(
+		all
+			.filter(
+				(item) =>
+					filter(item, group) &&
+					item.label.toLowerCase().includes(query.trim().toLowerCase()) &&
+					(!type || item.kind === type || (type === 'image' && item.kind === 'pair')) &&
+					(!status || item.status === status)
+			)
+			.sort((a, b) =>
+				sort === 'Name'
+					? a.label.localeCompare(b.label)
+					: sort === 'Size'
+						? b.size - a.size
+						: sort === 'Open notes'
+							? b.open - a.open
+							: b.updated.localeCompare(a.updated)
+			)
+	);
+	const openCount = $derived(all.reduce((n, item) => n + item.open, 0));
+	const percent = $derived(meter && meter.limit ? (meter.used / meter.limit) * 100 : 0);
+	const queue = $derived(project?.queue?.[0]);
+	$effect(() => {
+		void app.generation;
+		void projects;
+		void project?.rev;
+		if (owner)
+			api('GET', '/api/storage?meter=1')
+				.then((r) => (meter = r))
+				.catch(() => (meter = undefined));
+	});
+	function keys(e: KeyboardEvent) {
+		if (app.dialog || typing(e)) return;
+		if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
+			e.preventDefault();
+			search?.focus();
+		}
+	}
+	function clear() {
+		query = '';
+		type = '';
+		status = '';
+		group = 0;
+	}
+	async function keep(item: Entry) {
+		try {
+			await protect(item.target, !item.keep);
+			await invalidateAll();
+			toast.success(item.keep ? 'Protection removed' : 'Protected from cleanup');
+		} catch (e) {
+			toast.error(errorText(e));
+		}
+	}
+</script>
+
+<svelte:window onkeydown={keys} />
+<svelte:head><title>{title} · Review Room</title></svelte:head>
+
+<div class="library">
+	<aside>
+		<Brand />
+		<div class="navset">
+			<span class="kicker">{project ? 'Project' : 'Library'}</span>
+			{#each buckets as bucket, i}
+				<Button
+					size="room"
+					variant="ghost"
+					class={'menu-item' + (i === group ? ' chosen' : '')}
+					aria-pressed={i === group}
+					onclick={() => {
+						clear();
+						group = i;
+					}}
+				>
+					<bucket.icon class={'library-icon tone-' + i} />{i === 0 && project
+						? 'All assets'
+						: bucket.name}
+					<span class="count">{i === 2 ? openCount : all.filter((row) => filter(row, i)).length}</span>
+				</Button>
+			{/each}
+		</div>
+		{#if project}
+			<div class="navset desktop-only">
+				<span class="kicker">Media</span>
+				{#each ['video', 'image', 'audio'] as k}
+					{@const Icon = icons[k as Kind]}
+					<Button
+						data-media={k}
+						size="room"
+						variant="ghost"
+						class={'menu-item' + (type === k ? ' chosen' : '')}
+						onclick={() => (type = type === k ? '' : k)}
+					>
+						<Icon />{kinds[k as Kind]}
+					</Button>
+				{/each}
+			</div>
+		{/if}
+		<div class="spacer"></div>
+		{#if owner && meter}
+			<Button
+				size="room"
+				variant="ghost"
+				class={'quota' + (!!meter.limit && percent >= meter.warning ? ' warn' : '')}
+				onclick={() => settings('storage')}
+				title="Manage storage"
+			>
+				<div><Drive /><b>Storage</b><Arrow /></div>
+				{#if meter.limit}<Progress
+						class="meter"
+						aria-label="Library storage used"
+						value={Math.min(100, percent)}
+					/>{/if}
+				<span>{bytes(meter.used)} {meter.limit ? 'of ' + bytes(meter.limit) : 'used'}</span>
+				<small>{bytes(meter.free)} free on drive</small>
+			</Button>
+			<Button size="room" variant="ghost" class="menu-item desktop-only" onclick={() => settings('trash')}>
+				<Trash />Trash <span class="count">{bytes(meter.trash)}</span>
+			</Button>
+		{/if}
+		<Button size="room" variant="ghost" class="menu-item desktop-only" onclick={() => settings()}>
+			<Gear />Settings
+		</Button>
+	</aside>
+	<main>
+		<header>
+			<a href="/" class="crumb" aria-label="Project library"><Back />{project ? 'Projects' : 'Library'}</a>
+			{#if project}<Arrow class="sep" /><span class="cut">{project.title}</span>{/if}
+			<div class="spacer"></div>
+			<Label class="field search">
+				<Search class="symbol" /><Input
+					bind:ref={search}
+					aria-label="Search"
+					type="search"
+					placeholder={project ? 'Search assets' : 'Search projects'}
+					bind:value={query}
+				/>{#if !query}<Kbd>/</Kbd>{/if}
+			</Label>
+			{#if owner}<Button
+					size="room"
+					variant="ghost"
+					class="icon mobile"
+					title="Storage"
+					aria-label="Storage"
+					onclick={() => settings('storage')}
+				>
+					<Drive />
+				</Button>{/if}
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Settings"
+				aria-label="Settings"
+				onclick={() => settings()}
+			>
+				<Gear />
+			</Button>
+		</header>
+		<section class="content">
+			<div class="topline">
+				<div class="heading">
+					{#if project}<Button
+							variant="ghost"
+							size="room"
+							class="icon mobile"
+							href="/"
+							title="Projects"
+							aria-label="All projects"
+						>
+							<Back />
+						</Button>{/if}
+					<h1>{title}</h1>
+					<span class="total">{shown.length}</span>
+					{#if owner && project}
+						<Button
+							size="room"
+							variant="ghost"
+							class="icon"
+							title="Project storage"
+							aria-label="Project storage"
+							onclick={() => settings('storage', { pid: project!.id })}
+						>
+							<More />
+						</Button>
+					{/if}
+				</div>
+				{#if project && queue}
+					<Button
+						variant="default"
+						size="room"
+						class="action"
+						href={'/p/' +
+							project.id +
+							'/a/' +
+							queue.asset +
+							'?v=' +
+							queue.v +
+							'&c=' +
+							queue.id +
+							'&queue=1'}
+					>
+						<Note />Review {openCount} open {openCount === 1 ? 'note' : 'notes'}<Arrow />
+					</Button>
+				{/if}
+			</div>
+			<div class="toolbar">
+				{#if project}
+					<Choice label="Media type" bind:value={type} options={kindOptions} />
+					<Choice
+						label="Review status"
+						bind:value={status}
+						options={[['', 'All statuses'], ...statusOptions.filter(([k]) => k)]}
+						status
+					/>
+				{:else}
+					<span class="muted">
+						{all.reduce((s, p) => s + p.needs, 0)} awaiting review <span class="middot">·</span>
+						{openCount} open notes
+					</span>
+				{/if}
+				<div class="spacer"></div>
+				<Menu label="Sort by" class="btn sort">
+					{#snippet trigger()}<Sort /><span>{sort}</span>{/snippet}
+					{#snippet children(close)}
+						<span class="kicker">Sort by</span>
+						{#each ['Recent', 'Name', 'Size', 'Open notes'] as key}
+							<Button
+								size="room"
+								variant="ghost"
+								class="menu-item"
+								onclick={() => {
+									sort = key;
+									close();
+								}}
+							>
+								{key}<span class="spacer"></span>{#if sort === key}<Check />{/if}
+							</Button>
+						{/each}
+					{/snippet}
+				</Menu>
+				<Segments
+					label="Layout"
+					value={prefs.grid ? 'grid' : 'list'}
+					onchange={(v) => (prefs.grid = v === 'grid')}
+				>
+					<Segment value="grid" aria-label="Grid view" title="Grid view"><Grid /></Segment>
+					<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
+				</Segments>
+			</div>
+			<div class="collection" class:rows={!prefs.grid}>
+				{#each shown as item (item.favorite)}
+					{@const KindIcon = icons[item.kind]}
+					{@const star = prefs.favorites.includes(item.favorite)}
+					<Context.Root>
+						<Context.Trigger class="library-trigger">
+							<article data-media={item.kind} class:row={!prefs.grid}>
+								<a href={item.href} class="item" aria-label={item.label}>
+									<div class="poster" class:sound={item.kind === 'audio'}>
+										{#if item.poster}
+											<img loading="lazy" decoding="async" src={item.poster} alt="" />
+										{:else if item.missing}<Alert />
+										{:else}<KindIcon />{/if}
+										{#if project && item.version}<span class="tag version">
+												<span
+													class="item-type"
+													role="img"
+													aria-label={kinds[item.kind]}
+													title={kinds[item.kind]}
+												>
+													<KindIcon />
+												</span>v{item.version}
+											</span>{/if}
+										{#if item.duration}<span class="tag duration mono">
+												{clock(item.duration)}
+											</span>{/if}
+									</div>
+									<div class="copy">
+										<div class="name">
+											{#if !project}<Folder />{/if}
+											<strong class="cut">{item.label}</strong>
+											{#if item.keep}<Shield />{/if}
+											{#if item.linked}<Link />{/if}
+										</div>
+										<div class="info">
+											{#if item.missing}<span class="danger">Missing source</span>
+											{:else if item.status !== undefined}<span
+													class="status-dot"
+													data-status={item.status}
+												></span>{STATUS[item.status]}
+											{:else}{item.detail}{/if}
+											<span>·</span>{ago(item.updated)}
+										</div>
+									</div>
+									{#if !prefs.grid}<span class="list-meta">
+											{#if project}<span>
+													<MediaIcon kind={item.kind} small /> v{item.version} · {item.detail}
+												</span>{/if}
+											<span>{item.linked ? 'Linked · ' : ''}{bytes(item.size)}</span>
+										</span>{/if}
+								</a>
+								{#if item.open}<a
+										class="open-count"
+										href={item.first || item.href}
+										title="Jump to open notes"
+										aria-label={item.open + ' open notes in ' + item.label}
+									>
+										<Note />{item.open}
+									</a>{/if}
+								<div class="actions">
+									<Button
+										size="room"
+										variant="ghost"
+										class={'icon small fav' + (star ? ' star' : '')}
+										title={star ? 'Remove favourite' : 'Favourite'}
+										aria-label={'Favourite ' + item.label}
+										aria-pressed={star}
+										onclick={() => switchFavorite(prefs.favorites, item.favorite)}
+									>
+										<Star />
+									</Button>
+									<Menu label={'Options for ' + item.label} class="icon small">
+										{#snippet trigger()}<More />{/snippet}
+										{#snippet children(close)}
+											<Button
+												size="room"
+												variant="ghost"
+												class="menu-item"
+												onclick={() => {
+													close();
+													goto(item.href);
+												}}
+											>
+												<Folder />Open
+											</Button>
+											<Button
+												size="room"
+												variant="ghost"
+												class="menu-item"
+												onclick={() => {
+													switchFavorite(prefs.favorites, item.favorite);
+													close();
+												}}
+											>
+												<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+											</Button>
+											{#if owner}
+												<span class="hr"></span>
+												<Button
+													size="room"
+													variant="ghost"
+													class="menu-item"
+													disabled={!!project?.keep}
+													onclick={() => {
+														close();
+														keep(item);
+													}}
+												>
+													<Shield />{item.keep
+														? 'Remove protection'
+														: 'Protect from cleanup'}
+												</Button>
+												<Button
+													size="room"
+													variant="ghost"
+													class="menu-item"
+													onclick={() => {
+														close();
+														settings('storage', item.target);
+													}}
+												>
+													<Drive />Manage storage
+												</Button>
+												<Button
+													size="room"
+													variant="destructive"
+													class="menu-item danger"
+													disabled={!!item.keep}
+													onclick={() => {
+														close();
+														settings('storage', item.target);
+													}}
+												>
+													<Trash />Move to Trash…
+												</Button>
+											{/if}
+										{/snippet}
+									</Menu>
+								</div>
+							</article>
+						</Context.Trigger>
+						<Context.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
+							<Context.Item onSelect={() => goto(item.href)}>
+								{#if project}<KindIcon />{:else}<Folder />{/if}Open
+							</Context.Item>
+							{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>
+									<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
+								</Context.Item>{/if}
+							<Context.Item onSelect={() => switchFavorite(prefs.favorites, item.favorite)}>
+								<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+							</Context.Item>
+							{#if owner}
+								<Context.Separator />
+								<Context.Item disabled={!!project?.keep} onSelect={() => keep(item)}>
+									<Shield />{item.keep ? 'Remove protection' : 'Protect from cleanup'}
+								</Context.Item>
+								<Context.Item onSelect={() => settings('storage', item.target)}>
+									<Drive />Manage storage
+								</Context.Item>
+								<Context.Item
+									variant="destructive"
+									disabled={!!item.keep || !!project?.keep}
+									onSelect={() => settings('storage', item.target)}
+								>
+									<Trash />Move to Trash…
+								</Context.Item>
+							{/if}
+						</Context.Content>
+					</Context.Root>
+				{:else}
+					<div class="empty">
+						{#if !all.length}
+							<Folder />
+							<h2>{project ? 'No media yet' : 'Your review library is ready'}</h2>
+							<p class="muted">
+								{owner
+									? 'Ask your agent to add a finished video, image or audio file.'
+									: 'New reviews will appear here.'}
+							</p>
+							{#if owner}<code>
+									reviewroom add cut.mp4 --project "{project?.title || 'My project'}"
+								</code>{/if}
+						{:else}
+							<Search />
+							<h2>No matches</h2>
+							<Button size="room" variant="secondary" class="btn" onclick={clear}>
+								<X />Clear filters
+							</Button>
+						{/if}
+					</div>
+				{/each}
+			</div>
+		</section>
+	</main>
+</div>
+
+<style>
+	:global(.library-trigger) {
+		display: contents;
+	}
+	.item-type {
+		display: inline-flex;
+		color: var(--poster);
+	}
+	.library {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		height: 100dvh;
+		font-size: 13px;
+	}
+	aside {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 22px 14px 16px;
+		border-right: 1px solid var(--edge);
+		background: var(--shelf);
+		overflow: auto;
+	}
+	aside :global(.wordmark) {
+		margin: 0 8px 16px;
+	}
+	aside :global(.menu-item) {
+		font-size: 13px;
+		min-height: 38px;
+		color: var(--second);
+		padding-inline: 12px;
+		gap: 11px;
+	}
+	aside :global(.menu-item) :global(svg) {
+		width: 17px;
+		height: 17px;
+	}
+	aside :global(.menu-item.chosen) {
+		color: var(--iris);
+		font-weight: 610;
+	}
+	.navset {
+		display: grid;
+		gap: 3px;
+		margin: 10px 0;
+	}
+	.navset .kicker {
+		margin: 0 12px 6px;
+	}
+	.count {
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+		margin-left: auto;
+		opacity: 0.86;
+	}
+	.library :global(.quota) {
+		justify-content: stretch;
+		white-space: normal;
+		padding: 14px;
+		margin-bottom: 8px;
+		text-align: left;
+		font-size: 12px;
+		display: grid;
+		gap: 3px;
+		border: 1px solid var(--edge);
+		border-radius: 13px;
+	}
+	.library :global(.quota:hover) {
+		background: var(--hover);
+	}
+	.library :global(.quota.warn) {
+		color: var(--amber);
+	}
+	.library :global(.quota div:first-child) {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 6px;
+		font-size: 13px;
+	}
+	.library :global(.quota div svg:last-child) {
+		margin-left: auto;
+		width: 14px;
+		color: var(--hint);
+	}
+	.library :global(.quota small) {
+		font-size: 11px;
+		color: var(--hint);
+	}
+	.library :global(.meter) {
+		background: var(--edge2);
+		border-radius: 4px;
+		overflow: hidden;
+		height: 5px;
+		margin: 4px 0;
+	}
+	.library :global(.meter [data-slot='progress-indicator']) {
+		background: var(--iris);
+		display: block;
+		height: 100%;
+	}
+	.library :global(.warn [data-slot='progress-indicator']) {
+		background: var(--amber);
+	}
+	main {
+		overflow: auto;
+	}
+	header,
+	.topline,
+	.toolbar,
+	.name,
+	.info,
+	.actions,
+	.heading,
+	.crumb,
+	.tag,
+	.open-count {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	header {
+		height: 68px;
+		padding: 0 clamp(18px, 3vw, 54px);
+		border-bottom: 1px solid var(--edge);
+		gap: 12px;
+		color: var(--second);
+		font-weight: 510;
+	}
+	header :global(.sep) {
+		width: 13px;
+		color: var(--hint);
+	}
+	.crumb {
+		flex-shrink: 0;
+	}
+	.crumb:hover {
+		color: var(--ink);
+	}
+	header :global(.search) {
+		width: clamp(180px, 24vw, 340px);
+		color: var(--second);
+		background: var(--shelf);
+		min-height: 36px;
+	}
+	:global(kbd) {
+		font-size: 11px;
+		border: 1px solid var(--edge2);
+		padding: 0 5px;
+		border-radius: 5px;
+	}
+	.content {
+		max-width: 1750px;
+		margin: auto;
+		padding: clamp(24px, 3vw, 54px);
+	}
+	.topline {
+		justify-content: space-between;
+		flex-wrap: wrap;
+		margin-bottom: 16px;
+	}
+	.heading {
+		min-width: 0;
+		max-width: 100%;
+		gap: 12px;
+	}
+	h1 {
+		font-weight: 670;
+		letter-spacing: -0.055em;
+		line-height: 1.12;
+		font-size: clamp(26px, 2.6vw, 38px);
+		overflow-wrap: anywhere;
+	}
+	.total {
+		display: inline-grid;
+		place-content: center;
+		color: var(--second);
+		font-weight: 560;
+		background: var(--well);
+		height: 23px;
+		min-width: 23px;
+		padding: 0 6px;
+		border-radius: 8px;
+		font-size: 12px;
+	}
+	.toolbar {
+		margin-bottom: 22px;
+		flex-wrap: wrap;
+	}
+	.middot {
+		margin: 0 4px;
+	}
+	.toolbar :global(.sort),
+	.toolbar :global(.pick) {
+		background: transparent;
+	}
+	.collection {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr));
+		gap: 22px 18px;
+	}
+	article {
+		min-width: 0;
+		position: relative;
+		background: var(--shelf);
+		border: 1px solid var(--edge);
+		border-radius: 15px;
+		transition:
+			border-color var(--quick),
+			background var(--quick);
+		overflow: hidden;
+	}
+	article:hover {
+		border-color: var(--edge2);
+		background: var(--well);
+	}
+	.item {
+		display: block;
+		min-width: 0;
+	}
+	.item:focus-visible {
+		outline-offset: -3px;
+		border-radius: inherit;
+	}
+	.poster {
+		aspect-ratio: 16/9;
+		background: #0b0b0d;
+		position: relative;
+		display: grid;
+		place-items: center;
+		color: #9797a6;
+	}
+	.poster img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		position: absolute;
+		inset: 0;
+	}
+	.poster :global(> svg) {
+		width: 42px;
+		height: 42px;
+		stroke-width: 1.4;
+	}
+	.sound {
+		background: linear-gradient(125deg, #2c2a53, #212134);
+		color: #bbb1ff;
+	}
+	.tag,
+	.open-count {
+		border-radius: 7px;
+		background: #121219b8;
+		color: white;
+		gap: 5px;
+		font-size: 11px;
+		font-weight: 580;
+		padding: 4px 8px;
+		position: absolute;
+		backdrop-filter: blur(12px);
+	}
+	.tag :global(svg),
+	.open-count :global(svg) {
+		width: 13px;
+		height: 13px;
+	}
+	.version {
+		top: 10px;
+		left: 10px;
+	}
+	.duration {
+		bottom: 10px;
+		right: 10px;
+	}
+	.open-count {
+		top: 10px;
+		right: 10px;
+		background: #f5f4ffeb;
+		color: #252338;
+		min-height: 25px;
+		min-width: 36px;
+		justify-content: center;
+	}
+	.open-count:hover {
+		background: var(--solid);
+		color: #fff;
+	}
+	.copy {
+		padding: 15px 14px;
+		min-width: 0;
+	}
+	.name {
+		color: var(--ink);
+		padding-right: 54px;
+		gap: 6px;
+	}
+	.name strong {
+		font-size: 14px;
+		font-weight: 610;
+	}
+	.name :global(svg) {
+		width: 15px;
+		color: var(--second);
+	}
+	.info {
+		font-size: 12px;
+		color: var(--second);
+		margin-top: 5px;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.actions {
+		position: absolute;
+		bottom: 35px;
+		right: 8px;
+		gap: 0;
+	}
+	.library :global(.fav:not(.star)) {
+		opacity: 0;
+	}
+	article:hover :global(.fav),
+	.library :global(.fav:focus-visible) {
+		opacity: 1;
+	}
+	.library :global(.fav.star) {
+		color: var(--amber);
+		background: none;
+	}
+	.library :global(.fav.star) :global(svg) {
+		fill: currentColor;
+		animation: settle 150ms var(--curve);
+	}
+	.rows {
+		display: block;
+	}
+	.row {
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 6px;
+		border-color: transparent;
+		border-bottom-color: var(--edge);
+		background: transparent;
+	}
+	.row .item {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 14px;
+	}
+	.row .name {
+		padding: 0;
+	}
+	.row .poster {
+		width: 96px;
+		border-radius: 7px;
+		flex: none;
+		overflow: hidden;
+	}
+	.row .copy {
+		padding: 0;
+		flex: 1;
+	}
+	.row .actions,
+	.row .open-count {
+		position: static;
+	}
+	.row .tag {
+		display: none;
+	}
+	.list-meta {
+		display: grid;
+		gap: 3px;
+		text-align: right;
+		color: var(--hint);
+		font-size: 12px;
+	}
+	.empty {
+		display: grid;
+		justify-items: center;
+		text-align: center;
+		gap: 14px;
+		padding: 80px 16px;
+		grid-column: 1/-1;
+		border: 1px dashed var(--edge2);
+		border-radius: 16px;
+	}
+	.empty h2 {
+		font-size: 20px;
+		font-weight: 610;
+		letter-spacing: -0.04em;
+	}
+	.empty :global(svg) {
+		color: var(--hint);
+	}
+	.empty code {
+		overflow-wrap: anywhere;
+		background: var(--shelf);
+		padding: 8px;
+		border-radius: 6px;
+	}
+	.library :global(.mobile) {
+		display: none;
+	}
+	@media (hover: none) {
+		.library :global(.fav:not(.star)) {
+			opacity: 1;
+		}
+	}
+	@media (max-width: 970px) {
+		.library {
+			grid-template-columns: 190px minmax(0, 1fr);
+		}
+		.list-meta {
+			display: none;
+		}
+		.row .poster {
+			width: 70px;
+		}
+	}
+	@media (max-width: 767px) {
+		.library {
+			display: block;
+			overflow: auto;
+		}
+		aside {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			padding: calc(12px + env(safe-area-inset-top)) 14px 0;
+			gap: 8px;
+			overflow: visible;
+			background: var(--paper);
+			border: none;
+		}
+		aside :global(.wordmark) {
+			margin: 4px 0 10px;
+		}
+		.library :global(.desktop-only),
+		.kicker,
+		.library :global(.quota),
+		.crumb,
+		header .cut,
+		header :global(.sep),
+		:global(kbd) {
+			display: none;
+		}
+		.navset {
+			display: flex;
+			max-width: 100%;
+			overflow: auto;
+			margin: 0;
+			padding-bottom: 4px;
+		}
+		.navset :global(.menu-item) {
+			width: auto;
+			min-height: 44px;
+			font-size: 12px;
+			padding: 6px 10px;
+		}
+		.library :global(.mobile) {
+			display: inline-flex;
+		}
+		header {
+			padding: 0 14px;
+			gap: 4px;
+			height: auto;
+			border: 0;
+		}
+		header .spacer {
+			display: none;
+		}
+		header :global(.icon) {
+			position: absolute;
+			top: calc(8px + env(safe-area-inset-top));
+			right: 12px;
+		}
+		header :global(.mobile) {
+			right: 56px;
+		}
+		header :global(.search) {
+			flex: 1;
+			min-height: 42px;
+		}
+		.content {
+			padding: 20px 14px calc(30px + env(safe-area-inset-bottom));
+		}
+		.heading {
+			gap: 6px;
+		}
+		.toolbar {
+			gap: 6px;
+			margin-bottom: 14px;
+			font-size: 12px;
+		}
+		.toolbar > .muted {
+			flex-basis: 100%;
+		}
+		.toolbar :global(.pick) {
+			flex: auto;
+			max-width: 48%;
+		}
+		.collection {
+			gap: 14px;
+			grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+		}
+		.info {
+			padding-right: 36px;
+		}
+		.actions {
+			bottom: 26px;
+		}
+		.name {
+			padding-right: 74px;
+		}
+		.row,
+		.row .item {
+			gap: 8px;
+		}
+		.row .info {
+			padding: 0;
+		}
+		.row .poster {
+			width: 50px;
+			aspect-ratio: 1;
+		}
+		.row :global(.fav) {
+			display: none;
+		}
+		.open-count {
+			min-height: 40px;
+			min-width: 44px;
+		}
+	}
+</style>

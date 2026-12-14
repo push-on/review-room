@@ -1,0 +1,352 @@
+<script lang="ts">
+	import ToolButton from '../app/ToolButton.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import X from '@lucide/svelte/icons/x';
+	import { app, prefs, switchFavorite } from '#lib/client/state.svelte.js';
+	import { type Review, toolNames, shortcut } from '#lib/client/review.svelte.js';
+	import type { Mode } from '#lib/types.js';
+	import Menu from '../app/Menu.svelte';
+	import PinToggle from './PinToggle.svelte';
+	import { symbols, tools } from '#lib/client/tool-icons.js';
+	import Cursor from '@lucide/svelte/icons/mouse-pointer-2';
+	import Zoom from '@lucide/svelte/icons/zoom-in';
+	import Minus from '@lucide/svelte/icons/zoom-out';
+	import Undo from '@lucide/svelte/icons/undo-2';
+	import Redo from '@lucide/svelte/icons/redo-2';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Hide from '@lucide/svelte/icons/eye-off';
+	import Star from '@lucide/svelte/icons/star';
+	import More from '@lucide/svelte/icons/ellipsis';
+	import Up from '@lucide/svelte/icons/chevron-up';
+	import Range from '@lucide/svelte/icons/between-vertical-start';
+	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Fit from '@lucide/svelte/icons/scan';
+	let { r }: { r: Review } = $props();
+	const m = $derived(r.mark),
+		p = $derived(r.player);
+	const favorite = $derived(prefs.favoritesTools.filter((t) => tools.includes(t)));
+	const ordered = $derived([...favorite, ...tools.filter((t) => !favorite.includes(t))]);
+	const primary = $derived([
+		...new Set<Mode>([
+			...favorite,
+			'select',
+			'hand',
+			'pin',
+			'pen',
+			'text',
+			'arrow',
+			'rect',
+			'ellipse',
+			'eraser',
+			m.tool
+		])
+	]);
+	const compact = $derived(
+		[...new Set<Mode>([m.tool, ...favorite, 'pen', 'text', 'pin', 'arrow', 'hand'])].slice(0, 3)
+	);
+	const name = (t: Mode) => toolNames[t] + ' (' + shortcut(t) + ')';
+	function moveUp(i: number) {
+		const next = [...favorite];
+		[next[i - 1], next[i]] = [next[i], next[i - 1]];
+		prefs.favoritesTools = next;
+	}
+</script>
+
+{#snippet tool(t: Mode)}
+	{@const Icon = symbols[t]}
+	<ToolButton
+		class="tool"
+		side={app.device === 'narrow' ? 'top' : 'right'}
+		label={name(t)}
+		hint={toolNames[t]}
+		shortcut={shortcut(t)}
+		data-tool={t}
+		aria-pressed={m.tool === t}
+		onclick={() => {
+			m.choose(t);
+			if (t === 'text') m.label = '';
+		}}
+	>
+		<Icon />
+	</ToolButton>
+{/snippet}
+<div class="rail" class:audio={r.audio}>
+	<div class="tool-list">
+		{#if r.audio}
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Time marker"
+				aria-label="Time marker"
+				aria-pressed={!p.rangeMode}
+				onclick={() => (p.rangeMode = false)}
+			>
+				<Cursor />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Select time range"
+				aria-label="Select time range"
+				aria-pressed={p.rangeMode}
+				onclick={() => (p.rangeMode = true)}
+			>
+				<Range />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Add note (C)"
+				aria-label="Add note"
+				onclick={() => r.write()}
+			>
+				<Note />
+			</Button>
+			<Separator class="separator" />
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Zoom in"
+				aria-label="Zoom in"
+				onclick={() => p.setZoom(p.zoom * 2)}
+			>
+				<Zoom />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Zoom out"
+				aria-label="Zoom out"
+				onclick={() => p.setZoom(p.zoom / 2)}
+			>
+				<Minus />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Show full track"
+				aria-label="Show full track"
+				onclick={() => p.setZoom(1)}
+			>
+				<Fit />
+			</Button>
+		{:else}
+			{#each app.device === 'narrow' ? compact : ordered as t (t)}
+				<div class:secondary={!primary.includes(t) && app.device !== 'narrow'}>{@render tool(t)}</div>
+			{/each}
+		{/if}
+	</div>
+	{#if !r.audio}
+		<Menu label="All tools and favourites" align="left" width={262}>
+			{#snippet trigger()}<More />{/snippet}
+			{#snippet children(close)}
+				<span class="kicker">Tools · Star to move up</span>
+				{#each ordered as t, j (t)}
+					{@const Icon = symbols[t]}
+					<div class="tool-item">
+						<Button
+							size="room"
+							variant="ghost"
+							class={'menu-item' + (m.tool === t ? ' chosen' : '')}
+							onclick={() => {
+								m.choose(t);
+								close();
+							}}
+						>
+							<Icon />{toolNames[t]}<span class="spacer"></span><Kbd>{shortcut(t)}</Kbd>
+						</Button>
+						{#if j > 0 && favorite.includes(t)}<Button
+								size="room"
+								variant="ghost"
+								class="icon small"
+								aria-label={'Move ' + toolNames[t] + ' up'}
+								onclick={() => moveUp(j)}
+							>
+								<Up />
+							</Button>{/if}
+						<Button
+							size="room"
+							variant="ghost"
+							class="icon"
+							aria-label={'Favourite ' + toolNames[t]}
+							title={'Favourite ' + toolNames[t]}
+							aria-pressed={favorite.includes(t)}
+							onclick={() => switchFavorite(prefs.favoritesTools, t)}
+						>
+							<Star fill={favorite.includes(t) ? 'currentColor' : 'none'} />
+						</Button>
+					</div>
+				{/each}
+			{/snippet}
+		</Menu>
+		<Separator class="separator" />
+		<Button
+			size="room"
+			variant="ghost"
+			class="icon"
+			title="Undo (Ctrl Z)"
+			aria-label="Undo"
+			disabled={!m.canUndo}
+			onclick={() => m.undo()}
+		>
+			<Undo />
+		</Button>
+		<Button
+			size="room"
+			variant="ghost"
+			class="icon"
+			title="Redo (Ctrl Shift Z)"
+			aria-label="Redo"
+			disabled={!m.canRedo}
+			onclick={() => m.redo()}
+		>
+			<Redo />
+		</Button>
+		<Button
+			size="room"
+			variant="ghost"
+			class="icon hide"
+			title={m.show ? 'Hide marks (M)' : 'Show marks (M)'}
+			aria-label={m.show ? 'Hide marks' : 'Show marks'}
+			onclick={() => (m.show = !m.show)}
+		>
+			{#if m.show}<Eye />{:else}<Hide />{/if}
+		</Button>
+	{/if}
+	<PinToggle panel="tools" />
+	{#if r.layout.tools === 'auto'}<Button
+			size="room"
+			variant="ghost"
+			class="icon small"
+			title="Close tools"
+			aria-label="Close tools"
+			onclick={() => r.toggle('tools', false)}
+		>
+			<X />
+		</Button>{/if}
+</div>
+
+<style>
+	.rail,
+	.tool-list {
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+		gap: 2px;
+		min-height: 0;
+		min-width: 0;
+	}
+	.rail {
+		height: 100%;
+		padding: 7px 4px;
+		overflow: auto;
+		scrollbar-width: none;
+	}
+	.tool-list {
+		flex: 0 1 auto;
+		overflow: auto;
+		width: 100%;
+		scrollbar-width: none;
+	}
+	.tool-list > div {
+		display: flex;
+	}
+	.rail :global(.icon) {
+		width: 36px;
+		min-height: 34px;
+	}
+	.rail :global(.tool[aria-pressed='true']) {
+		color: var(--iris);
+		background: var(--tint);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--iris) 25%, transparent);
+		animation: settle 140ms var(--curve);
+	}
+	.rail :global(.separator) {
+		height: 1px;
+		width: 26px;
+		background: var(--edge2);
+		margin: 4px 0;
+		flex: none;
+	}
+	.tool-item {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+	.tool-item :global(.menu-item) {
+		flex: 1;
+		min-width: 0;
+	}
+	:global(kbd) {
+		font-size: 11px;
+		color: var(--hint);
+	}
+	@media (max-height: 840px) and (min-width: 768px) {
+		.tool-list > div.secondary {
+			display: none;
+		}
+	}
+	@media (max-height: 640px) and (min-width: 768px) {
+		.rail {
+			gap: 0;
+			padding-top: 3px;
+		}
+		.rail :global(.icon) {
+			min-height: 29px;
+		}
+		.tool-list {
+			gap: 0;
+		}
+	}
+	@media (max-height: 520px) and (min-width: 768px) {
+		.tool-list > div:nth-child(n + 6):not(:has([aria-pressed='true'])) {
+			display: none;
+		}
+		.rail :global(.hide),
+		.rail :global(.separator) {
+			display: none;
+		}
+	}
+	@media (max-width: 767px) {
+		.rail,
+		.tool-list {
+			flex-direction: row;
+			overflow: auto;
+			scrollbar-width: none;
+		}
+		.rail {
+			padding: 3px 4px;
+			gap: 0;
+			justify-content: space-evenly;
+		}
+		.rail :global(.hide),
+		.rail :global(.separator) {
+			display: none;
+		}
+		.rail :global(.icon) {
+			width: 44px;
+			min-height: 44px;
+		}
+		.tool-list {
+			flex: none;
+			width: auto;
+			gap: 0;
+		}
+		.tool-list > div.secondary {
+			display: none;
+		}
+		.rail :global(.separator) {
+			height: 24px;
+			width: 1px;
+			margin: 0 4px;
+		}
+	}
+</style>
