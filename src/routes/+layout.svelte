@@ -10,7 +10,7 @@
 	import Prompts from '#lib/components/app/Prompts.svelte';
 	import Settings from '#lib/components/app/Settings.svelte';
 	let { children, data } = $props();
-	onMount(() => usePreferences(data.library));
+	onMount(() => usePreferences(data.library, data.role === 'owner'));
 	$effect(() => {
 		if (!app.ready) return;
 		document.documentElement.dataset.accent = prefs.accent;

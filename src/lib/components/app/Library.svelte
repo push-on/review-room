@@ -20,7 +20,7 @@
 	import { kindOptions, statusOptions } from '#lib/client/options.js';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { app, prefs, protect, settings, switchFavorite } from '#lib/client/state.svelte.js';
+	import { app, prefs, protect, settings, toggleLibraryFavorite } from '#lib/client/state.svelte.js';
 	import { STATUS, ago, api, bytes, clock, errorText, media, typing } from '#lib/client/util.js';
 	import {
 		kindOf,
@@ -574,7 +574,7 @@
 											title={star ? 'Remove favourite' : 'Favourite'}
 											aria-label={'Favourite ' + item.label}
 											aria-pressed={star}
-											onclick={() => switchFavorite(prefs.favorites, item.favorite)}
+											onclick={() => toggleLibraryFavorite(item.favorite)}
 										>
 											<Star />
 										</Button>
@@ -597,7 +597,7 @@
 													variant="ghost"
 													class="menu-item"
 													onclick={() => {
-														switchFavorite(prefs.favorites, item.favorite);
+														toggleLibraryFavorite(item.favorite);
 														close();
 													}}
 												>
@@ -655,7 +655,7 @@
 								{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>
 										<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
 									</Context.Item>{/if}
-								<Context.Item onSelect={() => switchFavorite(prefs.favorites, item.favorite)}>
+								<Context.Item onSelect={() => toggleLibraryFavorite(item.favorite)}>
 									<Star />{star ? 'Remove favourite' : 'Add to favourites'}
 								</Context.Item>
 								{#if owner}

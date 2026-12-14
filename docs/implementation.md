@@ -45,6 +45,19 @@ A reference points to another image, paired render or video in the same project.
 - **Register a file.** The local CLI and MCP can register a separate project asset in the same transaction as its attachment. Link and copy follow the project or library default. A stable link can be reused by resolved path. Managed imports check for matching content before reserving a new copy. A dedicated reference starts without a pending review status. A browser file picker uses a temporary object URL and never registers a project asset.
 - **Keep work safe.** Automatic cleanup skips an attached source version. A manual removal leaves the attachment unavailable for restore or relinking. Detaching alone leaves all media, comments and versions intact. The browser permits only owners to change the attachment list and accepts only same-project IDs.
 
+## Owner favourites
+
+The owner's library stores project IDs and project/asset IDs in `favorites.json`. The first visit
+from each owner browser merges its earlier local selections. Explicit removals take precedence
+over old imports. Changes use the library lock and atomic replacement, leaving project revision,
+review history and activity dates untouched. Browser tabs use the existing event stream and a
+local revision notice. Guests and drawing tool preferences stay local.
+
+`list_favorites` reads the index, then opens only relevant starred projects. Each active asset
+appears once at its latest version. Trash hides stars until restore. The image filter includes
+pairs. The CLI and MCP can opt in to path checks for just the returned page. HTTP never includes
+source paths. The index is included in storage accounting and library relocation.
+
 ## Storage decisions
 
 | Question | Version 3 behaviour |

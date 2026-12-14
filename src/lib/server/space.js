@@ -158,7 +158,7 @@ export function scan(root) {
 		bytes[category] += size;
 	};
 	for (const entry of entries(root)) {
-		if (entry.isFile() && /^(config|settings|cleanup-log)\.json$/.test(entry.name)) {
+		if (entry.isFile() && /^(config|settings|cleanup-log|favorites)\.json$/.test(entry.name)) {
 			const file = managed(root, entry.name),
 				stat = fs.lstatSync(file, { throwIfNoEntry: false });
 			if (stat) measure(file, stat);

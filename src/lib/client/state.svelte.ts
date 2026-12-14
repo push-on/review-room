@@ -1,5 +1,6 @@
 import type { Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
+import { connectFavorites } from './favorites.js';
 
 export type SettingsTab = 'appearance' | 'playback' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
@@ -80,7 +81,12 @@ export function togglePin(panel: Panel) {
 	const config = prefs.layout[app.device];
 	config[panel] = config[panel] === 'pinned' ? 'auto' : 'pinned';
 }
-export function usePreferences(library: string) {
+let libraryStars: ReturnType<typeof connectFavorites> | undefined;
+export function toggleLibraryFavorite(key: string) {
+	if (libraryStars) libraryStars.toggle(key, !prefs.favorites.includes(key));
+	else switchFavorite(prefs.favorites, key);
+}
+export function usePreferences(library: string, owner: boolean) {
 	const key = 'rr:preferences:' + library;
 	app.library = library;
 	try {
@@ -102,12 +108,21 @@ export function usePreferences(library: string) {
 	}
 	resize();
 	window.addEventListener('resize', resize);
+	prefs.favorites = Array.isArray(prefs.favorites)
+		? prefs.favorites.filter((key) => typeof key === 'string' && /^[a-z0-9][a-z0-9-]{0,63}(\/[a-z0-9][a-z0-9-]{0,63})?$/.test(key))
+		: [];
+	if (owner) libraryStars = connectFavorites(library, [...prefs.favorites], (keys) => (prefs.favorites = keys));
 	app.ready = true;
-	return () => window.removeEventListener('resize', resize);
+	return () => {
+		window.removeEventListener('resize', resize);
+		libraryStars?.dispose();
+		libraryStars = undefined;
+	};
 }
 
 export function subscribe(pid: string | null, onChange: (data: any) => void) {
 	const es = new EventSource(pid ? '/api/events?project=' + encodeURIComponent(pid) : '/api/events');
+	es.addEventListener('favorites', (e) => libraryStars?.changed(Number(e.data)));
 	es.addEventListener('change', (e) => onChange(JSON.parse(e.data)));
 	return () => es.close();
 }
@@ -125,6 +140,7 @@ function merge<T extends { id: string }>(source: T[], diff: Difference<T>) {
 export function watchProject(pid: string, aid: string, get: () => Project, onChange: (p: Project | null) => void) {
 	const es = new EventSource(`/api/events?project=${pid}&asset=${aid}`);
 	const abort = new AbortController();
+	es.addEventListener('favorites', (e) => libraryStars?.changed(Number(e.data)));
 	let tick: ReturnType<typeof setTimeout>;
 	async function sync() {
 		try {

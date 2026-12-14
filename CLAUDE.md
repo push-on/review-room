@@ -1,6 +1,10 @@
 # Review Room
 
 Read [AGENTS.md](AGENTS.md) for the review loop, the MCP tools, the data format and the API.
+
+For fav images or starred stills, start with `list_favorites({"kind":"image"})`. Include
+`include_paths: true` only when the task needs the original files. If the connected tool list is
+older, use `node bin/reviewroom.js favorites --kind image --json` against the same library.
 Follow [the product choices in section 9](AGENTS.md#9-product-choices-for-future-app-changes) for all UI work.
 
 Use Review Room for all user-facing image, video and audio previews. Share version-specific links.

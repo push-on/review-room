@@ -39,7 +39,7 @@ function renewReview(pid: string) {
 
 /** Compact subscribers get changed records plus revision numbers. Preserve
  * the original full-project event contract for existing integrations. */
-export const GET = ({ url, request, getClientAddress }) => {
+export const GET = ({ url, request, getClientAddress, locals }) => {
 	const pid = url.searchParams.get('project'),
 		aid = url.searchParams.get('asset');
 	if (pid && !SAFE.test(pid)) return new Response('Invalid project', { status: 400 });
@@ -56,7 +56,10 @@ export const GET = ({ url, request, getClientAddress }) => {
 		`id: ${id}\nevent: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;
 	const last = request.headers.get('last-event-id');
 	const current = token(project);
+	const ownerLibrary = locals.role === 'owner' && !aid;
+	const starsEvent = (revision: number) => 'event: favorites\ndata: ' + revision + '\n\n';
 	let welcome = encode('hello', pid ? { rev: project?.rev ?? null } : {}, current);
+	if (ownerLibrary && libraryChange.favorites) welcome += starsEvent(libraryChange.favorites);
 	if (last && last !== current && !compact) {
 		welcome += encode('change', pid ? project : { id: libraryChange.project }, current);
 	}
@@ -117,11 +120,14 @@ export const GET = ({ url, request, getClientAddress }) => {
 				previous = p;
 			};
 			bus.on('change', on);
+			const stars = (revision: number) => send(starsEvent(revision));
+			if (ownerLibrary) bus.on('favorites', stars);
 			const hb = setInterval(() => send('event: ping\ndata: {}\n\n'), 20000);
 			stop = () => {
 				if (closed) return;
 				closed = true;
 				bus.off('change', on);
+				bus.off('favorites', stars);
 				clearInterval(hb);
 				release?.();
 				const remaining = (streams.get(client) ?? 1) - 1;

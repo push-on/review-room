@@ -10,6 +10,7 @@ import http from 'node:http';
 import { setTimeout as wait } from 'node:timers/promises';
 import os from 'node:os';
 import { Store } from '../src/lib/server/core.js';
+import { updateFavorites } from '../src/lib/server/favorites.js';
 import { ff } from '../src/lib/server/media.js';
 import { TOOLS } from '../src/lib/marks.js';
 
@@ -50,6 +51,8 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 		assert.ok(names.includes(name), name);
 	for (const name of [
 		'add_video',
+		'list_favorites',
+		'set_favorite',
 		'add_image',
 		'add_image_pair',
 		'add_audio',
@@ -65,7 +68,7 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 	}
 });
 
-async function serveFixture(t, fixture) {
+async function serveFixture(t, fixture, guestMode = false) {
 	const bin = path.resolve('bin/reviewroom.js');
 	const data = path.join(fixture, 'data');
 	const find = net.createServer();
@@ -74,7 +77,13 @@ async function serveFixture(t, fixture) {
 	const port = find.address().port;
 	await new Promise((resolve) => find.close(resolve));
 	const base = 'http://127.0.0.1:' + port;
-	const app = spawn(process.execPath, [bin, 'serve', '--port', String(port), '--data', data], {
+	// Exercise guest permissions on loopback without opening the fixture to the LAN.
+	const args = guestMode ? [path.resolve('build/index.js')] : [bin, 'serve', '--port', String(port), '--data', data];
+	const app = spawn(process.execPath, args, {
+		env: guestMode ? {
+			...process.env, HOST: '127.0.0.1', PORT: String(port), REVIEWROOM_DATA: data,
+			REVIEWROOM_APP: path.resolve('.'), REVIEWROOM_SHARE: '1'
+		} : process.env,
 		windowsHide: true,
 		cwd: fixture
 	});
@@ -113,6 +122,34 @@ async function serveFixture(t, fixture) {
 	};
 	return { base, get, post, parse, logs: () => log };
 }
+
+test('shared library guests keep separate stars and cannot read or write owner favourites', {
+	skip: !fs.existsSync('build/index.js'), timeout: 15000
+}, async (t) => {
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-guest-stars-'));
+	const store = new Store(path.join(fixture, 'data'));
+	const { id } = store.create('Example');
+	const { base, parse, post, get } = await serveFixture(t, fixture, true);
+	await parse(await post('/api/favorites', { key: id, favorite: true }));
+	const headers = { host: 'review-room.test', cookie: 'rr_key=' + store.key(), 'content-type': 'application/json' };
+	const guest = (route, data) => new Promise((resolve, reject) => {
+		const req = http.request(base + route, {
+			headers, method: data ? 'POST' : 'GET', signal: AbortSignal.timeout(4000)
+		}, (res) => {
+			let body = '';
+			res.setEncoding('utf8');
+			res.on('data', (chunk) => { body += chunk; });
+			res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(body) }));
+		});
+		req.on('error', reject);
+		req.end(data && JSON.stringify(data));
+	});
+	assert.equal((await guest('/api/info')).body.role, 'guest');
+	assert.equal((await guest('/api/favorites')).status, 403);
+	assert.equal((await guest('/api/favorites?state=1')).status, 403);
+	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
+	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
+});
 
 test('six open tabs leave connections for edits and catch up across retries', {
 	skip: !fs.existsSync('build/index.js'),
@@ -187,6 +224,20 @@ test('six open tabs leave connections for edits and catch up across retries', {
 	}
 	assert.match(updated, /event: change\ndata: {"id":"studio"}/);
 	assert.doesNotMatch(await open(live, id(updated)), /event: change/);
+	// An external writer should also reach overflow library tabs. It must
+	// leave their project cursors and review leases unchanged.
+	const latest = store.require(pid).rev;
+	updateFavorites(store, { key: 'studio/clip', favorite: true });
+	let caught = '';
+	for (let i = 0; i < 60; i++) {
+		caught = await open(live + '?project=studio&asset=', String(latest));
+		if (caught.includes('event: favorites')) break;
+		await wait(40);
+	}
+	assert.match(caught, /event: favorites\ndata: 1/);
+	assert.equal(id(caught), String(latest));
+	assert.doesNotMatch(caught, /event: change|event: patch/);
+	assert.deepEqual(leases(), first);
 });
 
 test(
@@ -469,6 +520,50 @@ test(
 				assert.equal(again.replies[0].text, 'Checked in fixture');
 			}
 		);
+
+		await t.test('owner stars are searchable from MCP and CLI without exposing paths in HTTP', async () => {
+			const url = '/api/favorites';
+			assert.equal((await parse(await get(url))).total, 0);
+			assert.equal((await post(url, { key: 'studio/poster', favorite: 'yes' })).status, 400);
+			assert.equal((await get(url + '?kind=unsupported')).status, 400);
+			assert.equal((await post(url, { key: 'studio/missing', favorite: true })).status, 404);
+			const imported = await parse(await post(url, { import: ['studio', 'studio/poster'] }));
+			assert.deepEqual(imported.keys, ['studio', 'studio/poster']);
+			const list = await get(url + '?kind=image&include_paths=true');
+			assert.match(list.headers.get('cache-control'), /no-store/);
+			const media = await parse(list);
+			assert.equal(media.total, 1);
+			assert.equal(media.favorites[0].url, '/p/studio/a/poster?v=1');
+			assert.ok(!('file' in media.favorites[0]));
+			const [read, set, paths, listing, invalid, wrongKey] = mcp([
+				['list_favorites', { kind: 'image', query: 'poster' }],
+				['set_favorite', { project: 'Studio', asset: 'paired', favorite: true }],
+				['list_favorites', { kind: 'image', include_paths: true }],
+				['list_projects', {}],
+				['set_favorite', { project: 'Studio', asset: '', favorite: true }],
+				['set_favorite', { project: 'Studio', asset_id: 'clip', favorite: false }]
+			]);
+			assert.deepEqual(read.structuredContent, media);
+			assert.deepEqual(JSON.parse(read.content[0].text), media);
+			assert.equal(set.structuredContent.favorite, true);
+			assert.equal(invalid.isError, true);
+			assert.equal(wrongKey.isError, true);
+			assert.match(listing.content[0].text, /poster v1.*\[favorite\]/);
+			assert.equal(paths.structuredContent.total, 2);
+			const [pair, single] = paths.structuredContent.favorites;
+			assert.equal(pair.reference_file, path.join(fixture, 'poster-copy.png'));
+			assert.equal(pair.file, poster);
+			assert.deepEqual(fs.readFileSync(single.file), fs.readFileSync(poster));
+			assert.ok((await get(pair.url)).ok);
+			assert.deepEqual(
+				JSON.parse(cli('favourites', '--kind', 'image', '--paths', '--json', '--project', 'studio')),
+				paths.structuredContent
+			);
+			cli('favorite', '--project', 'Studio', '--asset', 'poster', '--remove');
+			assert.deepEqual((await parse(await get(url + '?state=1'))).keys, ['studio', 'studio/paired']);
+			await parse(await post(url, { key: 'studio/paired', favorite: false }));
+			assert.equal(JSON.parse(cli('favorites', '--kind', 'image', '--json')).total, 0);
+		});
 
 		const store = (d) => post('/api/storage', d);
 		const save = (options) => store({ action: 'save', options });

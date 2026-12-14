@@ -5,11 +5,14 @@ import { settings } from './space.js';
 import { job } from './jobs.js';
 import { building } from '$app/env';
 import type { EventEmitter } from 'node:events';
+import { watchFile } from 'node:fs';
+import path from 'node:path';
+import { favoriteState } from './favorites.js';
 
 const g = globalThis as unknown as {
 	__rrStore?: Store;
 	__rrBus?: EventEmitter;
-	__rrChange?: { token: string; project: string };
+	__rrChange?: { token: string; project: string; favorites: number };
 	__rrActive?: Map<string, number>;
 	__rrStarted?: boolean;
 };
@@ -17,7 +20,22 @@ export const store: Store = (g.__rrStore ??= new Store(defaultRoot()));
 export const bus: EventEmitter = (g.__rrBus ??= watch(store));
 // A library tab can reconnect after missing a change, even across a server restart.
 function trackLibrary() {
-	const latest = { token: newId(), project: '' };
+	const latest = { token: newId(), project: '', favorites: 0 };
+	// Changes from a separate CLI/MCP process use existing owner event streams.
+	const refreshStars = () => {
+		try {
+			const { revision } = favoriteState(store);
+			if (revision === latest.favorites) return;
+			latest.favorites = revision;
+			bus.emit('favorites', revision);
+		} catch (error) {
+			console.error('Review Room could not read favourites', error);
+		}
+	};
+	if (!building) {
+		watchFile(path.join(store.root, 'favorites.json'), { interval: 750, persistent: false }, refreshStars);
+		refreshStars();
+	}
 	bus.on('change', (project: string) => {
 		latest.token = newId();
 		latest.project = project;

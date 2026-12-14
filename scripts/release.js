@@ -71,15 +71,16 @@ async function smokeTest(staging, dir) {
 		if (!storage.ok || (await storage.json()).root !== data)
 			throw Error('Installed storage worker did not use the temporary library.');
 		// Exercise the installed MCP entry point in the same empty, temporary library.
-		const requests = ['initialize', 'tools/list', 'tools/call'].map((method, id) =>
+		const requests = ['initialize', 'tools/list', 'tools/call', 'tools/call'].map((method, id) =>
 			JSON.stringify({
 				jsonrpc: '2.0',
 				id,
 				method,
-				params: id === 2 ? { name: 'list_projects', arguments: {} } : {}
+				params: id === 2 ? { name: 'list_projects', arguments: {} } :
+					id === 3 ? { name: 'list_favorites', arguments: { kind: 'image' } } : {}
 			})
 		);
-		const [init, catalog, projects] = execFileSync(process.execPath, [app, 'mcp', '--data', data], {
+		const [init, catalog, projects, stars] = execFileSync(process.execPath, [app, 'mcp', '--data', data], {
 			cwd: install,
 			encoding: 'utf8',
 			windowsHide: true,
@@ -90,6 +91,7 @@ async function smokeTest(staging, dir) {
 			.map((line) => JSON.parse(line).result);
 		if (init?.serverInfo?.version !== VERSION || projects?.content?.[0]?.text !== 'no projects')
 			throw Error('Installed MCP did not open the expected version and library.');
+		if (stars?.structuredContent?.total !== 0) throw Error('Installed MCP could not list favourite images.');
 		const available = new Set(catalog.tools.map((tool) => tool.name));
 		for (const name of [
 			'add_image',
@@ -103,6 +105,8 @@ async function smokeTest(staging, dir) {
 			'add_comment',
 			'get_frame',
 			'list_projects',
+			'list_favorites',
+			'set_favorite',
 			'list_comments',
 			'reply',
 			'resolve',
