@@ -44,6 +44,9 @@ export const hue = (s: string) => {
 export const userColor = (s: string) => `hsl(${hue(s)} 70% 66%)`;
 export const media = (pid: string, aid: string, f: string) => `/media/${pid}/${aid}/${f}`;
 
+// Wake a local view that is between live updates as soon as its write succeeds.
+export const projectWrites = new EventTarget();
+
 export async function api<T = any>(method: string, url: string, body?: unknown): Promise<T> {
 	const r = await fetch(url, {
 		method,
@@ -52,6 +55,8 @@ export async function api<T = any>(method: string, url: string, body?: unknown):
 	});
 	const j = await r.json().catch(() => ({}));
 	if (!r.ok) throw new Error(j.error || `request failed (${r.status})`);
+	const pid = method !== 'GET' && url.match(/^\/api\/projects\/([a-z0-9-]+)(?:[/?]|$)/)?.[1];
+	if (pid) projectWrites.dispatchEvent(new Event(pid));
 	return j as T;
 }
 
@@ -71,7 +76,10 @@ export function uploadFile(pid: string, f: File, asset: string | null, onProgres
 				j = JSON.parse(x.responseText || '{}');
 			} catch {}
 			if (x.status >= 300) rej(new Error(j.error || 'Upload failed'));
-			else res(j);
+			else {
+				projectWrites.dispatchEvent(new Event(pid));
+				res(j);
+			}
 		};
 		x.onerror = () => rej(new Error('Upload failed'));
 		x.send(f);

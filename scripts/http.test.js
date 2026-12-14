@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
+import http from 'node:http';
 import { setTimeout as wait } from 'node:timers/promises';
 import os from 'node:os';
 import { ff } from '../src/lib/server/media.js';
@@ -432,5 +433,60 @@ test(
 		const r = await get('/p/studio/a/poster');
 		assert.ok(r.ok, log);
 		assert.equal((await get('/api/storage?meter=1')).status, 200);
+
+		await t.test('six open tabs leave connections for edits and catch up across retries', async (t) => {
+			const pool = new http.Agent({ keepAlive: true, maxSockets: 6 });
+			t.after(() => pool.destroy());
+			const live = '/api/events';
+			const watch = live + '?project=studio&asset=clip';
+			// Read the greeting but leave every persistent response open as a browser would.
+			const open = (url, last = '') =>
+				new Promise((resolve, reject) => {
+					const req = http.get(base + url, {
+						agent: pool,
+						signal: AbortSignal.timeout(6000),
+						headers: last ? { 'Last-Event-ID': last } : {}
+					}, (res) => {
+						let body = '';
+						res.setEncoding('utf8');
+						res.on('data', (chunk) => {
+							body += chunk;
+							if (!body.startsWith('retry:') && body.includes('\n\n')) resolve(body);
+						});
+						res.on('end', () => resolve(body));
+						res.on('error', reject);
+					});
+					req.on('error', reject);
+				});
+			for (let i = 0; i < 3; i++) assert.match(await open(live), /^id: .+\nevent: hello/);
+			const [library, project, review] = await Promise.all([open(live), open(live + '?project=studio'), open(watch)]);
+			for (const message of [library, project, review]) assert.match(message, /^retry: \d+\nid: .+\nevent: hello/);
+			const id = (message) => message.match(/^id: (.+)$/m)[1];
+			assert.doesNotMatch(await open(live, id(library)), /event: change/);
+			const before = JSON.parse(await open(pathTo + '?asset=clip'));
+			assert.equal(id(review), String(before.rev));
+			// A recheck uses the existing lease. Cleanup in other processes must still see it.
+			const leases = () => fs.readdirSync(path.join(data, '.reviews')).filter((x) => x.endsWith('-studio'));
+			const first = leases();
+			assert.ok(first.length);
+			await open(watch, id(review));
+			assert.deepEqual(leases(), first);
+			assert.ok(JSON.parse(cli('storage', '--json')).rows.some((row) => row.skip === 'Active review or import'));
+			const edit = await parse(await post(pathTo + '/comments', { asset: 'clip', text: 'Across tabs', t: 0 }));
+			const revision = await open(watch, id(review));
+			assert.notEqual(id(revision), id(review));
+			const after = JSON.parse(await open(pathTo + '?asset=clip&rev=' + before.rev));
+			assert.ok(after.comments.some((c) => c.id === edit.id));
+			assert.equal(id(revision), String(after.rev));
+			assert.match(await open(live + '?project=studio', id(project)), /event: change/);
+			let updated;
+			for (let i = 0; i < 40; i++) {
+				updated = await open(live, id(library));
+				if (updated.includes('event: change')) break;
+				await wait(40);
+			}
+			assert.match(updated, /event: change\ndata: {"id":"studio"}/);
+			assert.doesNotMatch(await open(live, id(updated)), /event: change/);
+		});
 	}
 );

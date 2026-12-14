@@ -12,7 +12,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.4';
+export const VERSION = '3.0.5';
 export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved', 'rejected'];
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {

@@ -1,5 +1,5 @@
 import type { Mode, Project, Target } from '#lib/types.js';
-import { api } from './util.js';
+import { api, projectWrites } from './util.js';
 
 export type SettingsTab = 'appearance' | 'playback' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
@@ -142,6 +142,13 @@ export function watchProject(pid: string, aid: string, get: () => Project, onCha
 	es.addEventListener('hello', (e) => {
 		if (JSON.parse(e.data).rev !== get().rev) void sync();
 	});
+	projectWrites.addEventListener(
+		pid,
+		() => {
+			if (es.readyState !== EventSource.OPEN) void sync();
+		},
+		{ signal: abort.signal }
+	);
 	es.addEventListener('change', (e) => onChange(JSON.parse(e.data)));
 	es.addEventListener('patch', (e) => {
 		const { base, assets, comments, ...fields } = JSON.parse(e.data);

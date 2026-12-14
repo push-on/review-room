@@ -1,6 +1,6 @@
 // One store and one change watcher per server process (kept across dev hot reloads).
 import { json, type RequestEvent } from '@sveltejs/kit';
-import { Store, watch, defaultRoot, HttpError } from './core.js';
+import { Store, watch, defaultRoot, HttpError, newId } from './core.js';
 import { settings } from './space.js';
 import { job } from './jobs.js';
 import { building } from '$app/env';
@@ -9,11 +9,22 @@ import type { EventEmitter } from 'node:events';
 const g = globalThis as unknown as {
 	__rrStore?: Store;
 	__rrBus?: EventEmitter;
+	__rrChange?: { token: string; project: string };
 	__rrActive?: Map<string, number>;
 	__rrStarted?: boolean;
 };
 export const store: Store = (g.__rrStore ??= new Store(defaultRoot()));
 export const bus: EventEmitter = (g.__rrBus ??= watch(store));
+// A library tab can reconnect after missing a change, even across a server restart.
+function trackLibrary() {
+	const latest = { token: newId(), project: '' };
+	bus.on('change', (project: string) => {
+		latest.token = newId();
+		latest.project = project;
+	});
+	return latest;
+}
+export const libraryChange = (g.__rrChange ??= trackLibrary());
 export const sessions = (g.__rrActive ??= new Map<string, number>());
 export const active = () => [...sessions.keys()];
 

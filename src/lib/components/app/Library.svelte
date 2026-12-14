@@ -475,7 +475,7 @@
 					{:else}
 						<span class="muted">
 							{all.reduce((s, p) => s + p.needs, 0)} awaiting review <span class="middot">·</span>
-							{openCount} open notes
+							{openCount} open {openCount === 1 ? 'note' : 'notes'}
 						</span>
 					{/if}
 					<div class="spacer"></div>
@@ -562,7 +562,7 @@
 											class="open-count"
 											href={item.first || item.href}
 											title="Jump to open notes"
-											aria-label={item.open + ' open notes in ' + item.label}
+											aria-label={item.open + (item.open === 1 ? ' open note in ' : ' open notes in ') + item.label}
 										>
 											<Note />{item.open}
 										</a>{/if}
