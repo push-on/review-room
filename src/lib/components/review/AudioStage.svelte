@@ -19,7 +19,7 @@
 			{@const v = r.versionAt(i)}
 			{@const gap = p.gap(i)}
 			<section class:audible={p.sound === i}>
-				<Player {r} {i} />
+				{#key v.n}<Player {r} {i} />{/key}
 				<div class="row">
 					{#if r.comparing}
 						<Button

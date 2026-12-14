@@ -120,6 +120,7 @@ export class Playback {
 	private seekRaf = 0;
 	private markedAt = 0;
 	private reversed = false;
+	private resumeDirection: -1 | 0 | 1 = 0;
 	private lastMaster = -1;
 	constructor(versions: Version[], a: Version, b?: Version) {
 		this.versions = [a, b];
@@ -206,12 +207,29 @@ export class Playback {
 			}
 		}
 	}
+	/** Wait for the replacement track's metadata before seeking and resuming.
+	 * A second quick switch while loading inherits the original play intent. */
+	continueFrom(previous: Playback) {
+		this.clock = within(previous.clock, 0, this.max);
+		this.resumeDirection = previous.playing ? (previous.reversed ? -1 : 1) : previous.resumeDirection;
+		if (previous.valid) this.range(previous.start!, previous.end!);
+		this.loop = previous.loop && (!previous.valid || this.valid);
+		this.rangeMode = previous.rangeMode;
+		this.setZoom(previous.zoom);
+	}
 	loaded(i: Slot) {
 		const t = this.tracks[i],
 			d = t.el?.duration;
 		if (d && Number.isFinite(d)) t.duration = d;
 		t.waiting = false;
 		t.error = '';
+		const direction = this.resumeDirection;
+		this.resumeDirection = 0;
+		this.clock = within(this.clock, 0, this.max);
+		if (direction && (direction < 0 ? this.clock > 0 : this.clock < this.max - 0.001)) {
+			this.play(direction < 0);
+			return;
+		}
 		this.mix();
 		this.sync(true);
 	}
@@ -275,6 +293,7 @@ export class Playback {
 		this.raf = requestAnimationFrame(this.update);
 	};
 	play(reverse = false) {
+		this.resumeDirection = 0;
 		if (this.playing) this.pause();
 		if (!this.tracks.some((t) => t.el && !t.error)) {
 			toast.error('Waiting for a playable source.');
@@ -293,6 +312,7 @@ export class Playback {
 		this.raf = requestAnimationFrame(this.update);
 	}
 	pause() {
+		this.resumeDirection = 0;
 		cancelAnimationFrame(this.raf);
 		for (const t of this.tracks) t.el?.pause();
 		this.playing = false;
@@ -305,6 +325,7 @@ export class Playback {
 		else this.play();
 	}
 	dispose() {
+		this.resumeDirection = 0;
 		cancelAnimationFrame(this.seekRaf);
 		cancelAnimationFrame(this.raf);
 		this.playing = false;

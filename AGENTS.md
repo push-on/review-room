@@ -264,6 +264,11 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,
   status, filename, summary and individual changes. Preserve the open-comments filter and nearby/latest
   navigation. Brackets change versions, or navigate notes in a review queue. Shift+brackets navigate notes.
+- Keep a one-click version switch beside the version picker. Preserve playback position and play or
+  pause state, and keep feedback separate by version. Use S for quick switching in single view.
+  In image pairs, S switches sides and Shift+S switches versions.
+- Use the same media icons in the filter button and its menu. Only video and audio show durations,
+  including in the project grid, filmstrip and file details.
 
 ### Storage and verification
 

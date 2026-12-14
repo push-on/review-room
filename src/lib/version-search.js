@@ -32,3 +32,20 @@ export function nearbyVersions(ids, selected, count = 5) {
 	const start = Math.max(0, Math.min(pos - Math.floor(count / 2), ids.length - count));
 	return ids.slice(start, start + count);
 }
+
+/** Find the other cut for the one-click switch. Start with the two newest,
+ * then remember the user's selection, skipping unavailable or trashed versions.
+ * @param {{n:number,unavailable?:boolean}[]} versions
+ * @param {number} current
+ * @param {number} [previous]
+ */
+export function alternateVersion(versions, current, previous) {
+	let newest;
+	for (let i = versions.length - 1; i >= 0; i--) {
+		const v = versions[i];
+		if (v.n === current || v.unavailable) continue;
+		if (v.n === previous) return v.n;
+		newest ??= v.n;
+	}
+	return newest;
+}

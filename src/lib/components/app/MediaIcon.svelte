@@ -1,21 +1,22 @@
 <script lang="ts">
+	import Library from '@lucide/svelte/icons/gallery-vertical-end';
 	import type { Kind } from '#lib/types.js';
 	import { kinds } from '#lib/types.js';
 	import Video from '@lucide/svelte/icons/film';
 	import Audio from '@lucide/svelte/icons/audio-lines';
 	import Image from '@lucide/svelte/icons/image';
 	import Pair from '@lucide/svelte/icons/images';
-	const icons = { video: Video, audio: Audio, image: Image, pair: Pair };
+	const icons = { '': Library, video: Video, audio: Audio, image: Image, pair: Pair };
 	let {
 		kind,
 		filename = '',
 		small = false,
 		tile = false,
 		format = false
-	}: { kind: Kind; filename?: string; small?: boolean; tile?: boolean; format?: boolean } = $props();
+	}: { kind: Kind | ''; filename?: string; small?: boolean; tile?: boolean; format?: boolean } = $props();
 	const Icon = $derived(icons[kind]);
 	const ext = $derived(filename.match(/\.([a-z0-9]{2,6})$/i)?.[1].toUpperCase());
-	const name = $derived(kinds[kind] + (ext ? ' · ' + ext : ''));
+	const name = $derived((kind ? kinds[kind] : 'All media') + (ext ? ' · ' + ext : ''));
 </script>
 
 <span
@@ -37,7 +38,7 @@
 		flex: none;
 		display: inline-grid;
 		place-items: center;
-		color: var(--media);
+		color: var(--media, currentColor);
 		vertical-align: middle;
 	}
 	.media-icon :global(svg) {

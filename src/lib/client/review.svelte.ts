@@ -1,3 +1,4 @@
+import { alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
 import { goto } from '$app/navigation';
 import { tick } from 'svelte';
@@ -68,9 +69,15 @@ export class Review {
 	pid: string;
 	path: string;
 	query: URLSearchParams;
-	numbers: [number, number?];
+	numbers = $state.raw<[number, number?]>([0]);
+	private previousVersion = $state<number>();
 	comparing = false;
 	asset = $derived(this.project.assets.find((a) => a.id === this.aid)!);
+	alternate = $derived(
+		this.comparing
+			? undefined
+			: alternateVersion(this.asset?.versions ?? [], this.numbers[0], this.previousVersion)
+	);
 	left = $derived(this.asset?.versions.find((v) => v.n === this.numbers[0])!);
 	right = $derived(this.asset?.versions.find((v) => v.n === this.numbers[1]));
 	reference = $derived(!!this.left?.pair && !this.comparing);
@@ -84,7 +91,7 @@ export class Review {
 	unavailable = $derived(!this.left || (this.comparing && !this.right));
 	closed = $state(false);
 	mark = new Markup((): number => (this.version?.w || 1920) / (this.version?.h || 1080));
-	player: Playback;
+	player = $state.raw<Playback>(null!);
 	notes = $derived(this.project.comments.filter((c) => c.asset === this.aid).sort(byTime));
 	comment = $state('');
 	selected = $derived(this.notes.find((c) => c.id === this.comment));
@@ -212,6 +219,10 @@ export class Review {
 					return;
 				}
 				if (this.index >= 0) this.queuePosition = this.index;
+				// A newly delivered cut is one click away, without interrupting this review.
+				const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);
+				if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable)
+					this.previousVersion = newest.n;
 				this.project = p;
 				this.closed = false;
 				if (this.unavailable) this.player.pause();
@@ -260,7 +271,7 @@ export class Review {
 		const c = this.notes.find((x) => x.id === query.get('c'));
 		if (c) this.select(c, undefined, !loc);
 		else if (query.has('c')) toast.info('This note is no longer available.');
-		else if (this.mark.dirty && this.mark.data.start != null) this.restoreTime();
+		else if (!query.has('t') && this.mark.dirty && this.mark.data.start != null) this.restoreTime();
 	}
 	loadDraft() {
 		this.mark.load(app.library, this.pid, this.aid, this.version.n, this.side);
@@ -490,7 +501,36 @@ export class Review {
 	switchVersion(n: number, slot: Slot = this.slot) {
 		if (this.comparing) {
 			this.compare(slot ? this.left.n : n, slot ? n : this.right!.n, slot);
-		} else this.goVersion(n, this.still ? undefined : this.player.clock);
+			return;
+		}
+		const from = this.left,
+			to = this.asset.versions.find((v) => v.n === n);
+		if (!to || from.n === n || this.mark.saving || this.mark.active || this.player.dragging) return;
+
+		// Keep the workspace mounted. Only the media, timeline and per-version feedback change.
+		const old = this.player;
+		const next = new Playback(this.asset.versions, to);
+		if (!this.still && !still(to)) next.continueFrom(old);
+		old.dispose();
+		this.mark.finishText();
+		this.previousVersion = from.n;
+		this.numbers = [n];
+		this.player = next;
+		this.comment = '';
+		this.lastFocused = '';
+		if (!this.reference) this.side = 'both';
+		this.loadDraft();
+		if (from.w !== to.w || from.h !== to.h) {
+			this.cameras = [null, null];
+			this.detail = -1;
+		} else if (this.detail >= 0) {
+			const name = (from.pair?.areas || from.image?.areas || [])[this.detail]?.label;
+			this.detail = this.areas.findIndex((a) => a.label === name);
+		}
+		this.wake();
+		const url = new URL(this.link());
+		if (this.queue) url.searchParams.set('queue', '1');
+		void goto(url, { shallow: true, replace: true, reset: false });
 	}
 	stepVersion(dir: number) {
 		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : null;
@@ -787,7 +827,9 @@ export class Review {
 			if (this.queue || e.shiftKey) this.navigateQueue(step);
 			else this.stepVersion(step);
 		} else if (k === 'm') m.show = !m.show;
-		else if (k === 's' && this.double) {
+		else if (k === 's' && !e.repeat && this.alternate != null && (!this.double || e.shiftKey))
+			this.switchVersion(this.alternate);
+		else if (k === 's' && !e.repeat && this.double) {
 			if (this.audio) p.sound = p.sound ? 0 : 1;
 			else {
 				this.display = 'blink';

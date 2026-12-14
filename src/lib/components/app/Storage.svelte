@@ -553,7 +553,7 @@
 							bind:value={query}
 						/>
 					</Label>
-					<Choice label="Filter by media" bind:value={kind} options={kindOptions} />
+					<Choice label="Filter by media" bind:value={kind} options={kindOptions} media />
 					<Choice
 						label="Filter by age"
 						bind:value={age}

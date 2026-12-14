@@ -103,3 +103,18 @@ test('playback speed steps, resets and cycles consistently on the compact player
 	assert.equal(stepRate(1.1, 1), 1.25);
 	assert.equal(stepRate(Number.NaN, -1), 1);
 });
+
+test('one-click version switch toggles the chosen pair and skips missing media', async () => {
+	const { alternateVersion } = await import('../src/lib/version-search.js');
+	const cuts = [{ n: 1 }, { n: 4 }, { n: 5, unavailable: true }, { n: 8 }];
+	assert.equal(alternateVersion(cuts, 8), 4);
+	assert.equal(alternateVersion(cuts, 1), 8);
+	assert.equal(alternateVersion(cuts, 8, 1), 1);
+	assert.equal(alternateVersion(cuts, 4, 1), 1);
+	assert.equal(alternateVersion(cuts, 1, 4), 4);
+	assert.equal(alternateVersion(cuts, 4, 5), 8);
+	assert.equal(alternateVersion(cuts, 8, 7), 4);
+	assert.equal(alternateVersion([{ n: 3 }], 3), undefined);
+	assert.equal(alternateVersion([{ n: 3 }, { n: 4, unavailable: true }], 3), undefined);
+	assert.equal(alternateVersion([{ n: 1 }, { n: 3, unavailable: true }], 3), 1);
+});

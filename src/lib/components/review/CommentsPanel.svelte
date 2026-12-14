@@ -505,7 +505,7 @@
 						onchange={(s) => r.status(s as Status)}
 					/>
 				</Label>
-				{#each Object.entries( { Storage: v.linked ? 'Linked' : 'Managed copy', Size: bytes(v.size), Dimensions: size, Duration: v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
+				{#each Object.entries( { Storage: v.linked ? 'Linked' : 'Managed copy', Size: bytes(v.size), Dimensions: size, Duration: !r.still && v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: !r.still && v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
 					{#if value}<div class="line"><span>{name}</span><strong>{value}</strong></div>{/if}
 				{/each}
 				{#if !v.unavailable}

@@ -1,4 +1,6 @@
 <script lang="ts" generics="T extends string | number">
+	import MediaIcon from './MediaIcon.svelte';
+	import type { Kind } from '#lib/types.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	let {
 		label,
@@ -8,6 +10,7 @@
 		onchange,
 		class: className = '',
 		status = false,
+		media = false,
 		swatches
 	}: {
 		label: string;
@@ -17,6 +20,7 @@
 		onchange?: (v: T) => void;
 		class?: string;
 		status?: boolean;
+		media?: boolean;
 		swatches?: Record<string, string>;
 	} = $props();
 	const current = $derived(options.find(([key]) => key === value));
@@ -31,10 +35,15 @@
 	}
 </script>
 
+{#snippet indicator(id: T)}
+	{#if media}<span class="inline-flex" aria-hidden="true"><MediaIcon kind={String(id) as Kind | ''} small /></span>{/if}
+	{#if status}<span class="status-dot" data-status={id}></span>{/if}
+	{#if swatches}<span class="colour-option" style:background={swatches[String(id)]}></span>{/if}
+{/snippet}
+
 <Select.Root type="single" value={key(value)} onValueChange={choose} {disabled}>
 	<Select.Trigger aria-label={label} title={label} class={'pick ' + className}>
-		{#if status}<span class="status-dot" data-status={value}></span>{/if}
-		{#if swatches}<span class="colour-option" style:background={swatches[String(value)]}></span>{/if}
+		{@render indicator(value)}
 		<span class="cut current">{current?.[1] || label}</span>
 	</Select.Trigger>
 	<Select.Content
@@ -47,8 +56,7 @@
 	>
 		{#each options as [id, title] (id)}
 			<Select.Item value={key(id)} label={title}>
-				{#if status}<span class="status-dot" data-status={id}></span>{/if}
-				{#if swatches}<span class="colour-option" style:background={swatches[String(id)]}></span>{/if}
+				{@render indicator(id)}
 				<span class="cut">{title}</span>
 			</Select.Item>
 		{/each}

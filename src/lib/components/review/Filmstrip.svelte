@@ -32,11 +32,12 @@
 	>
 		{#each r.project.assets as a (a.id)}
 			{@const v = a.id === r.aid ? r.version : a.versions.at(-1)!}
+			{@const duration = !still(v) && v.dur ? ' · ' + clock(v.dur) : ''}
 			<a
 				aria-current={a.id === r.aid ? 'page' : undefined}
 				href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
 				title={a.title}
-				aria-label={a.title + ' v' + v.n + (v.dur ? ' · ' + clock(v.dur) : '')}
+				aria-label={a.title + ' v' + v.n + duration}
 			>
 				<span class="thumb">
 					{#if v.poster && !v.unavailable}<img
@@ -50,9 +51,9 @@
 				<span class="text">
 					<strong class="cut">{a.title}</strong>
 					<span class="fine mono">
-						<MediaIcon kind={kindOf(v)} filename={v.name} small />v{v.n}{v.dur
-							? ' · ' + clock(v.dur)
-							: ''}{#if a.open}<Comment size={12} />{a.open}{/if}
+						<MediaIcon kind={kindOf(v)} filename={v.name} small />v{v.n}{duration}{#if a.open}<Comment
+								size={12}
+							/>{a.open}{/if}
 					</span>
 				</span>
 			</a>

@@ -21,7 +21,16 @@
 	import { toast } from 'svelte-sonner';
 	import { app, prefs, protect, settings, switchFavorite } from '#lib/client/state.svelte.js';
 	import { STATUS, ago, api, bytes, clock, errorText, media, typing } from '#lib/client/util.js';
-	import { kindOf, kinds, type Kind, type Project, type Summary, type Target, type Status } from '#lib/types.js';
+	import {
+		kindOf,
+		kinds,
+		still,
+		type Kind,
+		type Project,
+		type Summary,
+		type Target,
+		type Status
+	} from '#lib/types.js';
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
 	import Gear from '@lucide/svelte/icons/settings';
@@ -114,7 +123,7 @@
 				poster: !v.unavailable && v.poster ? media(p.id, a.id, v.poster) : '',
 				updated: v.activity || v.created,
 				detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1000} kHz` : kinds[kindOf(v)],
-				duration: v.dur,
+				duration: still(v) ? undefined : v.dur,
 				version: v.n,
 				favorite: p.id + '/' + a.id,
 				target: { pid: p.id, aid: a.id },
@@ -455,7 +464,7 @@
 				</div>
 				<div class="toolbar">
 					{#if project}
-						<Choice label="Media type" bind:value={type} options={kindOptions} />
+						<Choice label="Media type" bind:value={type} options={kindOptions} media />
 						<Choice
 							label="Review status"
 							bind:value={status}

@@ -51,6 +51,8 @@ Hover the timeline for a thumbnail. Drag up while scrubbing for eight times fine
 
 The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, shapes and text. The cursor shows the active tool. Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. Double-click a text mark to edit it. Right-click the picture or timeline for actions at that position. Drafts stay local until posted.
 
+Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
+
 Each version has a file type icon. Search the version picker, comparison picker or **Changes** by version number, status, date, filename or change text. Filter to open comments or jump straight to the latest version. Each note and its replies stay with the reviewed version.
 
 | Keys | Action |
@@ -65,7 +67,8 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
 | 0 / 1, comma / period | Fit, native resolution, previous or next saved image detail |
 | [ / ], Shift + [ / ] | Step between versions, step between open notes. In a review queue both navigate notes |
-| S | Switch A/B |
+| S | Quick switch versions in single view, switch A/B in comparisons and image pairs |
+| Shift + S | Quick switch versions of an image pair |
 
 Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes, controls and filmstrip. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
 

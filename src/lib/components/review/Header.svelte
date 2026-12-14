@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QuickVersion from './QuickVersion.svelte';
 	import VersionPicker from './VersionPicker.svelte';
 	import VersionResults from './VersionResults.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
@@ -76,7 +77,7 @@
 	</div>
 	<div class="versions">
 		<VersionPicker {r} slot={0} />
-		{#if r.comparing}<VersionPicker {r} slot={1} />{/if}
+		{#if r.comparing}<VersionPicker {r} slot={1} />{:else}<QuickVersion {r} />{/if}
 	</div>
 	<div class="status">
 		<Choice

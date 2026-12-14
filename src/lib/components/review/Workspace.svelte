@@ -1,4 +1,5 @@
 <script lang="ts">
+	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
 	import { Slider } from '#lib/components/ui/slider/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -36,7 +37,7 @@
 		compare = false
 	}: { project: Project; aid: string; owner: boolean; query: URLSearchParams; compare?: boolean } = $props();
 	const r = untrack(() => new Review(project, aid, owner, query, compare));
-	const p = r.player;
+	const p = $derived(r.player);
 	let init = false;
 	const playHeader = $derived(p.playing && r.layout.header === 'auto' && r.overlay && !r.cinema && !r.focus);
 	const header = $derived(r.visible('header'));
@@ -174,8 +175,12 @@
 				<Minimize />
 			</Button>
 		{/if}
+		{#if r.cinema && transport && r.alternate != null}
+			<div class="escape float" data-chrome="transport"><QuickVersion {r} /></div>
+		{/if}
 		{#if showHandle}
 			<div class="escape float" data-chrome="header">
+				<QuickVersion {r} />
 				{#if r.focus}<Button
 						size="room"
 						variant="ghost"
