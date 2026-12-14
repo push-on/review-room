@@ -61,6 +61,8 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 ## Review
 
+The video player shows one progress bar with comment markers above the playback controls. Open **Changes** to search the edit history and jump to a specific revision or time.
+
 Hover the timeline for a thumbnail. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.

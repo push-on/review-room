@@ -5,11 +5,6 @@
 	import ToolButton from '../app/ToolButton.svelte';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Native from '@lucide/svelte/icons/scan-search';
-	import Scissors from '@lucide/svelte/icons/scissors';
-	import Graphics from '@lucide/svelte/icons/layers';
-	import Voice from '@lucide/svelte/icons/mic';
-	import Music from '@lucide/svelte/icons/music';
-	import Other from '@lucide/svelte/icons/dot';
 	import { toast } from 'svelte-sonner';
 	import Disclosure from '../app/Disclosure.svelte';
 	import Timer from '@lucide/svelte/icons/timer';
@@ -32,9 +27,8 @@
 	import Range from '../app/Range.svelte';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { prefs } from '#lib/client/state.svelte.js';
-	import { clock, tcode, within } from '#lib/client/util.js';
+	import { clock, tcode } from '#lib/client/util.js';
 	import { askText } from '#lib/client/prompts.svelte.js';
-	import { lanes } from '#lib/history.js';
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Left from '@lucide/svelte/icons/step-back';
@@ -62,8 +56,6 @@
 	const percent = $derived(Math.round(view.dpr * view.scale * 1000) / 10);
 	const captionTrack = $derived(p.tracks[r.slot]);
 	let captionInput = $state<HTMLInputElement | null>(null);
-	const changes = $derived(r.version.changes || []);
-	const populated = $derived(lanes.filter((l) => changes.some((c) => c.kind === l)));
 	const step = (n: number) => p.step(n, r.fps);
 	async function seek() {
 		const raw = await askText('Go to time', 'Enter seconds, mm:ss or hh:mm:ss.', 'Go', clock(p.clock, true), {
@@ -79,14 +71,6 @@
 			p.seek(value);
 		} else toast.error('Enter a time such as 01:23.500.');
 	}
-	const laneIcons: Record<string, typeof Captions> = {
-		captions: Captions,
-		graphics: Graphics,
-		voice: Voice,
-		music: Music,
-		cut: Scissors,
-		other: Other
-	};
 </script>
 
 {#snippet zoom()}
@@ -201,9 +185,6 @@
 						<Wave />Waveform<span class="spacer"></span><Switch bind:checked={prefs.wave} />
 					</Label>
 				{/if}
-				{#if populated.length}<Label class="menu-item">
-						Show change lanes<span class="spacer"></span><Switch bind:checked={prefs.showChanges} />
-					</Label>{/if}
 				<div class="menu-volume">
 					<Button
 						variant="ghost"
@@ -356,38 +337,6 @@
 							</div>
 						{/if}
 					{/each}
-				{/if}
-				{#if prefs.showChanges && populated.length && !r.cinema}
-					<div class="changes">
-						{#each populated as k}
-							{@const Icon = laneIcons[k]}
-							<div class="change" data-lane={k}>
-								<span role="img" aria-label={k} title={k}><Icon size={14} /></span>
-								<div class="segments">
-									{#each changes.filter((c) => c.kind === k) as c}
-										{@const from = p.onClock(r.slot, c.from)}
-										{@const until = p.onClock(r.slot, c.to ?? c.from)}
-										{#if from != null && until != null && until >= p.origin && from <= p.origin + p.span}
-											<Button
-												size="room"
-												variant="ghost"
-												style={`left:${(100 * (from - p.origin)) / p.span + '%'};width:${(100 * (until - from)) / p.span + '%'}`}
-												title={c.text}
-												aria-label={'Review ' + c.kind + ' · ' + c.text}
-												onclick={() => {
-													r.pointNote(c.from, c.to);
-													if (c.to) p.loop = true;
-													p.play();
-												}}
-											>
-												{c.text}
-											</Button>
-										{/if}
-									{/each}
-								</div>
-							</div>
-						{/each}
-					</div>
 				{/if}
 			{/if}
 			{#if !r.audio && !r.still}
@@ -581,24 +530,6 @@
 		background: var(--well);
 		border: 1px solid var(--edge2);
 	}
-	.change[data-lane='music'] {
-		--iris: var(--audio-color);
-	}
-	.change[data-lane='cut'] {
-		--iris: var(--video-color);
-	}
-	.change[data-lane='graphics'] {
-		--iris: var(--image-color);
-	}
-	.change[data-lane='captions'] {
-		--iris: var(--violet);
-	}
-	.change[data-lane='voice'] {
-		--iris: var(--note-color);
-	}
-	.change > span {
-		color: var(--iris);
-	}
 	.video {
 		--scrub-track: var(--edge2);
 		--scrub-buffer: color-mix(in srgb, var(--ink) 20%, transparent);
@@ -652,8 +583,7 @@
 	.lane,
 	.group,
 	.buttons,
-	.selection,
-	.change {
+	.selection {
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -759,40 +689,6 @@
 	.transport :global(.side[aria-pressed='true']) {
 		color: var(--iris);
 	}
-	.changes {
-		display: grid;
-		gap: 3px;
-		max-height: 86px;
-		overflow: auto;
-	}
-	.change {
-		font-size: 10px;
-		text-transform: capitalize;
-		font-weight: 550;
-		color: var(--second);
-	}
-	.change span {
-		width: 22px;
-	}
-	.segments {
-		position: relative;
-		flex: 1;
-		height: 16px;
-		overflow: hidden;
-		background: var(--shelf);
-		border-radius: 4px;
-	}
-	.segments :global(button) {
-		min-width: 12px;
-		position: absolute;
-		overflow: hidden;
-		padding: 1px 3px;
-		background: var(--tint);
-		color: var(--iris);
-		border-radius: 4px;
-		text-align: left;
-		height: 16px;
-	}
 	@container (max-width:760px) {
 		.extras :global(.volume),
 		.coords,
@@ -838,9 +734,6 @@
 		}
 	}
 	@media (max-height: 600px) {
-		.changes {
-			display: none;
-		}
 		.transport {
 			padding-block: 3px;
 			gap: 2px;

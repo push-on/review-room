@@ -21,11 +21,11 @@ reviewroom add new-cut.mp4 --project launch --asset film --summary "Trim the int
 
 Times use seconds on the **new** timeline. A cut at 8 removes four seconds from the preceding version. Time 8 on the new cut corresponds to 12 on the old one. The removed interval has no matching frame. Comparison also supports same-time alignment and a manual offset. A missing revision in the chain disables automatic cut mapping. The tool does not infer retimes, insertions or rearrangements.
 
-`captions`, `graphics`, `voice`, `music`, `cut` and `other` changes create optional lanes. Only populated lanes appear. MCP takes `summary`, `addresses` and `changes` directly. A proposed fix keeps its linked note open until somebody checks and resolves it.
+The **Changes** panel lists timed edits for captions, graphics, voice, music, cuts and other revisions. Select an entry to jump to its time. These edits never add rows to the player. MCP takes `summary`, `addresses` and `changes` directly. A proposed fix keeps its linked note open until somebody checks and resolves it.
 
 ## Player and controls
 
-- **Video.** An overlay holds playback, expandable volume, elapsed and total time, a buffered progress bar, quality, captions, playback preferences, theater mode and fullscreen. At compact widths secondary controls move into the settings menu. Hover creates a second muted, paused decoder only while needed. Drag upward on the track to enter precision seeking without jumping. Detailed review lanes and waveforms can occupy a separate row.
+- **Video.** An overlay holds playback, expandable volume, elapsed and total time, a buffered progress bar with comment markers, quality, captions, playback preferences, theater mode and fullscreen. At compact widths secondary controls move into the settings menu. Hover creates a second muted, paused decoder only while needed. Drag upward on the track to enter precision seeking without jumping. Reviewers can enable a waveform or compare two versions with separate seek bars.
 - **Stills.** Pan, zoom and place marks in source coordinates. Compare reference and revision views, inspect saved regions, and use split, wipe or blink. Images of different sizes have independent cameras. Difference mode is limited to matched dimensions.
 - **Audio.** Inspect waveform peaks, select a point or passage, switch version or listening channel and loop the selection. The waveform level display is a review aid. It does not certify programme loudness.
 - **Feedback.** The toolbar supports colour and width presets, opacity, text stamps, smoothing, pressure, shapes, pins, two erasers, multi-selection and object transforms. Drafts are local. Posted comments and replies are shared. Use the project’s open count to work through notes across assets.

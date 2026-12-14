@@ -327,6 +327,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   volume, speed, quality, captions, theater and fullscreen. Keep speed **on the player** for video and
   audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
   to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
+- Keep one progress bar with comment markers above the playback controls for a single video.
+  Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked
+  edit rows, including when an upload contains changes. Preserve A/B seeking in comparison mode.
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.

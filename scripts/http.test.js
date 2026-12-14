@@ -289,9 +289,13 @@ test(
 				.split('\n')
 				.map((line) => JSON.parse(line).result);
 		};
+		const changes = [
+			{ kind: 'graphics', from: 0.1, to: 0.4, text: 'Move title' },
+			{ kind: 'music', from: 0.2, to: 0.8, text: 'Adjust music' }
+		];
 		const [image, video, audio, note, list] = mcp([
 			['add_image', { file: poster, project: 'Studio' }],
-			['add_video', { file: clip, project: 'Studio' }],
+			['add_video', { file: clip, project: 'Studio', changes }],
 			['add_audio', { file, project: 'Studio', asset: 'tone', summary: 'Second pass' }],
 			['add_comment', { asset: 'tone', project: 'Studio', t: 0.5, end: 1.1, text: 'test' }],
 			['list_comments', { structured: true }]
@@ -301,6 +305,17 @@ test(
 
 		const { get, post, parse, logs } = await serveFixture(t, fixture);
 		const pathTo = '/api/projects/studio';
+		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {
+			const view = await parse(await get(pathTo + '?asset=clip'));
+			assert.deepEqual(view.assets.find((a) => a.id === 'clip').versions[0].changes, changes);
+			const response = await get('/p/studio/a/clip?v=1');
+			assert.ok(response.ok);
+			const player = await response.text();
+			assert.equal(player.match(/aria-label="Seek v1"/g)?.length, 1);
+			assert.match(player, /watch-overlay/);
+			assert.match(player, /aria-label="Playback options"/);
+			assert.doesNotMatch(player, /data-lane=|aria-label="Review (music|graphics) ·/);
+		});
 		const project = await parse(await get(pathTo + '?asset=tone'));
 		assert.equal(project.comments.length, 1);
 		assert.equal(project.assets.length, 3);

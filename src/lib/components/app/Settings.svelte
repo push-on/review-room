@@ -242,9 +242,6 @@
 						<Label class="setting toggler">
 							Show frame timecode<Switch bind:checked={prefs.frameClock} />
 						</Label>
-						<Label class="setting toggler">
-							Show revision lanes<Switch bind:checked={prefs.showChanges} />
-						</Label>
 						<Label class="setting">
 							Initial image zoom<Choice
 								label="Initial image zoom"

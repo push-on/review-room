@@ -193,8 +193,7 @@ export class Review {
 			!this.mark.writing &&
 			!this.unavailable &&
 			this.mark.tool === 'hand' &&
-			(!prefs.wave || this.cinema) &&
-			!(prefs.showChanges && this.version.changes?.length && !this.cinema)
+			(!prefs.wave || this.cinema)
 		);
 	}
 	toggleTheater() {
