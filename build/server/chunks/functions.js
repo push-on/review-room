@@ -26,4 +26,3 @@ function disallow_on_server(name, parens = "(...)") {
 }
 export { noop as n, once as r, disallow_on_server as t };
 
-//# sourceMappingURL=functions.js.map

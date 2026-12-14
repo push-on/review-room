@@ -1,9 +1,10 @@
-import { Mt as clsx, Rt as run, Vt as escape_html, _ as setContext, a as derived, c as head, d as spread_props, f as stringify, h as getContext, i as bind_props, jt as attr, n as attr_style, p as html, r as attributes, s as ensure_array_like, t as attr_class } from "../../chunks/server2.js";
-import { dt as MediaQuery, i as Tooltip_provider, mt as on, pt as createSubscriber, t as Chevron_right } from "../../chunks/chevron-right.js";
-import "../../chunks/index-server.js";
-import { i as cn, r as toastState, t as SonnerState } from "../../chunks/toast-state.svelte.js";
-import { i as Icon, n as app, r as cn$1 } from "../../chunks/state.svelte.js";
-import { t as Info } from "../../chunks/info.js";
+import { Mt as clsx, Rt as run, Vt as escape_html, _ as setContext, a as derived, c as head, d as spread_props, f as stringify, h as getContext, i as bind_props, jt as attr, l as props_id, n as attr_style, p as html, r as attributes, s as ensure_array_like, t as attr_class } from "../../chunks/server2.js";
+import { A as cn, C as errorText, T as stamp, _ as STATUS, a as app, c as prefs, j as Icon, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, x as bytes, y as api } from "../../chunks/trash.js";
+import { $ as Escape_layer, $t as toast, C as Choice, F as X, J as Focus_scope, Jt as mergeProps, K as Scroll_lock, N as Label, O as Segments, P as Input, Qt as SonnerState, T as Check, Xt as boxWith$1, an as createSubscriber, d as panelOptions, en as toastState, et as Dismissible_layer, f as percent, h as volumeLabel, i as MediaIcon, k as Toggle_group_item, l as kindOptions, lt as createId, n as Shield_check, on, ot as Portal, p as speedOptions, q as Text_selection_layer, rn as MediaQuery, t as Search, tn as cn$1, u as modeOptions, ut as noop$1 } from "../../chunks/search.js";
+import { A as Dialog_description, C as Dialog_footer, F as DialogContentState, I as DialogRootState, L as afterSleep, M as Dialog_title, N as AlertDialogCancelState, O as Tooltip_provider, P as DialogActionState, R as Info, S as Dialog_header, T as Dialog_content, a as Play, b as Dialog, c as Checkbox, d as Range, h as answer, i as Settings_2, j as Dialog_overlay, m as ColorPicker, n as Sliders_horizontal, o as Layers, p as Switch, r as Palette, s as Undo_2, t as Rotate_ccw, u as Disclosure, v as prompts, w as Dialog_description$1, x as Dialog_title$1, y as Textarea, z as Circle_check } from "../../chunks/rotate-ccw.js";
+import { i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
+import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
+import { t as page } from "../../chunks/state.js";
 // node_modules/runed/dist/internal/configurable-globals.js
 var defaultWindow$1 = void 0;
 // node_modules/runed/dist/internal/utils/dom.js
@@ -696,6 +697,11 @@ function createDerivedTheme() {
 */
 var derivedMode = createDerivedMode();
 createDerivedTheme();
+// node_modules/mode-watcher/dist/mode.js
+/** Set the mode to light or dark */
+function setMode(mode) {
+	userPrefersMode.current = mode;
+}
 function defineConfig(config) {
 	return config;
 }
@@ -910,19 +916,19 @@ function Toast($$renderer, $$props) {
 		});
 		function LoadingIcon($$renderer) {
 			if (loadingIcon) {
-				$$renderer.push(`<!--[0--><div${attr_class(clsx(cn(classes()?.loader, toast?.classes?.loader, "sonner-loader")))}${attr("data-visible", toastType() === "loading")}>`);
+				$$renderer.push(`<!--[0--><div${attr_class(clsx(cn$1(classes()?.loader, toast?.classes?.loader, "sonner-loader")))}${attr("data-visible", toastType() === "loading")}>`);
 				loadingIcon($$renderer);
 				$$renderer.push(`<!----></div>`);
 			} else {
 				$$renderer.push("<!--[-1-->");
 				Loader($$renderer, {
-					class: cn(classes()?.loader, toast.classes?.loader),
+					class: cn$1(classes()?.loader, toast.classes?.loader),
 					visible: toastType() === "loading"
 				});
 			}
 			$$renderer.push(`<!--]-->`);
 		}
-		$$renderer.push(`<li${attr("tabindex", 0)}${attr_class(clsx(cn(restProps.class, toastClass(), classes()?.toast, toast?.classes?.toast, classes()?.[toastType()], toast?.classes?.[toastType()])))}${attr("aria-live", toast.important ? "assertive" : "polite")} aria-atomic="true" data-sonner-toast=""${attr("data-rich-colors", toast.richColors ?? defaultRichColors)}${attr("data-styled", !(toast.component || toast.unstyled || unstyled))}${attr("data-mounted", mounted)}${attr("data-promise", Boolean(toast.promise))}${attr("data-swiped", isSwiped)}${attr("data-removed", removed)}${attr("data-visible", isVisible())}${attr("data-y-position", coords()[0])}${attr("data-x-position", coords()[1])}${attr("data-index", index)}${attr("data-front", isFront())}${attr("data-swiping", swiping)}${attr("data-dismissible", dismissible())}${attr("data-type", toastType())}${attr("data-invert", invert())}${attr("data-swipe-out", swipeOut)}${attr("data-swipe-direction", swipeOutDirection)}${attr("data-expanded", Boolean(expanded || expandByDefault && mounted))}${attr_style(`${restProps.style} ${toast.style}`, {
+		$$renderer.push(`<li${attr("tabindex", 0)}${attr_class(clsx(cn$1(restProps.class, toastClass(), classes()?.toast, toast?.classes?.toast, classes()?.[toastType()], toast?.classes?.[toastType()])))}${attr("aria-live", toast.important ? "assertive" : "polite")} aria-atomic="true" data-sonner-toast=""${attr("data-rich-colors", toast.richColors ?? defaultRichColors)}${attr("data-styled", !(toast.component || toast.unstyled || unstyled))}${attr("data-mounted", mounted)}${attr("data-promise", Boolean(toast.promise))}${attr("data-swiped", isSwiped)}${attr("data-removed", removed)}${attr("data-visible", isVisible())}${attr("data-y-position", coords()[0])}${attr("data-x-position", coords()[1])}${attr("data-index", index)}${attr("data-front", isFront())}${attr("data-swiping", swiping)}${attr("data-dismissible", dismissible())}${attr("data-type", toastType())}${attr("data-invert", invert())}${attr("data-swipe-out", swipeOut)}${attr("data-swipe-direction", swipeOutDirection)}${attr("data-expanded", Boolean(expanded || expandByDefault && mounted))}${attr_style(`${restProps.style} ${toast.style}`, {
 			"--index": index,
 			"--toasts-before": index,
 			"--z-index": toastState.toasts.length - index,
@@ -930,7 +936,7 @@ function Toast($$renderer, $$props) {
 			"--initial-height": expandByDefault ? "auto" : `${initialHeight}px`
 		})}>`);
 		if (closeButton() && !toast.component && toastType() !== "loading" && closeIcon !== null) {
-			$$renderer.push(`<!--[0--><button${attr("aria-label", closeButtonAriaLabel)}${attr("data-disabled", disabled())} data-close-button=""${attr_class(clsx(cn(classes()?.closeButton, toast?.classes?.closeButton)))}>`);
+			$$renderer.push(`<!--[0--><button${attr("aria-label", closeButtonAriaLabel)}${attr("data-disabled", disabled())} data-close-button=""${attr_class(clsx(cn$1(classes()?.closeButton, toast?.classes?.closeButton)))}>`);
 			closeIcon?.($$renderer);
 			$$renderer.push(`<!----></button>`);
 		} else $$renderer.push("<!--[-1-->");
@@ -949,7 +955,7 @@ function Toast($$renderer, $$props) {
 		} else {
 			$$renderer.push("<!--[-1-->");
 			if ((toastType() || toast.icon || toast.promise) && toast.icon !== null && (icon() !== null || toast.icon)) {
-				$$renderer.push(`<!--[0--><div data-icon=""${attr_class(clsx(cn(classes()?.icon, toast?.classes?.icon)))}>`);
+				$$renderer.push(`<!--[0--><div data-icon=""${attr_class(clsx(cn$1(classes()?.icon, toast?.classes?.icon)))}>`);
 				if (toastType() === "loading") {
 					$$renderer.push("<!--[0-->");
 					if (toast.icon) {
@@ -1005,7 +1011,7 @@ function Toast($$renderer, $$props) {
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--></div>`);
 			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <div data-content=""${attr_class(clsx(cn(classes()?.content, toast?.classes?.content)))}><div data-title=""${attr_class(clsx(cn(classes()?.title, toast?.classes?.title)))}>`);
+			$$renderer.push(`<!--]--> <div data-content=""${attr_class(clsx(cn$1(classes()?.content, toast?.classes?.content)))}><div data-title=""${attr_class(clsx(cn$1(classes()?.title, toast?.classes?.title)))}>`);
 			if (toast.title) {
 				$$renderer.push("<!--[0-->");
 				if (typeof toast.title !== "string") {
@@ -1024,7 +1030,7 @@ function Toast($$renderer, $$props) {
 			} else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]--></div> `);
 			if (toast.description) {
-				$$renderer.push(`<!--[0--><div data-description=""${attr_class(clsx(cn(descriptionClass, toastDescriptionClass(), classes()?.description, toast.classes?.description)))}>`);
+				$$renderer.push(`<!--[0--><div data-description=""${attr_class(clsx(cn$1(descriptionClass, toastDescriptionClass(), classes()?.description, toast.classes?.description)))}>`);
 				if (typeof toast.description !== "string") {
 					$$renderer.push("<!--[0-->");
 					const Description = toast.description;
@@ -1052,7 +1058,7 @@ function Toast($$renderer, $$props) {
 						$$renderer.push("<!--[!-->");
 						$$renderer.push("<!--]-->");
 					}
-				} else if (isAction(toast.cancel)) $$renderer.push(`<!--[1--><button data-button="" data-cancel=""${attr_style(toast.cancelButtonStyle ?? cancelButtonStyle)}${attr_class(clsx(cn(classes()?.cancelButton, toast?.classes?.cancelButton)))}>${escape_html(toast.cancel.label)}</button>`);
+				} else if (isAction(toast.cancel)) $$renderer.push(`<!--[1--><button data-button="" data-cancel=""${attr_style(toast.cancelButtonStyle ?? cancelButtonStyle)}${attr_class(clsx(cn$1(classes()?.cancelButton, toast?.classes?.cancelButton)))}>${escape_html(toast.cancel.label)}</button>`);
 				else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]-->`);
 			} else $$renderer.push("<!--[-1-->");
@@ -1069,7 +1075,7 @@ function Toast($$renderer, $$props) {
 						$$renderer.push("<!--[!-->");
 						$$renderer.push("<!--]-->");
 					}
-				} else if (isAction(toast.action)) $$renderer.push(`<!--[1--><button data-button=""${attr_style(toast.actionButtonStyle ?? actionButtonStyle)}${attr_class(clsx(cn(classes()?.actionButton, toast?.classes?.actionButton)))}>${escape_html(toast.action.label)}</button>`);
+				} else if (isAction(toast.action)) $$renderer.push(`<!--[1--><button data-button=""${attr_style(toast.actionButtonStyle ?? actionButtonStyle)}${attr_class(clsx(cn$1(classes()?.actionButton, toast?.classes?.actionButton)))}>${escape_html(toast.action.label)}</button>`);
 				else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]-->`);
 			} else $$renderer.push("<!--[-1-->");
@@ -1306,35 +1312,19 @@ function Toaster($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/loader-circle.svelte
-var __iconData$3 = {
+var __iconData$6 = {
 	"name": "loader-circle",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-6.219-8.56" }]],
 	"aliases": ["loader-2"]
 };
-__iconData$3.node;
+__iconData$6.node;
 function Loader_circle($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/circle-check.svelte
-var __iconData$2 = {
-	"name": "circle-check",
-	"size": 24,
-	"node": [["circle", {
-		"cx": "12",
-		"cy": "12",
-		"r": "10"
-	}], ["path", { "d": "m16 9-5.5 5.5L8 12" }]],
-	"aliases": ["check-circle-2"]
-};
-__iconData$2.node;
-function Circle_check($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/octagon-x.svelte
-var __iconData$1 = {
+var __iconData$5 = {
 	"name": "octagon-x",
 	"size": 24,
 	"node": [
@@ -1344,26 +1334,10 @@ var __iconData$1 = {
 	],
 	"aliases": ["x-octagon"]
 };
-__iconData$1.node;
+__iconData$5.node;
 function Octagon_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/triangle-exclamation-point.svelte
-var __iconData = {
-	"name": "triangle-exclamation-point",
-	"size": 24,
-	"node": [
-		["path", { "d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }],
-		["path", { "d": "M12 9v4" }],
-		["path", { "d": "M12 17h.01" }]
-	],
-	"aliases": ["alert-triangle", "triangle-alert"]
-};
-__iconData.node;
-function Triangle_exclamation_point($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // src/lib/components/ui/sonner/sonner.svelte
 function Sonner_1($$renderer, $$props) {
@@ -1411,118 +1385,2583 @@ function Sonner_1($$renderer, $$props) {
 		}
 	});
 }
-// src/lib/components/ui/breadcrumb/breadcrumb-item.svelte
-function Breadcrumb_item($$renderer, $$props) {
+// node_modules/bits-ui/dist/bits/alert-dialog/components/alert-dialog.svelte
+function Alert_dialog$1($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<li${attributes({
-			"data-slot": "breadcrumb-item",
-			class: clsx(cn$1("gap-1.5 inline-flex items-center", className)),
-			...restProps
-		})}>`);
+		let { open = false, onOpenChange = noop$1, onOpenChangeComplete = noop$1, children } = $$props;
+		DialogRootState.create({
+			variant: boxWith$1(() => "alert-dialog"),
+			open: boxWith$1(() => open, (v) => {
+				open = v;
+				onOpenChange(v);
+			}),
+			onOpenChangeComplete: boxWith$1(() => onOpenChangeComplete)
+		});
 		children?.($$renderer);
-		$$renderer.push(`<!----></li>`);
-		bind_props($$props, { ref });
+		$$renderer.push(`<!---->`);
+		bind_props($$props, { open });
 	});
 }
-// src/lib/components/ui/breadcrumb/breadcrumb-link.svelte
-function Breadcrumb_link($$renderer, $$props) {
+// node_modules/bits-ui/dist/bits/alert-dialog/components/alert-dialog-action.svelte
+function Alert_dialog_action$1($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, href = void 0, child, children, $$slots, $$events, ...restProps } = $$props;
-		const attrs = derived(() => ({
-			"data-slot": "breadcrumb-link",
-			class: cn$1("hover:text-foreground transition-colors", className),
-			href,
-			...restProps
-		}));
+		const uid = props_id($$renderer);
+		let { children, child, id = createId(uid), ref = null, $$slots, $$events, ...restProps } = $$props;
+		const actionState = DialogActionState.create({
+			id: boxWith$1(() => id),
+			ref: boxWith$1(() => ref, (v) => ref = v)
+		});
+		const mergedProps = derived(() => mergeProps(restProps, actionState.props));
 		if (child) {
 			$$renderer.push("<!--[0-->");
-			child($$renderer, { props: attrs() });
+			child($$renderer, { props: mergedProps() });
 			$$renderer.push(`<!---->`);
 		} else {
-			$$renderer.push(`<!--[-1--><a${attributes({ ...attrs() })}>`);
+			$$renderer.push(`<!--[-1--><button${attributes({ ...mergedProps() })}>`);
 			children?.($$renderer);
-			$$renderer.push(`<!----></a>`);
+			$$renderer.push(`<!----></button>`);
 		}
 		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { ref });
 	});
 }
-// src/lib/components/ui/breadcrumb/breadcrumb-list.svelte
-function Breadcrumb_list($$renderer, $$props) {
+// node_modules/bits-ui/dist/bits/alert-dialog/components/alert-dialog-cancel.svelte
+function Alert_dialog_cancel$1($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<ol${attributes({
-			"data-slot": "breadcrumb-list",
-			class: clsx(cn$1("text-muted-foreground gap-1.5 text-sm sm:gap-2.5 flex flex-wrap items-center wrap-break-word", className)),
-			...restProps
-		})}>`);
-		children?.($$renderer);
-		$$renderer.push(`<!----></ol>`);
-		bind_props($$props, { ref });
-	});
-}
-// src/lib/components/ui/breadcrumb/breadcrumb-page.svelte
-function Breadcrumb_page($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<span${attributes({
-			"data-slot": "breadcrumb-page",
-			role: "link",
-			"aria-disabled": "true",
-			"aria-current": "page",
-			class: clsx(cn$1("text-foreground font-normal", className)),
-			...restProps
-		})}>`);
-		children?.($$renderer);
-		$$renderer.push(`<!----></span>`);
-		bind_props($$props, { ref });
-	});
-}
-// src/lib/components/ui/breadcrumb/breadcrumb-separator.svelte
-function Breadcrumb_separator($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<li${attributes({
-			"data-slot": "breadcrumb-separator",
-			role: "presentation",
-			"aria-hidden": "true",
-			class: clsx(cn$1("[&>svg]:size-3.5", className)),
-			...restProps
-		})}>`);
-		if (children) {
+		const uid = props_id($$renderer);
+		let { id = createId(uid), ref = null, children, child, disabled = false, $$slots, $$events, ...restProps } = $$props;
+		const cancelState = AlertDialogCancelState.create({
+			id: boxWith$1(() => id),
+			ref: boxWith$1(() => ref, (v) => ref = v),
+			disabled: boxWith$1(() => Boolean(disabled))
+		});
+		const mergedProps = derived(() => mergeProps(restProps, cancelState.props));
+		if (child) {
 			$$renderer.push("<!--[0-->");
-			children?.($$renderer);
+			child($$renderer, { props: mergedProps() });
 			$$renderer.push(`<!---->`);
 		} else {
-			$$renderer.push("<!--[-1-->");
-			Chevron_right($$renderer, { class: "cn-rtl-flip" });
+			$$renderer.push(`<!--[-1--><button${attributes({ ...mergedProps() })}>`);
+			children?.($$renderer);
+			$$renderer.push(`<!----></button>`);
 		}
-		$$renderer.push(`<!--]--></li>`);
+		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { ref });
 	});
 }
-// src/lib/components/ui/breadcrumb/breadcrumb.svelte
-function Breadcrumb($$renderer, $$props) {
+// node_modules/bits-ui/dist/bits/alert-dialog/components/alert-dialog-content.svelte
+function Alert_dialog_content$1($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const uid = props_id($$renderer);
+		let { id = createId(uid), children, child, ref = null, forceMount = false, interactOutsideBehavior = "ignore", onCloseAutoFocus = noop$1, onEscapeKeydown = noop$1, onOpenAutoFocus = noop$1, onInteractOutside = noop$1, preventScroll = true, preventOverflowTextSelection = true, trapFocus = true, restoreScrollDelay = null, preventBodyPointerEvents = true, $$slots, $$events, ...restProps } = $$props;
+		const contentState = DialogContentState.create({
+			id: boxWith$1(() => id),
+			ref: boxWith$1(() => ref, (v) => ref = v)
+		});
+		const blockPointer = () => preventBodyPointerEvents || !contentState.root.overlayNode;
+		const mergedProps = derived(() => mergeProps(restProps, contentState.props));
+		if (contentState.shouldRender || forceMount) {
+			$$renderer.push("<!--[0-->");
+			{
+				function focusScope($$renderer, { props: focusScopeProps }) {
+					Escape_layer($$renderer, spread_props([mergedProps(), {
+						enabled: contentState.root.opts.open.current,
+						ref: contentState.opts.ref,
+						onEscapeKeydown: (e) => {
+							onEscapeKeydown(e);
+							if (e.defaultPrevented) return;
+							contentState.root.handleClose();
+						},
+						children: ($$renderer) => {
+							Dismissible_layer($$renderer, spread_props([mergedProps(), {
+								ref: contentState.opts.ref,
+								enabled: contentState.root.opts.open.current,
+								interactOutsideBehavior,
+								onInteractOutside: (e) => {
+									onInteractOutside(e);
+									if (e.defaultPrevented) return;
+									contentState.root.handleClose();
+								},
+								children: ($$renderer) => {
+									Text_selection_layer($$renderer, spread_props([mergedProps(), {
+										preventOverflowTextSelection,
+										ref: contentState.opts.ref,
+										enabled: contentState.root.opts.open.current,
+										children: ($$renderer) => {
+											if (child) {
+												$$renderer.push("<!--[0-->");
+												if (contentState.root.opts.open.current) {
+													$$renderer.push("<!--[0-->");
+													Scroll_lock($$renderer, {
+														preventScroll,
+														restoreScrollDelay,
+														blockPointer
+													});
+												} else $$renderer.push("<!--[-1-->");
+												$$renderer.push(`<!--]--> `);
+												child($$renderer, {
+													props: mergeProps(mergedProps(), focusScopeProps),
+													...contentState.snippetProps
+												});
+												$$renderer.push(`<!---->`);
+											} else {
+												$$renderer.push("<!--[-1-->");
+												Scroll_lock($$renderer, {
+													preventScroll,
+													blockPointer
+												});
+												$$renderer.push(`<!----> <div${attributes({ ...mergeProps(mergedProps(), focusScopeProps) })}>`);
+												children?.($$renderer);
+												$$renderer.push(`<!----></div>`);
+											}
+											$$renderer.push(`<!--]-->`);
+										},
+										$$slots: { default: true }
+									}]));
+								},
+								$$slots: { default: true }
+							}]));
+						},
+						$$slots: { default: true }
+					}]));
+				}
+				Focus_scope($$renderer, {
+					ref: contentState.opts.ref,
+					loop: true,
+					trapFocus,
+					enabled: contentState.root.opts.open.current,
+					onCloseAutoFocus,
+					onOpenAutoFocus: (e) => {
+						onOpenAutoFocus(e);
+						if (e.defaultPrevented) return;
+						e.preventDefault();
+						const node = contentState.opts.ref.current;
+						afterSleep(0, () => {
+							if (node?.isConnected) node.focus();
+						});
+					},
+					focusScope,
+					$$slots: { focusScope: true }
+				});
+			}
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-action.svelte
+function Alert_dialog_action($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, variant = "default", size = "default", $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Alert_dialog_action$1) {
+				$$renderer.push("<!--[-->");
+				Alert_dialog_action$1($$renderer, spread_props([
+					{
+						"data-slot": "alert-dialog-action",
+						class: cn(buttonVariants({
+							variant,
+							size
+						}), "", className)
+					},
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-cancel.svelte
+function Alert_dialog_cancel($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, variant = "outline", size = "default", $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Alert_dialog_cancel$1) {
+				$$renderer.push("<!--[-->");
+				Alert_dialog_cancel$1($$renderer, spread_props([
+					{
+						"data-slot": "alert-dialog-cancel",
+						class: cn(buttonVariants({
+							variant,
+							size
+						}), "", className)
+					},
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-overlay.svelte
+function Alert_dialog_overlay($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Dialog_overlay) {
+				$$renderer.push("<!--[-->");
+				Dialog_overlay($$renderer, spread_props([
+					{
+						"data-slot": "alert-dialog-overlay",
+						class: cn("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50", className)
+					},
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-portal.svelte
+function Alert_dialog_portal($$renderer, $$props) {
+	let { $$slots, $$events, ...restProps } = $$props;
+	if (Portal) {
+		$$renderer.push("<!--[-->");
+		Portal($$renderer, spread_props([restProps]));
+		$$renderer.push("<!--]-->");
+	} else {
+		$$renderer.push("<!--[!-->");
+		$$renderer.push("<!--]-->");
+	}
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-content.svelte
+function Alert_dialog_content($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, size = "default", portalProps, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			Alert_dialog_portal($$renderer, spread_props([portalProps, {
+				children: ($$renderer) => {
+					Alert_dialog_overlay($$renderer, {});
+					$$renderer.push(`<!----> `);
+					if (Alert_dialog_content$1) {
+						$$renderer.push("<!--[-->");
+						Alert_dialog_content$1($$renderer, spread_props([
+							{
+								"data-slot": "alert-dialog-content",
+								"data-size": size,
+								class: cn("data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 bg-popover text-popover-foreground ring-foreground/10 gap-6 rounded-xl p-6 ring-1 duration-100 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none", className)
+							},
+							restProps,
+							{
+								get ref() {
+									return ref;
+								},
+								set ref($$value) {
+									ref = $$value;
+									$$settled = false;
+								}
+							}
+						]));
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				},
+				$$slots: { default: true }
+			}]));
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-description.svelte
+function Alert_dialog_description($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Dialog_description) {
+				$$renderer.push("<!--[-->");
+				Dialog_description($$renderer, spread_props([
+					{
+						"data-slot": "alert-dialog-description",
+						class: cn("text-muted-foreground *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3", className)
+					},
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-footer.svelte
+function Alert_dialog_footer($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<nav${attributes({
-			"data-slot": "breadcrumb",
-			"aria-label": "breadcrumb",
-			class: clsx(cn$1(className)),
+		$$renderer.push(`<div${attributes({
+			"data-slot": "alert-dialog-footer",
+			class: clsx(cn("flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end", className)),
 			...restProps
 		})}>`);
 		children?.($$renderer);
-		$$renderer.push(`<!----></nav>`);
+		$$renderer.push(`<!----></div>`);
 		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-header.svelte
+function Alert_dialog_header($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
+		$$renderer.push(`<div${attributes({
+			"data-slot": "alert-dialog-header",
+			class: clsx(cn("grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]", className)),
+			...restProps
+		})}>`);
+		children?.($$renderer);
+		$$renderer.push(`<!----></div>`);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog-title.svelte
+function Alert_dialog_title($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Dialog_title) {
+				$$renderer.push("<!--[-->");
+				Dialog_title($$renderer, spread_props([
+					{
+						"data-slot": "alert-dialog-title",
+						class: cn("text-lg font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2", className)
+					},
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/alert-dialog/alert-dialog.svelte
+function Alert_dialog($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { open = false, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Alert_dialog$1) {
+				$$renderer.push("<!--[-->");
+				Alert_dialog$1($$renderer, spread_props([restProps, {
+					get open() {
+						return open;
+					},
+					set open($$value) {
+						open = $$value;
+						$$settled = false;
+					}
+				}]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { open });
+	});
+}
+// src/lib/components/app/Prompts.svelte
+function Prompts($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const pending = derived(() => prompts.current);
+		let value = "";
+		let field = null;
+		beforeNavigate(() => answer(null));
+		function cancel(open) {
+			if (!open) answer(null);
+		}
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (pending()?.type === "confirm") {
+				$$renderer.push("<!--[0-->");
+				if (Alert_dialog) {
+					$$renderer.push("<!--[-->");
+					Alert_dialog($$renderer, {
+						open: true,
+						onOpenChange: cancel,
+						children: ($$renderer) => {
+							if (Alert_dialog_content) {
+								$$renderer.push("<!--[-->");
+								Alert_dialog_content($$renderer, {
+									class: "room-question",
+									children: ($$renderer) => {
+										if (Alert_dialog_header) {
+											$$renderer.push("<!--[-->");
+											Alert_dialog_header($$renderer, {
+												children: ($$renderer) => {
+													if (Alert_dialog_title) {
+														$$renderer.push("<!--[-->");
+														Alert_dialog_title($$renderer, {
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->${escape_html(pending().title)}`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+													$$renderer.push(` `);
+													if (Alert_dialog_description) {
+														$$renderer.push("<!--[-->");
+														Alert_dialog_description($$renderer, {
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->${escape_html(pending().message)}`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push("<!--]-->");
+										} else {
+											$$renderer.push("<!--[!-->");
+											$$renderer.push("<!--]-->");
+										}
+										$$renderer.push(` `);
+										if (Alert_dialog_footer) {
+											$$renderer.push("<!--[-->");
+											Alert_dialog_footer($$renderer, {
+												children: ($$renderer) => {
+													if (Alert_dialog_cancel) {
+														$$renderer.push("<!--[-->");
+														Alert_dialog_cancel($$renderer, {
+															class: "btn",
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->Cancel`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+													$$renderer.push(` `);
+													if (Alert_dialog_action) {
+														$$renderer.push("<!--[-->");
+														Alert_dialog_action($$renderer, {
+															class: "action danger",
+															onclick: () => answer("yes"),
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->${escape_html(pending().submit)}`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push("<!--]-->");
+										} else {
+											$$renderer.push("<!--[!-->");
+											$$renderer.push("<!--]-->");
+										}
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push("<!--]-->");
+							} else {
+								$$renderer.push("<!--[!-->");
+								$$renderer.push("<!--]-->");
+							}
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push("<!--]-->");
+				} else {
+					$$renderer.push("<!--[!-->");
+					$$renderer.push("<!--]-->");
+				}
+			} else if (pending()?.type === "text") {
+				$$renderer.push("<!--[1-->");
+				if (Dialog) {
+					$$renderer.push("<!--[-->");
+					Dialog($$renderer, {
+						open: true,
+						onOpenChange: cancel,
+						children: ($$renderer) => {
+							if (Dialog_content) {
+								$$renderer.push("<!--[-->");
+								Dialog_content($$renderer, {
+									class: "room-question",
+									showCloseButton: false,
+									onOpenAutoFocus: (e) => {
+										if (field) {
+											e.preventDefault();
+											field.select();
+										}
+									},
+									children: ($$renderer) => {
+										if (Dialog_header) {
+											$$renderer.push("<!--[-->");
+											Dialog_header($$renderer, {
+												children: ($$renderer) => {
+													if (Dialog_title$1) {
+														$$renderer.push("<!--[-->");
+														Dialog_title$1($$renderer, {
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->${escape_html(pending().title)}`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+													$$renderer.push(` `);
+													if (Dialog_description$1) {
+														$$renderer.push("<!--[-->");
+														Dialog_description$1($$renderer, {
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->${escape_html(pending().message)}`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push("<!--]-->");
+										} else {
+											$$renderer.push("<!--[!-->");
+											$$renderer.push("<!--]-->");
+										}
+										$$renderer.push(` <form class="space-y-5">`);
+										if (pending().multiline) {
+											$$renderer.push("<!--[0-->");
+											Textarea($$renderer, {
+												class: "field w-full",
+												rows: 3,
+												"aria-label": pending().title,
+												maxlength: pending().limit,
+												get value() {
+													return value;
+												},
+												set value($$value) {
+													value = $$value;
+													$$settled = false;
+												}
+											});
+										} else {
+											$$renderer.push("<!--[-1-->");
+											Input($$renderer, {
+												class: "field w-full",
+												type: "text",
+												"aria-label": pending().title,
+												readonly: pending().readOnly,
+												maxlength: pending().limit,
+												get ref() {
+													return field;
+												},
+												set ref($$value) {
+													field = $$value;
+													$$settled = false;
+												},
+												get value() {
+													return value;
+												},
+												set value($$value) {
+													value = $$value;
+													$$settled = false;
+												}
+											});
+										}
+										$$renderer.push(`<!--]--> `);
+										if (Dialog_footer) {
+											$$renderer.push("<!--[-->");
+											Dialog_footer($$renderer, {
+												children: ($$renderer) => {
+													if (!pending().readOnly) {
+														$$renderer.push("<!--[0-->");
+														Button($$renderer, {
+															type: "button",
+															class: "btn",
+															variant: "secondary",
+															onclick: () => answer(null),
+															children: ($$renderer) => {
+																$$renderer.push(`<!---->Cancel`);
+															},
+															$$slots: { default: true }
+														});
+													} else $$renderer.push("<!--[-1-->");
+													$$renderer.push(`<!--]--> `);
+													Button($$renderer, {
+														type: "submit",
+														class: "action",
+														disabled: !value.trim(),
+														children: ($$renderer) => {
+															$$renderer.push(`<!---->${escape_html(pending().submit)}`);
+														},
+														$$slots: { default: true }
+													});
+													$$renderer.push(`<!---->`);
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push("<!--]-->");
+										} else {
+											$$renderer.push("<!--[!-->");
+											$$renderer.push("<!--]-->");
+										}
+										$$renderer.push(`</form>`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push("<!--]-->");
+							} else {
+								$$renderer.push("<!--[!-->");
+								$$renderer.push("<!--]-->");
+							}
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push("<!--]-->");
+				} else {
+					$$renderer.push("<!--[!-->");
+					$$renderer.push("<!--]-->");
+				}
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]-->`);
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+	});
+}
+// src/lib/reclaim.js
+/** Sum only bytes released by the complete selection. A managed image or
+* tile can have owners in both the live library and recoverable Trash.
+* @param {{bundles:{keys:string[],bytes:number}[]}} inventory
+* @param {{key:string,reclaim:number}[]} versions
+* @param {{id:string,reclaim:number}[]} [trash]
+*/
+function reclaimable(inventory, versions, trash = []) {
+	const keys = new Set(versions.map((v) => v.key));
+	let total = versions.reduce((sum, v) => sum + v.reclaim, 0);
+	for (const entry of trash) {
+		keys.add("trash/" + entry.id);
+		total += entry.reclaim;
+	}
+	for (const shared of inventory.bundles) if (shared.keys.every((key) => keys.has(key))) total += shared.bytes;
+	return total;
+}
+// node_modules/@lucide/svelte/dist/icons/shield.svelte
+var __iconData$4 = {
+	"name": "shield",
+	"size": 24,
+	"node": [["path", { "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" }]]
+};
+__iconData$4.node;
+function Shield($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/refresh-cw.svelte
+var __iconData$3 = {
+	"name": "refresh-cw",
+	"size": 24,
+	"node": [
+		["path", { "d": "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }],
+		["path", { "d": "M21 3v5h-5" }],
+		["path", { "d": "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }],
+		["path", { "d": "M8 16H3v5" }]
+	]
+};
+__iconData$3.node;
+function Refresh_cw($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+}
+// src/lib/components/app/Storage.svelte
+function Storage($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { tab } = $$props;
+		let data = void 0;
+		let config = void 0;
+		let busy = false;
+		let message = "";
+		let error = "";
+		let query = "";
+		let kind = "";
+		let age = 0;
+		let sort = "size";
+		let group = "version";
+		let selection = [];
+		let confirm = "";
+		let preview = void 0;
+		let scope = null;
+		const admin = (action, params = {}) => api("POST", "/api/storage", {
+			action,
+			...params
+		});
+		const changed = derived(() => JSON.stringify(config) !== JSON.stringify(data?.policy));
+		const valid = derived(() => preview && JSON.stringify(config) === preview.policy ? preview : null);
+		const validNumbers = derived(() => config && [
+			config.limitGB,
+			config.cacheGB,
+			config.freeGB,
+			config.warning,
+			config.days,
+			config.trashDays
+		].every((v) => Number.isFinite(v) && v >= 0) && Number.isInteger(config.days) && Number.isInteger(config.trashDays) && config.days >= 1 && config.days <= 36500 && config.trashDays >= 1 && config.trashDays <= 36500 && config.warning >= 1 && config.warning <= 100);
+		const needsPreview = derived(() => config && data && (config.cleanup || config.purge) && (config.cleanup !== data.policy.cleanup || config.purge !== data.policy.purge || config.inactive !== data.policy.inactive || config.days !== data.policy.days || config.trashDays !== data.policy.trashDays));
+		const categories = [
+			{
+				key: "media",
+				text: "Media",
+				color: "var(--iris)"
+			},
+			{
+				key: "previews",
+				text: "Previews",
+				color: "#41b8b2"
+			},
+			{
+				key: "trash",
+				text: "Trash",
+				color: "#e39e44"
+			},
+			{
+				key: "temporary",
+				text: "Temporary",
+				color: "#dc718a"
+			},
+			{
+				key: "records",
+				text: "Records",
+				color: "var(--hint)"
+			}
+		];
+		const rows = derived(() => {
+			if (!data) return [];
+			const map = /* @__PURE__ */ new Map();
+			for (const v of data.rows) {
+				if (scope && (v.pid !== scope.pid || scope.aid && scope.aid !== v.aid || scope.v && scope.v !== v.v)) continue;
+				const project = group === "project", asset = group === "asset";
+				const id = project ? v.pid : asset ? v.pid + "/" + v.aid : v.key;
+				if (!map.has(id)) map.set(id, {
+					id,
+					target: project ? { pid: v.pid } : asset ? {
+						pid: v.pid,
+						aid: v.aid
+					} : {
+						pid: v.pid,
+						aid: v.aid,
+						v: v.v
+					},
+					name: project ? v.project : asset ? v.asset : v.asset + " · v" + v.v,
+					detail: project ? "" : asset ? v.project : v.project + " / " + v.name + (v.linked ? " · linked" : ""),
+					bytes: 0,
+					last: 0,
+					keep: project ? v.projectKeep : asset ? v.assetKeep : v.keep,
+					protectedBy: v.projectKeep ? "project" : !project && v.assetKeep ? "asset" : !project && !asset && v.keep ? "version" : "",
+					open: 0,
+					comments: 0,
+					versions: [],
+					skip: project ? data.projects.find((p) => p.pid === v.pid)?.skip || "" : asset ? "" : v.skip,
+					due: project ? v.projectDue : asset ? null : v.due
+				});
+				const row = map.get(id);
+				row.versions.push(v);
+				row.bytes += v.bytes;
+				row.comments += v.comments;
+				row.open += v.open;
+				row.last = Math.max(row.last, v.last || 0);
+			}
+			for (const p of data.projects) if (group === "project" && !map.has(p.pid) && (!scope || scope.pid === p.pid)) map.set(p.pid, {
+				id: p.pid,
+				target: { pid: p.pid },
+				name: p.title,
+				detail: "",
+				bytes: 0,
+				last: 0,
+				keep: p.keep,
+				protectedBy: p.keep ? "project" : "",
+				open: 0,
+				comments: 0,
+				versions: [],
+				skip: p.skip,
+				due: p.due
+			});
+			return [...map.values()].filter((row) => (!kind || row.versions.some((v) => v.kind === kind)) && (!age || row.last <= Date.now() - age * 864e5) && (row.name + " " + row.detail).toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => sort === "size" ? b.bytes - a.bytes : sort === "age" ? a.last - b.last : a.name.localeCompare(b.name));
+		});
+		const selected = derived(() => rows().filter((r) => selection.includes(r.id)));
+		const selectedVersions = derived(() => selected().flatMap((row) => row.versions));
+		const count = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
+		const trashed = derived(() => data?.trash.filter((r) => selection.includes(r.id)) || []);
+		const candidates = derived(() => valid()?.report.rows.filter((r) => r.eligible || r.whole) || []);
+		const expiring = derived(() => valid()?.report.trash.filter((r) => r.eligible) || []);
+		const canRemove = (row) => !row.protectedBy && !row.versions.some((v) => !!v.protectedBy);
+		const nextGroup = (g) => {
+			group = g;
+			selection = [];
+			scope = null;
+		};
+		const toggle = (id) => selection = selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id];
+		const fmt = (t) => stamp(t);
+		async function run(fn) {
+			if (busy) return;
+			busy = true;
+			error = "";
+			message = "";
+			try {
+				await fn();
+			} catch (e) {
+				error = errorText(e);
+			} finally {
+				busy = false;
+			}
+		}
+		async function refresh(reset = true) {
+			const next = await api("GET", "/api/storage");
+			data = next;
+			if (reset) config = { ...next.policy };
+			selection = [];
+			confirm = "";
+			preview = void 0;
+		}
+		function showScope() {
+			scope = app.destination;
+			if (scope) {
+				group = scope.v ? "version" : scope.aid ? "asset" : "project";
+				selection = [[
+					scope.pid,
+					scope.aid,
+					scope.v
+				].filter(Boolean).join("/")];
+			}
+		}
+		async function inspect() {
+			preview = {
+				...await admin("preview", { options: config }),
+				policy: JSON.stringify(config)
+			};
+		}
+		async function save() {
+			await admin("save", {
+				options: config,
+				token: valid()?.token
+			});
+			app.generation++;
+			await refresh();
+			message = "Library settings saved";
+		}
+		async function execute() {
+			const task = confirm;
+			if (task === "run") {
+				const result = await admin("run", { token: valid()?.token });
+				message = `${result.moved.length} moved to Trash · ${result.skipped.length} skipped · ${bytes(result.freed)} freed`;
+				error = result.errors.join(" · ");
+			} else if (task === "cache") {
+				const result = await admin("cache");
+				message = bytes(result.freed) + " freed from cache";
+			} else {
+				const items = task === "trash" ? selected().map((r) => r.target) : trashed().map((r) => r.id);
+				const result = await admin(task, {
+					items,
+					confirm: task === "purge" ? "permanently-delete" : void 0
+				});
+				message = `${result.done} ${task === "trash" ? "moved to Trash" : task === "restore" ? "restored" : "deleted · " + bytes(result.freed) + " freed"}`;
+				error = result.failures.join(" · ");
+			}
+			app.generation++;
+			await refresh(!changed());
+			const { pid, aid } = page.params;
+			if (pid && !data?.projects.some((p) => p.pid === pid)) {
+				app.dialog = null;
+				await goto("/");
+			} else if (pid && aid && !data?.rows.some((r) => r.pid === pid && r.aid === aid)) {
+				app.dialog = null;
+				await goto("/p/" + pid);
+			} else await invalidateAll();
+		}
+		const actionTitle = {
+			trash: "Move to Trash",
+			restore: "Restore",
+			purge: "Delete permanently",
+			cache: "Clear cache",
+			run: "Run cleanup"
+		};
+		const dateOf = (v) => v.skip || (!v.last ? "Unknown" : v.latest ? "Latest version" : v.due ? "Eligible " + fmt(v.due) : "");
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			$$renderer.push(`<div class="storage svelte-2d6qid">`);
+			if (message) {
+				$$renderer.push(`<!--[0--><div role="status" class="notice svelte-2d6qid">`);
+				Check($$renderer, {});
+				$$renderer.push(`<!---->${escape_html(message)}</div>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (error) {
+				$$renderer.push(`<!--[0--><div role="alert" class="notice danger svelte-2d6qid">${escape_html(error)}`);
+				Button($$renderer, {
+					size: "room",
+					variant: "secondary",
+					class: "btn mini",
+					onclick: () => run(() => refresh()),
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->Refresh`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----></div>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (!data || !config) {
+				$$renderer.push("<!--[0-->");
+				if (!error) $$renderer.push(`<!--[0--><p class="muted" role="status">Measuring library…</p>`);
+				else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else if (confirm) {
+				$$renderer.push(`<!--[1--><div class="confirmation svelte-2d6qid"><h2 class="svelte-2d6qid">${escape_html(actionTitle[confirm])}?</h2> `);
+				if (confirm === "trash") {
+					$$renderer.push(`<!--[0--><p class="svelte-2d6qid">These items and their feedback leave the library. Linked originals stay in place.</p> <p class="fine svelte-2d6qid">Moving to Trash frees 0 B. Permanent deletion could later free ${escape_html(bytes(reclaimable(data, selectedVersions())))} of media and previews. Shared files stay until the last copy is removed.</p> <!--[-->`);
+					const each_array = ensure_array_like(selected());
+					for (let $$index_1 = 0, $$length = each_array.length; $$index_1 < $$length; $$index_1++) {
+						let row = each_array[$$index_1];
+						$$renderer.push(`<h3>${escape_html(row.name)} · ${escape_html(bytes(row.bytes))} total · ${escape_html(count(row.comments, "note"))}</h3> <!--[-->`);
+						const each_array_1 = ensure_array_like(row.versions);
+						for (let $$index = 0, $$length = each_array_1.length; $$index < $$length; $$index++) {
+							let v = each_array_1[$$index];
+							$$renderer.push(`<p class="fine svelte-2d6qid">`);
+							MediaIcon($$renderer, {
+								kind: v.kind,
+								filename: v.name,
+								small: true
+							});
+							$$renderer.push(`<!----> v${escape_html(v.v)} · ${escape_html(v.name)} · ${escape_html(STATUS[v.status])} · ${escape_html(v.open)} open ${escape_html(v.linked ? "· link only" : "")}</p>`);
+						}
+						$$renderer.push(`<!--]--> `);
+						if (row.target.v && data.rows.filter((v) => v.pid === row.target.pid && v.aid === row.target.aid).every((v) => selection.includes(v.key))) $$renderer.push(`<!--[0--><p class="fine svelte-2d6qid">Removing every version also removes the asset.</p>`);
+						else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]-->`);
+					}
+					$$renderer.push(`<!--]--> `);
+					if (data.policy.purge) $$renderer.push(`<!--[0--><p class="danger svelte-2d6qid">Automatic deletion after ${escape_html(data.policy.trashDays)} days in Trash.</p>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]-->`);
+				} else if (confirm === "cache") $$renderer.push(`<!--[1--><p class="svelte-2d6qid">Remove generated tiles, audio waveforms and playback proxies. They will rebuild when needed. Up
+					to ${escape_html(bytes(data.evictable))} can be freed.</p>`);
+				else if (confirm === "run") {
+					$$renderer.push(`<!--[2--><p class="svelte-2d6qid">Move ${escape_html(candidates().length)} eligible versions to Trash and permanently delete ${escape_html(expiring().length)} expired
+					Trash entries. Newly active reviews will be skipped.</p> <!--[-->`);
+					const each_array_2 = ensure_array_like(candidates());
+					for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
+						let v = each_array_2[$$index_2];
+						$$renderer.push(`<p class="fine svelte-2d6qid">${escape_html(v.project)} / ${escape_html(v.asset)} · v${escape_html(v.v)} · ${escape_html(v.comments)} notes</p>`);
+					}
+					$$renderer.push(`<!--]--> <!--[-->`);
+					const each_array_3 = ensure_array_like(expiring());
+					for (let $$index_3 = 0, $$length = each_array_3.length; $$index_3 < $$length; $$index_3++) {
+						let item = each_array_3[$$index_3];
+						$$renderer.push(`<p class="danger svelte-2d6qid">${escape_html(item.title)} · ${escape_html(item.comments)} notes · ${escape_html(bytes(item.reclaim))} · ${escape_html(item.names.join(", "))}</p>`);
+					}
+					$$renderer.push(`<!--]-->`);
+				} else {
+					$$renderer.push("<!--[-1-->");
+					if (confirm === "purge") $$renderer.push(`<!--[0--><p class="svelte-2d6qid">This permanently removes the listed review files, notes and replies. It cannot be undone.
+						External source files stay in place.</p> <p class="fine svelte-2d6qid">${escape_html(bytes(reclaimable(data, [], trashed())))} reclaimable across this selection. Shared files still
+						in use are excluded.</p>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> <!--[-->`);
+					const each_array_4 = ensure_array_like(trashed());
+					for (let $$index_5 = 0, $$length = each_array_4.length; $$index_5 < $$length; $$index_5++) {
+						let item = each_array_4[$$index_5];
+						$$renderer.push(`<h3>${escape_html(item.title)} · ${escape_html(bytes(item.bytes))} total · ${escape_html(count(item.comments, "note"))}</h3> <!--[-->`);
+						const each_array_5 = ensure_array_like(item.names);
+						for (let $$index_4 = 0, $$length = each_array_5.length; $$index_4 < $$length; $$index_4++) {
+							let name = each_array_5[$$index_4];
+							$$renderer.push(`<p class="fine svelte-2d6qid">${escape_html(name)}</p>`);
+						}
+						$$renderer.push(`<!--]-->`);
+					}
+					$$renderer.push(`<!--]-->`);
+				}
+				$$renderer.push(`<!--]--> <div class="buttons sticky-bar svelte-2d6qid">`);
+				Button($$renderer, {
+					size: "room",
+					variant: "secondary",
+					class: "btn",
+					disabled: busy,
+					onclick: () => confirm = "",
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->Cancel`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----> `);
+				Button($$renderer, {
+					size: "room",
+					variant: "default",
+					class: "action" + (confirm === "purge" || confirm === "trash" || confirm === "run" && !!expiring().length ? " danger" : ""),
+					disabled: busy,
+					onclick: () => run(execute),
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->${escape_html(busy ? "Working…" : actionTitle[confirm])}`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----></div></div>`);
+			} else {
+				$$renderer.push("<!--[-1-->");
+				const used = data.used;
+				const limit = data.policy.limitGB * 1e9;
+				$$renderer.push(`<div class="line svelte-2d6qid"><h2>${escape_html(tab === "storage" ? "Storage" : tab === "cleanup" ? "Automatic cleanup" : "Trash")}</h2> `);
+				Button($$renderer, {
+					size: "room",
+					variant: "ghost",
+					class: "icon",
+					title: "Refresh usage",
+					"aria-label": "Refresh usage",
+					disabled: busy,
+					onclick: () => run(() => refresh(false)),
+					children: ($$renderer) => {
+						Refresh_cw($$renderer, {});
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----></div> `);
+				if (tab === "storage") {
+					$$renderer.push(`<!--[0--><p class="fine path svelte-2d6qid">`);
+					Hard_drive($$renderer, {});
+					$$renderer.push(`<!---->${escape_html(data.root)}</p> <div class="usage svelte-2d6qid"><div class="line svelte-2d6qid"><div><strong class="svelte-2d6qid">${escape_html(bytes(used))}</strong> ${escape_html(limit ? "of " + bytes(limit) : "used")}</div> <span class="fine">${escape_html(bytes(data.free))} free on drive</span></div> `);
+					Progress($$renderer, {
+						class: "track",
+						"aria-label": "Storage in use",
+						"aria-valuetext": bytes(used) + " used",
+						value: used,
+						max: Math.max(used, limit, 1),
+						segments: categories.map((c) => ({
+							color: c.color,
+							value: data.bytes[c.key]
+						}))
+					});
+					$$renderer.push(`<!----> <div class="legend svelte-2d6qid"><!--[-->`);
+					const each_array_6 = ensure_array_like(categories);
+					for (let $$index_6 = 0, $$length = each_array_6.length; $$index_6 < $$length; $$index_6++) {
+						let category = each_array_6[$$index_6];
+						$$renderer.push(`<span><i class="svelte-2d6qid"${attr_style("", { background: category.color })}></i>${escape_html(category.text)} <b class="svelte-2d6qid">${escape_html(bytes(data.bytes[category.key]))}</b></span>`);
+					}
+					$$renderer.push(`<!--]--></div> `);
+					if (limit) $$renderer.push(`<!--[0--><p${attr_class("fine", void 0, { "danger": used / limit * 100 >= data.policy.warning })}>${escape_html(used >= limit ? "Limit reached. New copies are paused." : bytes(limit - used) + " remaining in the library")}</p>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					if (data.reserved) $$renderer.push(`<!--[0--><p class="fine">${escape_html(bytes(data.reserved))} reserved for active imports</p>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--></div> `);
+					{
+						function title($$renderer) {
+							Settings_2($$renderer, {});
+							$$renderer.push(`<!---->Import and storage limits <span class="fine svelte-2d6qid">${escape_html(config?.mode === "copy" ? "Managed copy" : "Link in place")}</span>`);
+						}
+						Disclosure($$renderer, {
+							class: "prefs",
+							expand: changed(),
+							title,
+							children: ($$renderer) => {
+								$$renderer.push(`<div class="group-box svelte-2d6qid">`);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Default for local imports`);
+										Choice($$renderer, {
+											label: "Default for local imports",
+											options: modeOptions,
+											get value() {
+												return config.mode;
+											},
+											set value($$value) {
+												config.mode = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> <div class="fine svelte-2d6qid">Links avoid a copy but require the original to stay unchanged. Browser uploads always copy.
+						Check an import first with <code>add --dry-run</code>.</div> `);
+								if (data.projects.length) {
+									$$renderer.push("<!--[0-->");
+									{
+										function title($$renderer) {
+											$$renderer.push(`<!---->Per-project defaults`);
+										}
+										Disclosure($$renderer, {
+											class: "project-mode",
+											title,
+											children: ($$renderer) => {
+												$$renderer.push(`<!--[-->`);
+												const each_array_7 = ensure_array_like(data.projects);
+												for (let $$index_7 = 0, $$length = each_array_7.length; $$index_7 < $$length; $$index_7++) {
+													let p = each_array_7[$$index_7];
+													Label($$renderer, {
+														class: "setting",
+														children: ($$renderer) => {
+															$$renderer.push(`<!---->${escape_html(p.title)} `);
+															Choice($$renderer, {
+																label: p.title + " import mode",
+																value: p.mode,
+																options: [["", "Library default"], ...modeOptions],
+																disabled: busy,
+																onchange: (mode) => run(async () => {
+																	await admin("mode", {
+																		pid: p.pid,
+																		mode
+																	});
+																	await refresh(false);
+																	message = "Import preference saved";
+																})
+															});
+															$$renderer.push(`<!---->`);
+														},
+														$$slots: { default: true }
+													});
+												}
+												$$renderer.push(`<!--]-->`);
+											},
+											$$slots: {
+												title: true,
+												default: true
+											}
+										});
+									}
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]--> `);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Maximum library size (GB)`);
+										Input($$renderer, {
+											class: "field",
+											type: "number",
+											min: "0",
+											step: ".1",
+											get value() {
+												return config.limitGB;
+											},
+											set value($$value) {
+												config.limitGB = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Cache budget (GB)`);
+										Input($$renderer, {
+											class: "field",
+											type: "number",
+											min: "0",
+											step: ".1",
+											get value() {
+												return config.cacheGB;
+											},
+											set value($$value) {
+												config.cacheGB = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Keep drive space free (GB)`);
+										Input($$renderer, {
+											class: "field",
+											type: "number",
+											min: "0",
+											step: ".1",
+											get value() {
+												return config.freeGB;
+											},
+											set value($$value) {
+												config.freeGB = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Warn at`);
+										Range($$renderer, {
+											label: "Warning threshold",
+											min: 1,
+											format: volumeLabel,
+											get value() {
+												return config.warning;
+											},
+											set value($$value) {
+												config.warning = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> <p class="fine svelte-2d6qid">0 GB disables that limit. Limits include Trash and temporary imports. Settings never remove
+						originals.</p> <div class="buttons svelte-2d6qid">`);
+								Button($$renderer, {
+									size: "room",
+									variant: "secondary",
+									class: "btn",
+									disabled: busy || !data.evictable,
+									onclick: () => confirm = "cache",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Clear cache · ${escape_html(bytes(data.evictable))}`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Button($$renderer, {
+									size: "room",
+									variant: "default",
+									class: "action",
+									disabled: busy || !validNumbers() || !changed() || !!needsPreview(),
+									onclick: () => run(save),
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Save limits`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----></div></div>`);
+							},
+							$$slots: {
+								title: true,
+								default: true
+							}
+						});
+					}
+					$$renderer.push(`<!----> <div class="line svelte-2d6qid"><h3>${escape_html(scope ? "Selected item" : "Manage library")}</h3> `);
+					if (scope) {
+						$$renderer.push("<!--[0-->");
+						Button($$renderer, {
+							size: "room",
+							variant: "secondary",
+							class: "btn mini",
+							onclick: () => nextGroup("version"),
+							children: ($$renderer) => {
+								$$renderer.push(`<!---->Show all`);
+							},
+							$$slots: { default: true }
+						});
+					} else {
+						$$renderer.push("<!--[-1-->");
+						Segments($$renderer, {
+							label: "Group storage by",
+							value: group,
+							onchange: (g) => nextGroup(g),
+							children: ($$renderer) => {
+								$$renderer.push(`<!--[-->`);
+								const each_array_8 = ensure_array_like([
+									"project",
+									"asset",
+									"version"
+								]);
+								for (let $$index_8 = 0, $$length = each_array_8.length; $$index_8 < $$length; $$index_8++) {
+									let g = each_array_8[$$index_8];
+									Toggle_group_item($$renderer, {
+										value: g,
+										children: ($$renderer) => {
+											$$renderer.push(`<!---->${escape_html(g[0].toUpperCase() + g.slice(1))}s`);
+										},
+										$$slots: { default: true }
+									});
+								}
+								$$renderer.push(`<!--]-->`);
+							},
+							$$slots: { default: true }
+						});
+					}
+					$$renderer.push(`<!--]--></div> `);
+					if (!scope) {
+						$$renderer.push(`<!--[0--><div class="filters svelte-2d6qid">`);
+						Label($$renderer, {
+							class: "field",
+							children: ($$renderer) => {
+								Search($$renderer, { class: "symbol" });
+								$$renderer.push(`<!---->`);
+								Input($$renderer, {
+									type: "search",
+									"aria-label": "Search storage",
+									placeholder: "Search",
+									get value() {
+										return query;
+									},
+									set value($$value) {
+										query = $$value;
+										$$settled = false;
+									}
+								});
+								$$renderer.push(`<!---->`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push(`<!----> `);
+						Choice($$renderer, {
+							label: "Filter by media",
+							options: kindOptions,
+							get value() {
+								return kind;
+							},
+							set value($$value) {
+								kind = $$value;
+								$$settled = false;
+							}
+						});
+						$$renderer.push(`<!----> `);
+						Choice($$renderer, {
+							label: "Filter by age",
+							options: [[0, "Any age"], ...[
+								7,
+								30,
+								60,
+								90
+							].map((n) => [n, n + "+ days"])],
+							get value() {
+								return age;
+							},
+							set value($$value) {
+								age = $$value;
+								$$settled = false;
+							}
+						});
+						$$renderer.push(`<!----> `);
+						Choice($$renderer, {
+							label: "Sort storage",
+							options: [
+								["size", "Largest"],
+								["age", "Oldest"],
+								["name", "Name"]
+							],
+							get value() {
+								return sort;
+							},
+							set value($$value) {
+								sort = $$value;
+								$$settled = false;
+							}
+						});
+						$$renderer.push(`<!----></div>`);
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> <div class="line svelte-2d6qid">`);
+					if (!scope) {
+						$$renderer.push("<!--[0-->");
+						Label($$renderer, {
+							class: "toggler",
+							children: ($$renderer) => {
+								Checkbox($$renderer, {
+									checked: !!rows().length && selected().length === rows().filter(canRemove).length && !!selected().length,
+									onCheckedChange: (e) => selection = e ? rows().filter(canRemove).map((r) => r.id) : []
+								});
+								$$renderer.push(`<!---->Select available`);
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					Button($$renderer, {
+						size: "room",
+						variant: "destructive",
+						class: "btn danger",
+						disabled: !selected().length || selected().some((row) => !canRemove(row)) || busy,
+						onclick: () => confirm = "trash",
+						children: ($$renderer) => {
+							Trash($$renderer, {});
+							$$renderer.push(`<!---->Move to Trash ${escape_html(selected().length ? "(" + selected().length + ")" : "")}`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----></div> <p class="fine">Item sizes include previews. Shared files count once in total usage. A shield protects an item and
+				its contents.</p> <div class="rows svelte-2d6qid">`);
+					const each_array_9 = ensure_array_like(rows());
+					if (each_array_9.length !== 0) {
+						$$renderer.push("<!--[-->");
+						for (let $$index_9 = 0, $$length = each_array_9.length; $$index_9 < $$length; $$index_9++) {
+							let r = each_array_9[$$index_9];
+							$$renderer.push(`<div class="storage-row svelte-2d6qid">`);
+							Label($$renderer, {
+								children: ($$renderer) => {
+									Checkbox($$renderer, {
+										checked: selection.includes(r.id),
+										disabled: !canRemove(r),
+										onCheckedChange: () => toggle(r.id)
+									});
+									$$renderer.push(`<!----> <div class="svelte-2d6qid"><strong class="svelte-2d6qid">`);
+									if (r.target.aid && r.versions[0]) {
+										$$renderer.push("<!--[0-->");
+										MediaIcon($$renderer, {
+											kind: r.versions[0].kind,
+											filename: r.target.v ? r.versions[0].name : "",
+											small: true
+										});
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]-->${escape_html(r.name)}</strong> <p class="fine">${escape_html(r.detail)}${escape_html(!r.target.v ? " · " + r.versions.length + " versions" : "")}</p> <p class="fine">${escape_html(fmt(r.last))} · ${escape_html(r.open)} open · ${escape_html(r.protectedBy ? "Protected " + r.protectedBy : !canRemove(r) ? "Has protected items" : r.target.v ? dateOf(r.versions[0]) : r.skip || r.comments + " notes")}</p></div>`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> <span class="mono svelte-2d6qid">${escape_html(bytes(r.bytes))}</span> `);
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "icon",
+								"aria-label": r.keep ? "Remove protection" : "Protect " + r.name,
+								title: r.keep ? "Remove protection" : "Protect from deletion",
+								"aria-pressed": r.keep,
+								disabled: busy || !r.keep && !!r.protectedBy,
+								onclick: () => run(async () => {
+									await protect(r.target, !r.keep);
+									await refresh(false);
+									showScope();
+								}),
+								children: ($$renderer) => {
+									if (r.keep || r.protectedBy) {
+										$$renderer.push("<!--[0-->");
+										Shield_check($$renderer, {});
+									} else {
+										$$renderer.push("<!--[-1-->");
+										Shield($$renderer, {});
+									}
+									$$renderer.push(`<!--]-->`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----></div>`);
+						}
+					} else $$renderer.push(`<!--[!--><p class="fine">No matching items.</p>`);
+					$$renderer.push(`<!--]--></div>`);
+				} else if (tab === "cleanup") {
+					$$renderer.push(`<!--[1--><p class="fine">Preview exact dates before enabling a rule. Checks run daily and on server startup.</p> <div class="group-box svelte-2d6qid">`);
+					Label($$renderer, {
+						class: "setting toggler",
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Move old versions to Trash automatically`);
+							Switch($$renderer, {
+								get checked() {
+									return config.cleanup;
+								},
+								set checked($$value) {
+									config.cleanup = $$value;
+									$$settled = false;
+								}
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Label($$renderer, {
+						class: "setting",
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Days without review activity`);
+							Input($$renderer, {
+								class: "field",
+								type: "number",
+								min: "1",
+								max: "36500",
+								get value() {
+									return config.days;
+								},
+								set value($$value) {
+									config.days = $$value;
+									$$settled = false;
+								}
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Label($$renderer, {
+						class: "setting toggler",
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Include inactive projects, even their last versions`);
+							Switch($$renderer, {
+								get checked() {
+									return config.inactive;
+								},
+								set checked($$value) {
+									config.inactive = $$value;
+									$$settled = false;
+								}
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Label($$renderer, {
+						class: "setting toggler",
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Permanently delete future Trash entries`);
+							Switch($$renderer, {
+								get checked() {
+									return config.purge;
+								},
+								set checked($$value) {
+									config.purge = $$value;
+									$$settled = false;
+								}
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Label($$renderer, {
+						class: "setting",
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Days to keep in Trash`);
+							Input($$renderer, {
+								class: "field",
+								type: "number",
+								min: "1",
+								max: "36500",
+								get value() {
+									return config.trashDays;
+								},
+								set value($$value) {
+									config.trashDays = $$value;
+									$$settled = false;
+								}
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----></div> <p class="fine">Moving to Trash frees no space. ${escape_html(config.purge ? "With both rules active, space is freed after at least " + (Number(config.days) + Number(config.trashDays)) + " days." : "Trash stays on disk until you permanently remove it.")} Existing Trash stays excluded on first opt-in.</p> <p class="fine">Protection, approval, open notes, active reviews and imports prevent automatic removal. Opening a
+				file does not reset its age.</p> <div class="buttons svelte-2d6qid">`);
+					Button($$renderer, {
+						size: "room",
+						variant: "secondary",
+						class: "btn",
+						disabled: !validNumbers() || busy,
+						onclick: () => run(inspect),
+						children: ($$renderer) => {
+							Clock_3($$renderer, {});
+							$$renderer.push(`<!---->Preview cleanup`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Button($$renderer, {
+						size: "room",
+						variant: "default",
+						class: "action",
+						disabled: busy || !validNumbers() || !changed() || !!(needsPreview() && !valid()),
+						onclick: () => run(save),
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Save policy`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----></div> `);
+					if (valid()) {
+						$$renderer.push(`<!--[0--><h3>Cleanup preview</h3> <p>${escape_html(candidates().length)} versions to Trash · ${escape_html(expiring().length)} permanent removals</p> <p class="fine">${escape_html(bytes(reclaimable(valid().report, candidates(), expiring()) - reclaimable(valid().report, [], expiring())))} potentially reclaimable later · ${escape_html(bytes(reclaimable(valid().report, [], expiring())))} reclaimable now</p> `);
+						if (!config.cleanup) $$renderer.push(`<!--[0--><p class="fine">Scheduling is off. Run now applies this preview once.</p>`);
+						else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--> `);
+						if (changed()) $$renderer.push(`<!--[0--><p class="fine">Save this policy and preview again before running it manually.</p>`);
+						else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--> `);
+						Button($$renderer, {
+							size: "room",
+							variant: "secondary",
+							class: "btn",
+							disabled: busy || changed() || !candidates().length && !expiring().length,
+							onclick: () => confirm = "run",
+							children: ($$renderer) => {
+								Play($$renderer, {});
+								$$renderer.push(`<!---->Run now`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push(`<!----> <div class="rows svelte-2d6qid"><!--[-->`);
+						const each_array_10 = ensure_array_like(expiring());
+						for (let $$index_10 = 0, $$length = each_array_10.length; $$index_10 < $$length; $$index_10++) {
+							let r = each_array_10[$$index_10];
+							$$renderer.push(`<div class="fine danger">${escape_html(r.title)} · Delete permanently · ${escape_html(fmt(r.due))}</div>`);
+						}
+						$$renderer.push(`<!--]--> <!--[-->`);
+						const each_array_11 = ensure_array_like(valid().report.rows);
+						for (let $$index_11 = 0, $$length = each_array_11.length; $$index_11 < $$length; $$index_11++) {
+							let v = each_array_11[$$index_11];
+							const due = config.inactive && v.projectDue ? Math.min(v.due || 1e400, v.projectDue) : v.due;
+							$$renderer.push(`<div class="storage-row svelte-2d6qid"><div class="svelte-2d6qid"><strong class="svelte-2d6qid">`);
+							MediaIcon($$renderer, {
+								kind: v.kind,
+								filename: v.name,
+								small: true
+							});
+							$$renderer.push(`<!----> ${escape_html(v.project)} / ${escape_html(v.asset)} · v${escape_html(v.v)}</strong> <p class="fine">${escape_html(v.whole ? "Entire project to Trash" : v.eligible ? "Move to Trash" : v.skip || (!due ? "Keep latest" : "Not due yet"))} `);
+							if (due) {
+								$$renderer.push(`<!--[0-->· Trash ${escape_html(fmt(due))}`);
+								if (config.purge) $$renderer.push(`<!--[0-->· Delete from ${escape_html(fmt(Math.max(Date.now(), due) + config.trashDays * 864e5))}`);
+								else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]-->`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--></p></div> <span class="mono svelte-2d6qid">${escape_html(bytes(v.bytes))}</span></div>`);
+						}
+						$$renderer.push(`<!--]--></div>`);
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> <h3>Recent activity</h3> `);
+					const each_array_12 = ensure_array_like(data.log);
+					if (each_array_12.length !== 0) {
+						$$renderer.push("<!--[-->");
+						for (let $$index_13 = 0, $$length = each_array_12.length; $$index_13 < $$length; $$index_13++) {
+							let evt = each_array_12[$$index_13];
+							{
+								function title($$renderer) {
+									$$renderer.push(`<!---->${escape_html(new Date(evt.time).toLocaleString())} · ${escape_html(evt.moved.length)} moved · ${escape_html(evt.purged.length)} purged · ${escape_html(bytes(evt.freed))} freed`);
+								}
+								Disclosure($$renderer, {
+									class: "prefs",
+									title,
+									children: ($$renderer) => {
+										$$renderer.push(`<!--[-->`);
+										const each_array_13 = ensure_array_like([
+											...evt.moved,
+											...evt.purged,
+											...evt.skipped,
+											...evt.errors
+										]);
+										for (let $$index_12 = 0, $$length = each_array_13.length; $$index_12 < $$length; $$index_12++) {
+											let entry = each_array_13[$$index_12];
+											$$renderer.push(`<p class="fine">${escape_html(entry)}</p>`);
+										}
+										$$renderer.push(`<!--]-->`);
+									},
+									$$slots: {
+										title: true,
+										default: true
+									}
+								});
+							}
+						}
+					} else $$renderer.push(`<!--[!--><p class="fine">No cleanup runs yet.</p>`);
+					$$renderer.push(`<!--]-->`);
+				} else {
+					$$renderer.push(`<!--[-1--><p class="fine">${escape_html(bytes(data.bytes.trash))} on disk. Restore a review with its history or permanently remove it. Shared
+				media still in use stays in your library.</p> <div class="buttons svelte-2d6qid">`);
+					Button($$renderer, {
+						size: "room",
+						variant: "secondary",
+						class: "btn",
+						disabled: busy || !trashed().length || trashed().some((t) => t.legacy || t.phase === "purging"),
+						onclick: () => confirm = "restore",
+						children: ($$renderer) => {
+							Undo_2($$renderer, {});
+							$$renderer.push(`<!---->Restore`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Button($$renderer, {
+						size: "room",
+						variant: "destructive",
+						class: "btn danger",
+						disabled: busy || !trashed().length,
+						onclick: () => confirm = "purge",
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Delete permanently`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					Button($$renderer, {
+						size: "room",
+						variant: "destructive",
+						class: "btn danger",
+						disabled: busy || !data.trash.length,
+						onclick: () => {
+							selection = data.trash.map((i) => i.id);
+							confirm = "purge";
+						},
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Empty Trash`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----></div> <div class="rows svelte-2d6qid">`);
+					const each_array_14 = ensure_array_like(data.trash);
+					if (each_array_14.length !== 0) {
+						$$renderer.push("<!--[-->");
+						for (let $$index_14 = 0, $$length = each_array_14.length; $$index_14 < $$length; $$index_14++) {
+							let t = each_array_14[$$index_14];
+							$$renderer.push(`<div class="storage-row svelte-2d6qid">`);
+							Label($$renderer, {
+								children: ($$renderer) => {
+									Checkbox($$renderer, {
+										checked: selection.includes(t.id),
+										onCheckedChange: () => toggle(t.id)
+									});
+									$$renderer.push(`<!----> <div class="svelte-2d6qid"><strong class="svelte-2d6qid">${escape_html(t.title)}</strong> <p class="fine">${escape_html(t.project)} · ${escape_html(count(t.names.length, "version"))} · ${escape_html(count(t.comments, "note"))} · ${escape_html(fmt(t.date))}</p> <p class="fine">${escape_html(t.legacy ? "Legacy entry. Restore manually from the data folder." : t.phase === "purging" ? "Deletion interrupted. Retry permanent deletion." : t.due ? "Permanent deletion " + fmt(t.due) : "Kept until removed")}</p></div>`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> <span class="mono reclaim svelte-2d6qid"${attr("title", bytes(t.bytes) + " including shared files")}>${escape_html(bytes(t.reclaim))}<small class="fine svelte-2d6qid">reclaimable alone</small></span></div>`);
+						}
+					} else {
+						$$renderer.push(`<!--[!--><div class="fine">`);
+						Layers($$renderer, { class: "symbol" });
+						$$renderer.push(`<!----> Trash is empty.</div>`);
+					}
+					$$renderer.push(`<!--]--></div>`);
+				}
+				$$renderer.push(`<!--]-->`);
+			}
+			$$renderer.push(`<!--]--></div>`);
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/sun.svelte
+var __iconData$2 = {
+	"name": "sun",
+	"size": 24,
+	"node": [
+		["circle", {
+			"cx": "12",
+			"cy": "12",
+			"r": "4"
+		}],
+		["path", { "d": "M12 2v2" }],
+		["path", { "d": "M12 20v2" }],
+		["path", { "d": "m4.93 4.93 1.41 1.41" }],
+		["path", { "d": "m17.66 17.66 1.41 1.41" }],
+		["path", { "d": "M2 12h2" }],
+		["path", { "d": "M20 12h2" }],
+		["path", { "d": "m6.34 17.66-1.41 1.41" }],
+		["path", { "d": "m19.07 4.93-1.41 1.41" }]
+	]
+};
+__iconData$2.node;
+function Sun($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/moon.svelte
+var __iconData$1 = {
+	"name": "moon",
+	"size": 24,
+	"node": [["path", { "d": "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" }]]
+};
+__iconData$1.node;
+function Moon($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/monitor.svelte
+var __iconData = {
+	"name": "monitor",
+	"size": 24,
+	"node": [
+		["rect", {
+			"width": "20",
+			"height": "14",
+			"x": "2",
+			"y": "3",
+			"rx": "2"
+		}],
+		["line", {
+			"x1": "8",
+			"x2": "16",
+			"y1": "21",
+			"y2": "21"
+		}],
+		["line", {
+			"x1": "12",
+			"x2": "12",
+			"y1": "17",
+			"y2": "21"
+		}]
+	]
+};
+__iconData.node;
+function Monitor($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData }]));
+}
+// src/lib/components/app/Settings.svelte
+function Settings($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { owner } = $$props;
+		const items = [
+			{
+				id: "appearance",
+				label: "Appearance",
+				icon: Palette
+			},
+			{
+				id: "playback",
+				label: "Review",
+				icon: Sliders_horizontal
+			},
+			{
+				id: "storage",
+				label: "Storage",
+				icon: Hard_drive,
+				admin: true
+			},
+			{
+				id: "cleanup",
+				label: "Cleanup",
+				icon: Clock_3,
+				admin: true
+			},
+			{
+				id: "trash",
+				label: "Trash",
+				icon: Trash,
+				admin: true
+			}
+		];
+		const themes = [
+			{
+				id: "system",
+				label: "System",
+				icon: Monitor
+			},
+			{
+				id: "light",
+				label: "Light",
+				icon: Sun
+			},
+			{
+				id: "dark",
+				label: "Dark",
+				icon: Moon
+			}
+		];
+		const tab = derived(() => app.dialog || "appearance");
+		const layout = derived(() => prefs.layout[app.device]);
+		function close() {
+			app.dialog = null;
+			app.destination = null;
+		}
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Dialog) {
+				$$renderer.push("<!--[-->");
+				Dialog($$renderer, {
+					open: true,
+					onOpenChange: (value) => {
+						if (!value) close();
+					},
+					children: ($$renderer) => {
+						if (Dialog_content) {
+							$$renderer.push("<!--[-->");
+							Dialog_content($$renderer, {
+								class: "room-settings",
+								showCloseButton: false,
+								children: ($$renderer) => {
+									if (Dialog_description$1) {
+										$$renderer.push("<!--[-->");
+										Dialog_description$1($$renderer, {
+											class: "sr-only",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Review Room preferences for this browser and library`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+									$$renderer.push(` <div class="settings-frame svelte-hnwmu7"><header class="svelte-hnwmu7">`);
+									if (Dialog_title$1) {
+										$$renderer.push("<!--[-->");
+										Dialog_title$1($$renderer, {
+											class: "settings-title",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Settings`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+									Button($$renderer, {
+										size: "room",
+										variant: "ghost",
+										class: "icon",
+										"aria-label": "Close settings",
+										title: "Close settings (Esc)",
+										onclick: close,
+										children: ($$renderer) => {
+											X($$renderer, {});
+										},
+										$$slots: { default: true }
+									});
+									$$renderer.push(`<!----></header> <nav aria-label="Settings" class="svelte-hnwmu7"><!--[-->`);
+									const each_array = ensure_array_like(items);
+									for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+										let item = each_array[$$index];
+										if (!item.admin || owner) {
+											$$renderer.push("<!--[0-->");
+											if (item.id === "storage") $$renderer.push(`<!--[0--><span class="kicker svelte-hnwmu7">Library</span>`);
+											else $$renderer.push("<!--[-1-->");
+											$$renderer.push(`<!--]--> `);
+											Button($$renderer, {
+												size: "room",
+												variant: "ghost",
+												class: "menu-item" + (item.id === tab() ? " chosen" : ""),
+												"aria-current": tab() === item.id ? "page" : void 0,
+												onclick: () => {
+													app.destination = null;
+													app.dialog = item.id;
+												},
+												children: ($$renderer) => {
+													if (item.icon) {
+														$$renderer.push("<!--[-->");
+														item.icon($$renderer, {});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+													$$renderer.push(`${escape_html(item.label)}`);
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push(`<!---->`);
+										} else $$renderer.push("<!--[-1-->");
+										$$renderer.push(`<!--]-->`);
+									}
+									$$renderer.push(`<!--]--> <small class="svelte-hnwmu7">Review Room 3.0</small></nav> <div class="settings-body svelte-hnwmu7">`);
+									if (tab() === "appearance") {
+										$$renderer.push(`<!--[0--><h2>Appearance</h2> <p class="fine">Saved in this browser, across projects.</p> <div class="group-box"><div class="setting"><span>Theme</span> `);
+										Segments($$renderer, {
+											label: "Theme",
+											value: userPrefersMode.current,
+											onchange: (v) => setMode(v),
+											children: ($$renderer) => {
+												$$renderer.push(`<!--[-->`);
+												const each_array_1 = ensure_array_like(themes);
+												for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+													let theme = each_array_1[$$index_1];
+													Toggle_group_item($$renderer, {
+														value: theme.id,
+														children: ($$renderer) => {
+															if (theme.icon) {
+																$$renderer.push("<!--[-->");
+																theme.icon($$renderer, {});
+																$$renderer.push("<!--]-->");
+															} else {
+																$$renderer.push("<!--[!-->");
+																$$renderer.push("<!--]-->");
+															}
+															$$renderer.push(`${escape_html(theme.label)}`);
+														},
+														$$slots: { default: true }
+													});
+												}
+												$$renderer.push(`<!--]-->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></div> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Accent colour `);
+												Choice($$renderer, {
+													label: "Accent colour",
+													swatches: {
+														cyan: "#22d3ee",
+														blue: "#1e7df6",
+														teal: "#0aab93",
+														violet: "#8657ed",
+														rose: "#e53673",
+														amber: "#dd8119"
+													},
+													options: [
+														["cyan", "Cyan"],
+														["blue", "Ocean blue"],
+														["teal", "Lagoon"],
+														["violet", "Violet"],
+														["rose", "Raspberry"],
+														["amber", "Amber"]
+													],
+													get value() {
+														return prefs.accent;
+													},
+													set value($$value) {
+														prefs.accent = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Video progress `);
+												Choice($$renderer, {
+													label: "Video progress",
+													options: [["accent", "Match accent"], ["red", "Video red"]],
+													get value() {
+														return prefs.videoTrack;
+													},
+													set value($$value) {
+														prefs.videoTrack = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Interface animations`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.motion;
+													},
+													set checked($$value) {
+														prefs.motion = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Image backdrop`);
+												ColorPicker($$renderer, {
+													label: "Image backdrop",
+													get value() {
+														return prefs.background;
+													},
+													set value($$value) {
+														prefs.background = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></div> <h3>Workspace on this screen</h3> <div class="group-box">`);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Auto-hide idle controls`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.autoHide;
+													},
+													set checked($$value) {
+														prefs.autoHide = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> <!--[-->`);
+										const each_array_2 = ensure_array_like(panels);
+										for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
+											let key = each_array_2[$$index_2];
+											Label($$renderer, {
+												class: "setting",
+												children: ($$renderer) => {
+													$$renderer.push(`<!---->${escape_html(panelNames[key])} `);
+													Choice($$renderer, {
+														label: panelNames[key] + " visibility",
+														options: panelOptions,
+														get value() {
+															return layout()[key];
+														},
+														set value($$value) {
+															layout()[key] = $$value;
+															$$settled = false;
+														}
+													});
+													$$renderer.push(`<!---->`);
+												},
+												$$slots: { default: true }
+											});
+										}
+										$$renderer.push(`<!--]--> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Notes width `);
+												Range($$renderer, {
+													label: "Notes width",
+													min: 290,
+													max: 600,
+													step: 2,
+													format: (n) => n + " px",
+													get value() {
+														return layout().width;
+													},
+													set value($$value) {
+														layout().width = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></div> `);
+										Button($$renderer, {
+											size: "room",
+											variant: "secondary",
+											class: "btn",
+											onclick: () => {
+												resetLayout();
+												toast.success("Layout reset");
+											},
+											children: ($$renderer) => {
+												Rotate_ccw($$renderer, {});
+												$$renderer.push(`<!---->Reset layout`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!---->`);
+									} else if (tab() === "playback") {
+										$$renderer.push(`<!--[1--><h2>Review preferences</h2> <p class="fine">Your tools and playback settings on this device.</p> <div class="group-box">`);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Display name`);
+												Input($$renderer, {
+													class: "field",
+													type: "text",
+													maxlength: 40,
+													placeholder: "Reviewer",
+													get value() {
+														return prefs.reviewer;
+													},
+													set value($$value) {
+														prefs.reviewer = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Playback speed`);
+												Choice($$renderer, {
+													label: "Playback speed",
+													options: speedOptions,
+													get value() {
+														return prefs.rate;
+													},
+													set value($$value) {
+														prefs.rate = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Volume`);
+												Range($$renderer, {
+													label: "Volume",
+													format: volumeLabel,
+													get value() {
+														return prefs.volume;
+													},
+													set value($$value) {
+														prefs.volume = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Video quality`);
+												Choice($$renderer, {
+													label: "Video quality",
+													options: [["original", "Original"], ["proxy", "720p proxy"]],
+													get value() {
+														return prefs.playback;
+													},
+													set value($$value) {
+														prefs.playback = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Show waveform under video`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.wave;
+													},
+													set checked($$value) {
+														prefs.wave = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Thumbnail previews while seeking`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.preview;
+													},
+													set checked($$value) {
+														prefs.preview = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Show frame timecode`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.frameClock;
+													},
+													set checked($$value) {
+														prefs.frameClock = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Show revision lanes`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.showChanges;
+													},
+													set checked($$value) {
+														prefs.showChanges = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Initial image zoom`);
+												Choice($$renderer, {
+													label: "Initial image zoom",
+													options: [["fit", "Fit view"], ["native", "100%"]],
+													get value() {
+														return prefs.fit;
+													},
+													set value($$value) {
+														prefs.fit = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></div> <h3>Drawing</h3> <div class="group-box">`);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Pen pressure`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.pressure;
+													},
+													set checked($$value) {
+														prefs.pressure = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Smoothing`);
+												Range($$renderer, {
+													label: "Smoothing",
+													max: 1,
+													step: .05,
+													format: percent,
+													get value() {
+														return prefs.smooth;
+													},
+													set value($$value) {
+														prefs.smooth = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting",
+											children: ($$renderer) => {
+												$$renderer.push(`<!---->Text stamps `);
+												Textarea($$renderer, {
+													class: "field",
+													rows: 3,
+													value: prefs.stamps.join("\n"),
+													placeholder: "One per line",
+													onchange: (e) => prefs.stamps = e.currentTarget.value.split("\n").map((t) => t.trim().slice(0, 100)).filter(Boolean).slice(0, 20)
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></div>`);
+									} else if (owner) {
+										$$renderer.push("<!--[2-->");
+										Storage($$renderer, { tab: tab() });
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--></div></div>`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
 	});
 }
 // src/routes/+layout.svelte
 function _layout($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { children } = $$props;
+		let { children, data } = $$props;
 		head("12qhfyh", $$renderer, ($$renderer) => {
-			$$renderer.push(`<link rel="icon" href="/icon.svg"/> <link rel="manifest" href="/manifest.webmanifest"/> <meta name="theme-color" content="#0a0a0a"/>`);
+			$$renderer.push(`<link rel="icon" href="/icon.svg"/> <link rel="manifest" href="/manifest.webmanifest"/> <meta name="theme-color" content="#141416"/>`);
 			$$renderer.title(($$renderer) => {
 				$$renderer.push(`<title>Review Room</title>`);
 			});
@@ -1537,104 +3976,17 @@ function _layout($$renderer, $$props) {
 		if (Tooltip_provider) {
 			$$renderer.push("<!--[-->");
 			Tooltip_provider($$renderer, {
-				delayDuration: 250,
+				delayDuration: 300,
 				children: ($$renderer) => {
-					$$renderer.push(`<div class="flex h-dvh flex-col"><header class="bg-background/95 flex h-14 shrink-0 items-center gap-3 border-b px-5"><a href="/" class="flex items-center gap-2 text-base font-semibold"><img src="/icon.svg" alt="" class="size-7"/>Review Room</a> `);
-					if (app.crumbs.length) {
-						$$renderer.push("<!--[0-->");
-						if (Breadcrumb) {
-							$$renderer.push("<!--[-->");
-							Breadcrumb($$renderer, {
-								class: "min-w-0",
-								children: ($$renderer) => {
-									if (Breadcrumb_list) {
-										$$renderer.push("<!--[-->");
-										Breadcrumb_list($$renderer, {
-											class: "flex-nowrap text-base",
-											children: ($$renderer) => {
-												$$renderer.push(`<!--[-->`);
-												const each_array = ensure_array_like(app.crumbs);
-												for (let i = 0, $$length = each_array.length; i < $$length; i++) {
-													let c = each_array[i];
-													if (Breadcrumb_separator) {
-														$$renderer.push("<!--[-->");
-														Breadcrumb_separator($$renderer, {});
-														$$renderer.push("<!--]-->");
-													} else {
-														$$renderer.push("<!--[!-->");
-														$$renderer.push("<!--]-->");
-													}
-													$$renderer.push(` `);
-													if (Breadcrumb_item) {
-														$$renderer.push("<!--[-->");
-														Breadcrumb_item($$renderer, {
-															class: "min-w-0",
-															children: ($$renderer) => {
-																if (c.href && i < app.crumbs.length - 1) {
-																	$$renderer.push("<!--[0-->");
-																	if (Breadcrumb_link) {
-																		$$renderer.push("<!--[-->");
-																		Breadcrumb_link($$renderer, {
-																			href: c.href,
-																			class: "truncate",
-																			children: ($$renderer) => {
-																				$$renderer.push(`<!---->${escape_html(c.label)}`);
-																			},
-																			$$slots: { default: true }
-																		});
-																		$$renderer.push("<!--]-->");
-																	} else {
-																		$$renderer.push("<!--[!-->");
-																		$$renderer.push("<!--]-->");
-																	}
-																} else {
-																	$$renderer.push("<!--[-1-->");
-																	if (Breadcrumb_page) {
-																		$$renderer.push("<!--[-->");
-																		Breadcrumb_page($$renderer, {
-																			class: "truncate",
-																			children: ($$renderer) => {
-																				$$renderer.push(`<!---->${escape_html(c.label)}`);
-																			},
-																			$$slots: { default: true }
-																		});
-																		$$renderer.push("<!--]-->");
-																	} else {
-																		$$renderer.push("<!--[!-->");
-																		$$renderer.push("<!--]-->");
-																	}
-																}
-																$$renderer.push(`<!--]-->`);
-															},
-															$$slots: { default: true }
-														});
-														$$renderer.push("<!--]-->");
-													} else {
-														$$renderer.push("<!--[!-->");
-														$$renderer.push("<!--]-->");
-													}
-												}
-												$$renderer.push(`<!--]-->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push("<!--]-->");
-									} else {
-										$$renderer.push("<!--[!-->");
-										$$renderer.push("<!--]-->");
-									}
-								},
-								$$slots: { default: true }
-							});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--></header> <main class="min-h-0 flex-1 overflow-auto">`);
 					children($$renderer);
-					$$renderer.push(`<!----></main></div>`);
+					$$renderer.push(`<!----> `);
+					if (app.dialog) {
+						$$renderer.push("<!--[0-->");
+						Settings($$renderer, { owner: data.role === "owner" });
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					Prompts($$renderer, {});
+					$$renderer.push(`<!---->`);
 				},
 				$$slots: { default: true }
 			});
@@ -1647,4 +3999,3 @@ function _layout($$renderer, $$props) {
 }
 export { _layout as default };
 
-//# sourceMappingURL=_layout.svelte.js.map

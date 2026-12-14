@@ -616,4 +616,3 @@ function stringify_primitive(thing) {
 }
 export { format_path as a, is_plain_object as c, quote_key as d, stringify_string as f, enumerable_symbols as i, is_valid_array_index as l, MAX_ARRAY_INDEX as m, DevalueError as n, get_type as o, valid_array_indices as p, MAP_KEY as r, is_buffer as s, uneval as t, is_valid_array_len as u };
 
-//# sourceMappingURL=uneval.js.map

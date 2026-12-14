@@ -1,0 +1,133 @@
+// Pure canvas geometry, shared by the browser, get_frame and the CLI.
+// Positions and dimensions are fractions of the original media, independent of viewport zoom.
+/** @typedef {import('./types.js').Shape} Shape */
+/** @typedef {import('./types.js').Point} Point */
+export const TOOLS = ['pen', 'highlight', 'arrow', 'line', 'rect', 'ellipse', 'polygon', 'text'];
+
+/** @param {Point[]} pts */
+export function bounds(pts) {
+	let left = Infinity,
+		top = Infinity,
+		right = -Infinity,
+		bottom = -Infinity;
+	for (const [x, y] of pts) {
+		left = Math.min(x, left);
+		right = Math.max(x, right);
+		top = Math.min(y, top);
+		bottom = Math.max(y, bottom);
+	}
+	return { left, top, right, bottom, cx: (left + right) / 2, cy: (top + bottom) / 2 };
+}
+
+/** @param {CanvasRenderingContext2D} ctx @param {Shape[]} items @param {number} W @param {number} H */
+export function drawShapes(ctx, items, W, H) {
+	for (const s of items) {
+		if (!s.pts?.length) continue;
+		ctx.save();
+		const P = s.pts.map(([x, y]) => [x * W, y * H]),
+			A = P[0],
+			B = P.at(-1) || A;
+		const base = Math.max(0.001, W / 1000),
+			width = Math.max(1, base * 2.4 * (s.w || 2));
+		if (s.angle) {
+			const { cx, cy } = bounds(s.pts);
+			ctx.translate(cx * W, cy * H);
+			ctx.rotate((s.angle * Math.PI) / 180);
+			ctx.translate(-cx * W, -cy * H);
+		}
+		ctx.globalAlpha = s.opacity ?? 1;
+		ctx.lineWidth = width;
+		ctx.lineJoin = ctx.lineCap = 'round';
+		ctx.fillStyle = ctx.strokeStyle = s.c;
+		if (s.tool === 'text') {
+			const size = Math.max(1, (s.font || 28) * base);
+			ctx.font = `600 ${size}px Arial, sans-serif`;
+			ctx.textBaseline = 'top';
+			ctx.lineWidth = Math.max(1, base * 2);
+			ctx.strokeStyle = 'rgba(0,0,0,.7)';
+			const text = s.text || '';
+			const max = Math.max(1, Math.abs(B[0] - A[0]));
+			text.split('\n').forEach((line, i) => {
+				ctx.strokeText(line, A[0], A[1] + i * size * 1.2, max);
+				ctx.fillText(line, A[0], A[1] + i * size * 1.2, max);
+			});
+			ctx.restore();
+			continue;
+		}
+		ctx.beginPath();
+		if (s.tool === 'rect') ctx.rect(A[0], A[1], B[0] - A[0], B[1] - A[1]);
+		else if (s.tool === 'ellipse')
+			ctx.ellipse(
+				(A[0] + B[0]) / 2,
+				(A[1] + B[1]) / 2,
+				Math.abs(B[0] - A[0]) / 2,
+				Math.abs(B[1] - A[1]) / 2,
+				0,
+				0,
+				Math.PI * 2
+			);
+		else {
+			ctx.moveTo(A[0], A[1]);
+			if (s.tool === 'highlight') {
+				ctx.lineWidth = width * 4;
+				ctx.globalAlpha *= 0.38;
+			}
+			for (let i = 1; i < P.length; i++) {
+				const p = P[i],
+					q = P[i + 1];
+				if (s.tool === 'pen' && s.pressure?.length) {
+					ctx.beginPath();
+					ctx.moveTo(P[i - 1][0], P[i - 1][1]);
+					ctx.lineWidth = width * (0.25 + (s.pressure[i] ?? 0.5) * 1.5);
+					ctx.lineTo(p[0], p[1]);
+					ctx.stroke();
+				} else if (q && s.smooth && (s.tool === 'pen' || s.tool === 'highlight')) {
+					ctx.quadraticCurveTo(
+						p[0],
+						p[1],
+						p[0] + ((q[0] - p[0]) * s.smooth) / 2,
+						p[1] + ((q[1] - p[1]) * s.smooth) / 2
+					);
+				} else ctx.lineTo(p[0], p[1]);
+			}
+			if (s.tool === 'polygon') ctx.closePath();
+			if (s.tool === 'arrow') {
+				/** @param {number[]} from @param {number[]} to */
+				const arrow = (from, to) => {
+					const a = Math.atan2(to[1] - from[1], to[0] - from[0]);
+					const length = Math.min(
+						Math.hypot(to[1] - from[1], to[0] - from[0]) * 0.65,
+						Math.max(12 * base, width * 4)
+					);
+					for (const d of [-0.52, 0.52]) {
+						ctx.moveTo(to[0], to[1]);
+						ctx.lineTo(to[0] - length * Math.cos(a + d), to[1] - length * Math.sin(a + d));
+					}
+				};
+				if (s.head !== 'start') arrow(A, B);
+				if (s.head === 'both' || s.head === 'start') arrow(B, A);
+			}
+		}
+		if (s.fill && ['polygon', 'rect', 'ellipse'].includes(s.tool)) ctx.fill();
+		if (!s.pressure?.length || s.tool !== 'pen') ctx.stroke();
+		ctx.restore();
+	}
+}
+
+/** @param {CanvasRenderingContext2D} ctx @param {number} x @param {number} y @param {string} label @param {string} color @param {number} [r] */
+export function paintPin(ctx, x, y, label, color, r = 12) {
+	ctx.save();
+	ctx.beginPath();
+	ctx.arc(x, y, r, 0, 2 * Math.PI);
+	ctx.fillStyle = color;
+	ctx.fill();
+	ctx.strokeStyle = '#fff';
+	ctx.lineWidth = r / 7;
+	ctx.stroke();
+	ctx.font = `700 ${Math.round(r * (label.length > 2 ? 0.75 : 1))}px Arial, sans-serif`;
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'middle';
+	ctx.fillStyle = '#10111a';
+	ctx.fillText(label, x, y + r * 0.06);
+	ctx.restore();
+}

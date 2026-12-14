@@ -1,6 +1,5 @@
-import { s as store } from "../../chunks/app.js";
+import { u as store } from "../../chunks/app.js";
 // src/routes/+page.server.ts
-var load = () => ({ projects: store.ids().map((id) => store.summary(store.load(id))) });
+var load = () => ({ projects: store.ids().map((id) => store.summary(store.snapshot(id))) });
 export { load };
 
-//# sourceMappingURL=_page.server.ts.js.map

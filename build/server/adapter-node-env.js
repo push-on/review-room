@@ -60,4 +60,3 @@ function timeout_env(name, fallback) {
 }
 export { timeout_env as n, env as t };
 
-//# sourceMappingURL=adapter-node-env.js.map

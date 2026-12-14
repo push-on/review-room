@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { s as store, t as SHARE } from "../chunks/app.js";
+import { l as startLibrary, t as SHARE, u as store } from "../chunks/app.js";
 // src/hooks.server.ts
+var init = startLibrary;
 var LOOPBACK = /* @__PURE__ */ new Set([
 	"127.0.0.1",
 	"localhost",
@@ -52,6 +53,5 @@ var handle = async ({ event, resolve }) => {
 		headers: { "content-type": "text/html; charset=utf-8" }
 	});
 };
-export { handle };
+export { handle, init };
 
-//# sourceMappingURL=hooks.server.js.map

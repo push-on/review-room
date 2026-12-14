@@ -1,4 +1,4 @@
-import { n as set_building, r as set_prerendering } from "./chunks/server.js";
+import { i as set_prerendering, r as set_building } from "./chunks/server.js";
 import { M as enable_verbose_errors } from "./chunks/exports.js";
 import { bt as set_assets, c as set_read_implementation, l as set_fix_stack_trace, s as set_manifest, t as format_response } from "./chunks/internal.js";
 // node_modules/@sveltejs/kit/src/runtime/server/index.js
@@ -64,4 +64,3 @@ var Server = class {
 };
 export { Server, configure, create_server, format_response };
 
-//# sourceMappingURL=index.js.map

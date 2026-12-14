@@ -1,5 +1,5 @@
 import { r as json } from "../../../../../../chunks/exports.js";
-import { i as guardWrite, n as body, o as route, s as store } from "../../../../../../chunks/app.js";
+import { a as guardWrite, r as body, s as route, u as store } from "../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/comments/+server.ts
 var POST = route(async (e) => {
 	guardWrite(e);
@@ -7,4 +7,3 @@ var POST = route(async (e) => {
 });
 export { POST };
 
-//# sourceMappingURL=_server.ts.js.map

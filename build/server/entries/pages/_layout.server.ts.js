@@ -1,5 +1,9 @@
+import { createHash } from "node:crypto";
+import { u as store } from "../../chunks/app.js";
 // src/routes/+layout.server.ts
-var load = ({ locals }) => ({ role: locals.role });
+var load = ({ locals }) => ({
+	role: locals.role,
+	library: createHash("sha256").update(store.root + "|" + locals.role).digest("hex").slice(0, 12)
+});
 export { load };
 
-//# sourceMappingURL=_layout.server.ts.js.map

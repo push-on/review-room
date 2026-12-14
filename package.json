@@ -1,7 +1,7 @@
 {
 	"name": "review-room",
-	"version": "2.0.0",
-	"description": "Frame.io-style video review that AI agents can work with (MCP + CLI), with live updates.",
+	"version": "3.0.0",
+	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
 	"engines": {
@@ -13,10 +13,14 @@
 	"files": [
 		"bin",
 		"build",
-		"src/lib/server/core.js",
+		"!build/**/*.map",
 		"README.md",
 		"AGENTS.md",
-		"CLAUDE.md"
+		"CLAUDE.md",
+		"src/lib/server/*.js",
+		"src/lib/marks.js",
+		"src/lib/history.js",
+		"docs"
 	],
 	"imports": {
 		"#lib": "./src/lib/index.js",
@@ -25,5 +29,8 @@
 	"scripts": {
 		"start": "node bin/reviewroom.js serve --open",
 		"mcp": "node bin/reviewroom.js mcp"
+	},
+	"dependencies": {
+		"@napi-rs/canvas": "^1.2.1"
 	}
 }

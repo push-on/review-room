@@ -1,5 +1,5 @@
 import { r as json } from "../../../../../chunks/exports.js";
-import { a as needOwner, i as guardWrite, n as body, o as route, s as store } from "../../../../../chunks/app.js";
+import { a as guardWrite, o as needOwner, r as body, s as route, u as store } from "../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/+server.ts
 var GET = route((e) => {
 	const p = store.require(e.params.pid);
@@ -7,7 +7,7 @@ var GET = route((e) => {
 	return json(rev && rev === String(p.rev) ? {
 		rev: p.rev,
 		same: true
-	} : p);
+	} : store.view(p, e.url.searchParams.get("asset")));
 });
 var PATCH = route(async (e) => {
 	needOwner(e);
@@ -17,4 +17,3 @@ var PATCH = route(async (e) => {
 });
 export { GET, PATCH };
 
-//# sourceMappingURL=_server.ts.js.map

@@ -1,50 +1,107 @@
 # Review Room
 
-Frame-accurate video review, built for working with AI.
-Reviewers leave notes on exact frames; your AI reads them, fixes the cut and uploads the next version.
+Review finished video cuts, stills and audio mixes in one local library. Put a note on a frame, a part of an image or a time range. Compare revisions, see what changed and check each fix before resolving the original note.
 
-## Install
+## Get started
 
-Needs [Node.js](https://nodejs.org) 20+, [Git](https://git-scm.com) and access to this repo.
+Install [Node.js](https://nodejs.org) 20 or later, [Git](https://git-scm.com) and [FFmpeg and FFprobe](https://ffmpeg.org) on the host. Make both media tools available on the command line.
 
-```
+```sh
 npm install -g github:push-on/review-room#release
-reviewroom setup
+reviewroom setup --no-mcp
 reviewroom serve --open
 ```
 
-`setup` makes the data folder (`~/ReviewRoom`) and connects Review Room to Claude Code.
-Install [ffmpeg](https://ffmpeg.org) too, for thumbnails and frame images.
+Open [Review Room](http://127.0.0.1:8765). Use `reviewroom setup` without `--no-mcp` to register the MCP tools with Claude Code. Other MCP clients can start `reviewroom mcp` over stdio. See the [agent guide](AGENTS.md).
 
-Or ask Claude: *"Install Review Room from github.com/push-on/review-room."*
+An npm install uses `~/ReviewRoom`. A source checkout uses `data` in the repo. To keep an existing library, pass the same `--data <folder>` or set `REVIEWROOM_DATA` for the web server, CLI and MCP. Back up the complete folder before upgrading. The first start leaves automatic deletion off.
 
-## Use
+## Add finished work
 
-- Your AI adds videos and new versions.
-- Pause on a frame, drop pins or draw, write a note.
-- Reply and resolve notes; switch versions; **Compare** two side by side.
-- Hover any button for its tooltip and shortcut.
+Use the CLI or MCP on the host. This example adds three pieces to one project and then revises the first one. Substitute the asset ID printed by the first command.
 
-## Share
-
-```
-reviewroom serve --share
+```sh
+reviewroom add film.mp4 --project "Launch" --title "Film" --link
+reviewroom add artwork.webp mix.wav --project "Launch" --copy
+reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Trimmed the intro"
 ```
 
-Prints a link with a key. Anyone with it can watch and comment.
-For people outside your network, put a tunnel in front (e.g. `cloudflared tunnel --url http://localhost:8765`).
+- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Use the quality menu for an on-demand proxy up to 720p.
+- **Images** accept PNG, JPEG and WebP. Inspect at 100%, zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
+- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Review a waveform, set a range, loop it and switch between mixes. Stereo tracks can be checked one channel at a time.
 
-## AI
+For an aligned image reference, use two PNGs with matching dimensions. The reference stays distinct from revision history.
 
-Ask: *"Fix the open Review Room notes."* Details for agents: [AGENTS.md](AGENTS.md).
+```sh
+reviewroom add-pair render.png reference.png --project "Launch" --title "Front" --areas areas.json
+reviewroom add-pair revised.png reference.png --project "Launch" --asset front
+```
+
+`--left` and `--right` customise panel names. The optional `areas.json` lists crops in original pixels from the top left. The first crop opens initially. **Full frame** restores the whole image.
+
+```json
+[{"label":"Label detail","x":320,"y":420,"width":960,"height":600}]
+```
+
+## Review
+
+Hover the timeline for a thumbnail. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
+
+**Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
+
+The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, shapes and text. The cursor shows the active tool. Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. Double-click a text mark to edit it. Right-click the picture or timeline for actions at that position. Drafts stay local until posted.
+
+Each version has a file type icon. Search the version picker, comparison picker or **Changes** by version number, status, date, filename or change text. Filter to open comments or jump straight to the latest version. Each note and its replies stay with the reviewed version.
+
+| Keys | Action |
+| --- | --- |
+| Space, J / K / L | Toggle playback, play backwards, pause, play forwards |
+| `<` / `>`, Shift + R | Slow down, speed up, reset to 1× |
+| Left / Right, Shift + arrow | Step one frame or ten frames on video. Arrows move between stills |
+| I then O, or Shift + drag on the timeline | Set a review range |
+| Shift + T, F, Backslash | Theater mode, fullscreen, focus mode |
+| Shift + M, M | Mute playback, show or hide marks |
+| C, P, B, A, V, H | Write a note, pin, pen, arrow, select, pan |
+| Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
+| 0 / 1, comma / period | Fit, native resolution, previous or next saved image detail |
+| [ / ], Shift + [ / ] | Step between versions, step between open notes. In a review queue both navigate notes |
+| S | Switch A/B |
+
+Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes, controls and filmstrip. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+
+## Control SSD usage
+
+**Settings → Storage** shows where the library lives, what occupies the drive and how much space is free. These policies apply to all imports into that library. Only the owner can change them.
+
+1. **Avoid new duplicates.** Use **Link in place** for stable local exports. It reads the original at its existing path and keeps only records and generated previews. Choose **Managed copy** for a snapshot if an export may be overwritten or removed. Copies are the initial default. Override this per project or file. Browser uploads always copy.
+2. **Set limits.** Choose a library cap, cache budget, drive free-space reserve and warning percentage. Zero disables a size limit. Trash and temporary imports count toward usage. Review Room can evict generated cache first, then decline a new copy if it still cannot fit. You can continue writing notes.
+3. **Remove manually.** Select projects, assets or versions and move them to Trash. The shield protects a selection. Restore brings back version links, notes and drawings. Permanent deletion removes the selected review history and managed files. Shared files survive until the last reference is removed. Linked originals are never deleted.
+4. **Automate deliberately.** In **Settings → Cleanup**, preview the rule, then save it. The suggested 30 days run from supersession or later review activity. Approved, protected, open-note and active work is skipped. Including entire inactive projects is a separate choice. Checks run on startup and daily while the server runs.
+5. **Reclaim space.** Moving to Trash alone frees no space. Automatic permanent deletion is a separate opt-in for future Trash entries. With a 30-day inactivity rule and seven days in Trash, the earliest automatic reclamation is day 37. Existing Trash stays excluded when you enable the rule.
+
+```sh
+reviewroom storage --json
+reviewroom add film.mp4 --project "Launch" --link --dry-run
+reviewroom relink moved-film.mp4 --project launch --asset film --version 1
+```
+
+A dry run estimates source bytes before any image reuse or preview generation. If a linked file moves, relink the identical contents. A changed export belongs in a new version. To move the managed library, stop writers and use `reviewroom relocate --to <new-folder>` with a new destination outside the existing library. The command copies and verifies the files. Point all clients at the new folder with `--data`. The old folder remains untouched.
+
+## Share a review
+
+`reviewroom serve --share` prints a guest link for your network. Anyone with the link can browse and comment on this library. Keep it private. Use `reviewroom key --new` to rotate the key. Normal startup listens only on this machine.
 
 ## Develop
 
-```
+Use a current Node 22 or 24 release with npm. Run these commands in a source checkout.
+
+```sh
 git clone https://github.com/push-on/review-room
 cd review-room
-npm install
+npm ci
 npm run dev
 ```
 
-`npm run check` checks types. `npm run release` publishes the installable build.
+For the production app, run `npm run build` and `npm start`. Use `npm run check`, `npm run build` and `npm test` to verify changes. `npm run benchmark` measures local HTTP performance using disposable fixtures. `npm run release -- --dry-run` tests a clean install. Maintainers can publish the tested build with `npm run release` from a clean, pushed `main`.
+
+Read the [implementation notes](docs/implementation.md), [requirements](docs/review-room-requirements.md) and [product plan](docs/review-room-product-plan.md) for design decisions, limits and test coverage.

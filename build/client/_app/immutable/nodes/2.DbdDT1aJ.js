@@ -1,0 +1,1 @@
+import{Bt as e,Ct as t,Pt as n,ft as r,zt as i}from"../chunks/oTt7qm4U.js";import{r as a}from"../chunks/RrhMzqIw.js";import{t as o}from"../chunks/CDzfjOTS.js";import{f as s}from"../chunks/B-O50rfz.js";function c(c,l){e(l,!0),t(()=>s(null,()=>a()));{let e=n(()=>l.data.role===`owner`);o(c,{get owner(){return r(e)},get projects(){return l.data.projects}})}i()}export{c as component};

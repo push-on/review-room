@@ -1,8 +1,8 @@
 # Review Room: guide for AI agents
 
-Review Room is a frame.io-style review app for video cuts. People watch a cut in the browser, pause on a frame
-and leave notes (with pins and drawings). **You** read those notes, fix the edit, upload the next version, and
-answer each note. Everything you write shows up in reviewers' browsers instantly.
+Review Room supports finished video cuts, images, paired PNGs and audio mixes. Reviewers mark frames and
+stills with pins and drawings. Video and audio notes can span a time range. Read the feedback, fix the
+source, add the next version and answer each note. Connected browsers receive the changes.
 
 **Open comments are your to-do list.** Resolved comments are done.
 
@@ -54,7 +54,7 @@ node bin/reviewroom.js serve --share       # also on the LAN; prints a link with
 | Word | Meaning |
 |---|---|
 | project | a client job or episode, e.g. `odd-pieces-ep04` |
-| asset (video) | one piece being reviewed inside a project, e.g. `ep04-the-envelope` |
+| asset | one video, still, image pair or mix with its own revision history |
 | version | each upload of an asset: v1, v2, v3... Comments belong to the version they were made on |
 | comment | a note at a time `t` (seconds) on one version, optionally with pins and drawings, plus replies |
 | pin | a marked spot on the frame with its own optional note. A comment can have up to 20. The UI labels them 2a, 2b... (comment #2, pins a and b) |
@@ -69,32 +69,40 @@ or the title.
 
 | Tool | Arguments | Use |
 |---|---|---|
-| `list_projects` | none | projects, their videos, versions and status |
-| `list_comments` | `project?`, `asset?`, `open_only` (default true) | the notes, with timecode, pins and their notes, drawings and replies |
-| `get_frame` | `comment_id` | **image** of the exact frame of a comment, with every pin and mark boxed in red |
+| `list_projects` | none | projects, assets, versions and status |
+| `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry and range boundaries |
+| `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
+| `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
+| `add_image_pair` | `project`, `render`, `reference`, `asset?`, `title?`, `left?`, `right?`, `areas?` | compare equal-size PNGs with optional named crops |
+| `storage_usage` | none | read-only usage, limits and eligible cleanup entries |
+| `relink_media` | `project`, `asset`, `version`, `file`, `reference?` | reconnect a moved linked file with identical contents |
 | `add_video` | `project`, `file` (absolute path), `asset?`, `title?` | upload a render. With `asset` it becomes that video's next version; without, a new video. Creates the project if missing |
 | `reply` | `comment_id`, `text`, `resolve?`, `author?` | answer a note: say what you changed |
 | `resolve` | `comment_id`, `reopen?` | mark done (or reopen) |
-| `add_comment` | `project`, `asset`, `t`, `text?`, `version?`, `pins?`, `draw?`, `author?` | leave your own note, e.g. a QC pass |
+| `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
 | `set_status` | `project`, `asset`, `status`, `version?` | set a version's review status (default: latest version) |
 
-Errors come back as `isError: true` with a plain message (unknown id, missing file...).
+Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses` (comment IDs) and `changes`.
+See [the version and import notes](docs/implementation.md). Errors return `isError: true` with a message.
 
 ---
 
 ## 4. The fix loop
 
 1. **Read.** `list_comments` for the project. Note the version each comment is on.
-2. **Look.** For every open comment call `get_frame`. Read the pin notes (each pin can be a separate request)
-   and the replies: a later reply may change or cancel the request.
+2. **Check.** Call `get_frame` for every open visual note. For audio, use the timestamp or range. Read every
+   pin note and reply. A later reply may change or cancel the request.
 3. **Fix** it in the source project (Premiere, After Effects, code, whatever made the cut) and render.
-4. **Upload** with `add_video` using the **same `asset`**, so the new render becomes the next version and the old
+4. **Upload** with `add_video` or the matching media tool using the **same `asset`** so the old
    notes stay attached to the old one.
 5. **Check** your render at the noted timecodes before claiming anything.
 6. **Reply** on every note you acted on, in plain words: what changed and where ("Envelope scaled 2x, now fills
    the lower third, see v3 at 00:05"). If you did not do it, say why.
 7. **Resolve** only notes you fixed *and* checked in the new render. Leave the rest open.
 8. **Status:** `set_status needs-review` on the new version so the reviewer knows it is ready.
+
+Check that `http://127.0.0.1:8765/api/info` answers and start `serve --open` if needed. Share the versioned
+link `http://127.0.0.1:8765/p/<project>/a/<asset>?v=<n>`. Add `&c=<id>` to locate a specific comment.
 
 Do not resolve a note just because you replied. Do not delete or rewrite other people's comments.
 
@@ -122,9 +130,9 @@ Coordinates are fractions of the frame: `x` 0 = left, 1 = right; `y` 0 = top, 1 
 }}
 ```
 
-`text` may be empty when every pin has a note. Draw tools: `pen` (many points), `arrow` (from, to), `rect` and
-`ellipse` (two opposite corners). Colour `c` is any hex; the UI offers `#ff3b30 #ffcc00 #34c759 #0a84ff #ffffff`.
-Brush `w` is 1–4.
+`text` may be empty if the note contains a mark. Use `pen`, `highlight`, `arrow`, `line`, `rect`, `ellipse`, `polygon`
+or `text`. Arrows and lines use two endpoints. Rectangles and ellipses use opposite corners. Specify a
+six-digit hex colour `c` and a width `w` from 0.5 to 24. Text marks need a text value.
 
 ---
 
@@ -133,8 +141,13 @@ Brush `w` is 1–4.
 ```
 node bin/reviewroom.js list
 node bin/reviewroom.js comments [--project P] [--asset A] [--open] [--json]
-node bin/reviewroom.js frame <comment-id> -o note.jpg
-node bin/reviewroom.js add cut_v2.mp4 --project <project> [--asset <asset>] [--title "Title"]
+node bin/reviewroom.js frame <comment-id> -o note.jpg [--clean]
+node bin/reviewroom.js add cut_v2.mp4 --project P [--asset A] [--title "Title"] [--link|--copy] [--dry-run]
+node bin/reviewroom.js add artwork.webp final-mix.wav --project P
+node bin/reviewroom.js add-pair render.png reference.png --project P [--areas areas.json]
+node bin/reviewroom.js comment "Check transition" --project P --asset A --time 8 --end 10
+node bin/reviewroom.js storage [--json]
+node bin/reviewroom.js relink moved.mp4 --project P --asset A --version N [--reference]
 node bin/reviewroom.js reply <comment-id> "What changed" [--resolve] [--by Claude]
 node bin/reviewroom.js resolve <comment-id> [--reopen]
 node bin/reviewroom.js status <project> <asset> needs-review|in-progress|changes|approved|none [--version N]
@@ -156,7 +169,8 @@ Use `--json` when you need exact data.
 
 ## 6. Data format
 
-One file per project: `data/projects/<project>/project.json`, videos in `data/projects/<project>/media/<asset>/v<n>.<ext>`.
+Each `data/projects/<project>/project.json` has a sibling `media/<asset>` folder for managed files and previews.
+Linked sources live outside the library. Keep local link records private. This example shows the core video fields.
 Read it if useful, but **write only through MCP, the CLI or the API** (they lock, validate, and notify browsers).
 
 ```json
@@ -173,8 +187,8 @@ Read it if useful, but **write only through MCP, the CLI or the API** (they lock
 }
 ```
 
-`x`/`y` on a comment repeat its first pin (older single-pin form). Browser comments are signed `Reviewer`;
-yours default to `Claude`.
+`x`/`y` on a comment repeat its first pin (older single-pin form). Browser comments default to `Reviewer`.
+Yours default to `Claude`.
 
 ---
 
@@ -192,14 +206,73 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | PATCH / DELETE | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}` / to `data/trash` (`?v=N` one version) |
 | POST | `/api/projects/<p>/comments` | `{asset, v, t, pins, draw, text, author}` |
 | PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
-| GET | `/api/events[?project=<p>]` | server-sent events: `change` with the whole project |
-| GET | `/media/<p>/<a>/v<n>.<ext>` | the video (Range supported) |
+| GET | `/api/events[?project=<p>]` | full project changes. Add `&asset=<a>` to receive revisioned patches |
+| GET | `/api/storage` | owner-only library inventory and policy |
+| GET | `/media/<p>/<a>/v<n>.<ext>` | media with Range support |
 
 ---
 
 ## 8. Rules
 
-- Never upload raw footage, voice recordings or anything the user did not ask to share; upload review renders.
-- Removing things moves them to `data/trash`; nothing is hard-deleted.
+- Upload only requested review exports. Keep raw footage and voice recordings private unless explicitly requested.
+- Owner removal moves reviews to Trash. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
 - Keep replies short and specific. One reply per note you touched.
 - If a note is unclear, reply with a question instead of guessing, and leave it open.
+
+## 9. Product choices for future app changes
+
+Keep these choices when working on Review Room. The [implementation guide](docs/implementation.md)
+covers the data model, storage rules and checks. The [user guide](README.md) lists shortcuts.
+
+### Design and interaction
+
+- Use one workspace for video, audio, still images and paired images. Keep the same project, asset,
+  version and feedback model across them. A revision of an existing piece stays on its asset.
+- Start in **dark mode with cyan**. The initial image backdrop is charcoal. Offer light and system modes
+  and let the user choose another accent, a separate image backdrop or a red video progress bar.
+  Save personal choices in the browser. Keep library policy in the owner’s persistent settings.
+- Give media types distinct Lucide icons and colours. Use film for video, audio lines for audio, a picture
+  for a still and stacked pictures for a pair. Show the type in the library, viewer, filmstrip, **each
+  version row**, comparison picker, change history and storage list. Include the file extension when known.
+  Status, feedback and destructive actions must remain distinguishable without colour.
+- Prefer compact icon buttons to long toolbars of labels. Keep accessible names, hover and focus hints,
+  keyboard shortcuts, readable labels in menus and explicit wording on destructive actions. Use restrained
+  motion, visible focus and comfortable touch targets. Honour reduced motion.
+- Use **shadcn-svelte first**. Compose the installed components under `src/lib/components/ui` with the
+  existing wrappers in `components/app`. Theme selects, sliders, context menus and dialogs with shared
+  tokens. For a missing capability, try a maintained accessible library before a custom implementation.
+  Keep canvas rendering, specialised seeking and media decoding separate from general UI controls.
+- Let people pin, auto-hide and hide panels. Remember separate layouts for desktop, tablet and phone.
+  Keep playback controls accessible in theater and fullscreen. Preserve a way to recover hidden panels.
+
+### Player and annotation behaviour
+
+- Keep a YouTube-style bottom overlay with hover thumbnails, pull-up precision seeking, time entry,
+  volume, speed, quality, captions, theater and fullscreen. Keep speed **on the player** for video and
+  audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
+  to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
+- Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
+  tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
+  the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
+- Type directly on a paused frame or image with `T`. `Enter` commits, `Shift+Enter` inserts a line and
+  `Escape` cancels. Allow existing text to be edited in place. Keep local drafts, undo and redo intact.
+- Keep search in the version picker, comparison picker and Changes panel. Match version number, date,
+  status, filename, summary and individual changes. Preserve the open-comments filter and nearby/latest
+  navigation. Brackets change versions, or navigate notes in a review queue. Shift+brackets navigate notes.
+
+### Storage and verification
+
+- Explain managed copies and offer link-in-place for stable local files. Linked originals are read-only.
+  Keep import limits, cache budget, free-space reserve, manual Trash, restore, protection and cleanup
+  previews available to the owner. Never enable deletion as part of installing or testing an update.
+- The suggested inactivity period is 30 days. Protect open, approved, pinned for retention and active work.
+  Whole inactive projects and permanent deletion after a Trash grace period are separate opt-ins.
+  Moving files to Trash alone does not free SSD space.
+- Bound media jobs, thumbnails and caches. Avoid copying or decoding a full source on routine navigation.
+  Keep review links and existing notes valid across upgrades.
+- Use a disposable `REVIEWROOM_DATA` library for automated and browser tests. Test approved real landscape
+  and portrait exports and stills using `--link`, plus fixtures for audio, paired images and cleanup.
+  Keep local paths, source media, notes and generated libraries out of Git. Check phone, short landscape
+  and desktop layouts, both themes, keyboard interaction, speed, inline text, version search and recovery.
+  Run `npm run check`, `npm run build` and `npm test` before publishing. Check installability with
+  `npm run release -- --dry-run`.

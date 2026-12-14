@@ -2,36 +2,30 @@
 // Data: <root>/projects/<project>/project.json + media/<asset>/v<n>.<ext>; removals go to <root>/trash.
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { SAFE, now, newId, HttpError, withLock, readJSON, writeJSON, managed, entries } from './files.js';
+export { SAFE, now, newId, HttpError };
+import { detect, frame, ingest, sourceOf } from './media.js';
+import { moveToTrash } from './retention.js';
+import { TOOLS } from '../marks.js';
+export { detect, MIME, VIDEO_EXT, AUDIO_EXT, IMAGE_EXT, ff, probe } from './media.js';
+export { TOOLS };
+/** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '2.0.0';
+export const VERSION = '3.0.0';
 export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved'];
-export const VIDEO_EXT = ['.mp4', '.mov', '.webm', '.m4v'];
-export const TOOLS = ['pen', 'arrow', 'rect', 'ellipse'];
-export const SAFE = /^[a-z0-9][a-z0-9-]{0,63}$/;
-export const MIME = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.jpg': 'image/jpeg' };
-
-export class HttpError extends Error {
-	/** @param {number} code @param {string} msg */
-	constructor(code, msg) {
-		super(msg);
-		this.code = code;
-	}
-}
-
-export const now = () => {
-	const d = new Date(), p = (/** @type {number} */ n) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-};
-export const newId = () => crypto.randomBytes(5).toString('hex');
-
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {
 	const set = new Set(taken);
-	const base = String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '') || 'item';
-	let out = base, i = 2;
+	const base =
+		String(s)
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '')
+			.slice(0, 48)
+			.replace(/-+$/, '') || 'item';
+	let out = base,
+		i = 2;
 	while (set.has(out)) out = `${base}-${i++}`;
 	return out;
 }
@@ -48,94 +42,65 @@ export function num(v, lo, hi) {
 
 /** @param {number} t @param {number} fps */
 export function timecode(t, fps) {
-	const r = Math.max(1, Math.round(fps || 30)), f = Math.round((t || 0) * r), s = Math.floor(f / r);
-	return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60, f % r].map((n) => String(n).padStart(2, '0')).join(':');
+	const r = Math.max(1, Math.round(fps || 30)),
+		f = Math.round((t || 0) * r),
+		s = Math.floor(f / r);
+	return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60, f % r]
+		.map((n) => String(n).padStart(2, '0'))
+		.join(':');
 }
 
-// ---------------------------------------------------------------- ffmpeg (optional)
-const which = (/** @type {string} */ exe) => {
-	const r = spawnSync(process.platform === 'win32' ? 'where' : 'which', [exe], { encoding: 'utf8' });
-	return r.status === 0 ? exe : null;
-};
-let _ff = /** @type {{ffmpeg: string|null, ffprobe: string|null}|null} */ (null);
-export const ff = () => (_ff ??= { ffmpeg: which('ffmpeg'), ffprobe: which('ffprobe') });
-
-/** @param {string} file */
-export function probe(file) {
-	if (!ff().ffprobe) return {};
-	const r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate:format=duration', '-of', 'json', file], { encoding: 'utf8', timeout: 60000 });
-	try {
-		const j = JSON.parse(r.stdout || '{}'), s = (j.streams || [{}])[0] || {};
-		const [a, b] = String(s.r_frame_rate || '0/1').split('/').map(Number);
-		const fps = b ? a / b : 0;
-		/** @type {Record<string, number>} */
-		const info = { w: s.width, h: s.height, dur: Math.round(Number(j.format?.duration || 0) * 1000) / 1000 };
-		if (fps >= 1 && fps <= 240) info.fps = Math.round(fps * 1000) / 1000;
-		return Object.fromEntries(Object.entries(info).filter(([, v]) => v));
-	} catch {
-		return {};
-	}
-}
-
-/** @param {string} src @param {string} dst @param {number} [dur] */
-export function makePoster(src, dst, dur) {
-	if (!ff().ffmpeg) return false;
-	const t = Math.min(1, (dur || 0) / 3);
-	spawnSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-ss', t.toFixed(2), '-i', src, '-frames:v', '1', '-vf', 'scale=640:640:force_original_aspect_ratio=decrease', '-q:v', '4', dst], { timeout: 120000 });
-	return fs.existsSync(dst);
-}
-
-// ---------------------------------------------------------------- lock shared by the server, the CLI and the MCP server
-/** @param {string} file @param {() => any} fn */
-function withLock(file, fn) {
-	const end = Date.now() + 15000;
-	let fd;
-	for (;;) {
-		try {
-			fd = fs.openSync(file, 'wx');
-			break;
-		} catch (e) {
-			if (/** @type {any} */ (e).code !== 'EEXIST') throw e;
-			try {
-				if (Date.now() - fs.statSync(file).mtimeMs > 60000) fs.unlinkSync(file);
-			} catch {}
-			if (Date.now() > end) throw new HttpError(503, 'the data folder is locked by another process');
-			Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15);
-		}
-	}
-	try {
-		return fn();
-	} finally {
-		fs.closeSync(fd);
-		try {
-			fs.unlinkSync(file);
-		} catch {}
-	}
-}
-
-// ---------------------------------------------------------------- store
 export class Store {
 	/** @param {string} root */
 	constructor(root) {
 		this.root = path.resolve(root);
-		fs.mkdirSync(path.join(this.root, 'projects'), { recursive: true });
+		fs.mkdirSync(managed(this.root, 'projects'), { recursive: true });
 	}
 	/** @param {string} pid */
 	pdir(pid) {
-		return path.join(this.root, 'projects', pid);
+		if (!SAFE.test(pid)) throw new HttpError(400, 'Invalid project ID');
+		return managed(this.root, 'projects', pid);
 	}
 	ids() {
+		return this.allIds().filter((id) => !!this.snapshot(id));
+	}
+	allIds() {
 		const dir = path.join(this.root, 'projects');
-		return fs.readdirSync(dir).filter((d) => SAFE.test(d) && fs.existsSync(path.join(dir, d, 'project.json'))).sort();
+		return entries(dir)
+			.filter(
+				(d) =>
+					d.isDirectory() &&
+					SAFE.test(d.name) &&
+					fs.lstatSync(path.join(dir, d.name, 'project.json'), { throwIfNoEntry: false })?.isFile()
+			)
+			.map((d) => d.name)
+			.sort();
+	}
+	/** Read-only snapshots for media requests and live events. Edits always read fresh.
+	 * @type {Map<string,{stamp:string,value:any}>} */
+	snapshots = new Map();
+	/** @param {string} pid @returns {any} */
+	snapshot(pid) {
+		if (!SAFE.test(pid)) return null;
+		const s = fs.statSync(path.join(this.pdir(pid), 'project.json'), { throwIfNoEntry: false, bigint: true });
+		if (!s) return null;
+		const stamp = `${s.ino}:${s.size}:${s.mtimeNs}`;
+		const cached = this.snapshots.get(pid);
+		if (stamp === cached?.stamp) return cached.value;
+		const value = this.load(pid);
+		if (this.snapshots.size >= 32) this.snapshots.delete(this.snapshots.keys().next().value || '');
+		this.snapshots.set(pid, { stamp, value });
+		return value;
 	}
 	/** @param {string} pid @returns {any} */
 	load(pid) {
-		if (!SAFE.test(pid || '')) return null;
-		const f = path.join(this.pdir(pid), 'project.json');
+		if (typeof pid !== 'string' || !SAFE.test(pid)) return null;
+		const f = managed(this.pdir(pid), 'project.json');
 		if (!fs.existsSync(f)) return null;
 		for (let i = 0; ; i++) {
 			try {
-				return JSON.parse(fs.readFileSync(f, 'utf8'));
+				const p = readJSON(f);
+				return p?.archived ? null : p;
 			} catch (e) {
 				if (i > 5) throw e; // a writer may be mid-rename on Windows
 			}
@@ -153,9 +118,8 @@ export class Store {
 		fs.mkdirSync(d, { recursive: true });
 		p.rev = (p.rev || 0) + 1;
 		p.updated = now();
-		const tmp = path.join(d, 'project.json.tmp');
-		fs.writeFileSync(tmp, JSON.stringify(p, null, 1), 'utf8');
-		fs.renameSync(tmp, path.join(d, 'project.json'));
+		writeJSON(path.join(d, 'project.json'), p);
+		this.snapshots.delete(p.id);
 	}
 	/** Load, change and save one project under the lock. @template T @param {string} pid @param {(p: any) => T} fn @returns {T} */
 	edit(pid, fn) {
@@ -202,108 +166,63 @@ export class Store {
 
 	/** @param {string} title */
 	create(title) {
-		title = String(title || '').trim().slice(0, 120);
+		title = String(title || '')
+			.trim()
+			.slice(0, 120);
 		if (!title) throw new HttpError(400, 'title required');
 		return withLock(path.join(this.root, '.lock'), () => {
-			const p = { id: slug(title, this.ids()), title, created: now(), assets: [], comments: [] };
+			const p = { id: slug(title, this.allIds()), title, created: now(), assets: [], comments: [] };
 			this._save(p);
 			return p;
 		});
 	}
-	/** Adds a video as a new asset, or as the next version of `asset`. @param {string} pid @param {string} src @param {string} name @param {{asset?: string|null, title?: string|null, move?: boolean}} [o] */
-	addVideo(pid, src, name, o = {}) {
-		const ext = path.extname(name).toLowerCase();
-		if (!VIDEO_EXT.includes(ext)) throw new HttpError(400, `unsupported file type '${ext}' (use ${VIDEO_EXT.join(', ')})`);
-		this.require(pid);
-		const info = probe(src);
-		const stage = path.join(this.pdir(pid), 'media', '.incoming');
-		fs.mkdirSync(stage, { recursive: true });
-		const tmp = path.join(stage, newId() + ext);
-		if (o.move) {
-			try {
-				fs.renameSync(src, tmp);
-			} catch {
-				fs.copyFileSync(src, tmp);
-				fs.unlinkSync(src);
-			}
-		} else fs.copyFileSync(src, tmp);
-		/** @type {any} */
-		let a, v, dir, file;
-		try {
-			({ a, v, dir, file } = this.edit(pid, (p) => {
-				let a = o.asset ? Store.asset(p, o.asset) : null;
-				if (!a) {
-					const t = String(o.title || path.basename(name, path.extname(name))).trim().slice(0, 120) || 'Untitled';
-					a = { id: slug(t, p.assets.map((/** @type {any} */ x) => x.id)), title: t, created: now(), versions: [] };
-					p.assets.push(a);
-				}
-				const n = Math.max(0, ...a.versions.map((/** @type {any} */ v) => v.n)) + 1;
-				const dir = path.join(this.pdir(pid), 'media', a.id);
-				fs.mkdirSync(dir, { recursive: true });
-				const file = path.join(dir, `v${n}${ext}`);
-				fs.renameSync(tmp, file);
-				/** @type {any} */
-				const v = { n, file: `v${n}${ext}`, name: path.basename(name), created: now(), size: fs.statSync(file).size, status: 'needs-review', ...info };
-				a.versions.push(v);
-				if (info.fps) a.fps = info.fps;
-				return { a, v, dir, file };
-			}));
-		} finally {
-			try {
-				fs.unlinkSync(tmp);
-			} catch {}
-		}
-		if (makePoster(file, path.join(dir, `v${v.n}.jpg`), v.dur)) {
-			this.edit(pid, (p) => {
-				Store.version(Store.asset(p, a.id), v.n).poster = `v${v.n}.jpg`;
-			});
-			v.poster = `v${v.n}.jpg`;
-		}
-		return { asset: a.id, v: v.n };
+	/** @param {any} p @param {string} title */
+	assetId(p, title) {
+		return slug(title, [...(p.reserved || []), ...p.assets.map((/** @type {any} */ a) => a.id)]);
 	}
-	/** Moves an asset (or one version) to <root>/trash. Nothing is deleted. @param {string} pid @param {string} aid @param {any} [n] */
+	/** @param {string} pid @param {string} render @param {string} reference @param {ImportOptions} [o] */
+	addPair(pid, render, reference, o = {}) {
+		return ingest(this, pid, render, path.basename(render), { ...o, reference });
+	}
+	/** @param {string} pid @param {string} source @param {string} name @param {ImportOptions} [o] */
+	addMedia(pid, source, name, o = {}) {
+		return ingest(this, pid, source, name, o);
+	}
+	/** @param {string} pid @param {string} src @param {string} name @param {ImportOptions} [o] */
+	addVideo(pid, src, name, o = {}) {
+		if (detect(name) !== 'video') throw new HttpError(400, 'Expected a video');
+		return this.addMedia(pid, src, name, o);
+	}
+	/** @param {string} pid @param {string} aid @param {any} [n] */
 	trash(pid, aid, n) {
-		return this.edit(pid, (p) => {
-			const a = Store.asset(p, aid);
-			const dst = path.join(this.root, 'trash', `${now().replace(/[: ]/g, '-')}-${pid}-${aid}`);
-			fs.mkdirSync(dst, { recursive: true });
-			const src = path.join(this.pdir(pid), 'media', aid);
-			let gone;
-			if (n) {
-				const v = Store.version(a, n);
-				if (fs.existsSync(src)) for (const f of fs.readdirSync(src)) if (f.startsWith(`v${v.n}.`)) fs.renameSync(path.join(src, f), path.join(dst, f));
-				a.versions = a.versions.filter((/** @type {any} */ x) => x !== v);
-				gone = p.comments.filter((/** @type {any} */ c) => c.asset === aid && c.v === v.n);
-			} else {
-				if (fs.existsSync(src)) fs.renameSync(src, path.join(dst, 'media'));
-				a.versions = [];
-				gone = p.comments.filter((/** @type {any} */ c) => c.asset === aid);
-			}
-			fs.writeFileSync(path.join(dst, 'removed.json'), JSON.stringify({ asset: a, comments: gone }, null, 1));
-			p.comments = p.comments.filter((/** @type {any} */ c) => !gone.includes(c));
-			if (!a.versions.length) p.assets = p.assets.filter((/** @type {any} */ x) => x !== a);
-		});
+		return moveToTrash(this, { pid, aid, ...(n != null ? { v: Number(n) } : {}) });
 	}
 	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] */
 	setStatus(pid, aid, status, n) {
 		status = !status || status === 'none' ? '' : status;
-		if (status && !STATUSES.includes(status)) throw new HttpError(400, `status must be one of ${STATUSES.join(', ')} or none`);
+		if (status && !STATUSES.includes(status))
+			throw new HttpError(400, `status must be one of ${STATUSES.join(', ')} or none`);
 		return this.edit(pid, (p) => {
 			const v = Store.version(Store.asset(p, aid), n);
 			v.status = status;
-			v.status_at = now();
+			v.activity = v.status_at = now();
 			return v;
 		});
 	}
 	/** @param {string} pid @param {string} aid @param {string} title */
 	renameAsset(pid, aid, title) {
 		return this.edit(pid, (p) => {
-			Store.asset(p, aid).title = String(title || '').trim().slice(0, 120) || aid;
+			Store.asset(p, aid).title =
+				String(title || '')
+					.trim()
+					.slice(0, 120) || aid;
 		});
 	}
 	/** @param {string} pid @param {string} title */
 	renameProject(pid, title) {
-		title = String(title || '').trim().slice(0, 120);
+		title = String(title || '')
+			.trim()
+			.slice(0, 120);
 		if (!title) throw new HttpError(400, 'title required');
 		return this.edit(pid, (p) => {
 			p.title = title;
@@ -313,18 +232,40 @@ export class Store {
 	/** @param {any} d */
 	static cleanDraw(d) {
 		const out = [];
-		for (const s of Array.isArray(d) ? d.slice(0, 100) : []) {
+		for (const s of Array.isArray(d) ? d.slice(0, 200) : []) {
 			if (!s || typeof s !== 'object' || !TOOLS.includes(s.tool)) continue;
 			const pts = [];
-			for (const q of Array.isArray(s.pts) ? s.pts.slice(0, 2000) : []) {
+			for (const q of Array.isArray(s.pts) ? s.pts.slice(0, 4000) : []) {
 				if (!Array.isArray(q) || q.length !== 2) continue;
-				const x = num(q[0], 0, 1), y = num(q[1], 0, 1);
-				if (x !== null && y !== null) pts.push([Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4]);
+				const x = num(q[0], 0, 1),
+					y = num(q[1], 0, 1);
+				if (x !== null && y !== null) pts.push([Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6]);
 			}
 			if (pts.length < 2) continue;
 			const c = typeof s.c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(s.c) ? s.c : '#ff3b30';
-			const w = num(s.w, 1, 4);
-			out.push({ tool: s.tool, c, w: w ? Math.round(w) : 2, pts: s.tool === 'pen' ? pts : [pts[0], pts[pts.length - 1]] });
+			const multi = ['pen', 'polygon', 'highlight'].includes(s.tool);
+			out.push({
+				id: typeof s.id === 'string' ? s.id.slice(0, 64) : newId(),
+				tool: s.tool,
+				c,
+				w: num(s.w, 0.5, 24) ?? 2,
+				pts: multi ? pts : [pts[0], pts.at(-1)],
+				fill: !!s.fill,
+				head: ['both', 'start'].includes(s.head) ? s.head : 'end',
+				opacity: num(s.opacity, 0.05, 1) ?? 1,
+				angle: num(s.angle, -360, 360) ?? 0,
+				smooth: num(s.smooth, 0, 1) ?? 0,
+				...(s.tool === 'text'
+					? { text: String(s.text || '').slice(0, 500), font: num(s.font, 8, 160) ?? 28 }
+					: {}),
+				...(s.tool === 'pen' && Array.isArray(s.pressure)
+					? {
+							pressure: s.pressure
+								.slice(0, pts.length)
+								.map((/** @type {unknown} */ n) => num(n, 0, 1) ?? 0.5)
+						}
+					: {})
+			});
 		}
 		return out;
 	}
@@ -332,9 +273,17 @@ export class Store {
 	static cleanPins(d) {
 		const out = [];
 		for (const q of Array.isArray(d) ? d.slice(0, 20) : []) {
-			const x = num(q?.x, 0, 1), y = num(q?.y, 0, 1);
+			const x = num(q?.x, 0, 1),
+				y = num(q?.y, 0, 1);
 			if (x === null || y === null) continue;
-			out.push({ x: Math.round(x * 1e4) / 1e4, y: Math.round(y * 1e4) / 1e4, note: String(q.note || '').trim().slice(0, 500) });
+			out.push({
+				id: typeof q.id === 'string' ? q.id.slice(0, 64) : newId(),
+				x: Math.round(x * 1e6) / 1e6,
+				y: Math.round(y * 1e6) / 1e6,
+				note: String(q.note || '')
+					.trim()
+					.slice(0, 500)
+			});
 		}
 		return out;
 	}
@@ -346,15 +295,41 @@ export class Store {
 	addComment(pid, d) {
 		let pins = Store.cleanPins(d.pins);
 		if (!pins.length && num(d.x) !== null && num(d.y) !== null) pins = Store.cleanPins([{ x: d.x, y: d.y }]);
-		const text = String(d.text || '').trim().slice(0, 5000);
-		if (!text && !pins.some((q) => q.note)) throw new HttpError(400, 'text required');
+		const text = String(d.text || '')
+			.trim()
+			.slice(0, 5000);
+		const draw = Store.cleanDraw(d.draw);
+		if (!text && !draw.length && !pins.length) throw new HttpError(400, 'Add a note or mark');
 		return this.edit(pid, (p) => {
-			const a = Store.asset(p, d.asset), v = Store.version(a, d.v);
+			const a = Store.asset(p, d.asset),
+				v = Store.version(a, d.v);
+			if (v.kind === 'audio' && (pins.length || draw.length))
+				throw new HttpError(400, 'Audio notes use a time or range');
+			const still = v.pair || v.kind === 'image';
+			const t = still ? 0 : Math.round((num(d.t, 0, v.dur || undefined) || 0) * 1000) / 1000;
+			const end = still ? null : num(d.end, 0, v.dur || undefined);
+			if (end !== null && end <= t) throw new HttpError(400, 'Range end must be later than the start');
+			const side = v.pair && ['render', 'reference'].includes(d.side) ? d.side : 'both';
+			v.activity = now();
 			const c = {
-				id: newId(), asset: a.id, v: v.n, t: Math.round((num(d.t, 0) || 0) * 1000) / 1000,
-				x: pins[0]?.x ?? null, y: pins[0]?.y ?? null, pins,
-				draw: Store.cleanDraw(d.draw), text, author: String(d.author || 'Reviewer').trim().slice(0, 40) || 'Reviewer',
-				status: 'open', created: now(), replies: []
+				id: newId(),
+				asset: a.id,
+				v: v.n,
+				t,
+				side,
+				...(end !== null ? { end } : {}),
+				x: pins[0]?.x ?? null,
+				y: pins[0]?.y ?? null,
+				pins,
+				draw,
+				text,
+				author:
+					String(d.author || 'Reviewer')
+						.trim()
+						.slice(0, 40) || 'Reviewer',
+				status: 'open',
+				created: now(),
+				replies: []
 			};
 			p.comments.push(c);
 			return c;
@@ -365,35 +340,128 @@ export class Store {
 		return this.edit(pid, (p) => {
 			const c = p.comments.find((/** @type {any} */ c) => c.id === cid);
 			if (!c) throw new HttpError(404, `no comment '${cid}'`);
-			const by = String(d.author || d.by || '').trim().slice(0, 40);
+			const v = Store.version(Store.asset(p, c.asset), c.v);
+			v.activity = now();
+			const by = String(d.author || d.by || '')
+				.trim()
+				.slice(0, 40);
 			if (d.status === 'open' || d.status === 'resolved') {
 				c.status = d.status;
+				c.status_at = now();
 				c.status_by = by || null;
 			}
-			if (d.text) {
-				if (!canEditAny && by !== c.author) throw new HttpError(403, 'only the author can edit this comment');
-				c.text = String(d.text).trim().slice(0, 5000);
-				c.edited = now();
+			if ('text' in d || 'pins' in d || 'draw' in d) {
+				if (d.revision && d.revision !== (c.edited || c.created))
+					throw new HttpError(
+						409,
+						'This note was edited while you were working. Your draft has been kept.'
+					);
+				if (!canEditAny && by !== c.author)
+					throw new HttpError(403, 'only the author can edit this comment');
+				(c.history ||= []).push({
+					text: c.text,
+					edited: c.edited || c.created,
+					draw: c.draw,
+					pins: c.pins
+				});
+				if ('text' in d)
+					c.text = String(d.text || '')
+						.trim()
+						.slice(0, 5000);
+				if ('draw' in d) c.draw = Store.cleanDraw(d.draw);
+				if ('pins' in d) {
+					c.pins = Store.cleanPins(d.pins);
+					c.x = c.pins[0]?.x ?? null;
+					c.y = c.pins[0]?.y ?? null;
+				}
+				if (!c.text && !c.draw.length && !c.pins?.length) throw new HttpError(400, 'Add a note or mark');
+				if (v.kind === 'audio' && (c.draw.length || c.pins?.length))
+					throw new HttpError(400, 'Audio notes use a time or range');
+				// A second edit can arrive in the same millisecond.
+				const previous = Date.parse((c.edited || c.created || '').replace(' ', 'T')) || 0;
+				c.edited = new Date(Math.max(Date.now(), previous + 1)).toISOString();
 			}
-			if (d.reply) (c.replies ||= []).push({ id: newId(), author: by || 'Guest', text: String(d.reply).trim().slice(0, 5000), created: now() });
+			if (d.reply)
+				(c.replies ||= []).push({
+					id: newId(),
+					author: by || 'Guest',
+					text: String(d.reply).trim().slice(0, 5000),
+					created: now()
+				});
 			return c;
 		});
 	}
 	/** @param {string} pid @param {string} cid */
 	deleteComment(pid, cid) {
 		return this.edit(pid, (p) => {
+			const removed = p.comments.find((/** @type {any} */ c) => c.id === cid);
+			if (removed) Store.version(Store.asset(p, removed.asset), removed.v).activity = now();
 			const n = p.comments.length;
 			p.comments = p.comments.filter((/** @type {any} */ c) => c.id !== cid);
 			if (p.comments.length === n) throw new HttpError(404, `no comment '${cid}'`);
 		});
 	}
+	/** Send only the requested asset's threads. Always include a lightweight project queue.
+	 * @param {any} p @param {string|null} [aid] */
+	view(p, aid = null) {
+		const counts = new Map(),
+			unanswered = new Map();
+		for (const c of p.comments) {
+			counts.set(c.asset, (counts.get(c.asset) || 0) + 1);
+			if (c.status === 'open') unanswered.set(c.asset, (unanswered.get(c.asset) || 0) + 1);
+		}
+		const open = p.comments.filter((/** @type {any} */ c) => c.status === 'open');
+		const queue = open.map((/** @type {any} */ c) => ({ id: c.id, asset: c.asset, v: c.v, t: c.t }));
+		const assets = p.assets.map((/** @type {any} */ a) => {
+			const versions = a.versions.map((/** @type {any} */ v) => {
+				if (v.linked && (aid === null || aid === a.id || v === a.versions.at(-1))) {
+					try {
+						sourceOf(this, p.id, a.id, v);
+						if (v.pair) sourceOf(this, p.id, a.id, v, true);
+					} catch {
+						return { ...v, unavailable: true };
+					}
+				}
+				return v;
+			});
+			return { ...a, versions, open: unanswered.get(a.id) || 0, notes: counts.get(a.id) || 0 };
+		});
+		return {
+			...p,
+			assets,
+			queue,
+			comments: aid === null ? p.comments : p.comments.filter((/** @type {any} */ c) => c.asset === aid)
+		};
+	}
 	/** @param {any} p */
 	summary(p) {
-		const last = [...p.assets].reverse().find((/** @type {any} */ a) => a.versions.length);
-		const pv = last?.versions[last.versions.length - 1];
+		const counts = { image: 0, audio: 0, video: 0, pair: 0 };
+		let bytes = 0,
+			needs = 0;
+		for (const a of p.assets) {
+			const v = a.versions.at(-1);
+			if (!v) continue;
+			counts[/** @type {keyof typeof counts} */ (v.pair ? 'pair' : v.kind || 'video')]++;
+			if (v.status === 'needs-review') needs++;
+			for (const version of a.versions) if (!version.linked) bytes += version.size || 0;
+		}
+		const last = p.assets.at(-1),
+			pv = last?.versions.at(-1);
+		const open = p.comments.filter((/** @type {any} */ c) => c.status === 'open');
+		const c = open[0];
 		return {
-			id: p.id, title: p.title, updated: p.updated, assets: p.assets.length,
-			open: p.comments.filter((/** @type {any} */ c) => c.status === 'open').length,
+			id: p.id,
+			title: p.title,
+			updated: p.updated,
+			assets: p.assets.length,
+			pairs: counts.pair,
+			keep: !!p.keep,
+			counts,
+			needs,
+			bytes,
+			open: open.length,
+			kind: pv?.pair ? 'pair' : pv?.kind || 'video',
+			first: c ? `/p/${p.id}/a/${c.asset}?v=${c.v}&c=${c.id}&queue=1` : '',
 			poster: pv?.poster ? `/media/${p.id}/${last.id}/${pv.poster}` : null
 		};
 	}
@@ -407,22 +475,9 @@ export class Store {
 		}
 		return cfg.key;
 	}
-	/** The commented frame as a JPEG (pin and box-like marks outlined). Needs ffmpeg. @param {string} cid @param {string} out */
-	frame(cid, out) {
-		if (!ff().ffmpeg) throw new HttpError(501, 'ffmpeg is not on PATH');
-		const { p, c } = this.findComment(cid);
-		const v = Store.version(Store.asset(p, c.asset), c.v);
-		const vf = [];
-		for (const q of Store.pinsOf(c)) vf.push(`drawbox=x=iw*${q.x}-24:y=ih*${q.y}-24:w=48:h=48:color=red@0.9:t=6`);
-		for (const s of c.draw) {
-			const [[x1, y1], [x2, y2]] = [s.pts[0], s.pts[s.pts.length - 1]];
-			const xs = s.tool === 'pen' ? s.pts.map((/** @type {number[]} */ q) => q[0]) : [x1, x2], ys = s.tool === 'pen' ? s.pts.map((/** @type {number[]} */ q) => q[1]) : [y1, y2];
-			const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-			vf.push(`drawbox=x=iw*${l}:y=ih*${t}:w=iw*${Math.max(0.01, r - l)}:h=ih*${Math.max(0.01, b - t)}:color=red@0.8:t=4`);
-		}
-		const r = spawnSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-ss', String(c.t), '-i', path.join(this.pdir(p.id), 'media', c.asset, v.file), '-frames:v', '1', ...(vf.length ? ['-vf', vf.join(',')] : []), out], { encoding: 'utf8' });
-		if (r.status !== 0) throw new HttpError(500, r.stderr || 'ffmpeg failed');
-		return { file: out, comment: c, project: p.id };
+	/** @param {string} cid @param {string} out @param {boolean} [clean] */
+	frame(cid, out, clean = false) {
+		return frame(this, cid, out, clean);
 	}
 }
 
@@ -435,7 +490,13 @@ export function watch(/** @type {Store} */ store) {
 	const pending = new Map();
 	const fire = (/** @type {string} */ pid) => {
 		clearTimeout(pending.get(pid));
-		pending.set(pid, setTimeout(() => { pending.delete(pid); bus.emit('change', pid); }, 30));
+		pending.set(
+			pid,
+			setTimeout(() => {
+				pending.delete(pid);
+				bus.emit('change', pid);
+			}, 30)
+		);
 	};
 	try {
 		fs.watch(path.join(store.root, 'projects'), { recursive: true }, (_e, f) => {

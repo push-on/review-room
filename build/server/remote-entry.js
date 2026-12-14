@@ -3,7 +3,7 @@ import { $ as group_formdata, A as handle_error_and_jsonify, F as create_remote_
 import { A as remote_query_live_no_value, B as server_api_unavailable, C as remote_command_method, D as remote_cookie_path_relative, E as remote_cookie_forbidden, F as remote_requested_context, I as remote_requested_invalid_limit, L as remote_requested_invalid_query, M as remote_query_prerender, N as remote_request_property, O as remote_headers_forbidden, P as remote_requested_async_validator, R as remote_requested_wrong_method, T as remote_command_render, j as remote_query_live_not_iterable, k as remote_invalid_validator, w as remote_command_readonly } from "./chunks/server-errors.js";
 import { n as HandledHttpError, o as ValidationError } from "./chunks/shared.js";
 import { n as noop } from "./chunks/functions.js";
-import { t as prerendering } from "./chunks/server.js";
+import { n as prerendering } from "./chunks/server.js";
 // node_modules/@sveltejs/kit/src/runtime/app/server/remote/shared.js
 /** @import { RequestEvent } from '@sveltejs/kit' */
 /** @import { MaybePromise, RequestState, RemoteInternals, RequestStore, RemoteLiveQueryUserFunctionReturnType } from 'types' */
@@ -1577,4 +1577,3 @@ async function* race_all(array, fn) {
 }
 export { command, form, prerender, query, requested };
 
-//# sourceMappingURL=remote-entry.js.map

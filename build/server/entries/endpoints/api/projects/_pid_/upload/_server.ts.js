@@ -1,34 +1,56 @@
 import { r as json } from "../../../../../../chunks/exports.js";
 import fs from "node:fs";
 import path from "node:path";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import { pipeline as pipeline$1 } from "node:stream/promises";
-import { a as needOwner, c as HttpError, h as newId, i as guardWrite, o as route, p as VIDEO_EXT, s as store } from "../../../../../../chunks/app.js";
+import { S as release, T as HttpError, a as guardWrite, d as job, o as needOwner, s as route, u as store, y as detect } from "../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/upload/+server.ts
 var POST = route(async (e) => {
 	needOwner(e);
-	guardWrite(e, ["video/", "application/octet-stream"]);
-	const q = e.url.searchParams;
+	guardWrite(e, [
+		"video/",
+		"audio/",
+		"image/",
+		"application/octet-stream"
+	]);
+	const q = e.url.searchParams, pid = e.params.pid;
 	const name = path.basename(q.get("name") || "video.mp4");
-	const ext = path.extname(name).toLowerCase();
-	if (!VIDEO_EXT.includes(ext)) throw new HttpError(400, `unsupported file type (use ${VIDEO_EXT.join(", ")})`);
-	store.require(e.params.pid);
-	if (!e.request.body) throw new HttpError(400, "empty upload");
-	const dir = path.join(store.root, "tmp");
-	fs.mkdirSync(dir, { recursive: true });
-	const tmp = path.join(dir, newId() + ext);
+	detect(name);
+	store.require(pid);
+	if (!e.request.body) throw new HttpError(400, "Empty upload");
+	const bytes = Number(e.request.headers.get("content-length") || q.get("size"));
+	if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new HttpError(411, "Provide Content-Length or the size in bytes");
+	const stage = await job({
+		type: "reserve",
+		pid,
+		bytes
+	}, e.request.signal);
 	try {
-		await pipeline$1(Readable.fromWeb(e.request.body), fs.createWriteStream(tmp));
-		if (!fs.statSync(tmp).size) throw new HttpError(400, "empty upload");
-		return json(store.addVideo(e.params.pid, tmp, name, {
+		const file = path.join(stage, "upload" + path.extname(name).toLowerCase());
+		let sent = 0;
+		const guard = new Transform({ transform(chunk, _enc, next) {
+			sent += chunk.length;
+			next(sent > bytes ? new HttpError(413, "Upload exceeds reserved bytes") : null, chunk);
+		} });
+		await pipeline$1(Readable.fromWeb(e.request.body), guard, fs.createWriteStream(file, { flags: "wx" }));
+		if (sent !== bytes) throw new HttpError(400, "Incomplete upload. Please retry.");
+		const options = {
+			stage,
 			asset: q.get("asset"),
 			title: q.get("title"),
-			move: true
-		}), { status: 201 });
+			summary: q.get("summary"),
+			addresses: q.getAll("note")
+		};
+		return json(await job({
+			type: "import",
+			pid,
+			file,
+			name,
+			options
+		}, e.request.signal), { status: 201 });
 	} finally {
-		fs.rmSync(tmp, { force: true });
+		release(store.root, stage);
 	}
 });
 export { POST };
 
-//# sourceMappingURL=_server.ts.js.map

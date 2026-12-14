@@ -70,4 +70,3 @@ process.on("SIGTERM", graceful_shutdown);
 process.on("SIGINT", graceful_shutdown);
 export { host, path, port, httpServer as server };
 
-//# sourceMappingURL=adapter-index.js.map

@@ -1,5 +1,5 @@
 import { h as getContext } from "./server2.js";
-import "./index-server.js";
+import "./trash.js";
 // node_modules/@sveltejs/kit/src/runtime/app/state/server.js
 function context() {
 	return getContext("__request__");
@@ -35,4 +35,3 @@ var page = {
 };
 export { page as t };
 
-//# sourceMappingURL=state.js.map

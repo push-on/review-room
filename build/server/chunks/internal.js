@@ -317,7 +317,7 @@ var options = {
 	csrf_trusted_origins: [],
 	service_worker_options: void 0,
 	templates: {
-		app: ({ head, body, assets, nonce, env }) => "<!doctype html>\n<html lang=\"en\">\n	<head>\n		<meta charset=\"utf-8\" />\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n		<meta name=\"text-scale\" content=\"scale\" />\n		" + head + "\n	</head>\n	<body data-sveltekit-preload-data=\"hover\">\n		<div style=\"display: contents\">" + body + "</div>\n	</body>\n</html>\n",
+		app: ({ head, body, assets, nonce, env }) => "<!doctype html>\n<html lang=\"en\" class=\"dark\">\n	<head>\n		<meta charset=\"utf-8\" />\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n		<meta name=\"text-scale\" content=\"scale\" />\n		" + head + "\n	</head>\n	<body data-sveltekit-preload-data=\"hover\">\n		<div style=\"display: contents\">" + body + "</div>\n	</body>\n</html>\n",
 		error: error_template_default
 	}
 };
@@ -2106,7 +2106,7 @@ function is_prerendering(state) {
 * @param {Response} response
 */
 function with_version_header(response) {
-	response.headers.set("x-sveltekit-version", "1796921430904");
+	response.headers.set("x-sveltekit-version", "1797227577637");
 	return response;
 }
 /**
@@ -3012,4 +3012,3 @@ async function format_response(status, request, manifest) {
 }
 export { group_formdata as $, handle_error_and_jsonify as A, has_custom_transporters as B, is_prerendering as C, throw_devalue_error as D, serialize_uses as E, create_remote_key as F, stringify as G, is_devalue_5 as H, fetch_cache_url as I, matches_content_type as J, uneval as K, parse_remote_arg as L, normalize_error as M, INVALIDATED_PARAM as N, with_version_header as O, TRAILING_SLASH_PARAM as P, flatten_issues as Q, stringify_remote_arg as R, has_prerendered_path as S, redirect_response as T, parse as U, init_transport as V, replacer as W, create_field_proxy as X, negotiate as Y, deep_set as Z, handle_action_request as _, text_encoder as _t, server_asset_headers as a, options as at, uneval_action_response as b, set_assets as bt, set_read_implementation as c, record_span as ct, get_remote_action as d, has_data_suffix as dt, normalize_issue as et, get_remote_id as f, has_resolution_suffix as ft, handle_action_json_request as g, stream_text as gt, action_json_redirect as h, base64_encode as ht, read_implementation as i, get_hooks as it, get_status as j, default_handle_error as k, set_fix_stack_trace as l, add_data_suffix as lt, handle_remote_form_post as m, strip_resolution_suffix as mt, hooks as n, split_path as nt, set_hooks as o, find_route as ot, handle_remote_call as p, strip_data_suffix as pt, is_form_content_type as q, manifest as r, stringify$1 as rt, set_manifest as s, otel as st, format_response as t, parse_form_key as tt, collect_remote_data as u, add_resolution_suffix as ut, is_action_json_request as v, app_dir as vt, method_not_allowed as w, get_node_type as x, is_action_request as y, assets as yt, encoders as z };
 
-//# sourceMappingURL=internal.js.map
