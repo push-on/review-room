@@ -2078,8 +2078,79 @@ function Tabs_trigger$1($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
+// src/lib/references.js
+/** Reference IDs are scoped to the current project. Resolve them from project
+* metadata, never from arbitrary URLs passed in a review link.
+* @param {import('./types.js').Asset[]} assets @param {string} current
+*/
+function referenceOptions(assets, current) {
+	return assets.flatMap((asset) => asset.id === current ? [] : [...asset.versions].reverse().filter((v) => !v.unavailable && v.kind !== "audio").map((v) => ({
+		key: asset.id + ":" + v.n,
+		aid: asset.id,
+		title: asset.title,
+		version: v,
+		video: !v.pair && v.kind !== "image"
+	})));
+}
+/** @param {string[]} previous @param {string} key */
+function rememberReference(previous, key) {
+	return [key, ...previous.filter((k) => k !== key)].slice(0, 6);
+}
+// node_modules/@lucide/svelte/dist/icons/pause.svelte
+var __iconData$70 = {
+	"name": "pause",
+	"size": 24,
+	"node": [["rect", {
+		"x": "14",
+		"y": "3",
+		"width": "5",
+		"height": "18",
+		"rx": "1"
+	}], ["rect", {
+		"x": "5",
+		"y": "3",
+		"width": "5",
+		"height": "18",
+		"rx": "1"
+	}]]
+};
+__iconData$70.node;
+function Pause($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$70 }]));
+}
+// src/lib/components/review/ReferencePane.svelte
+function ReferencePane($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r, source } = $$props;
+		const view = derived(() => r.getView(1));
+		const pyramid = derived(() => source.version?.image ?? source.version?.pair);
+		let local = "";
+		const src = derived(() => source.version ? media(r.pid, source.aid, source.version.file) : local);
+		let video = void 0;
+		$$renderer.push(`<div class="reference-plane svelte-kpv6h4" role="group"${attr("aria-label", "Reference · " + source.title)}>`);
+		if (pyramid()) $$renderer.push(`<!--[0--><canvas class="svelte-kpv6h4"></canvas>`);
+		else if (src()) {
+			$$renderer.push(`<!--[1--><div class="picture svelte-kpv6h4"${attr_style("", {
+				width: view().w * view().scale + "px",
+				height: view().h * view().scale + "px",
+				left: view().width / 2 - view().x * view().scale + "px",
+				top: view().height / 2 - view().y * view().scale + "px"
+			})}>`);
+			if (source.video) $$renderer.push(`<!--[0--><video${attr("src", src())} muted="" playsinline="" preload="auto" class="svelte-kpv6h4"></video>`);
+			else $$renderer.push(`<!--[-1--><img${attr("src", src())}${attr("alt", source.title)} class="svelte-kpv6h4" onload="this.__e=event" onerror="this.__e=event"/>`);
+			$$renderer.push(`<!--]--></div>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		$$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--></div> `);
+		if (r.still && video);
+		else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
+	});
+}
 // node_modules/@lucide/svelte/dist/icons/arrow-left-right.svelte
-var __iconData$66 = {
+var __iconData$69 = {
 	"name": "arrow-left-right",
 	"size": 24,
 	"node": [
@@ -2089,10 +2160,10 @@ var __iconData$66 = {
 		["path", { "d": "M20 17H4" }]
 	]
 };
-__iconData$66.node;
+__iconData$69.node;
 function Arrow_left_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$69 }]));
 }
 // src/lib/components/review/QuickVersion.svelte
 function QuickVersion($$renderer, $$props) {
@@ -2105,7 +2176,7 @@ function QuickVersion($$renderer, $$props) {
 				label: "Switch to v" + target(),
 				hint: "Switch v" + r.left.n + " ↔ v" + target(),
 				side: "bottom",
-				shortcut: r.reference ? "⇧ S" : "S",
+				shortcut: r.double ? "⇧ S" : "S",
 				class: "quick-version",
 				disabled: r.mark.saving,
 				onclick: () => r.switchVersion(target()),
@@ -5465,14 +5536,33 @@ var Review = class {
 	set right($$value) {
 		return this.#right($$value);
 	}
-	#reference = derived(() => !!this.left?.pair && !this.comparing);
+	#availableReferences = derived(() => referenceOptions(this.project.assets, this.aid));
+	get availableReferences() {
+		return this.#availableReferences();
+	}
+	set availableReferences($$value) {
+		return this.#availableReferences($$value);
+	}
+	localReferences = [];
+	recentReferences = [];
+	referenceKey = "";
+	#external = derived(() => this.referenceKey ? this.findReference(this.referenceKey) : void 0);
+	get external() {
+		return this.#external();
+	}
+	set external($$value) {
+		return this.#external($$value);
+	}
+	referenceSize;
+	referenceOffset = 0;
+	#reference = derived(() => !!this.left?.pair && !this.comparing && !this.external);
 	get reference() {
 		return this.#reference();
 	}
 	set reference($$value) {
 		return this.#reference($$value);
 	}
-	#double = derived(() => this.reference || this.comparing);
+	#double = derived(() => this.reference || this.comparing || !!this.external);
 	get double() {
 		return this.#double();
 	}
@@ -5578,12 +5668,26 @@ var Review = class {
 	blink = 0;
 	divider = 50;
 	lock = true;
-	#sameSize = derived(() => !this.right || this.right.w === this.left?.w && this.right.h === this.left?.h);
+	#comparisonSize = derived(() => this.external ? this.external.version ?? this.referenceSize : this.right);
+	get comparisonSize() {
+		return this.#comparisonSize();
+	}
+	set comparisonSize($$value) {
+		return this.#comparisonSize($$value);
+	}
+	#sameSize = derived(() => this.external || this.right ? !!this.comparisonSize && this.comparisonSize.w === this.left?.w && this.comparisonSize.h === this.left?.h : true);
 	get sameSize() {
 		return this.#sameSize();
 	}
 	set sameSize($$value) {
 		return this.#sameSize($$value);
+	}
+	#canDifference = derived(() => this.still && this.sameSize && !this.external?.video);
+	get canDifference() {
+		return this.#canDifference();
+	}
+	set canDifference($$value) {
+		return this.#canDifference($$value);
 	}
 	dpr = 1;
 	width = 0;
@@ -5630,7 +5734,7 @@ var Review = class {
 		return this.#cinema($$value);
 	}
 	get overlay() {
-		return !this.still && !this.audio && !this.comparing && !this.mark.writing && !this.unavailable && this.mark.tool === "hand" && (!prefs.wave || this.cinema) && !(prefs.showChanges && this.version.changes?.length && !this.cinema);
+		return !this.still && !this.audio && !this.comparing && (!this.external || this.cinema) && !this.mark.writing && !this.unavailable && this.mark.tool === "hand" && (!prefs.wave || this.cinema) && !(prefs.showChanges && this.version.changes?.length && !this.cinema);
 	}
 	toggleTheater() {
 		this.focus = false;
@@ -5655,9 +5759,13 @@ var Review = class {
 		const versions = this.asset.versions, last = versions.at(-1).n;
 		this.comparing = compare;
 		this.numbers = compare ? [Number(query.get("l") ?? versions[0].n), Number(query.get("r") ?? last)] : [Number(query.get("v") ?? last)];
+		if (!compare && !this.audio && query.has("ref")) {
+			this.referenceKey = query.get("ref") + ":" + query.get("rv");
+			this.referenceOffset = within(Number(query.get("refOffset")) || 0, -86400, 86400);
+		}
 		this.player = new Playback(versions, this.left || versions[0], this.right);
 		this.slot = compare && query.get("target") !== "a" ? 1 : 0;
-		this.side = this.reference && query.get("side") === "reference" ? "reference" : this.reference && query.get("side") === "render" ? "render" : "both";
+		this.side = this.reference && query.get("side") === "reference" ? "reference" : this.external && this.left?.pair || this.reference && query.get("side") === "render" ? "render" : "both";
 		this.queue = query.has("queue");
 		this.lock = this.sameSize;
 		const mode = query.get("mode");
@@ -5666,7 +5774,7 @@ var Review = class {
 			"blink",
 			"wipe",
 			"difference"
-		].includes(mode)) this.display = mode;
+		].includes(mode)) this.display = mode === "difference" && !this.canDifference ? "split" : mode;
 		this.blink = query.get("show") === "b" ? 1 : 0;
 		if (this.double && query.has("wipe")) {
 			this.display = "wipe";
@@ -5690,7 +5798,12 @@ var Review = class {
 			if (this.index >= 0) this.queuePosition = this.index;
 			const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);
 			if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable) this.previousVersion = newest.n;
+			const active = this.external;
 			this.project = p;
+			if (active && !this.external && !this.unavailable) {
+				this.setReference();
+				toast.info("Reference is no longer available.");
+			}
 			this.closed = false;
 			if (this.unavailable) this.player.pause();
 		});
@@ -5728,6 +5841,14 @@ var Review = class {
 		if (this.unavailable) return;
 		this.loadDraft();
 		const query = this.query;
+		try {
+			const ids = JSON.parse(localStorage.getItem(this.referenceStore) || "[]");
+			if (Array.isArray(ids)) this.recentReferences = ids.filter((id) => typeof id === "string" && this.findReference(id)).slice(0, 6);
+		} catch {}
+		if (this.referenceKey && !this.external) {
+			this.referenceKey = "";
+			toast.info("Reference is no longer available.");
+		}
 		const detail = query.get("detail");
 		if (detail) this.detail = this.areas.findIndex((a) => a.label === detail);
 		const loc = query.get("view")?.split(",").map(Number);
@@ -5796,13 +5917,67 @@ var Review = class {
 		this.tab = tab;
 		this.toggle("notes");
 	}
+	get referenceStore() {
+		return [
+			"rr:references",
+			app.library,
+			this.pid,
+			this.aid
+		].join(":");
+	}
+	findReference(key) {
+		return this.localReferences.find((f) => f.key === key) ?? this.availableReferences.find((f) => f.key === key);
+	}
+	openLocalReference(file) {
+		const video = file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name);
+		if (!video && !file.type.startsWith("image/") && !/\.(png|jpe?g|webp|avif|gif)$/i.test(file.name)) {
+			toast.error("Choose an image or video.");
+			return;
+		}
+		const item = {
+			key: "local:" + crypto.randomUUID(),
+			title: file.name,
+			file,
+			video
+		};
+		this.localReferences = [item, ...this.localReferences].slice(0, 6);
+		this.setReference(item);
+	}
+	setReference(source) {
+		if (this.audio || this.comparing || this.mark.saving || this.mark.active) return;
+		if (source && source.version) {
+			this.recentReferences = rememberReference(this.recentReferences, source.key);
+			try {
+				localStorage.setItem(this.referenceStore, JSON.stringify(this.recentReferences));
+			} catch {}
+		}
+		if (this.referenceKey !== source?.key) this.referenceSize = void 0;
+		this.referenceKey = source?.key ?? "";
+		this.referenceOffset = 0;
+		this.lock = this.sameSize;
+		this.cameras[1] = null;
+		this.blink = 0;
+		this.display = "split";
+		this.divider = 50;
+		if (this.left.pair) this.target(0, source ? "render" : "both");
+		this.updateViewLink();
+	}
+	updateViewLink() {
+		const url = new URL(this.link());
+		if (this.queue) url.searchParams.set("queue", "1");
+		goto(url, {
+			shallow: true,
+			replace: true,
+			reset: false
+		});
+	}
 	versionAt(which) {
 		return which && this.right ? this.right : this.left;
 	}
 	target(which, side = "both") {
 		if (this.mark.saving) return;
 		this.slot = this.comparing ? which : 0;
-		this.side = this.reference ? side : "both";
+		this.side = this.reference ? side : this.external && this.left.pair ? "render" : "both";
 		if (this.display === "blink" && (!this.reference || side !== "both")) this.blink = which;
 		this.loadDraft();
 		this.comment = "";
@@ -5822,7 +5997,7 @@ var Review = class {
 		return this.notesFor(v.n).filter((c) => (!this.author || c.author === this.author) && (!this.mark.data.edit || c.id !== this.mark.data.edit) && (!c.side || c.side === "both" || c.side === (this.reference && which ? "reference" : "render")) && (this.still || t !== null && (c.end ? t >= c.t - .001 && t <= c.end : Math.abs(t - c.t) < .65 / (v.fps || 30))));
 	}
 	getView(which) {
-		const v = this.versionAt(which), w = v?.w || 1920, h = v?.h || 1080;
+		const v = which && this.external ? this.comparisonSize : this.versionAt(which), w = v?.w || 1920, h = v?.h || 1080;
 		const width = this.paneWidth, height = this.paneHeight, dpr = this.dpr;
 		const target = (this.detail >= 0 && this.sameSize ? this.areas[this.detail] : null) || {
 			x: 0,
@@ -5896,6 +6071,7 @@ var Review = class {
 	}
 	select(c, pin, center = true) {
 		if (this.mark.saving) return;
+		if (this.external && c.side === "reference") this.setReference();
 		if (c.v !== this.left.n && c.v !== this.right?.n || c.side === "reference" && this.comparing) {
 			goto(this.path + "?v=" + c.v + "&c=" + c.id + (this.queue ? "&queue=1" : ""));
 			return;
@@ -5940,7 +6116,11 @@ var Review = class {
 		this.player = next;
 		this.comment = "";
 		this.lastFocused = "";
-		if (!this.reference) this.side = "both";
+		if (this.external) {
+			this.lock = this.sameSize;
+			if (this.display === "difference" && !this.canDifference) this.display = "split";
+		}
+		if (!this.reference) this.side = this.external && to.pair ? "render" : "both";
 		this.loadDraft();
 		if (from.w !== to.w || from.h !== to.h) {
 			this.cameras = [null, null];
@@ -5950,13 +6130,7 @@ var Review = class {
 			this.detail = this.areas.findIndex((a) => a.label === name);
 		}
 		this.wake();
-		const url = new URL(this.link());
-		if (this.queue) url.searchParams.set("queue", "1");
-		goto(url, {
-			shallow: true,
-			replace: true,
-			reset: false
-		});
+		this.updateViewLink();
 	}
 	stepVersion(dir) {
 		const other = this.comparing ? this.slot ? this.left.n : this.right?.n : null;
@@ -6009,7 +6183,12 @@ var Review = class {
 			if (!this.player.aligned) q.set("offset", String(this.player.offset));
 		} else q.set("v", String(this.left.n));
 		if (this.side !== "both") q.set("side", this.side);
-		if (this.double) {
+		if (this.external?.version) {
+			q.set("ref", this.external.aid);
+			q.set("rv", String(this.external.version.n));
+			if (this.referenceOffset) q.set("refOffset", String(this.referenceOffset));
+		}
+		if (this.double && (!this.external || this.external.version)) {
 			q.set("mode", this.display);
 			if (this.display === "wipe") q.set("wipe", String(this.divider));
 			if (this.display === "blink") q.set("show", this.blink ? "b" : "a");
@@ -6032,21 +6211,38 @@ var Review = class {
 	async copy(text = this.link()) {
 		try {
 			await navigator.clipboard.writeText(text);
-			toast.success("Copied to clipboard");
+			toast.success(this.external && !this.external.version && text === this.link() ? "Link copied without the local reference" : "Copied to clipboard");
 		} catch {
 			await askText("Copy text", "Select and copy this text to your clipboard.", "Done", text, { readOnly: true });
 		}
 	}
-	async status(status) {
-		const n = this.version.n;
+	statusPending = false;
+	toggleRejection() {
+		const v = this.version;
+		this.status(v.status === "rejected" ? v.beforeRejection ?? "needs-review" : "rejected");
+	}
+	async status(status, n = this.version.n, expected = this.version.status || "") {
+		if (this.statusPending) return;
+		this.statusPending = true;
 		try {
 			await api("PATCH", "/api/projects/" + this.pid + "/assets/" + this.aid + "?compact=1", {
 				status: status || "none",
-				v: n
+				v: n,
+				expected
 			});
-			toast.success("v" + n + " · " + STATUS[status]);
+			const message = "v" + n + " · " + STATUS[status];
+			if (status === "rejected") toast(message, {
+				duration: 6500,
+				action: {
+					label: "Undo",
+					onClick: () => void this.status(expected, n, "rejected")
+				}
+			});
+			else toast.success(message);
 		} catch (e) {
 			toast.error(errorText(e));
+		} finally {
+			this.statusPending = false;
 		}
 	}
 	lockTime() {
@@ -6166,6 +6362,7 @@ var Review = class {
 			else if (this.theater) this.theater = false;
 			else if (this.notesOpen && this.layout.notes !== "pinned") this.notesOpen = false;
 			else if (m.tool !== "hand") m.choose("hand");
+			else if (this.external) this.setReference();
 			else if (p.valid) p.clearRange();
 			return;
 		}
@@ -6243,6 +6440,279 @@ var Review = class {
 		e.preventDefault();
 	}
 };
+// node_modules/@lucide/svelte/dist/icons/circle-x.svelte
+var __iconData$68 = {
+	"name": "circle-x",
+	"size": 24,
+	"node": [
+		["circle", {
+			"cx": "12",
+			"cy": "12",
+			"r": "10"
+		}],
+		["path", { "d": "m15 9-6 6" }],
+		["path", { "d": "m9 9 6 6" }]
+	],
+	"aliases": ["x-circle"]
+};
+__iconData$68.node;
+function Circle_x($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$68 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/gallery-horizontal-end.svelte
+var __iconData$67 = {
+	"name": "gallery-horizontal-end",
+	"size": 24,
+	"node": [
+		["path", { "d": "M2 7v10" }],
+		["path", { "d": "M6 5v14" }],
+		["rect", {
+			"width": "12",
+			"height": "18",
+			"x": "10",
+			"y": "3",
+			"rx": "2"
+		}]
+	]
+};
+__iconData$67.node;
+function Gallery_horizontal_end($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$67 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/file-plus-corner.svelte
+var __iconData$66 = {
+	"name": "file-plus-corner",
+	"size": 24,
+	"node": [
+		["path", { "d": "M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35" }],
+		["path", { "d": "M14 2v5a1 1 0 0 0 1 1h5" }],
+		["path", { "d": "M14 19h6" }],
+		["path", { "d": "M17 16v6" }]
+	],
+	"aliases": ["file-plus-2"]
+};
+__iconData$66.node;
+function File_plus_corner($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/panel-right-close.svelte
+var __iconData$65 = {
+	"name": "panel-right-close",
+	"size": 24,
+	"node": [
+		["rect", {
+			"width": "18",
+			"height": "18",
+			"x": "3",
+			"y": "3",
+			"rx": "2"
+		}],
+		["path", { "d": "M15 3v18" }],
+		["path", { "d": "m8 9 3 3-3 3" }]
+	]
+};
+__iconData$65.node;
+function Panel_right_close($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
+}
+// src/lib/components/review/ReferencePicker.svelte
+function ReferencePicker($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r } = $$props;
+		let file = null;
+		let search = "";
+		const sources = derived(() => {
+			const recent = r.recentReferences.map((key) => r.findReference(key)).filter((v) => !!v);
+			return [
+				...r.localReferences,
+				...recent,
+				...r.availableReferences.filter((item) => !r.recentReferences.includes(item.key))
+			];
+		});
+		const results = derived(() => sources().filter((item) => {
+			const haystack = [
+				item.title,
+				item.version?.name,
+				item.video ? "video" : "image",
+				item.version ? "v" + item.version.n : "local"
+			].join(" ").toLowerCase();
+			return search.trim().toLowerCase().split(/\s+/).every((term) => haystack.includes(term));
+		}));
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			Input($$renderer, {
+				type: "file",
+				class: "hidden",
+				"aria-label": "Choose reference file",
+				accept: "image/*,video/*",
+				onchange: (e) => {
+					const f = e.currentTarget.files?.[0];
+					if (f) r.openLocalReference(f);
+					e.currentTarget.value = "";
+				},
+				get ref() {
+					return file;
+				},
+				set ref($$value) {
+					file = $$value;
+					$$settled = false;
+				}
+			});
+			$$renderer.push(`<!----> `);
+			{
+				function trigger($$renderer) {
+					Gallery_horizontal_end($$renderer, {});
+				}
+				function children($$renderer, close) {
+					$$renderer.push(`<div class="reference-list svelte-mtv7p0"><div class="row svelte-mtv7p0"><strong>Compare with reference</strong> `);
+					if (r.external) {
+						$$renderer.push("<!--[0-->");
+						Button($$renderer, {
+							size: "room",
+							variant: "ghost",
+							class: "icon small",
+							title: "Close reference",
+							"aria-label": "Close reference",
+							onclick: () => {
+								r.setReference();
+								close();
+							},
+							children: ($$renderer) => {
+								Panel_right_close($$renderer, {});
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--></div> `);
+					Button($$renderer, {
+						size: "room",
+						variant: "ghost",
+						class: "menu-item local-ref",
+						onclick: () => {
+							file?.click();
+							close();
+						},
+						children: ($$renderer) => {
+							File_plus_corner($$renderer, {});
+							$$renderer.push(`<!---->Open image or video`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> <p class="fine svelte-mtv7p0">Local files stay in this review tab. No upload or copy.</p> `);
+					Separator($$renderer, { class: "hr" });
+					$$renderer.push(`<!----> `);
+					if (r.left.pair) {
+						$$renderer.push("<!--[0-->");
+						Button($$renderer, {
+							size: "room",
+							variant: "ghost",
+							class: "menu-item",
+							onclick: () => {
+								r.setReference();
+								close();
+							},
+							children: ($$renderer) => {
+								MediaIcon($$renderer, {
+									kind: "pair",
+									small: true
+								});
+								$$renderer.push(`<!---->Paired reference<span class="spacer"></span>`);
+								if (r.reference) {
+									$$renderer.push("<!--[0-->");
+									Check($$renderer, {});
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]-->`);
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					Input($$renderer, {
+						class: "field",
+						type: "search",
+						placeholder: "Search references or project files",
+						"aria-label": "Search references",
+						get value() {
+							return search;
+						},
+						set value($$value) {
+							search = $$value;
+							$$settled = false;
+						}
+					});
+					$$renderer.push(`<!----> <div class="results svelte-mtv7p0">`);
+					const each_array = ensure_array_like(results());
+					if (each_array.length !== 0) {
+						$$renderer.push("<!--[-->");
+						for (let i = 0, $$length = each_array.length; i < $$length; i++) {
+							let item = each_array[i];
+							const recent = !item.version || r.recentReferences.includes(item.key);
+							if (!i || !recent && r.recentReferences.includes(results()[i - 1]?.key) || !recent && !results()[i - 1]?.version) $$renderer.push(`<!--[0--><div class="kicker">${escape_html(recent ? "Recent references" : "This project")}</div>`);
+							else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "menu-item source" + (r.external?.key === item.key ? " chosen" : ""),
+								"aria-pressed": r.external?.key === item.key,
+								onclick: () => {
+									r.setReference(item);
+									search = "";
+									close();
+								},
+								children: ($$renderer) => {
+									if (item.version?.poster) $$renderer.push(`<!--[0--><img loading="lazy" alt=""${attr("src", media(r.pid, item.aid, item.version.poster))} class="svelte-mtv7p0"/>`);
+									else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--> <span class="info svelte-mtv7p0"><span class="cut">${escape_html(item.title)}</span> <span class="meta svelte-mtv7p0">`);
+									MediaIcon($$renderer, {
+										kind: item.video ? "video" : "image",
+										small: true
+									});
+									$$renderer.push(`<!----> `);
+									if (item.version) $$renderer.push(`<!--[0-->v${escape_html(item.version.n)}<span class="cut">${escape_html(item.version.name)}</span>`);
+									else $$renderer.push(`<!--[-1-->Local file`);
+									$$renderer.push(`<!--]--></span></span> `);
+									if (r.external?.key === item.key) {
+										$$renderer.push("<!--[0-->");
+										Check($$renderer, {});
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]-->`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+						}
+					} else $$renderer.push(`<!--[!--><p class="fine svelte-mtv7p0">${escape_html(search ? "No matching references" : "No other images or videos in this project.")}</p>`);
+					$$renderer.push(`<!--]--></div></div>`);
+				}
+				Menu$1($$renderer, {
+					label: "Reference",
+					class: "icon reference-picker",
+					active: !!r.external,
+					width: 350,
+					trigger,
+					children,
+					$$slots: {
+						trigger: true,
+						default: true
+					}
+				});
+			}
+			$$renderer.push(`<!---->`);
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+	});
+}
 // src/lib/components/ui/command/command.svelte
 function Command($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -6760,7 +7230,7 @@ function VersionResults($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-ccw-clock.svelte
-var __iconData$65 = {
+var __iconData$64 = {
 	"name": "rotate-ccw-clock",
 	"size": 24,
 	"node": [
@@ -6770,32 +7240,32 @@ var __iconData$65 = {
 	],
 	"aliases": ["history"]
 };
-__iconData$65.node;
+__iconData$64.node;
 function Rotate_ccw_clock($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-left.svelte
-var __iconData$64 = {
+var __iconData$63 = {
 	"name": "chevron-left",
 	"size": 24,
 	"node": [["path", { "d": "m15 18-6-6 6-6" }]]
 };
-__iconData$64.node;
+__iconData$63.node;
 function Chevron_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevrons-right.svelte
-var __iconData$63 = {
+var __iconData$62 = {
 	"name": "chevrons-right",
 	"size": 24,
 	"node": [["path", { "d": "m6 17 5-5-5-5" }], ["path", { "d": "m13 17 5-5-5-5" }]]
 };
-__iconData$63.node;
+__iconData$62.node;
 function Chevrons_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
 }
 // src/lib/components/review/VersionPicker.svelte
 function VersionPicker($$renderer, $$props) {
@@ -7197,7 +7667,7 @@ function Dropdown_menu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/panels-top-left.svelte
-var __iconData$62 = {
+var __iconData$61 = {
 	"name": "panels-top-left",
 	"size": 24,
 	"node": [
@@ -7213,13 +7683,13 @@ var __iconData$62 = {
 	],
 	"aliases": ["layout"]
 };
-__iconData$62.node;
+__iconData$61.node;
 function Panels_top_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan.svelte
-var __iconData$61 = {
+var __iconData$60 = {
 	"name": "scan",
 	"size": 24,
 	"node": [
@@ -7229,13 +7699,13 @@ var __iconData$61 = {
 		["path", { "d": "M7 21H5a2 2 0 0 1-2-2v-2" }]
 	]
 };
-__iconData$61.node;
+__iconData$60.node;
 function Scan($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/maximize.svelte
-var __iconData$60 = {
+var __iconData$59 = {
 	"name": "maximize",
 	"size": 24,
 	"node": [
@@ -7245,13 +7715,13 @@ var __iconData$60 = {
 		["path", { "d": "M16 21h3a2 2 0 0 0 2-2v-3" }]
 	]
 };
-__iconData$60.node;
+__iconData$59.node;
 function Maximize($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal.svelte
-var __iconData$59 = {
+var __iconData$58 = {
 	"name": "link-horizontal",
 	"size": 24,
 	"node": [
@@ -7266,13 +7736,13 @@ var __iconData$59 = {
 	],
 	"aliases": ["link-2"]
 };
-__iconData$59.node;
+__iconData$58.node;
 function Link_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/keyboard.svelte
-var __iconData$58 = {
+var __iconData$57 = {
 	"name": "keyboard",
 	"size": 24,
 	"node": [
@@ -7293,10 +7763,10 @@ var __iconData$58 = {
 		}]
 	]
 };
-__iconData$58.node;
+__iconData$57.node;
 function Keyboard($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
 }
 // src/lib/components/review/ViewMenu.svelte
 function ViewMenu($$renderer, $$props) {
@@ -7590,7 +8060,7 @@ function PinToggle($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/columns-2.svelte
-var __iconData$57 = {
+var __iconData$56 = {
 	"name": "columns-2",
 	"size": 24,
 	"node": [["rect", {
@@ -7602,15 +8072,16 @@ var __iconData$57 = {
 	}], ["path", { "d": "M12 3v18" }]],
 	"aliases": ["columns"]
 };
-__iconData$57.node;
+__iconData$56.node;
 function Columns_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
 }
 // src/lib/components/review/Header.svelte
 function Header($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { r } = $$props;
+		const rejected = derived(() => r.version.status === "rejected");
 		const versions = derived(() => [...r.asset.versions].reverse());
 		const count = derived(() => r.notes.filter((c) => c.status === "open" && (c.v === r.left.n || c.v === r.right?.n)).length);
 		$$renderer.push(`<header class="svelte-u72rig"><div class="logo svelte-u72rig">`);
@@ -7760,7 +8231,26 @@ function Header($$renderer, $$props) {
 			status: true,
 			onchange: (v) => r.status(v)
 		});
-		$$renderer.push(`<!----></div> <span class="spacer svelte-u72rig"></span> `);
+		$$renderer.push(`<!----></div> `);
+		ToolButton($$renderer, {
+			label: (rejected() ? "Undo rejection of v" : "Reject v") + r.version.n,
+			side: "bottom",
+			class: "reject" + (rejected() ? " rejected" : ""),
+			disabled: r.statusPending,
+			onclick: () => r.toggleRejection(),
+			children: ($$renderer) => {
+				if (rejected()) {
+					$$renderer.push("<!--[0-->");
+					Undo_2($$renderer, {});
+				} else {
+					$$renderer.push("<!--[-1-->");
+					Circle_x($$renderer, {});
+				}
+				$$renderer.push(`<!--]-->`);
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----> <span class="spacer svelte-u72rig"></span> `);
 		if (r.queue) {
 			$$renderer.push(`<!--[0--><div class="queue svelte-u72rig">`);
 			Button($$renderer, {
@@ -7803,7 +8293,12 @@ function Header($$renderer, $$props) {
 			$$renderer.push(`<!----></div>`);
 		} else $$renderer.push("<!--[-1-->");
 		$$renderer.push(`<!--]--> `);
-		if (r.double || versions().length > 1) {
+		if (!r.audio && !r.comparing) {
+			$$renderer.push("<!--[0-->");
+			ReferencePicker($$renderer, { r });
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (r.comparing || r.reference || versions().length > 1) {
 			$$renderer.push("<!--[0-->");
 			{
 				function trigger($$renderer) {
@@ -7838,7 +8333,8 @@ function Header($$renderer, $$props) {
 							variant: "ghost",
 							class: "menu-item" + (r.reference ? " chosen" : ""),
 							onclick: () => {
-								r.goVersion(r.version.n);
+								if (r.external) r.setReference();
+								else r.goVersion(r.version.n);
 								close();
 							},
 							children: ($$renderer) => {
@@ -7901,7 +8397,7 @@ function Header($$renderer, $$props) {
 				Menu$1($$renderer, {
 					label: "Compare",
 					class: "icon compare",
-					active: r.double,
+					active: r.comparing || r.reference,
 					width: 356,
 					trigger,
 					children,
@@ -7963,7 +8459,7 @@ function Header($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/square-axis-vertical.svelte
-var __iconData$56 = {
+var __iconData$55 = {
 	"name": "square-axis-vertical",
 	"size": 24,
 	"node": [
@@ -7973,13 +8469,13 @@ var __iconData$56 = {
 	],
 	"aliases": ["square-split-horizontal", "split-square-horizontal"]
 };
-__iconData$56.node;
+__iconData$55.node;
 function Square_axis_vertical($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/carets-to-axis-dashed-horizontal.svelte
-var __iconData$55 = {
+var __iconData$54 = {
 	"name": "carets-to-axis-dashed-horizontal",
 	"size": 24,
 	"node": [
@@ -7992,13 +8488,13 @@ var __iconData$55 = {
 	],
 	"aliases": ["flip-horizontal-2", "triangles-centerline-dashed-horizontal"]
 };
-__iconData$55.node;
+__iconData$54.node;
 function Carets_to_axis_dashed_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/blend.svelte
-var __iconData$54 = {
+var __iconData$53 = {
 	"name": "blend",
 	"size": 24,
 	"node": [["circle", {
@@ -8011,25 +8507,25 @@ var __iconData$54 = {
 		"r": "7"
 	}]]
 };
-__iconData$54.node;
+__iconData$53.node;
 function Blend($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal-broken.svelte
-var __iconData$53 = {
+var __iconData$52 = {
 	"name": "link-horizontal-broken",
 	"size": 24,
 	"node": [["path", { "d": "M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2" }]],
 	"aliases": ["unlink-2"]
 };
-__iconData$53.node;
+__iconData$52.node;
 function Link_horizontal_broken($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/volume-2.svelte
-var __iconData$52 = {
+var __iconData$51 = {
 	"name": "volume-2",
 	"size": 24,
 	"node": [
@@ -8038,13 +8534,13 @@ var __iconData$52 = {
 		["path", { "d": "M19.364 18.364a9 9 0 0 0 0-12.728" }]
 	]
 };
-__iconData$52.node;
+__iconData$51.node;
 function Volume_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/map-pin.svelte
-var __iconData$51 = {
+var __iconData$50 = {
 	"name": "map-pin",
 	"size": 24,
 	"node": [["path", { "d": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }], ["circle", {
@@ -8053,13 +8549,13 @@ var __iconData$51 = {
 		"r": "3"
 	}]]
 };
-__iconData$51.node;
+__iconData$50.node;
 function Map_pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/timer.svelte
-var __iconData$50 = {
+var __iconData$49 = {
 	"name": "timer",
 	"size": 24,
 	"node": [
@@ -8082,10 +8578,10 @@ var __iconData$50 = {
 		}]
 	]
 };
-__iconData$50.node;
+__iconData$49.node;
 function Timer($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
 }
 // src/lib/components/review/CompareBar.svelte
 function CompareBar($$renderer, $$props) {
@@ -8127,7 +8623,7 @@ function CompareBar($$renderer, $$props) {
 						const each_array = ensure_array_like(views);
 						for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
 							let [mode, label, Icon] = each_array[$$index];
-							if (mode !== "difference" || r.still && r.sameSize) {
+							if (mode !== "difference" || r.canDifference) {
 								$$renderer.push("<!--[0-->");
 								Toggle_group_item($$renderer, {
 									value: mode,
@@ -8202,161 +8698,231 @@ function CompareBar($$renderer, $$props) {
 				});
 				$$renderer.push(`<!---->`);
 			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <div class="target svelte-gfwe5l" title="Annotation target">`);
-			Map_pin($$renderer, { size: 16 });
-			$$renderer.push(`<!----></div> `);
-			Segments($$renderer, {
-				label: "Mark on",
-				value: r.reference ? r.side : r.slot ? "reference" : "render",
-				onchange: (side) => r.target(side === "reference" ? 1 : 0, side),
-				children: ($$renderer) => {
-					Toggle_group_item($$renderer, {
-						value: "render",
-						title: "Mark A",
-						"aria-label": "Mark A",
-						children: ($$renderer) => {
-							$$renderer.push(`<!---->A${escape_html(r.comparing ? " · v" + r.left.n : "")}`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!----> `);
-					Toggle_group_item($$renderer, {
-						value: "reference",
-						title: "Mark B",
-						"aria-label": "Mark B",
-						children: ($$renderer) => {
-							$$renderer.push(`<!---->B${escape_html(r.comparing ? " · v" + r.right.n : "")}`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!----> `);
-					if (r.reference) {
-						$$renderer.push("<!--[0-->");
-						Toggle_group_item($$renderer, {
-							value: "both",
-							title: "Mark both",
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Both`);
-							},
-							$$slots: { default: true }
-						});
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]-->`);
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push(`<!----> `);
-			if (!r.still) {
+			$$renderer.push(`<!--]--> `);
+			if (r.external) {
 				$$renderer.push("<!--[0-->");
-				Separator($$renderer, {
-					orientation: "vertical",
-					class: "vr"
+				if (!r.still && r.external.video) {
+					$$renderer.push("<!--[0-->");
+					{
+						function trigger($$renderer) {
+							Timer($$renderer, {});
+							$$renderer.push(`<!---->${escape_html(r.referenceOffset ? r.referenceOffset + "s" : "Synced")}`);
+						}
+						function children($$renderer) {
+							Label($$renderer, {
+								class: "fine offset-label",
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->Reference offset in seconds `);
+									Input($$renderer, {
+										type: "number",
+										class: "field",
+										step: ".1",
+										"aria-label": "Reference offset in seconds",
+										value: r.referenceOffset,
+										onchange: (e) => r.referenceOffset = within(e.currentTarget.valueAsNumber || 0, -86400, 86400)
+									});
+									$$renderer.push(`<!---->`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "menu-item",
+								onclick: () => r.referenceOffset = 0,
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->Reset offset`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+						}
+						Menu$1($$renderer, {
+							label: "Reference timing",
+							class: "btn mini",
+							width: 235,
+							trigger,
+							children,
+							$$slots: {
+								trigger: true,
+								default: true
+							}
+						});
+					}
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> <span class="fine">Reference</span> `);
+				Button($$renderer, {
+					size: "room",
+					variant: "ghost",
+					class: "icon small",
+					"aria-label": "Exit reference comparison",
+					title: "Exit reference comparison",
+					onclick: () => r.setReference(),
+					children: ($$renderer) => {
+						X($$renderer, {});
+					},
+					$$slots: { default: true }
 				});
-				$$renderer.push(`<!----> <div class="target svelte-gfwe5l" title="Monitor audio">`);
-				Volume_2($$renderer, { size: 16 });
+				$$renderer.push(`<!---->`);
+			} else {
+				$$renderer.push(`<!--[-1--><div class="target svelte-gfwe5l" title="Annotation target">`);
+				Map_pin($$renderer, { size: 16 });
 				$$renderer.push(`<!----></div> `);
 				Segments($$renderer, {
-					label: "Monitor audio",
-					value: String(p().sound),
-					onchange: (v) => p().sound = v === "1" ? 1 : 0,
+					label: "Mark on",
+					value: r.reference ? r.side : r.slot ? "reference" : "render",
+					onchange: (side) => r.target(side === "reference" ? 1 : 0, side),
 					children: ($$renderer) => {
 						Toggle_group_item($$renderer, {
-							value: "0",
-							title: "Sound from v" + r.left.n,
-							"aria-label": "Sound A",
+							value: "render",
+							title: "Mark A",
+							"aria-label": "Mark A",
 							children: ($$renderer) => {
-								$$renderer.push(`<!---->A`);
+								$$renderer.push(`<!---->A${escape_html(r.comparing ? " · v" + r.left.n : "")}`);
 							},
 							$$slots: { default: true }
 						});
 						$$renderer.push(`<!----> `);
 						Toggle_group_item($$renderer, {
-							value: "1",
-							title: "Sound from v" + r.right.n,
-							"aria-label": "Sound B",
+							value: "reference",
+							title: "Mark B",
+							"aria-label": "Mark B",
 							children: ($$renderer) => {
-								$$renderer.push(`<!---->B`);
+								$$renderer.push(`<!---->B${escape_html(r.comparing ? " · v" + r.right.n : "")}`);
 							},
 							$$slots: { default: true }
 						});
-						$$renderer.push(`<!---->`);
+						$$renderer.push(`<!----> `);
+						if (r.reference) {
+							$$renderer.push("<!--[0-->");
+							Toggle_group_item($$renderer, {
+								value: "both",
+								title: "Mark both",
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->Both`);
+								},
+								$$slots: { default: true }
+							});
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]-->`);
 					},
 					$$slots: { default: true }
 				});
 				$$renderer.push(`<!----> `);
-				{
-					function trigger($$renderer) {
-						Timer($$renderer, {});
-						$$renderer.push(`<!---->${escape_html(p().aligned ? "Cut list" : p().offset ? "B " + (p().offset > 0 ? "+" : "") + p().offset + "s" : "Same time")}`);
-					}
-					function children($$renderer, close) {
-						$$renderer.push(`<span class="kicker">Comparison clock</span> `);
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item" + (!p().aligned && !p().offset ? " chosen" : ""),
-							onclick: () => {
-								p().setAlignment(false);
-								close();
-							},
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Same time`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item" + (p().aligned ? " chosen" : ""),
-							disabled: !p().map,
-							onclick: () => {
-								p().setAlignment(true);
-								close();
-							},
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Align using cuts`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						if (!p().map) $$renderer.push(`<!--[0--><p class="fine svelte-gfwe5l">No cut map supplied for these versions.</p>`);
-						else $$renderer.push("<!--[-1-->");
-						$$renderer.push(`<!--]--> `);
-						Separator($$renderer, { class: "hr" });
-						$$renderer.push(`<!----> `);
-						Label($$renderer, {
-							class: "fine offset-label",
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Offset B in seconds`);
-								Input($$renderer, {
-									type: "number",
-									"aria-label": "Manual offset in seconds",
-									class: "field",
-									step: ".01",
-									value: p().offset,
-									onchange: (e) => p().setAlignment(false, within(e.currentTarget.valueAsNumber || 0, -p().tracks[0].duration, p().tracks[1].duration))
-								});
-								$$renderer.push(`<!---->`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!---->`);
-					}
-					Menu$1($$renderer, {
-						label: "Time alignment",
-						class: "btn mini",
-						width: 264,
-						trigger,
-						children,
-						$$slots: {
-							trigger: true,
-							default: true
-						}
+				if (!r.still) {
+					$$renderer.push("<!--[0-->");
+					Separator($$renderer, {
+						orientation: "vertical",
+						class: "vr"
 					});
-				}
-				$$renderer.push(`<!---->`);
-			} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!----> <div class="target svelte-gfwe5l" title="Monitor audio">`);
+					Volume_2($$renderer, { size: 16 });
+					$$renderer.push(`<!----></div> `);
+					Segments($$renderer, {
+						label: "Monitor audio",
+						value: String(p().sound),
+						onchange: (v) => p().sound = v === "1" ? 1 : 0,
+						children: ($$renderer) => {
+							Toggle_group_item($$renderer, {
+								value: "0",
+								title: "Sound from v" + r.left.n,
+								"aria-label": "Sound A",
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->A`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							Toggle_group_item($$renderer, {
+								value: "1",
+								title: "Sound from v" + r.right.n,
+								"aria-label": "Sound B",
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->B`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----> `);
+					{
+						function trigger($$renderer) {
+							Timer($$renderer, {});
+							$$renderer.push(`<!---->${escape_html(p().aligned ? "Cut list" : p().offset ? "B " + (p().offset > 0 ? "+" : "") + p().offset + "s" : "Same time")}`);
+						}
+						function children($$renderer, close) {
+							$$renderer.push(`<span class="kicker">Comparison clock</span> `);
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "menu-item" + (!p().aligned && !p().offset ? " chosen" : ""),
+								onclick: () => {
+									p().setAlignment(false);
+									close();
+								},
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->Same time`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "menu-item" + (p().aligned ? " chosen" : ""),
+								disabled: !p().map,
+								onclick: () => {
+									p().setAlignment(true);
+									close();
+								},
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->Align using cuts`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							if (!p().map) $$renderer.push(`<!--[0--><p class="fine svelte-gfwe5l">No cut map supplied for these versions.</p>`);
+							else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							Separator($$renderer, { class: "hr" });
+							$$renderer.push(`<!----> `);
+							Label($$renderer, {
+								class: "fine offset-label",
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->Offset B in seconds`);
+									Input($$renderer, {
+										type: "number",
+										"aria-label": "Manual offset in seconds",
+										class: "field",
+										step: ".01",
+										value: p().offset,
+										onchange: (e) => p().setAlignment(false, within(e.currentTarget.valueAsNumber || 0, -p().tracks[0].duration, p().tracks[1].duration))
+									});
+									$$renderer.push(`<!---->`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+						}
+						Menu$1($$renderer, {
+							label: "Time alignment",
+							class: "btn mini",
+							width: 264,
+							trigger,
+							children,
+							$$slots: {
+								trigger: true,
+								default: true
+							}
+						});
+					}
+					$$renderer.push(`<!---->`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			}
 			$$renderer.push(`<!--]--></div>`);
 		}
 		if (app.device === "narrow") {
@@ -8410,18 +8976,18 @@ function CompareBar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/mouse-pointer-2.svelte
-var __iconData$49 = {
+var __iconData$48 = {
 	"name": "mouse-pointer-2",
 	"size": 24,
 	"node": [["path", { "d": "M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" }]]
 };
-__iconData$49.node;
+__iconData$48.node;
 function Mouse_pointer_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/hand.svelte
-var __iconData$48 = {
+var __iconData$47 = {
 	"name": "hand",
 	"size": 24,
 	"node": [
@@ -8431,13 +8997,13 @@ var __iconData$48 = {
 		["path", { "d": "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" }]
 	]
 };
-__iconData$48.node;
+__iconData$47.node;
 function Hand($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/zoom-in.svelte
-var __iconData$47 = {
+var __iconData$46 = {
 	"name": "zoom-in",
 	"size": 24,
 	"node": [
@@ -8466,13 +9032,13 @@ var __iconData$47 = {
 		}]
 	]
 };
-__iconData$47.node;
+__iconData$46.node;
 function Zoom_in($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/zoom-out.svelte
-var __iconData$46 = {
+var __iconData$45 = {
 	"name": "zoom-out",
 	"size": 24,
 	"node": [
@@ -8495,13 +9061,13 @@ var __iconData$46 = {
 		}]
 	]
 };
-__iconData$46.node;
+__iconData$45.node;
 function Zoom_out($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/type.svelte
-var __iconData$45 = {
+var __iconData$44 = {
 	"name": "type",
 	"size": 24,
 	"node": [
@@ -8510,57 +9076,57 @@ var __iconData$45 = {
 		["path", { "d": "M9 20h6" }]
 	]
 };
-__iconData$45.node;
+__iconData$44.node;
 function Type($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pencil.svelte
-var __iconData$44 = {
+var __iconData$43 = {
 	"name": "pencil",
 	"size": 24,
 	"node": [["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }], ["path", { "d": "m15 5 4 4" }]]
 };
-__iconData$44.node;
+__iconData$43.node;
 function Pencil($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/highlighter.svelte
-var __iconData$43 = {
+var __iconData$42 = {
 	"name": "highlighter",
 	"size": 24,
 	"node": [["path", { "d": "m9 11-6 6v3h9l3-3" }], ["path", { "d": "m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" }]]
 };
-__iconData$43.node;
+__iconData$42.node;
 function Highlighter($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/move-up-right.svelte
-var __iconData$42 = {
+var __iconData$41 = {
 	"name": "move-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M13 5h6v6" }], ["path", { "d": "M19 5 5 19" }]]
 };
-__iconData$42.node;
+__iconData$41.node;
 function Move_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/slash.svelte
-var __iconData$41 = {
+var __iconData$40 = {
 	"name": "slash",
 	"size": 24,
 	"node": [["path", { "d": "M22 2 2 22" }]]
 };
-__iconData$41.node;
+__iconData$40.node;
 function Slash($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/square.svelte
-var __iconData$40 = {
+var __iconData$39 = {
 	"name": "square",
 	"size": 24,
 	"node": [["rect", {
@@ -8571,13 +9137,13 @@ var __iconData$40 = {
 		"rx": "2"
 	}]]
 };
-__iconData$40.node;
+__iconData$39.node;
 function Square($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/circle.svelte
-var __iconData$39 = {
+var __iconData$38 = {
 	"name": "circle",
 	"size": 24,
 	"node": [["circle", {
@@ -8586,35 +9152,35 @@ var __iconData$39 = {
 		"r": "10"
 	}]]
 };
-__iconData$39.node;
+__iconData$38.node;
 function Circle($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pentagon.svelte
-var __iconData$38 = {
+var __iconData$37 = {
 	"name": "pentagon",
 	"size": 24,
 	"node": [["path", { "d": "M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z" }]]
 };
-__iconData$38.node;
+__iconData$37.node;
 function Pentagon($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eraser.svelte
-var __iconData$37 = {
+var __iconData$36 = {
 	"name": "eraser",
 	"size": 24,
 	"node": [["path", { "d": "M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" }], ["path", { "d": "m5.082 11.09 8.828 8.828" }]]
 };
-__iconData$37.node;
+__iconData$36.node;
 function Eraser($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scissors.svelte
-var __iconData$36 = {
+var __iconData$35 = {
 	"name": "scissors",
 	"size": 24,
 	"node": [
@@ -8633,10 +9199,10 @@ var __iconData$36 = {
 		["path", { "d": "M14.8 14.8 20 20" }]
 	]
 };
-__iconData$36.node;
+__iconData$35.node;
 function Scissors($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
 }
 // src/lib/client/tool-icons.ts
 var symbols = {
@@ -8657,7 +9223,7 @@ var symbols = {
 };
 var tools = Object.keys(symbols);
 // node_modules/@lucide/svelte/dist/icons/copy.svelte
-var __iconData$35 = {
+var __iconData$34 = {
 	"name": "copy",
 	"size": 24,
 	"node": [["rect", {
@@ -8669,35 +9235,35 @@ var __iconData$35 = {
 		"ry": "2"
 	}], ["path", { "d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]]
 };
-__iconData$35.node;
+__iconData$34.node;
 function Copy($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/plus.svelte
-var __iconData$34 = {
+var __iconData$33 = {
 	"name": "plus",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }], ["path", { "d": "M12 5v14" }]]
 };
-__iconData$34.node;
+__iconData$33.node;
 function Plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-cw.svelte
-var __iconData$33 = {
+var __iconData$32 = {
 	"name": "rotate-cw",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" }], ["path", { "d": "M21 3v5h-5" }]]
 };
-__iconData$33.node;
+__iconData$32.node;
 function Rotate_cw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-horizontal-distribute-center.svelte
-var __iconData$32 = {
+var __iconData$31 = {
 	"name": "align-horizontal-distribute-center",
 	"size": 24,
 	"node": [
@@ -8721,13 +9287,13 @@ var __iconData$32 = {
 		["path", { "d": "M7 5V2" }]
 	]
 };
-__iconData$32.node;
+__iconData$31.node;
 function Align_horizontal_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-vertical-distribute-center.svelte
-var __iconData$31 = {
+var __iconData$30 = {
 	"name": "align-vertical-distribute-center",
 	"size": 24,
 	"node": [
@@ -8751,13 +9317,13 @@ var __iconData$31 = {
 		}]
 	]
 };
-__iconData$31.node;
+__iconData$30.node;
 function Align_vertical_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/stamp.svelte
-var __iconData$30 = {
+var __iconData$29 = {
 	"name": "stamp",
 	"size": 24,
 	"node": [
@@ -8766,13 +9332,13 @@ var __iconData$30 = {
 		["path", { "d": "M5 22h14" }]
 	]
 };
-__iconData$30.node;
+__iconData$29.node;
 function Stamp($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/swatch-book.svelte
-var __iconData$29 = {
+var __iconData$28 = {
 	"name": "swatch-book",
 	"size": 24,
 	"node": [
@@ -8782,10 +9348,10 @@ var __iconData$29 = {
 		["path", { "d": "m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" }]
 	]
 };
-__iconData$29.node;
+__iconData$28.node;
 function Swatch_book($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
 }
 // src/lib/components/review/Properties.svelte
 function Properties($$renderer, $$props) {
@@ -9341,18 +9907,18 @@ function Properties($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/redo-2.svelte
-var __iconData$28 = {
+var __iconData$27 = {
 	"name": "redo-2",
 	"size": 24,
 	"node": [["path", { "d": "m15 14 5-5-5-5" }], ["path", { "d": "M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" }]]
 };
-__iconData$28.node;
+__iconData$27.node;
 function Redo_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eye.svelte
-var __iconData$27 = {
+var __iconData$26 = {
 	"name": "eye",
 	"size": 24,
 	"node": [["path", { "d": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" }], ["circle", {
@@ -9361,13 +9927,13 @@ var __iconData$27 = {
 		"r": "3"
 	}]]
 };
-__iconData$27.node;
+__iconData$26.node;
 function Eye($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eye-off.svelte
-var __iconData$26 = {
+var __iconData$25 = {
 	"name": "eye-off",
 	"size": 24,
 	"node": [
@@ -9377,13 +9943,13 @@ var __iconData$26 = {
 		["path", { "d": "m2 2 20 20" }]
 	]
 };
-__iconData$26.node;
+__iconData$25.node;
 function Eye_off($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/between-vertical-start.svelte
-var __iconData$25 = {
+var __iconData$24 = {
 	"name": "between-vertical-start",
 	"size": 24,
 	"node": [
@@ -9404,13 +9970,13 @@ var __iconData$25 = {
 		}]
 	]
 };
-__iconData$25.node;
+__iconData$24.node;
 function Between_vertical_start($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/message-square-plus.svelte
-var __iconData$24 = {
+var __iconData$23 = {
 	"name": "message-square-plus",
 	"size": 24,
 	"node": [
@@ -9419,10 +9985,10 @@ var __iconData$24 = {
 		["path", { "d": "M9 11h6" }]
 	]
 };
-__iconData$24.node;
+__iconData$23.node;
 function Message_square_plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
 }
 // src/lib/components/review/Tools.svelte
 function Tools($$renderer, $$props) {
@@ -9845,7 +10411,7 @@ function CanvasText($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/scan-search.svelte
-var __iconData$23 = {
+var __iconData$22 = {
 	"name": "scan-search",
 	"size": 24,
 	"node": [
@@ -9861,10 +10427,10 @@ var __iconData$23 = {
 		["path", { "d": "m16 16-1.9-1.9" }]
 	]
 };
-__iconData$23.node;
+__iconData$22.node;
 function Scan_search($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
 }
 // src/lib/components/review/PictureMenu.svelte
 function PictureMenu($$renderer, $$props) {
@@ -10593,7 +11159,7 @@ function Surface($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/locate.svelte
-var __iconData$22 = {
+var __iconData$21 = {
 	"name": "locate",
 	"size": 24,
 	"node": [
@@ -10628,13 +11194,13 @@ var __iconData$22 = {
 		}]
 	]
 };
-__iconData$22.node;
+__iconData$21.node;
 function Locate($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left.svelte
-var __iconData$21 = {
+var __iconData$20 = {
 	"name": "panel-left",
 	"size": 24,
 	"node": [["rect", {
@@ -10646,13 +11212,13 @@ var __iconData$21 = {
 	}], ["path", { "d": "M9 3v18" }]],
 	"aliases": ["sidebar"]
 };
-__iconData$21.node;
+__iconData$20.node;
 function Panel_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right.svelte
-var __iconData$20 = {
+var __iconData$19 = {
 	"name": "panel-right",
 	"size": 24,
 	"node": [["rect", {
@@ -10663,13 +11229,13 @@ var __iconData$20 = {
 		"rx": "2"
 	}], ["path", { "d": "M15 3v18" }]]
 };
-__iconData$20.node;
+__iconData$19.node;
 function Panel_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/repeat.svelte
-var __iconData$19 = {
+var __iconData$18 = {
 	"name": "repeat",
 	"size": 24,
 	"node": [
@@ -10679,10 +11245,10 @@ var __iconData$19 = {
 		["path", { "d": "M21 13v1a4 4 0 0 1-4 4H3" }]
 	]
 };
-__iconData$19.node;
+__iconData$18.node;
 function Repeat($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
 }
 tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -11127,15 +11693,15 @@ function Timeline($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/headphones.svelte
-var __iconData$18 = {
+var __iconData$17 = {
 	"name": "headphones",
 	"size": 24,
 	"node": [["path", { "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" }]]
 };
-__iconData$18.node;
+__iconData$17.node;
 function Headphones($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
 }
 // src/lib/components/review/AudioStage.svelte
 function AudioStage($$renderer, $$props) {
@@ -11275,15 +11841,15 @@ function AudioStage($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up-right.svelte
-var __iconData$17 = {
+var __iconData$16 = {
 	"name": "arrow-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M7 7h10v10" }], ["path", { "d": "M7 17 17 7" }]]
 };
-__iconData$17.node;
+__iconData$16.node;
 function Arrow_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
 }
 // src/lib/components/ui/tabs/tabs-content.svelte
 function Tabs_content($$renderer, $$props) {
@@ -11556,7 +12122,7 @@ function Avatar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/download.svelte
-var __iconData$16 = {
+var __iconData$15 = {
 	"name": "download",
 	"size": 24,
 	"node": [
@@ -11565,24 +12131,24 @@ var __iconData$16 = {
 		["path", { "d": "m7 10 5 5 5-5" }]
 	]
 };
-__iconData$16.node;
+__iconData$15.node;
 function Download($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up.svelte
-var __iconData$15 = {
+var __iconData$14 = {
 	"name": "arrow-up",
 	"size": 24,
 	"node": [["path", { "d": "m5 12 7-7 7 7" }], ["path", { "d": "M12 19V5" }]]
 };
-__iconData$15.node;
+__iconData$14.node;
 function Arrow_up($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/list-filter.svelte
-var __iconData$14 = {
+var __iconData$13 = {
 	"name": "list-filter",
 	"size": 24,
 	"node": [
@@ -11591,10 +12157,10 @@ var __iconData$14 = {
 		["path", { "d": "M9 19h6" }]
 	]
 };
-__iconData$14.node;
+__iconData$13.node;
 function List_filter($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
 }
 // src/lib/components/review/CommentsPanel.svelte
 function CommentsPanel($$renderer, $$props) {
@@ -12547,29 +13113,6 @@ function SpeedControl($$renderer, $$props) {
 		});
 		$$renderer.push(`<!----></div> <span class="sr-only" aria-live="polite" aria-atomic="true">${escape_html(label())} speed</span></div>`);
 	});
-}
-// node_modules/@lucide/svelte/dist/icons/pause.svelte
-var __iconData$13 = {
-	"name": "pause",
-	"size": 24,
-	"node": [["rect", {
-		"x": "14",
-		"y": "3",
-		"width": "5",
-		"height": "18",
-		"rx": "1"
-	}], ["rect", {
-		"x": "5",
-		"y": "3",
-		"width": "5",
-		"height": "18",
-		"rx": "1"
-	}]]
-};
-__iconData$13.node;
-function Pause($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/volume-x.svelte
 var __iconData$12 = {
@@ -14786,15 +15329,30 @@ function Workspace($$renderer, $$props) {
 														"clip-path": i === 1 && r.display === "wipe" ? "inset(0 0 0 " + r.divider + "%)" : void 0,
 														background: r.still ? prefs.background : "#0d0d0f"
 													})}>`);
-													Surface($$renderer, {
-														r,
-														i
-													});
-													$$renderer.push(`<!----> `);
+													if (i && r.external) {
+														$$renderer.push(`<!--[0--><!---->`);
+														ReferencePane($$renderer, {
+															r,
+															source: r.external
+														});
+														$$renderer.push(`<!---->`);
+													} else {
+														$$renderer.push("<!--[-1-->");
+														Surface($$renderer, {
+															r,
+															i
+														});
+													}
+													$$renderer.push(`<!--]--> `);
 													if (r.double && r.display !== "difference") {
-														$$renderer.push(`<!--[0--><span${attr_class("tag svelte-we66k2", void 0, { "right": !!i && r.display === "wipe" })}><b class="svelte-we66k2">${escape_html(i ? "B" : "A")}</b>${escape_html(r.reference ? i ? r.left.pair?.right : r.left.pair?.left : "v" + ver.n + (r.still && !r.sameSize ? " · " + ver.w + " × " + ver.h : ""))} `);
-														if (!r.still && !p().gap(i)) $$renderer.push(`<!--[0--><span class="mono svelte-we66k2">${escape_html(clock(p().at(i) ?? 0, true))}</span>`);
-														else $$renderer.push("<!--[-1-->");
+														$$renderer.push(`<!--[0--><span${attr_class("tag svelte-we66k2", void 0, { "right": !!i && r.display === "wipe" })}><b class="svelte-we66k2">${escape_html(i ? "B" : "A")}</b>`);
+														if (i && r.external) $$renderer.push(`<!--[0--><span class="cut">Ref · ${escape_html(r.external.title)}${escape_html(r.external.version ? " · v" + r.external.version.n : "")}</span>`);
+														else {
+															$$renderer.push(`<!--[-1-->${escape_html(r.reference ? i ? r.left.pair?.right : r.left.pair?.left : "v" + ver.n + (r.still && !r.sameSize ? " · " + ver.w + " × " + ver.h : ""))} `);
+															if (!r.still && !p().gap(i)) $$renderer.push(`<!--[0--><span class="mono svelte-we66k2">${escape_html(clock(p().at(i) ?? 0, true))}</span>`);
+															else $$renderer.push("<!--[-1-->");
+															$$renderer.push(`<!--]-->`);
+														}
 														$$renderer.push(`<!--]--></span>`);
 													} else $$renderer.push("<!--[-1-->");
 													$$renderer.push(`<!--]--></div>`);

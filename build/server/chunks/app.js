@@ -1271,12 +1271,13 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.2";
+var VERSION = "3.0.3";
 var STATUSES = [
 	"needs-review",
 	"in-progress",
 	"changes",
-	"approved"
+	"approved",
+	"rejected"
 ];
 /** @param {string} s @param {Iterable<string>} [taken] */
 function slug(s, taken = []) {
@@ -1450,12 +1451,15 @@ var Store = class Store {
 			...n != null ? { v: Number(n) } : {}
 		});
 	}
-	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] */
-	setStatus(pid, aid, status, n) {
+	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] @param {string} [expected] */
+	setStatus(pid, aid, status, n, expected) {
 		status = !status || status === "none" ? "" : status;
 		if (status && !STATUSES.includes(status)) throw new HttpError(400, `status must be one of ${STATUSES.join(", ")} or none`);
 		return this.edit(pid, (p) => {
 			const v = Store.version(Store.asset(p, aid), n);
+			if (expected !== void 0 && (v.status || "") !== expected) throw new HttpError(409, "The review status changed. Check the current status and try again.");
+			if (status === "rejected" && v.status !== "rejected") v.beforeRejection = v.status || "";
+			else if (status !== "rejected") delete v.beforeRejection;
 			v.status = status;
 			v.activity = v.status_at = now();
 			return v;

@@ -27,9 +27,9 @@
       "_app/immutable/assets/Library.OPi9bjwc.css"
     ]
   },
-  "_Workspace.DB91zaJI.css": {
-    "file": "_app/immutable/assets/Workspace.DB91zaJI.css",
-    "src": "_Workspace.DB91zaJI.css"
+  "_Workspace.BsSg2DxA.css": {
+    "file": "_app/immutable/assets/Workspace.BsSg2DxA.css",
+    "src": "_Workspace.BsSg2DxA.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -47,7 +47,7 @@
       "node_modules/media-captions/dist/server.js"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.DB91zaJI.css"
+      "_app/immutable/assets/Workspace.BsSg2DxA.css"
     ]
   },
   "__page.server.js": {
@@ -419,7 +419,7 @@
       "_state.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.BXRuLWDZ.css"
+      "_app/immutable/assets/_layout.CrLF80RT.css"
     ],
     "assets": [
       "_app/immutable/assets/inter-cyrillic-ext-wght-normal.BOeWTOD4.woff2",

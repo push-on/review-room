@@ -1354,7 +1354,8 @@ var STATUS = {
 	"needs-review": "Needs review",
 	"in-progress": "In progress",
 	changes: "Changes requested",
-	approved: "Approved"
+	approved: "Approved",
+	rejected: "Rejected"
 };
 var COLORS = [
 	"#22d3ee",

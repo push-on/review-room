@@ -12,8 +12,8 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.2';
-export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved'];
+export const VERSION = '3.0.3';
+export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved', 'rejected'];
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {
 	const set = new Set(taken);
@@ -197,13 +197,17 @@ export class Store {
 	trash(pid, aid, n) {
 		return moveToTrash(this, { pid, aid, ...(n != null ? { v: Number(n) } : {}) });
 	}
-	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] */
-	setStatus(pid, aid, status, n) {
+	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] @param {string} [expected] */
+	setStatus(pid, aid, status, n, expected) {
 		status = !status || status === 'none' ? '' : status;
 		if (status && !STATUSES.includes(status))
 			throw new HttpError(400, `status must be one of ${STATUSES.join(', ')} or none`);
 		return this.edit(pid, (p) => {
 			const v = Store.version(Store.asset(p, aid), n);
+			if (expected !== undefined && (v.status || '') !== expected)
+				throw new HttpError(409, 'The review status changed. Check the current status and try again.');
+			if (status === 'rejected' && v.status !== 'rejected') v.beforeRejection = v.status || '';
+			else if (status !== 'rejected') delete v.beforeRejection;
 			v.status = status;
 			v.activity = v.status_at = now();
 			return v;

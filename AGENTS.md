@@ -60,7 +60,7 @@ node bin/reviewroom.js serve --share       # also on the LAN; prints a link with
 | version | each upload of an asset: v1, v2, v3... Comments belong to the version they were made on |
 | comment | a note at a time `t` (seconds) on one version, optionally with pins and drawings, plus replies |
 | pin | a marked spot on the frame with its own optional note. A comment can have up to 20. The UI labels them 2a, 2b... (comment #2, pins a and b) |
-| status | per version: `needs-review`, `in-progress`, `changes`, `approved` or `none` |
+| status | per version: `needs-review`, `in-progress`, `changes`, `approved`, `rejected` or `none` |
 
 IDs are lowercase slugs (projects, assets) or 10-character hex (comments). Tools that take a project accept the id
 or the title.
@@ -152,7 +152,7 @@ node bin/reviewroom.js storage [--json]
 node bin/reviewroom.js relink moved.mp4 --project P --asset A --version N [--reference]
 node bin/reviewroom.js reply <comment-id> "What changed" [--resolve] [--by Claude]
 node bin/reviewroom.js resolve <comment-id> [--reopen]
-node bin/reviewroom.js status <project> <asset> needs-review|in-progress|changes|approved|none [--version N]
+node bin/reviewroom.js status <project> <asset> needs-review|in-progress|changes|approved|rejected|none [--version N]
 node bin/reviewroom.js key [--new]              # show (or rotate) the guest share key
 ```
 
@@ -267,6 +267,11 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep a one-click version switch beside the version picker. Preserve playback position and play or
   pause state, and keep feedback separate by version. Use S for quick switching in single view.
   In image pairs, S switches sides and Shift+S switches versions.
+- Keep one-click Reject in the header. Set only the selected version to rejected, with undo to the
+  previous status. Leave media, notes, reference selection and other versions unchanged.
+- Keep Reference separate from version history. A project reference pins a specific asset and version.
+  A local reference remains in the open review only. Keep it out of the library and shared links.
+  Reference comparisons leave annotations on the reviewed asset and keep the reference when switching cuts.
 - Use the same media icons in the filter button and its menu. Only video and audio show durations,
   including in the project grid, filmstrip and file details.
 
