@@ -267,6 +267,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep a one-click version switch beside the version picker. Preserve playback position and play or
   pause state, and keep feedback separate by version. Use S for quick switching in single view.
   In image pairs, S switches sides and Shift+S switches versions.
+- Keep Reference separate from version history. A project reference pins a specific asset and version.
+  A local reference remains in the open review only. Keep it out of the library and shared links.
+  Reference comparisons leave annotations on the reviewed asset and keep the reference when switching cuts.
 - Use the same media icons in the filter button and its menu. Only video and audio show durations,
   including in the project grid, filmstrip and file details.
 

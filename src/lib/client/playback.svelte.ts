@@ -119,7 +119,7 @@ export class Playback {
 	private raf = 0;
 	private seekRaf = 0;
 	private markedAt = 0;
-	private reversed = false;
+	reversed = $state(false);
 	private resumeDirection: -1 | 0 | 1 = 0;
 	private lastMaster = -1;
 	constructor(versions: Version[], a: Version, b?: Version) {

@@ -1,3 +1,4 @@
+import { referenceOptions, rememberReference } from '#lib/references.js';
 import { alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
 import { goto } from '$app/navigation';
@@ -62,6 +63,16 @@ export const shortcut = (mode: Mode) =>
 		.find((k) => shortcuts[k] === mode)
 		?.toUpperCase();
 
+type LocalReference = {
+	key: string;
+	title: string;
+	video: boolean;
+	file: File;
+	version?: undefined;
+	aid?: undefined;
+};
+export type ReferenceSource = ReturnType<typeof referenceOptions>[number] | LocalReference;
+
 export class Review {
 	project = $state.raw<Project>(null!);
 	aid: string;
@@ -80,8 +91,15 @@ export class Review {
 	);
 	left = $derived(this.asset?.versions.find((v) => v.n === this.numbers[0])!);
 	right = $derived(this.asset?.versions.find((v) => v.n === this.numbers[1]));
-	reference = $derived(!!this.left?.pair && !this.comparing);
-	double = $derived(this.reference || this.comparing);
+	availableReferences = $derived.by(() => referenceOptions(this.project.assets, this.aid));
+	localReferences = $state.raw<LocalReference[]>([]);
+	recentReferences = $state.raw<string[]>([]);
+	private referenceKey = $state('');
+	external = $derived(this.referenceKey ? this.findReference(this.referenceKey) : undefined);
+	referenceSize = $state<{ w: number; h: number }>();
+	referenceOffset = $state(0);
+	reference = $derived(!!this.left?.pair && !this.comparing && !this.external);
+	double = $derived(this.reference || this.comparing || !!this.external);
 	still = $derived(!!this.left && still(this.left));
 	audio = $derived(this.left?.kind === 'audio');
 	slot = $state<Slot>(0);
@@ -121,7 +139,15 @@ export class Review {
 	blink = $state<Slot>(0);
 	divider = $state(50);
 	lock = $state(true);
-	sameSize = $derived(!this.right || (this.right.w === this.left?.w && this.right.h === this.left?.h));
+	comparisonSize = $derived(this.external ? (this.external.version ?? this.referenceSize) : this.right);
+	sameSize = $derived(
+		this.external || this.right
+			? !!this.comparisonSize &&
+					this.comparisonSize.w === this.left?.w &&
+					this.comparisonSize.h === this.left?.h
+			: true
+	);
+	canDifference = $derived(this.still && this.sameSize && !this.external?.video);
 	dpr = $state(1);
 	width = $state(0);
 	height = $state(0);
@@ -148,6 +174,7 @@ export class Review {
 			!this.still &&
 			!this.audio &&
 			!this.comparing &&
+			(!this.external || this.cinema) &&
 			!this.mark.writing &&
 			!this.unavailable &&
 			this.mark.tool === 'hand' &&
@@ -181,19 +208,23 @@ export class Review {
 		this.numbers = compare
 			? [Number(query.get('l') ?? versions[0].n), Number(query.get('r') ?? last)]
 			: [Number(query.get('v') ?? last)];
+		if (!compare && !this.audio && query.has('ref')) {
+			this.referenceKey = query.get('ref') + ':' + query.get('rv');
+			this.referenceOffset = within(Number(query.get('refOffset')) || 0, -86400, 86400);
+		}
 		this.player = new Playback(versions, this.left || versions[0], this.right);
 		this.slot = compare && query.get('target') !== 'a' ? 1 : 0;
 		this.side =
 			this.reference && query.get('side') === 'reference'
 				? 'reference'
-				: this.reference && query.get('side') === 'render'
+				: (this.external && this.left?.pair) || (this.reference && query.get('side') === 'render')
 					? 'render'
 					: 'both';
 		this.queue = query.has('queue');
 		this.lock = this.sameSize;
 		const mode = query.get('mode');
 		if (this.double && mode && ['split', 'blink', 'wipe', 'difference'].includes(mode))
-			this.display = mode as Display;
+			this.display = mode === 'difference' && !this.canDifference ? 'split' : (mode as Display);
 		this.blink = query.get('show') === 'b' ? 1 : 0;
 		if (this.double && query.has('wipe')) {
 			this.display = 'wipe';
@@ -223,7 +254,12 @@ export class Review {
 				const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);
 				if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable)
 					this.previousVersion = newest.n;
+				const active = this.external;
 				this.project = p;
+				if (active && !this.external && !this.unavailable) {
+					this.setReference();
+					toast.info('Reference is no longer available.');
+				}
 				this.closed = false;
 				if (this.unavailable) this.player.pause();
 			}
@@ -262,6 +298,19 @@ export class Review {
 		if (this.unavailable) return;
 		this.loadDraft();
 		const query = this.query;
+		try {
+			const ids = JSON.parse(localStorage.getItem(this.referenceStore) || '[]');
+			if (Array.isArray(ids))
+				this.recentReferences = ids
+					.filter((id) => typeof id === 'string' && this.findReference(id))
+					.slice(0, 6);
+		} catch {
+			/* Private browsing may disable storage. */
+		}
+		if (this.referenceKey && !this.external) {
+			this.referenceKey = '';
+			toast.info('Reference is no longer available.');
+		}
 		const detail = query.get('detail');
 		if (detail) this.detail = this.areas.findIndex((a) => a.label === detail);
 		const loc = query.get('view')?.split(',').map(Number);
@@ -355,13 +404,57 @@ export class Review {
 		this.tab = tab;
 		this.toggle('notes');
 	}
+	private get referenceStore() {
+		return ['rr:references', app.library, this.pid, this.aid].join(':');
+	}
+	findReference(key: string): ReferenceSource | undefined {
+		return (
+			this.localReferences.find((f) => f.key === key) ?? this.availableReferences.find((f) => f.key === key)
+		);
+	}
+	openLocalReference(file: File) {
+		const video = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(file.name);
+		if (!video && !file.type.startsWith('image/') && !/\.(png|jpe?g|webp|avif|gif)$/i.test(file.name)) {
+			toast.error('Choose an image or video.');
+			return;
+		}
+		const item = { key: 'local:' + crypto.randomUUID(), title: file.name, file, video };
+		this.localReferences = [item, ...this.localReferences].slice(0, 6);
+		this.setReference(item);
+	}
+	setReference(source?: ReferenceSource) {
+		if (this.audio || this.comparing || this.mark.saving || this.mark.active) return;
+		if (source && source.version) {
+			this.recentReferences = rememberReference(this.recentReferences, source.key);
+			try {
+				localStorage.setItem(this.referenceStore, JSON.stringify(this.recentReferences));
+			} catch {
+				/* Session only. */
+			}
+		}
+		if (this.referenceKey !== source?.key) this.referenceSize = undefined;
+		this.referenceKey = source?.key ?? '';
+		this.referenceOffset = 0;
+		this.lock = this.sameSize;
+		this.cameras[1] = null;
+		this.blink = 0;
+		this.display = 'split';
+		this.divider = 50;
+		if (this.left.pair) this.target(0, source ? 'render' : 'both');
+		this.updateViewLink();
+	}
+	private updateViewLink() {
+		const url = new URL(this.link());
+		if (this.queue) url.searchParams.set('queue', '1');
+		void goto(url, { shallow: true, replace: true, reset: false });
+	}
 	versionAt(which: Slot) {
 		return which && this.right ? this.right : this.left;
 	}
 	target(which: Slot, side: Side = 'both') {
 		if (this.mark.saving) return;
 		this.slot = this.comparing ? which : 0;
-		this.side = this.reference ? side : 'both';
+		this.side = this.reference ? side : this.external && this.left.pair ? 'render' : 'both';
 		if (this.display === 'blink' && (!this.reference || side !== 'both')) this.blink = which;
 		this.loadDraft();
 		this.comment = '';
@@ -391,7 +484,7 @@ export class Review {
 		);
 	}
 	getView(which: Slot) {
-		const v = this.versionAt(which),
+		const v = which && this.external ? this.comparisonSize : this.versionAt(which),
 			w = v?.w || 1920,
 			h = v?.h || 1080;
 		const width = this.paneWidth,
@@ -472,6 +565,7 @@ export class Review {
 	}
 	select(c: Comment, pin?: number, center = true) {
 		if (this.mark.saving) return;
+		if (this.external && c.side === 'reference') this.setReference();
 		if ((c.v !== this.left.n && c.v !== this.right?.n) || (c.side === 'reference' && this.comparing)) {
 			void goto(this.path + '?v=' + c.v + '&c=' + c.id + (this.queue ? '&queue=1' : ''));
 			return;
@@ -518,7 +612,11 @@ export class Review {
 		this.player = next;
 		this.comment = '';
 		this.lastFocused = '';
-		if (!this.reference) this.side = 'both';
+		if (this.external) {
+			this.lock = this.sameSize;
+			if (this.display === 'difference' && !this.canDifference) this.display = 'split';
+		}
+		if (!this.reference) this.side = this.external && to.pair ? 'render' : 'both';
 		this.loadDraft();
 		if (from.w !== to.w || from.h !== to.h) {
 			this.cameras = [null, null];
@@ -528,9 +626,7 @@ export class Review {
 			this.detail = this.areas.findIndex((a) => a.label === name);
 		}
 		this.wake();
-		const url = new URL(this.link());
-		if (this.queue) url.searchParams.set('queue', '1');
-		void goto(url, { shallow: true, replace: true, reset: false });
+		this.updateViewLink();
 	}
 	stepVersion(dir: number) {
 		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : null;
@@ -596,7 +692,12 @@ export class Review {
 			if (!this.player.aligned) q.set('offset', String(this.player.offset));
 		} else q.set('v', String(this.left.n));
 		if (this.side !== 'both') q.set('side', this.side);
-		if (this.double) {
+		if (this.external?.version) {
+			q.set('ref', this.external.aid);
+			q.set('rv', String(this.external.version.n));
+			if (this.referenceOffset) q.set('refOffset', String(this.referenceOffset));
+		}
+		if (this.double && (!this.external || this.external.version)) {
 			q.set('mode', this.display);
 			if (this.display === 'wipe') q.set('wipe', String(this.divider));
 			if (this.display === 'blink') q.set('show', this.blink ? 'b' : 'a');
@@ -615,7 +716,11 @@ export class Review {
 	async copy(text = this.link()) {
 		try {
 			await navigator.clipboard.writeText(text);
-			toast.success('Copied to clipboard');
+			toast.success(
+				this.external && !this.external.version && text === this.link()
+					? 'Link copied without the local reference'
+					: 'Copied to clipboard'
+			);
 		} catch {
 			await askText('Copy text', 'Select and copy this text to your clipboard.', 'Done', text, {
 				readOnly: true
@@ -783,6 +888,7 @@ export class Review {
 			else if (this.theater) this.theater = false;
 			else if (this.notesOpen && this.layout.notes !== 'pinned') this.notesOpen = false;
 			else if (m.tool !== 'hand') m.choose('hand');
+			else if (this.external) this.setReference();
 			else if (p.valid) p.clearRange();
 			return;
 		}

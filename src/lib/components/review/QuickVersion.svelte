@@ -11,7 +11,7 @@
 		label={'Switch to v' + target}
 		hint={'Switch v' + r.left.n + ' ↔ v' + target}
 		side="bottom"
-		shortcut={r.reference ? '⇧ S' : 'S'}
+		shortcut={r.double ? '⇧ S' : 'S'}
 		class="quick-version"
 		disabled={r.mark.saving}
 		onclick={() => r.switchVersion(target)}

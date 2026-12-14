@@ -118,3 +118,35 @@ test('one-click version switch toggles the chosen pair and skips missing media',
 	assert.equal(alternateVersion([{ n: 3 }, { n: 4, unavailable: true }], 3), undefined);
 	assert.equal(alternateVersion([{ n: 1 }, { n: 3, unavailable: true }], 3), 1);
 });
+
+test('reference history keeps project versions separate and excludes unavailable files and audio', async () => {
+	const { referenceOptions, rememberReference, referenceTime } = await import('../src/lib/references.js');
+	const assets = [
+		{ id: 'work', versions: [{ n: 1 }] },
+		{
+			id: 'style',
+			title: 'Style',
+			versions: [
+				{ n: 1, kind: 'image' },
+				{ n: 3, pair: {} },
+				{ n: 4, unavailable: true }
+			]
+		},
+		{ id: 'motion', title: 'Motion', versions: [{ n: 1 }] },
+		{ id: 'mix', versions: [{ n: 1, kind: 'audio' }] }
+	];
+	const items = referenceOptions(assets, 'work');
+	assert.deepEqual(
+		items.map((i) => [i.key, i.video]),
+		[
+			['style:3', false],
+			['style:1', false],
+			['motion:1', true]
+		]
+	);
+	assert.deepEqual(rememberReference(['style:1', 'motion:1'], 'motion:1'), ['motion:1', 'style:1']);
+	assert.equal(rememberReference(['1', '2', '3', '4', '5', '6'], '7').length, 6);
+	assert.equal(referenceTime(4, 10, 0.5), 4.5);
+	assert.equal(referenceTime(4, 10, -8), 0);
+	assert.equal(referenceTime(15, 10, 0), 10);
+});

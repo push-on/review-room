@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Close from '@lucide/svelte/icons/x';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -37,7 +38,7 @@
 				onchange={(mode) => (r.display = mode as typeof r.display)}
 			>
 				{#each views as [mode, label, Icon]}
-					{#if mode !== 'difference' || (r.still && r.sameSize)}
+					{#if mode !== 'difference' || r.canDifference}
 						<Segment value={mode} aria-label={label} title={label}>
 							<Icon />
 						</Segment>
@@ -74,80 +75,125 @@
 			{:else}<span class="fine">Independent zoom</span>{/if}
 			<Separator orientation="vertical" class="vr"></Separator>
 		{/if}
-		<div class="target" title="Annotation target"><Pin size={16} /></div>
-		<Segments
-			label="Mark on"
-			value={r.reference ? r.side : r.slot ? 'reference' : 'render'}
-			onchange={(side) => r.target(side === 'reference' ? 1 : 0, side as typeof r.side)}
-		>
-			<Segment value="render" title="Mark A" aria-label="Mark A">
-				A{r.comparing ? ' · v' + r.left.n : ''}
-			</Segment>
-			<Segment value="reference" title="Mark B" aria-label="Mark B">
-				B{r.comparing ? ' · v' + r.right!.n : ''}
-			</Segment>
-			{#if r.reference}<Segment value="both" title="Mark both">Both</Segment>{/if}
-		</Segments>
-		{#if !r.still}
-			<Separator orientation="vertical" class="vr"></Separator>
-			<div class="target" title="Monitor audio"><Volume size={16} /></div>
-			<Segments label="Monitor audio" value={String(p.sound)} onchange={(v) => (p.sound = v === '1' ? 1 : 0)}>
-				<Segment value="0" title={'Sound from v' + r.left.n} aria-label="Sound A">A</Segment>
-				<Segment value="1" title={'Sound from v' + r.right!.n} aria-label="Sound B">B</Segment>
+		{#if r.external}
+			{#if !r.still && r.external.video}
+				<Menu label="Reference timing" class="btn mini" width={235}>
+					{#snippet trigger()}<Timer />{r.referenceOffset ? r.referenceOffset + 's' : 'Synced'}{/snippet}
+					{#snippet children()}
+						<Label class="fine offset-label">
+							Reference offset in seconds
+							<Input
+								type="number"
+								class="field"
+								step=".1"
+								aria-label="Reference offset in seconds"
+								value={r.referenceOffset}
+								onchange={(e) =>
+									(r.referenceOffset = within(e.currentTarget.valueAsNumber || 0, -86400, 86400))}
+							/>
+						</Label>
+						<Button
+							size="room"
+							variant="ghost"
+							class="menu-item"
+							onclick={() => (r.referenceOffset = 0)}
+						>
+							Reset offset
+						</Button>
+					{/snippet}
+				</Menu>
+			{/if}
+			<span class="fine">Reference</span>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small"
+				aria-label="Exit reference comparison"
+				title="Exit reference comparison"
+				onclick={() => r.setReference()}
+			>
+				<Close />
+			</Button>
+		{:else}
+			<div class="target" title="Annotation target"><Pin size={16} /></div>
+			<Segments
+				label="Mark on"
+				value={r.reference ? r.side : r.slot ? 'reference' : 'render'}
+				onchange={(side) => r.target(side === 'reference' ? 1 : 0, side as typeof r.side)}
+			>
+				<Segment value="render" title="Mark A" aria-label="Mark A">
+					A{r.comparing ? ' · v' + r.left.n : ''}
+				</Segment>
+				<Segment value="reference" title="Mark B" aria-label="Mark B">
+					B{r.comparing ? ' · v' + r.right!.n : ''}
+				</Segment>
+				{#if r.reference}<Segment value="both" title="Mark both">Both</Segment>{/if}
 			</Segments>
-			<Menu label="Time alignment" class="btn mini" width={264}>
-				{#snippet trigger()}<Timer />{p.aligned
-						? 'Cut list'
-						: p.offset
-							? 'B ' + (p.offset > 0 ? '+' : '') + p.offset + 's'
-							: 'Same time'}{/snippet}
-				{#snippet children(close)}
-					<span class="kicker">Comparison clock</span>
-					<Button
-						size="room"
-						variant="ghost"
-						class={'menu-item' + (!p.aligned && !p.offset ? ' chosen' : '')}
-						onclick={() => {
-							p.setAlignment(false);
-							close();
-						}}
-					>
-						Same time
-					</Button>
-					<Button
-						size="room"
-						variant="ghost"
-						class={'menu-item' + (p.aligned ? ' chosen' : '')}
-						disabled={!p.map}
-						onclick={() => {
-							p.setAlignment(true);
-							close();
-						}}
-					>
-						Align using cuts
-					</Button>
-					{#if !p.map}<p class="fine">No cut map supplied for these versions.</p>{/if}
-					<Separator class="hr"></Separator>
-					<Label class="fine offset-label">
-						Offset B in seconds<Input
-							type="number"
-							aria-label="Manual offset in seconds"
-							class="field"
-							step=".01"
-							value={p.offset}
-							onchange={(e) =>
-								p.setAlignment(
-									false,
-									within(
-										e.currentTarget.valueAsNumber || 0,
-										-p.tracks[0].duration,
-										p.tracks[1].duration
-									)
-								)}
-						/>
-					</Label>
-				{/snippet}
-			</Menu>
+			{#if !r.still}
+				<Separator orientation="vertical" class="vr"></Separator>
+				<div class="target" title="Monitor audio"><Volume size={16} /></div>
+				<Segments
+					label="Monitor audio"
+					value={String(p.sound)}
+					onchange={(v) => (p.sound = v === '1' ? 1 : 0)}
+				>
+					<Segment value="0" title={'Sound from v' + r.left.n} aria-label="Sound A">A</Segment>
+					<Segment value="1" title={'Sound from v' + r.right!.n} aria-label="Sound B">B</Segment>
+				</Segments>
+				<Menu label="Time alignment" class="btn mini" width={264}>
+					{#snippet trigger()}<Timer />{p.aligned
+							? 'Cut list'
+							: p.offset
+								? 'B ' + (p.offset > 0 ? '+' : '') + p.offset + 's'
+								: 'Same time'}{/snippet}
+					{#snippet children(close)}
+						<span class="kicker">Comparison clock</span>
+						<Button
+							size="room"
+							variant="ghost"
+							class={'menu-item' + (!p.aligned && !p.offset ? ' chosen' : '')}
+							onclick={() => {
+								p.setAlignment(false);
+								close();
+							}}
+						>
+							Same time
+						</Button>
+						<Button
+							size="room"
+							variant="ghost"
+							class={'menu-item' + (p.aligned ? ' chosen' : '')}
+							disabled={!p.map}
+							onclick={() => {
+								p.setAlignment(true);
+								close();
+							}}
+						>
+							Align using cuts
+						</Button>
+						{#if !p.map}<p class="fine">No cut map supplied for these versions.</p>{/if}
+						<Separator class="hr"></Separator>
+						<Label class="fine offset-label">
+							Offset B in seconds<Input
+								type="number"
+								aria-label="Manual offset in seconds"
+								class="field"
+								step=".01"
+								value={p.offset}
+								onchange={(e) =>
+									p.setAlignment(
+										false,
+										within(
+											e.currentTarget.valueAsNumber || 0,
+											-p.tracks[0].duration,
+											p.tracks[1].duration
+										)
+									)}
+							/>
+						</Label>
+					{/snippet}
+				</Menu>
+			{/if}
 		{/if}
 	</div>
 {/snippet}

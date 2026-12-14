@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
 	import { Slider } from '#lib/components/ui/slider/index.js';
@@ -249,21 +250,34 @@
 														: undefined}
 													style:background={r.still ? prefs.background : '#0d0d0f'}
 												>
-													<Surface {r} {i} />
+													{#if i && r.external}
+														{#key r.external.key}<ReferencePane
+																{r}
+																source={r.external}
+															/>{/key}
+													{:else}
+														<Surface {r} {i} />
+													{/if}
 													{#if r.double && r.display !== 'difference'}
 														<span class="tag" class:right={!!i && r.display === 'wipe'}>
-															<b>{i ? 'B' : 'A'}</b>{r.reference
-																? i
-																	? r.left.pair?.right
-																	: r.left.pair?.left
-																: 'v' +
-																	ver.n +
-																	(r.still && !r.sameSize
-																		? ' · ' + ver.w + ' × ' + ver.h
-																		: '')}
-															{#if !r.still && !p.gap(i)}<span class="mono">
-																	{clock(p.at(i) ?? 0, true)}
-																</span>{/if}
+															<b>{i ? 'B' : 'A'}</b>{#if i && r.external}
+																<span class="cut">
+																	Ref · {r.external.title}{r.external.version
+																		? ' · v' + r.external.version.n
+																		: ''}
+																</span>
+															{:else}{r.reference
+																	? i
+																		? r.left.pair?.right
+																		: r.left.pair?.left
+																	: 'v' +
+																		ver.n +
+																		(r.still && !r.sameSize
+																			? ' · ' + ver.w + ' × ' + ver.h
+																			: '')}
+																{#if !r.still && !p.gap(i)}<span class="mono">
+																		{clock(p.at(i) ?? 0, true)}
+																	</span>{/if}{/if}
 														</span>
 													{/if}
 												</div>

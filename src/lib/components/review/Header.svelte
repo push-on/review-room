@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ReferencePicker from './ReferencePicker.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import VersionPicker from './VersionPicker.svelte';
 	import VersionResults from './VersionResults.svelte';
@@ -126,8 +127,9 @@
 			</Button>
 		</div>
 	{/if}
-	{#if r.double || versions.length > 1}
-		<Menu label="Compare" class="icon compare" active={r.double} width={356}>
+	{#if !r.audio && !r.comparing}<ReferencePicker {r} />{/if}
+	{#if r.comparing || r.reference || versions.length > 1}
+		<Menu label="Compare" class="icon compare" active={r.comparing || r.reference} width={356}>
 			{#snippet trigger()}<Compare />{/snippet}
 			{#snippet children(close)}
 				{#if r.comparing}
@@ -149,7 +151,8 @@
 						variant="ghost"
 						class={'menu-item' + (r.reference ? ' chosen' : '')}
 						onclick={() => {
-							r.goVersion(r.version.n);
+							if (r.external) r.setReference();
+							else r.goVersion(r.version.n);
 							close();
 						}}
 					>
@@ -393,6 +396,11 @@
 		}
 		.title :global(.asset-name) {
 			font-size: 13px;
+		}
+	}
+	@media (max-width: 390px) {
+		header :global(.media-icon.tile) {
+			display: none;
 		}
 	}
 	@media (max-width: 350px) {
