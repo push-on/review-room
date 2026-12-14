@@ -727,16 +727,31 @@ export class Review {
 			});
 		}
 	}
-	async status(status: Status) {
-		const n = this.version.n;
+	statusPending = $state(false);
+	toggleRejection() {
+		const v = this.version;
+		void this.status(v.status === 'rejected' ? (v.beforeRejection ?? 'needs-review') : 'rejected');
+	}
+	async status(status: Status, n = this.version.n, expected: Status = this.version.status || '') {
+		if (this.statusPending) return;
+		this.statusPending = true;
 		try {
 			await api('PATCH', '/api/projects/' + this.pid + '/assets/' + this.aid + '?compact=1', {
 				status: status || 'none',
-				v: n
+				v: n,
+				expected
 			});
-			toast.success('v' + n + ' · ' + STATUS[status]);
+			const message = 'v' + n + ' · ' + STATUS[status];
+			if (status === 'rejected')
+				toast(message, {
+					duration: 6500,
+					action: { label: 'Undo', onClick: () => void this.status(expected, n, 'rejected') }
+				});
+			else toast.success(message);
 		} catch (e) {
 			toast.error(errorText(e));
+		} finally {
+			this.statusPending = false;
 		}
 	}
 	lockTime() {

@@ -53,6 +53,8 @@ The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, sh
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
+Click the red **Reject** icon in the top bar to mark just the current version **Rejected**. Use **Undo** in the notification or the return arrow in its place to restore the previous status. Rejection keeps the file and its notes. Filter the project by **Rejected** to find those reviews.
+
 **Reference** in the top bar opens a separate image or video comparison. Search another asset in this project by name or version, or choose **Open image or video** for a local file. Project references appear in recent selections and in copied view links. Local files stay in this review until you leave or reload. They are never uploaded or copied into the library.
 
 Use side-by-side, wipe, **S** to flip A/B, or Difference for equal-size stills. **Shift + S** changes the reviewed version while keeping the reference. Two videos play together with sound from the review. Adjust the reference offset under **Synced**. A video beside a still has its own playback controls. The reference is read-only and the review keeps its notes.

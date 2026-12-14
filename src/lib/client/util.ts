@@ -5,14 +5,16 @@ export const STATUS: Record<Status, string> = {
 	'needs-review': 'Needs review',
 	'in-progress': 'In progress',
 	changes: 'Changes requested',
-	approved: 'Approved'
+	approved: 'Approved',
+	rejected: 'Rejected'
 };
 export const STATUS_DOT: Record<Status, string> = {
 	'': 'bg-muted-foreground',
 	'needs-review': 'bg-amber-400',
 	'in-progress': 'bg-sky-400',
 	changes: 'bg-red-500',
-	approved: 'bg-emerald-500'
+	approved: 'bg-emerald-500',
+	rejected: 'bg-red-500'
 };
 export const COLORS = ['#22d3ee', '#ff3b30', '#ffd60a', '#34c759', '#0a84ff', '#ffffff'];
 

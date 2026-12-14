@@ -373,6 +373,10 @@ input[type='range'] {
 .status-dot[data-status='needs-review'] {
 	background: var(--amber);
 }
+.status-dot[data-status='rejected'] {
+	background: var(--red);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 22%, transparent);
+}
 .status-dot[data-status='changes'] {
 	background: var(--red);
 }

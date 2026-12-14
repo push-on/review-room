@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Reject from '@lucide/svelte/icons/circle-x';
+	import Restore from '@lucide/svelte/icons/undo-2';
 	import ReferencePicker from './ReferencePicker.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import VersionPicker from './VersionPicker.svelte';
@@ -29,6 +31,7 @@
 	import Gear from '@lucide/svelte/icons/settings';
 	import { settings } from '#lib/client/state.svelte.js';
 	let { r }: { r: Review } = $props();
+	const rejected = $derived(r.version.status === 'rejected');
 	const versions = $derived([...r.asset.versions].reverse());
 	const count = $derived(
 		r.notes.filter((c) => c.status === 'open' && (c.v === r.left.n || c.v === r.right?.n)).length
@@ -89,6 +92,15 @@
 			onchange={(v) => r.status(v as Status)}
 		/>
 	</div>
+	<ToolButton
+		label={(rejected ? 'Undo rejection of v' : 'Reject v') + r.version.n}
+		side="bottom"
+		class={'reject' + (rejected ? ' rejected' : '')}
+		disabled={r.statusPending}
+		onclick={() => r.toggleRejection()}
+	>
+		{#if rejected}<Restore />{:else}<Reject />{/if}
+	</ToolButton>
 	<span class="spacer"></span>
 	{#if r.queue}
 		<div class="queue">
@@ -259,6 +271,14 @@
 	.logo {
 		margin-right: 3px;
 	}
+	header :global(.icon.reject) {
+		color: var(--red);
+	}
+	header :global(.icon.reject:hover),
+	header :global(.icon.reject.rejected) {
+		color: var(--red);
+		background: color-mix(in srgb, var(--red) 14%, transparent);
+	}
 	.status :global(.pick) {
 		font-size: 12px;
 		padding: 4px 9px;
@@ -385,31 +405,46 @@
 			min-width: 44px;
 		}
 	}
-	@media (max-width: 440px) {
+	@media (max-width: 465px) {
 		header {
-			gap: 2px;
-			padding-inline: 2px;
+			flex-wrap: wrap;
+			column-gap: 4px;
+			row-gap: 0;
+			padding: 2px 6px;
 		}
-		.versions :global(.btn.version-toggle) {
-			font-size: 11px;
-			min-width: 39px;
+		header::before {
+			content: '';
+			order: 1;
+			flex-basis: 100%;
+			height: 1px;
+			background: var(--edge);
+		}
+		.versions,
+		.status,
+		header :global(.icon.reject),
+		header :global(.icon.reference-picker),
+		header :global(.icon.compare) {
+			order: 2;
+		}
+		.versions {
+			margin-right: auto;
+		}
+		.status {
+			display: flex;
+		}
+		.status :global(.pick) {
+			min-width: 44px;
+			padding: 4px 7px;
+			gap: 5px;
+			justify-content: center;
 		}
 		.title :global(.asset-name) {
 			font-size: 13px;
 		}
 	}
-	@media (max-width: 390px) {
-		header :global(.media-icon.tile) {
+	@media (max-width: 345px) {
+		.status {
 			display: none;
-		}
-	}
-	@media (max-width: 350px) {
-		.title .project {
-			display: none;
-		}
-		header :global(.back) {
-			min-width: 31px;
-			width: 31px;
 		}
 	}
 	@media (max-height: 500px) {

@@ -327,3 +327,24 @@ test('a bulk cleanup preview counts shared files once and only after selecting e
 	);
 	assert.equal(purge(store, id1) + purge(store, id2), estimate);
 });
+
+test('reject and undo affect only the targeted version and preserve its open feedback', (t) => {
+	const { store, pid, aid, media } = fixture(t);
+	const note = store.addComment(pid, { asset: aid, v: 1, t: 0, text: 'Keep this note' });
+	store.setStatus(pid, aid, 'in-progress', 1);
+	const rejected = store.setStatus(pid, aid, 'rejected', 1, 'in-progress');
+	assert.equal(rejected.beforeRejection, 'in-progress');
+	const p = store.require(pid);
+	assert.deepEqual(
+		p.assets[0].versions.map((v) => v.status),
+		['rejected', 'needs-review', 'needs-review']
+	);
+	assert.equal(p.comments.find((c) => c.id === note.id).status, 'open');
+	assert.ok(fs.existsSync(path.join(media, 'v1.mp4')));
+	const restored = store.setStatus(pid, aid, rejected.beforeRejection, 1, 'rejected');
+	assert.equal(restored.status, 'in-progress');
+	assert.equal(restored.beforeRejection, undefined);
+	store.setStatus(pid, aid, 'approved', 1);
+	assert.throws(() => store.setStatus(pid, aid, 'in-progress', 1, 'rejected'), /status changed/);
+	assert.equal(store.require(pid).assets[0].versions[0].status, 'approved');
+});

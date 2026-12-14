@@ -1,4 +1,4 @@
-export type Status = '' | 'needs-review' | 'in-progress' | 'changes' | 'approved';
+export type Status = '' | 'needs-review' | 'in-progress' | 'changes' | 'approved' | 'rejected';
 export type Tool = 'pen' | 'highlight' | 'arrow' | 'line' | 'rect' | 'ellipse' | 'polygon' | 'text';
 export type Mode = Tool | 'pin' | 'select' | 'hand' | 'zoom' | 'eraser' | 'trim';
 export type Point = [number, number];
@@ -60,6 +60,7 @@ export type Version = {
 	created: string;
 	size: number;
 	status: Status;
+	beforeRejection?: Status;
 	w?: number;
 	h?: number;
 	dur?: number;
