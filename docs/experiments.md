@@ -11,6 +11,10 @@ learn whether a workflow is worth keeping. A reviewer can use the working board 
 
 ## A one-minute tour
 
+Press **?** for the same five short videos as development, or open [Help](http://127.0.0.1:8767/whats-new).
+New Lab profiles start with the grouped tools and contextual menus from development. Your existing
+Lab settings are preserved. The switches let you compare the old controls with the current ones.
+
 Open the [interactive walkthrough](http://127.0.0.1:8767/lab) or **Lab → Show me what's new**.
 Pick any of the five tabs to pause and try its example. The demo uses a sample canvas. It never
 opens folders, writes to the clipboard or posts notes. **Try in Lab** enables contextual menus
@@ -70,7 +74,7 @@ read clearly at the smallest size. Check that the active tool, draft and playhea
 
 ## Trial 2 · Contextual menus
 
-Turn on **Contextual menus** in Lab. Right-click a picture, waveform, filmstrip thumbnail or project
+With **Contextual menus** on in Lab, right-click a picture, waveform, filmstrip thumbnail or project
 file. **Show in File Explorer** selects the reviewed file. **Copy** offers its path, display filename
 and, where relevant, the view link and timecode. Test the two sides of a comparison and an older cut.
 Linked media points at the original. A managed review points at the stored copy. Browser-only references
@@ -86,7 +90,7 @@ off for the original context menu. Keep it if the usual actions take fewer steps
 
 ## Trial 3 · Grouped drawing tools
 
-Turn on **Grouped drawing tools**. Use a corner triangle, hold the icon or right-click it.
+With **Grouped drawing tools** on, use a corner triangle, hold the icon or right-click it.
 Choose **Highlighter** under Pen, **Line** under Arrow, **Ellipse** or **Polygon** under Rectangle
 and **Stroke eraser** under Eraser. The last choice stays in the same slot. Keyboard shortcuts and
 the **All tools and favourites** menu still reach individual tools.

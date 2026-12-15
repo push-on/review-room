@@ -39,16 +39,16 @@
 	}: { project: Project; aid: string; owner: boolean; query: URLSearchParams; compare?: boolean } = $props();
 	const r = untrack(() => new Review(project, aid, owner, query, compare));
 	const p = $derived(r.player);
+	$effect(() => {
+		if (app.dialog === 'help') untrack(() => r.player.pause());
+	});
 	let init = false;
 	const header = $derived(r.visible('header'));
 	const transport = $derived(r.visible('transport'));
-	// Keep auto-hidden rows mounted in normal video review. Playing, pausing or waking the
-	// controls must not change the fit scale or the frame coordinates under a pointer.
+	// The layout owns the space for each row. Playback can only change its opacity.
 	const reviewVideo = $derived(!r.still && !r.audio && !r.cinema && !r.focus);
-	const headerSlot = $derived(header || (reviewVideo && r.layout.header === 'auto'));
-	const transportSlot = $derived(
-		transport || (r.overlay && r.layout.transport !== 'hidden') || (reviewVideo && r.layout.transport === 'auto')
-	);
+	const headerSlot = $derived(r.rowMounted('header'));
+	const transportSlot = $derived(r.rowMounted('transport'));
 	const tools = $derived(r.visible('tools'));
 	const notes = $derived(r.visible('notes'));
 	const film = $derived(r.visible('filmstrip'));
@@ -490,13 +490,10 @@
 		border-bottom: 1px solid var(--edge);
 		background: var(--paper);
 		flex: none;
-		transition:
-			transform var(--move) var(--curve),
-			opacity var(--move) var(--curve);
+		transition: opacity var(--move) var(--curve);
 	}
 	.head.asleep {
 		opacity: 0;
-		transform: translateY(-12px);
 		pointer-events: none;
 	}
 	.work,
@@ -558,9 +555,7 @@
 	}
 	.transport {
 		border-top: 1px solid var(--edge);
-		transition:
-			opacity var(--move) var(--curve),
-			transform var(--move) var(--curve);
+		transition: opacity var(--move) var(--curve);
 	}
 	.transport.overlay {
 		position: absolute;
@@ -578,7 +573,6 @@
 	}
 	.transport.sleeping {
 		opacity: 0;
-		transform: translateY(7px);
 		pointer-events: none;
 	}
 	.cinema .transport.overlay {

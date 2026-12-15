@@ -27,4 +27,7 @@ vite.config.ts.timestamp-*
 # Review Room
 /data
 .lock
+*.pem
+*.rr.gz
+/review-room-update.json
 

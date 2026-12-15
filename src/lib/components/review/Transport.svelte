@@ -503,8 +503,6 @@
 	}
 	.video {
 		--scrub-track: var(--edge2);
-		--scrub-buffer: color-mix(in srgb, var(--ink) 20%, transparent);
-		--scrub-preview: var(--edge);
 	}
 	.transport.video {
 		padding: 3px clamp(12px, 1.45vw, 26px) 10px;
@@ -512,8 +510,6 @@
 	}
 	.transport.watch-overlay {
 		--scrub-track: #ffffff38;
-		--scrub-buffer: #ffffff58;
-		--scrub-preview: #ffffff40;
 		color: white;
 		--iris: #fff;
 		--second: #fff;

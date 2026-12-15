@@ -2,7 +2,6 @@
 	import ToolButton from '../app/ToolButton.svelte';
 	import ToolGroup from './ToolGroup.svelte';
 	import { familyOf, groupedTools } from '#lib/client/tool-groups.js';
-	import { lab } from '#lib/client/channel.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -52,8 +51,8 @@
 			.slice(0, 3)
 	);
 	// When a video range has started, O marks its end instead of selecting Ellipse.
-	const showKeys = $derived(lab && prefs.labToolKeys);
-	const grouped = $derived(lab && prefs.labGroups);
+	const showKeys = $derived(prefs.labToolKeys);
+	const grouped = $derived(prefs.labGroups);
 	const slots = $derived(groupedTools(
 		app.device === 'narrow' ? [m.tool, ...favorite, 'select', 'pen', 'text', ...railTools] : ordered,
 		m.tool, prefs.labMembers
@@ -64,7 +63,7 @@
 		if (first && prefs.labMembers[first] !== m.tool) prefs.labMembers[first] = m.tool;
 	});
 	const toolKey = (t: Mode) =>
-		showKeys && t === 'ellipse' && !r.still && p.start != null ? undefined : shortcut(t);
+		t === 'ellipse' && !r.still && p.start != null ? undefined : shortcut(t);
 	function moveUp(i: number) {
 		const next = [...favorite];
 		[next[i - 1], next[i]] = [next[i], next[i - 1]];

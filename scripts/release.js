@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
 import net from 'node:net';
 import { VERSION } from '../src/lib/server/core.js';
+import { packageUpdate } from './package-update.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dry = process.argv.includes('--dry-run');
@@ -26,11 +27,17 @@ const run = (command, args, cwd = root, log = false) =>
 const git = (...args) => run('git', args);
 const npm = (args, cwd = root, log = true) => run(process.execPath, [process.env.npm_execpath, ...args], cwd, log);
 const head = git('rev-parse', 'HEAD');
+const gh = (...args) => run('gh', ['release', ...args, '--repo', 'push-on/review-room']);
+const tag = 'v' + VERSION;
 if (!dry) {
-	if (git('branch', '--show-current') !== 'main' || git('status', '--porcelain'))
-		throw Error('Commit the changes on main first.');
+	if (!['main', 'codex/review-room-dev'].includes(git('branch', '--show-current')) || git('status', '--porcelain'))
+		throw Error('Publish from a clean checkout matching main.');
+	if (!/^(?:https:\/\/github\.com\/|git@github\.com:)push-on\/review-room(?:\.git)?$/.test(git('remote', 'get-url', 'origin')))
+		throw Error('Unexpected release repository.');
 	if (!git('ls-remote', 'origin', 'refs/heads/main').startsWith(head + '\t'))
 		throw Error('Push the tested commit to main before publishing.');
+	if (git('ls-remote', 'origin', 'refs/tags/' + tag)) throw Error('This version is already published.');
+	gh('list', '--limit', '1');
 }
 
 async function smokeTest(staging, dir) {
@@ -50,6 +57,7 @@ async function smokeTest(staging, dir) {
 	await new Promise((resolve) => socket.close(resolve));
 	const server = spawn(process.execPath, [app, 'serve', '--port', port, '--data', data], {
 		cwd: install,
+		env: { ...process.env, REVIEWROOM_NO_UPDATE: '1' },
 		windowsHide: true,
 		stdio: 'inherit'
 	});
@@ -67,6 +75,14 @@ async function smokeTest(staging, dir) {
 		const page = await get('/');
 		if (!page.ok || !(await page.text()).includes('Review Room'))
 			throw Error('Installed library could not render.');
+		const help = await get('/whats-new');
+		if (!help.ok || !(await help.text()).includes('/help/find-file.webm'))
+			throw Error('Installed Help could not render.');
+		for (const name of ['find-file', 'tool-groups', 'brush', 'text', 'line']) {
+			const demo = await get('/help/' + name + '.webm');
+			if (!demo.ok || !demo.headers.get('content-type')?.startsWith('video/webm') ||
+				(await demo.arrayBuffer()).byteLength < 1024) throw Error('Missing help clip ' + name);
+		}
 		const storage = await get('/api/storage');
 		if (!storage.ok || (await storage.json()).root !== data)
 			throw Error('Installed storage worker did not use the temporary library.');
@@ -128,6 +144,7 @@ async function smokeTest(staging, dir) {
 const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-release-'));
 try {
 	process.env.REVIEWROOM_DATA = path.join(staging, 'build-data');
+	process.env.REVIEWROOM_NO_UPDATE = '1';
 	npm(['run', 'build']);
 	npm(['test']);
 	const packed = JSON.parse(
@@ -135,10 +152,11 @@ try {
 	)[0];
 	for (const { path: file } of packed.files) {
 		if (
-			!/^(?:(?:AGENTS|CLAUDE|README)\.md|package\.json|bin\/reviewroom\.js|build\/.+|docs\/[^/]+\.md|src\/lib\/(?:server\/[\w-]+|history|marks)\.js)$/.test(
+			!/^(?:(?:AGENTS|CLAUDE|README)\.md|package\.json|bin\/(?:(?:reviewroom|cli)\.js|(?:update|supervisor)\.mjs)|build\/.+|docs\/[^/]+\.md|src\/lib\/(?:server\/[\w-]+|history|marks)\.js)$/.test(
 				file
 			) ||
-			/\.(map|mp4|mov|webm|mp3|wav|m4a|png|jpg|jpeg|webp)$/i.test(file)
+			(/\.(map|mp4|mov|webm|mp3|wav|m4a|png|jpg|jpeg|webp)(?:\.(?:br|gz))?$/i.test(file) &&
+				!/^build\/client\/help\/(?:find-file|tool-groups|brush|text|line)\.webm$/.test(file))
 		)
 			throw Error('Unexpected file in release package: ' + file);
 	}
@@ -157,6 +175,7 @@ try {
 		fs.writeFileSync(full, source.replace(/\n\/\/# sourceMappingURL=[^\n]+\n?$/, '\n'));
 	}
 	await smokeTest(staging, dir);
+	const assets = await packageUpdate(staging, dir, path.join(staging, 'install', 'node_modules', 'review-room'), pkg, dry);
 	if (dry) console.log('Dry run complete. Nothing published.');
 	else {
 		if (git('rev-parse', 'HEAD') !== head || git('status', '--porcelain'))
@@ -182,9 +201,16 @@ try {
 			'-m',
 			'Release ' + VERSION + ' (main ' + head.slice(0, 10) + ')'
 		);
+		if (!git('ls-remote', 'origin', 'refs/heads/main').startsWith(head + '\t'))
+			throw Error('Main moved during packaging. Try again from the latest version.');
+		// Keep the release hidden until both signed assets and the install branch are ready.
+		const notes = path.join(root, 'docs', 'release-' + VERSION + '.md');
+		gh('create', tag, assets.manifest, assets.bundle, '--target', head, '--title', 'Review Room ' + VERSION,
+			'--draft', ...(fs.existsSync(notes) ? ['--notes-file', notes] : ['--generate-notes']));
 		release('push', 'origin', revision + ':refs/heads/release');
 		if (!git('ls-remote', 'origin', 'refs/heads/release').startsWith(revision + '\t'))
 			throw Error('Could not verify the release commit.');
+		gh('edit', tag, '--draft=false', '--latest');
 		console.log('Published Review Room ' + VERSION + ' at ' + revision + '.');
 	}
 } finally {

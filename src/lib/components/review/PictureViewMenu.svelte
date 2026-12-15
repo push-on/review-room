@@ -1,6 +1,5 @@
 <script lang="ts">
 	import * as Menu from '#lib/components/ui/context-menu/index.js';
-	import { lab } from '#lib/client/channel.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import FileActions from '../app/FileActions.svelte';
 	import type { Slot } from '#lib/client/playback.svelte.js';
@@ -23,7 +22,7 @@
 	collisionPadding={8}
 	onCloseAutoFocus={(e) => e.preventDefault()}
 >
-	{#if lab && prefs.labContext}
+	{#if prefs.labContext}
 		{#if v}
 			<FileActions
 				pid={r.pid}

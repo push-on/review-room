@@ -11,6 +11,9 @@ type Task = {
 type Slot = { worker: Worker; current?: Task; idle?: NodeJS.Timeout };
 const slots = new Set<Slot>();
 const pending: Task[] = [];
+// The launcher must also wait for media work that outlives a disconnected client.
+(globalThis as typeof globalThis & { __rrJobsBusy?: () => boolean }).__rrJobsBusy =
+	() => pending.length > 0 || [...slots].some((slot) => !!slot.current);
 type Render = { controller: AbortController; clients: number; result: Promise<Uint8Array | undefined> };
 const rendering = new Map<string, Render>();
 

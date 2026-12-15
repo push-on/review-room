@@ -44,6 +44,9 @@ An approval to keep an experiment is separate from an instruction to update the 
   Review Room MCP connection is for actual user reviews only.
 - Run checks and builds in the development checkout. Publishing a package and replacing a running
   installation are separate operations. Keep 8765 running until the user requests a live upgrade.
+- For interface experiments, use the separate `codex/review-room-experimental` worktree on 8767.
+  Bring approved features into development without the experimental launcher, switches or sample
+  library. Keep development and experiments available after a promotion to main.
 
 ## 1. Connect
 
@@ -343,11 +346,23 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
   to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
 - Keep one progress bar with comment markers above the playback controls for a single video.
+  Use one solid colour for the played portion and dot, with a neutral unplayed rail. Keep the picture
+  and controls stationary on play, pause and auto-hide. Pause at the actual media time.
   Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked
   edit rows, including when an upload contains changes. Preserve A/B seeking in comparison mode.
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
+- Keep Select, Pin and Text directly accessible. Group brushes, lines, shapes and erasers. Remember the
+  selected tool in each group. Show shortcut badges only when the reviewer enables them.
+- Keep the canvas context menu focused on file actions, notes and applicable mark styles. Resolve the
+  exact version and comparison side on the server. Only a local owner can reveal a file or copy its path.
+- Demonstrate new interactions in **Settings → Help** and on `/whats-new`. Use short, silent,
+  optimized WebM clips with a single progress bar. Keep the demos video-only and preserve reduced
+  motion, chapter selection, the current draft and playhead. See [video sources](docs/help-videos.md).
+- Publish stable, signed GitHub Releases for automatic updates. Keep the private key outside Git.
+  Never switch a running board during a review or a media job. Development and Lab stay independent.
+  See [updates and recovery](docs/updates.md).
 - Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
   In Select, left-click selects a mark or clears the draft selection. Left-drag must never pan the
   picture or move a draft. Keep the playhead, player bounds and zoom steady on clicks and double-clicks.

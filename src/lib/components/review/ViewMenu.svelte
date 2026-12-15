@@ -19,6 +19,7 @@
 	import Keyboard from '@lucide/svelte/icons/keyboard';
 	import Flask from '@lucide/svelte/icons/flask-conical';
 	import { lab } from '#lib/client/channel.js';
+	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import Message from '@lucide/svelte/icons/message-square';
 	import X from '@lucide/svelte/icons/x';
 	let { r }: { r: Review } = $props();
@@ -133,6 +134,10 @@
 					<Flask />Experiments
 				</Button>
 			{/if}
+			<Button size="room" variant="ghost" class="menu-item" aria-keyshortcuts="?"
+				onclick={() => { close(); settings('help'); }}>
+				<Help />Help &amp; what’s new<span class="spacer"></span><Kbd>?</Kbd>
+			</Button>
 			<Button size="room" variant="ghost" class="menu-item" onclick={() => (keys = true)}>
 				<Keyboard />Keyboard shortcuts
 			</Button>

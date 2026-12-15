@@ -1,7 +1,6 @@
 <script lang="ts">
 	import CanvasText from './CanvasText.svelte';
 	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
-	import { lab } from '#lib/client/channel.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
 	import { untrack } from 'svelte';
@@ -362,7 +361,7 @@
 		if (id && !m.selected.includes(id)) {
 			m.choose('select');
 			m.select([id]);
-		} else if (lab && prefs.labContext && !id && drafting && m.tool === 'select') m.select([]);
+		} else if (prefs.labContext && !id && drafting && m.tool === 'select') m.select([]);
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();

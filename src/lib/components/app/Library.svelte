@@ -38,6 +38,7 @@
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
 	import Gear from '@lucide/svelte/icons/settings';
+	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import Grid from '@lucide/svelte/icons/layout-grid';
 	import List from '@lucide/svelte/icons/list';
 	import Folder from '@lucide/svelte/icons/folder';
@@ -423,6 +424,10 @@
 					>
 						<Drive />
 					</Button>{/if}
+				<Button size="room" variant="ghost" class="icon desktop-only" aria-label="Help"
+					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
+					<Help />
+				</Button>
 				<Button
 					size="room"
 					variant="ghost"
@@ -670,7 +675,7 @@
 								<Context.Item onSelect={() => goto(item.href)}>
 									{#if project}<KindIcon />{:else}<Folder />{/if}Open
 								</Context.Item>
-								{#if lab && prefs.labContext && item.source && item.target.aid}
+								{#if prefs.labContext && item.source && item.target.aid}
 									<FileActions {owner} pid={item.target.pid} aid={item.target.aid} v={item.source} />
 								{/if}
 								{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>

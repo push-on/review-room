@@ -1,7 +1,6 @@
 import type { Comment, MarkStyle, Mode, Pin, Point, Shape, Side, Tool } from '#lib/types.js';
 import { pinsOf } from '#lib/types.js';
 import { bounds, markStyle, styleMenu } from '#lib/marks.js';
-import { lab } from './channel.js';
 import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
 import { confirmAction } from './prompts.svelte.js';
@@ -65,7 +64,7 @@ export class Markup {
 	selectedShapes = $derived(this.data.draw.filter((s) => this.selected.includes(s.id!)));
 	selectedPin = $derived(this.data.pins.find((q) => this.selected.includes(q.id!)));
 	targetTool = $derived(this.tool === 'select' ? this.selectedShapes[0]?.tool : this.tool);
-	styleOptions = $derived(lab && prefs.labContext ? styleMenu(this.targetTool) : undefined);
+	styleOptions = $derived(prefs.labContext ? styleMenu(this.targetTool) : undefined);
 	currentStyle = $derived.by(() => {
 		const menu = this.styleOptions;
 		if (!menu) return;

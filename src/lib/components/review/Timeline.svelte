@@ -1,7 +1,6 @@
 <script lang="ts">
 	import * as Menu from '#lib/components/ui/context-menu/index.js';
 	import FileActions from '../app/FileActions.svelte';
-	import { lab } from '#lib/client/channel.js';
 	import Note from '@lucide/svelte/icons/message-square-plus';
 	import Seek from '@lucide/svelte/icons/locate';
 	import Start from '@lucide/svelte/icons/panel-left';
@@ -300,12 +299,19 @@
 					</div>
 				{/if}
 				<div class="rail">
-					{#each buffer as b}<span class="buffer" style:left={b.start + '%'} style:width={b.size + '%'}
-						></span>{/each}
-					{#if over != null}<span class="hover-preview" style:width={within(pct(over), 0, 100) + '%'}
-						></span>{/if}
+					{#if !slim}
+						{#each buffer as b}<span class="buffer" style:left={b.start + '%'} style:width={b.size + '%'}
+							></span>{/each}
+						{#if over != null}<span class="hover-preview" style:width={within(pct(over), 0, 100) + '%'}
+							></span>{/if}
+					{/if}
 				</div>
-				<div class="viewport" style:width={100 * p.zoom + '%'} style:left={pct(0) + '%'}>
+				<div
+					class="viewport"
+					style:width={100 * p.zoom + '%'}
+					style:left={pct(0) + '%'}
+					style:--played={(100 * p.clock) / p.max + '%'}
+				>
 					<Slider
 						type="single"
 						class="playhead"
@@ -362,7 +368,7 @@
 	</Menu.Trigger>
 	<Menu.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
 		<Menu.Label class="kicker mono">{clock(contextTime, true)} · v{v.n}</Menu.Label>
-		{#if lab && prefs.labContext && large}
+		{#if prefs.labContext && large}
 			<FileActions pid={r.pid} aid={r.aid} {v} owner={r.owner} time={p.at(i, contextTime)} copyLink={() => r.copy()} />
 			<Menu.Separator />
 		{/if}
@@ -563,18 +569,14 @@
 		background: var(--scrub-track, #ffffff36);
 		overflow: hidden;
 	}
-	.slim .buffer {
-		background: var(--scrub-buffer, #ffffff58);
-	}
-	.slim .hover-preview {
-		background: var(--scrub-preview, #ffffff38);
-	}
 	.slim :global(.playhead [data-slot='slider-track']) {
 		border-radius: 6px;
 	}
 	.slim :global(.playhead [data-slot='slider-range']) {
+		/* Match the exact dot position even between discrete keyboard slider steps. */
+		width: var(--played);
 		border-bottom: 0;
-		background: linear-gradient(100deg, #ff3445, var(--play-color));
+		background: var(--play-color);
 	}
 	.slim :global(.playhead [data-slot='slider-thumb']) {
 		background: none;
@@ -598,6 +600,13 @@
 	}
 	.slim :global(.bounds [data-slot='slider-track']) {
 		height: 12px;
+	}
+	.slim :global(.bounds [data-slot='slider-range']) {
+		background: color-mix(in srgb, var(--play-color) 18%, transparent);
+		border-color: var(--play-color);
+	}
+	.slim :global(.bounds [data-slot='slider-thumb']:before) {
+		background: var(--play-color);
 	}
 	.slim :global(.bounds [data-slot='slider-thumb']) {
 		height: 19px;

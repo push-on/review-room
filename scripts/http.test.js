@@ -123,7 +123,7 @@ async function serveFixture(t, fixture, guestMode = false) {
 	return { base, get, post, parse, logs: () => log };
 }
 
-test('shared library guests keep separate stars and cannot read or write owner favourites', {
+test('shared guests cannot use owner favourites or desktop file actions', {
 	skip: !fs.existsSync('build/index.js'), timeout: 15000
 }, async (t) => {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-guest-stars-'));
@@ -145,10 +145,78 @@ test('shared library guests keep separate stars and cannot read or write owner f
 		req.end(data && JSON.stringify(data));
 	});
 	assert.equal((await guest('/api/info')).body.role, 'guest');
+	assert.equal((await guest('/api/info')).body.updates, undefined);
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
+	for (const action of ['reveal', 'copy-path']) {
+		const result = await guest('/api/projects/example/assets/absent/local-file', {
+			action, side: 'render', version: 1
+		});
+		assert.equal(result.status, 403);
+		assert.match(result.body.error, /only the owner/);
+	}
 	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
+});
+
+test('owner walkthrough links stay local and file actions reject invalid requests before launch', {
+	skip: !fs.existsSync('build/index.js'), timeout: 20000
+}, async (t) => {
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-tour-'));
+	const { base, get } = await serveFixture(t, fixture);
+	const back = '/p/studio/a/art/compare?l=1&r=2';
+	const response = await get('/whats-new?from=' + encodeURIComponent(back));
+	assert.equal(response.status, 200);
+	const page = await response.text();
+	for (const name of ['Files', 'Tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name));
+	assert.ok(page.includes('Back to review'));
+	assert.equal((page.match(/<video\b/g) || []).length, 1);
+	assert.match(page, /\/help\/find-file\.webm/);
+	assert.match(page, /Video progress/);
+	assert.doesNotMatch(page, /Try in Lab|Open Lab|\[LAB\]|Try the sample menu|<canvas\b/);
+	let total = 0;
+	for (const id of ['find-file', 'tool-groups', 'brush', 'text', 'line']) {
+		const file = '/help/' + id + '.webm';
+		const movie = await get(file);
+		assert.equal(movie.status, 200);
+		assert.match(movie.headers.get('content-type'), /^video\/webm/);
+		const bytes = Buffer.from(await movie.arrayBuffer());
+		assert.deepEqual(bytes, fs.readFileSync('static' + file));
+		const part = await get(file, { headers: { range: 'bytes=32-63' } });
+		assert.equal(part.status, 206);
+		assert.deepEqual(Buffer.from(await part.arrayBuffer()), bytes.subarray(32, 64));
+		total += bytes.byteLength;
+		const probe = ff().ffprobe;
+		if (probe) {
+			const { streams, format } = JSON.parse(execFileSync(probe, ['-v', 'error', '-of', 'json',
+				'-show_entries', 'format=duration:stream=codec_name,width,height,r_frame_rate', 'static' + file],
+				{ windowsHide: true, encoding: 'utf8' }));
+			assert.equal(streams.length, 1);
+			assert.equal(streams[0].codec_name, 'vp9');
+			assert.equal(streams[0].width, 1024);
+			assert.equal(streams[0].height, 576);
+			assert.equal(streams[0].r_frame_rate, '24/1');
+			assert.equal(Number(format.duration), 6);
+		}
+	}
+	assert.ok(total < 2 * 1024 * 1024, 'Help videos should stay small enough for local sharing');
+	const untrusted = await (await get('/whats-new?from=' + encodeURIComponent('//not-local.invalid/'))).text();
+	assert.ok(untrusted.includes('Open library'));
+	assert.doesNotMatch(untrusted, /href="\/\/not-local/);
+	// There is no desktop file or project at this path. These requests must never touch the shell.
+	const url = '/api/projects/absent/assets/absent/local-file';
+	const attempt = (origin, patch = {}, site = 'same-origin') => get(url, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json', 'sec-fetch-site': site, ...(origin ? { origin } : {}) },
+		body: JSON.stringify({ action: 'reveal', version: 1, side: 'render', ...patch })
+	});
+	assert.equal((await attempt()).status, 403);
+	assert.equal((await attempt('http://not-local.invalid')).status, 403);
+	assert.equal((await attempt(base, {}, 'cross-site')).status, 403);
+	assert.equal((await attempt('file://' + new URL(base).host)).status, 403);
+	assert.equal((await attempt(base, { path: 'invalid' })).status, 400);
+	assert.equal((await attempt(base, { version: 0 })).status, 400);
+	assert.equal((await attempt(base, { action: 'other' })).status, 400);
 });
 
 test('six open tabs leave connections for edits and catch up across retries', {
@@ -338,6 +406,13 @@ test(
 				assert.doesNotMatch(page, /film-handle|aria-label="Project filmstrip"/);
 				assert.doesNotMatch(rail, /data-tool="(?:hand|zoom)"|aria-label="(?:Hand|Zoom)\b/);
 				assert.match(rail, asset === 'tone' ? /aria-label="Time marker"/ : /data-tool="pen"/);
+				if (asset === 'tone') {
+					assert.doesNotMatch(rail, /data-tool=/);
+				} else {
+					assert.equal(rail.match(/data-tool="/g)?.length, 7);
+					for (const name of ['Brush tools', 'Line tools', 'Shape tools', 'Erasers'])
+						assert.ok(rail.includes('aria-label="' + name + '"'), name);
+				}
 			}
 		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {

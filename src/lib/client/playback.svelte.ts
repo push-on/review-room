@@ -121,7 +121,7 @@ export class Playback {
 	private markedAt = 0;
 	reversed = $state(false);
 	private resumeDirection: -1 | 0 | 1 = 0;
-	private lastMaster = -1;
+	private lastMaster: Slot = 0;
 	constructor(versions: Version[], a: Version, b?: Version) {
 		this.versions = [a, b];
 		this.tracks[0].duration = a.dur || 0;
@@ -183,8 +183,20 @@ export class Playback {
 			el.muted = prefs.muted || this.sound !== i || this.reversed;
 		}
 	}
-	private sync(force = false) {
+	private master(): Slot {
+		if (!this.versions[1]) return 0;
+		const first = this.tracks[0];
+		return first.el && !first.el.ended && !first.error && !this.gap(0) && this.clock < first.duration ? 0 : 1;
+	}
+	private readTime(i: Slot) {
+		const { el, error } = this.tracks[i];
+		// A seek owns the clock until the element has actually reached its target.
+		if (this.seekRaf || !el?.readyState || el.seeking || error || this.gap(i)) return null;
+		return this.onClock(i, el.currentTime);
+	}
+	private sync(force = false, only?: Slot) {
 		for (const i of [0, 1] as const) {
+			if (only != null && i !== only) continue;
 			const track = this.tracks[i],
 				el = track.el;
 			if (!el || !el.readyState) continue;
@@ -194,7 +206,7 @@ export class Playback {
 				continue;
 			}
 			const error = t - el.currentTime;
-			if (force || Math.abs(error) > 0.08) {
+			if (force || (!el.seeking && Math.abs(error) > 0.08)) {
 				if (Math.abs(error) > 0.0001) el.currentTime = t;
 			}
 			if (this.playing && !this.reversed && el.paused && !track.error) {
@@ -226,12 +238,13 @@ export class Playback {
 		const direction = this.resumeDirection;
 		this.resumeDirection = 0;
 		this.clock = within(this.clock, 0, this.max);
+		// Position the newly loaded source, leaving an already running comparison alone.
+		this.sync(true, i);
 		if (direction && (direction < 0 ? this.clock > 0 : this.clock < this.max - 0.001)) {
 			this.play(direction < 0);
 			return;
 		}
 		this.mix();
-		this.sync(true);
 	}
 	private follow() {
 		if (this.clock < this.origin || this.clock > this.origin + this.span)
@@ -261,19 +274,12 @@ export class Playback {
 		const elapsed = Math.max(0, (now - this.markedAt) / 1000);
 		this.markedAt = now;
 		let next = this.clock;
-		const master: Slot =
-			this.tracks[0].el &&
-			!this.tracks[0].el.ended &&
-			!this.tracks[0].error &&
-			!this.gap(0) &&
-			this.clock < this.tracks[0].duration
-				? 0
-				: 1;
+		const master = this.master();
 		const el = this.tracks[master].el;
 		if (this.reversed) next -= elapsed * prefs.rate;
+		else if (el?.ended && !this.versions[1]) next = this.max;
 		else if (el && !el.ended && !this.gap(master) && !this.tracks[master].error) {
-			if (!el.seeking && this.lastMaster === master)
-				next = this.onClock(master, el.currentTime) ?? this.clock;
+			if (this.lastMaster === master) next = this.readTime(master) ?? this.clock;
 		} else next += elapsed * prefs.rate;
 		this.lastMaster = master;
 		const min = this.loop && this.valid ? this.start! : 0,
@@ -281,8 +287,9 @@ export class Playback {
 		if ((!this.reversed && next >= max) || (this.reversed && next <= min)) {
 			if (this.loop) this.seek(this.reversed ? max : min);
 			else {
-				this.clock = this.reversed ? min : max;
+				const boundary = this.reversed ? min : max;
 				this.pause();
+				this.seek(boundary);
 				return;
 			}
 		} else {
@@ -294,6 +301,7 @@ export class Playback {
 	};
 	play(reverse = false) {
 		this.resumeDirection = 0;
+		if (this.playing && this.reversed === reverse) return;
 		if (this.playing) this.pause();
 		if (!this.tracks.some((t) => t.el && !t.error)) {
 			toast.error('Waiting for a playable source.');
@@ -305,20 +313,30 @@ export class Playback {
 		if (reverse && (this.clock <= min || this.clock > max)) this.seek(max);
 		this.reversed = reverse;
 		this.markedAt = performance.now();
-		this.lastMaster = -1;
+		// The first animation frame can arrive several frames late at higher rates.
+		// Read the running media on that frame instead of pulling it back to the old clock.
+		this.lastMaster = this.master();
 		this.playing = true;
 		this.mix();
-		this.sync(true);
+		this.sync();
 		this.raf = requestAnimationFrame(this.update);
 	}
 	pause() {
 		this.resumeDirection = 0;
+		if (!this.playing) return;
 		cancelAnimationFrame(this.raf);
 		for (const t of this.tracks) t.el?.pause();
+		// The last animation frame can lag the actual media. Never seek the source
+		// back to that stale sample when the user pauses or starts a note.
+		const time = this.reversed ? null : this.readTime(this.lastMaster);
+		if (time != null) {
+			this.clock = within(time, 0, this.max);
+			this.follow();
+		}
 		this.playing = false;
 		this.reversed = false;
 		this.mix();
-		this.sync(true);
+		if (time != null && this.versions[1]) this.sync(true, this.lastMaster === 0 ? 1 : 0);
 	}
 	toggle() {
 		if (this.playing) this.pause();

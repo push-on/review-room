@@ -2,7 +2,6 @@
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import FileActions from '../app/FileActions.svelte';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
-	import { lab } from '#lib/client/channel.js';
 	import Comment from '@lucide/svelte/icons/message-square';
 	import { kindOf } from '#lib/types.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -55,7 +54,7 @@
 			{@const v = a.id === r.aid ? r.version : a.versions.at(-1)!}
 			{@const duration = !still(v) && v.dur ? ' · ' + clock(v.dur) : ''}
 			<Context.Root>
-				<Context.Trigger class="contents" disabled={!lab || !prefs.labContext}>
+				<Context.Trigger class="contents" disabled={!prefs.labContext}>
 					<a
 						aria-current={a.id === r.aid ? 'page' : undefined}
 						href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
@@ -81,7 +80,7 @@
 						</span>
 					</a>
 				</Context.Trigger>
-				{#if lab && prefs.labContext}
+				{#if prefs.labContext}
 					<Context.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
 						<FileActions pid={r.pid} aid={a.id} {v} owner={r.owner} heading />
 					</Context.Content>

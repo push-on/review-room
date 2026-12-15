@@ -2,7 +2,7 @@ import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
 
-export type SettingsTab = 'appearance' | 'playback' | 'lab' | 'storage' | 'cleanup' | 'trash';
+export type SettingsTab = 'appearance' | 'playback' | 'lab' | 'help' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
 export type LibrarySidebar = 'pinned' | 'collapsed' | 'auto';
 export type Position = 'pinned' | 'auto' | 'hidden';
@@ -38,8 +38,9 @@ export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
 	labToolKeys: false,
-	labContext: false,
-	labGroups: false,
+	// These two shipped in development. Existing Lab preferences still take precedence.
+	labContext: true,
+	labGroups: true,
 	labMembers: {} as Partial<Record<Mode, Mode>>,
 	labStyles: {} as Partial<Record<'brush' | 'line' | 'text', MarkStyle>>,
 	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
@@ -74,6 +75,7 @@ export function resetLayout() {
 	prefs.layout = { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') };
 	prefs.librarySidebar = 'pinned';
 	prefs.favoritesTools = [];
+	prefs.labMembers = {};
 	prefs.autoHide = true;
 }
 export function switchFavorite<T extends string>(list: T[], id: T) {

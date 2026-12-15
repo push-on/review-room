@@ -3,7 +3,6 @@
 	import { type Review, toolNames, shortcut } from '#lib/client/review.svelte.js';
 	import { type Slot } from '#lib/client/playback.svelte.js';
 	import { symbols, tools } from '#lib/client/tool-icons.js';
-	import { lab } from '#lib/client/channel.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import type { Point } from '#lib/types.js';
 	import { tick } from 'svelte';
@@ -21,7 +20,7 @@
 	let { r, i, at, W, H, drafting }: { r: Review; i: Slot; at: Point; W: number; H: number; drafting: boolean } =
 		$props();
 	const m = $derived(r.mark);
-	const contextual = $derived(lab && prefs.labContext);
+	const contextual = $derived(prefs.labContext);
 	const Icon = $derived(symbols[m.tool]);
 	const styles = $derived(m.tool === 'select' && !drafting ? undefined : m.styleOptions);
 	const StyleIcon = $derived(symbols[m.targetTool || 'select']);

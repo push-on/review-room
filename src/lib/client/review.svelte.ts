@@ -373,10 +373,19 @@ export class Review {
 			!!this.thread
 		);
 	}
+	rowMounted(panel: 'header' | 'transport') {
+		if (this.cinema) return panel === 'transport';
+		const state = this.layout[panel];
+		return state === 'pinned' || (state === 'auto' && !this.focus);
+	}
 	visible(panel: Panel) {
 		const state = this.layout[panel];
+		if (panel === 'header' || panel === 'transport') {
+			if (!this.rowMounted(panel)) return false;
+			if (!this.cinema && state === 'pinned') return true;
+			return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+		}
 		if (this.cinema) {
-			if (panel === 'transport') return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
 			if (panel === 'notes') return this.notesOpen;
 			if (panel === 'tools') return this.toolsOpen;
 			return false;
@@ -385,8 +394,7 @@ export class Review {
 		if (state === 'hidden' || this.focus) return false;
 		if (panel === 'notes') return this.notesOpen;
 		if (panel === 'tools') return this.toolsOpen;
-		if (panel === 'filmstrip') return this.stripOpen;
-		return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+		return this.stripOpen;
 	}
 	wake() {
 		this.idle = false;
