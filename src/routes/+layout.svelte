@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { titlePrefix } from '#lib/client/channel.js';
 	import './layout.css';
 	import './room.css';
 	import { onMount } from 'svelte';
@@ -23,7 +23,7 @@
 </script>
 
 <svelte:head>
-	<title>{dev ? '[DEV] ' : ''}Review Room</title>
+	<title>{titlePrefix}Review Room</title>
 	<link rel="icon" href="/icon.svg" />
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<meta name="theme-color" content="#141416" />

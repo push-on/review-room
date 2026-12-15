@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { badge, channel, lab } from '#lib/client/channel.js';
 	let { compact = false }: { compact?: boolean } = $props();
 </script>
 
@@ -7,11 +7,11 @@
 	class="wordmark"
 	class:compact
 	href="/"
-	aria-label="Review Room library"
-	title={dev ? 'Review Room · Development library' : 'Review Room'}
+	aria-label={lab ? 'Review Room experimental library' : 'Review Room library'}
+	title={channel ? 'Review Room · ' + channel + ' library' : 'Review Room'}
 >
 	<img src="/icon.svg" alt="" width="30" height="30" />
-	{#if dev}<span class="dev" aria-hidden="true">DEV</span>{/if}
+	{#if badge}<span class="dev" class:lab aria-hidden="true">{badge}</span>{/if}
 	{#if !compact}<span>Review Room</span>{/if}
 </a>
 
@@ -41,6 +41,10 @@
 		line-height: 13px;
 		border-radius: 4px;
 		padding: 0 4px;
+	}
+	.dev.lab {
+		background: #c4b5fd;
+		color: #25154b;
 	}
 	img {
 		border-radius: 24%;

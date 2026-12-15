@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if exist scripts\experimental.js (
+  call "Start Experimental.cmd" %*
+  exit /b
+)
 if not exist .git goto wrong
 if exist .git\ goto wrong
 if not exist node_modules\vite\bin\vite.js (

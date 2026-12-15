@@ -1,5 +1,9 @@
 # Review Room
 
+> **Experimental checkout** · [Open the local lab](http://127.0.0.1:8767/) or start it with `Start Experimental.cmd`.
+> Use [development](https://github.com/push-on/review-room/tree/codex/review-room-dev) for normal app work.
+> This branch has its own test library. See [how to try and keep an idea](docs/experiments.md) before using the installation or release instructions below.
+
 Review finished video cuts, stills and audio mixes in one local library. Put a note on a frame, a part of an image or a time range. Compare revisions, see what changed and check each fix before resolving the original note.
 
 ## Get started

@@ -76,8 +76,22 @@ const cmd = pos.shift();
 // Installed with npm (inside node_modules): keep data in the home folder so updates never touch it.
 // A cloned checkout keeps it next to the app, in ./data.
 const INSTALLED = APP.split(path.sep).includes('node_modules');
+// Only the experimental source checkout has this launcher. Leave packaged installs alone.
+const labScript = path.join(APP, 'scripts', 'experimental.js');
+const labCheckout = !INSTALLED && fs.existsSync(labScript);
+if (labCheckout && !opt.data && (cmd === 'serve' || cmd === 'mcp')) {
+	const args = cmd === 'mcp' ? ['mcp'] : process.argv.slice(3);
+	const child = spawnSync(process.execPath, [labScript, ...args], { stdio: 'inherit', windowsHide: true });
+	if (child.error) throw child.error;
+	process.exit(child.status ?? 1);
+}
+if (labCheckout && cmd === 'setup' && !opt['no-mcp']) {
+	console.error('Keep the normal MCP registration. For an isolated session use npm run --silent experimental -- mcp.');
+	process.exit(1);
+}
 const root = path.resolve(
 	opt.data ||
+		(labCheckout && path.join(APP, 'data')) ||
 		process.env.REVIEWROOM_DATA ||
 		(INSTALLED ? path.join(os.homedir(), 'ReviewRoom') : path.join(APP, 'data'))
 );

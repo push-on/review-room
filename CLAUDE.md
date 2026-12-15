@@ -12,6 +12,11 @@ Keep each revision on the same asset and leave raw sources private unless the us
 
 ## Working on the app
 
+- Default to `codex/review-room-dev` on 8766. Only try experimental ideas in the separate
+  `codex/review-room-experimental` worktree on 8767. After the reviewer chooses a feature, bring only
+  that feature to development for testing. Deploy from main separately when requested.
+  See [Experiments](docs/experiments.md) for launch and isolation details.
+
 - Default to dark mode with cyan. Respect saved appearance and panel choices. Use media icons in every
   version list, including compare and history. Keep version metadata searchable and open notes filterable.
 - Keep icon-first controls, accessible tooltips, pinning, auto-hide and context menus. Preserve on-player

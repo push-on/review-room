@@ -1,0 +1,48 @@
+# Review Room experiments
+
+Everyday work happens in development. Use the lab when the goal is to try an idea, compare designs or
+learn whether a workflow is worth keeping. A reviewer can use the working board throughout.
+
+| Purpose | Branch | Local address | Data |
+| --- | --- | --- | --- |
+| Normal feature work, fixes and integration | `codex/review-room-dev` | [Development](http://127.0.0.1:8766/) | Development worktree only |
+| Exploring an idea | `codex/review-room-experimental` | [Lab](http://127.0.0.1:8767/) | Experimental worktree only |
+| Actual reviews | `main` and the published `release` package | [Working board](http://127.0.0.1:8765/) | Working library only |
+
+## Open the lab
+
+1. In the experimental linked Git worktree, run `npm ci` once. Use the lockfile in that worktree.
+2. Run `Start Experimental.cmd` on Windows or `npm run experimental` on any supported platform.
+   If it is already running, open the Lab link above. The tab title starts with **[LAB]**.
+3. Confirm that `/api/storage` points to the experimental checkout's own ignored `data` folder.
+   Local browser preferences and drafts use a separate origin and library identifier.
+4. Use disposable samples or link approved stable exports with `--link`. Each checkout keeps its own
+   notes, versions, thumbnails and caches. Local sample assets are never included in Git.
+5. For a one-off MCP session, run `Start Experimental.cmd mcp` or `npm run --silent experimental -- mcp`.
+   Keep the regular Review Room connection for real reviews. Keep test servers on loopback.
+
+The lab launcher checks the worktree and branch, rejects a redirected data directory and refuses
+port overrides and sharing. If 8767 is busy, check the existing listener. Leave the other servers running.
+The base version number refers to the development snapshot. The lab is not a release.
+
+## Try an idea
+
+Start from an up-to-date development baseline. If development has moved, integrate its changes into the
+lab in a separate commit and retain unpromoted experiments. Keep normal fixes in development.
+
+For each idea, record the review task, the expected improvement, the baseline, a way to turn the idea off
+and the evidence that would make us keep or drop it. Compare one change at a time on the same test media.
+Keep trials off by default. Preserve keyboard access, reduced motion and stable review links.
+
+## Keep or drop
+
+- **Keep** after the reviewer chooses the change. Apply only the relevant feature commit or parts of it to
+  development. Adapt it to normal settings and strip out any lab launchers, branding, fixtures and switches.
+  Verify the result in the development worktree with its own data. Run checks, build, tests and browser review.
+- **Revise** in the lab if the outcome is still uncertain. Keep the baseline available for comparison.
+- **Drop** by disabling or reverting that feature in the lab. Do not rewrite shared history.
+- **Ship** from tested development through main only when requested. Verify packaging with
+  `npm run release -- --dry-run`. Publishing and updating the active installation are separate steps.
+  Keep both long-lived worktrees for the next cycle.
+
+Never promote a test library, local settings, media or review notes by copying them between environments.

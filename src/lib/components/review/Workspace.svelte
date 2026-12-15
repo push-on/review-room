@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { titlePrefix } from '#lib/client/channel.js';
 	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
@@ -140,7 +140,7 @@
 </script>
 
 <svelte:head>
-	<title>{dev ? '[DEV] ' : ''}{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title>
+	<title>{titlePrefix}{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title>
 </svelte:head>
 <svelte:window onkeydown={key} onpointermove={() => r.wake()} onpointerdown={() => r.wake()} />
 {#if r.closed || r.unavailable}

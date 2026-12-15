@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { channel } from '#lib/client/channel.js';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -91,7 +91,7 @@
 						</Button>
 					{/if}
 				{/each}
-				<small>Review Room {version}{dev ? ' · Dev' : ''}</small>
+				<small>Review Room {version}{channel ? ' · ' + channel : ''}</small>
 			</nav>
 			<div class="settings-body">
 				{#if tab === 'appearance'}

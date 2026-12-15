@@ -19,10 +19,22 @@ thumbnail search. If the current MCP client predates this tool, run
 
 ## Keep active reviews online during development
 
+**Development is the default for everyday app changes.** Use `codex/review-room-dev` on 8766 for normal
+features, fixes and testing, even when this chat last used the experimental checkout. Use
+`codex/review-room-experimental` on 8767 only for exploratory work. See [Experiments](docs/experiments.md).
+In the experimental worktree, use `Start Experimental.cmd` or `npm run experimental`. For its isolated
+MCP use `Start Experimental.cmd mcp`. Verify the lab root before writing. Leave the normal MCP registration
+and the other libraries alone.
+
+Keep each experiment in a separate commit with its goal and a way to turn it off. After the reviewer
+chooses to keep an idea, bring only that change to development, remove lab controls and test there.
+Keep the lab branch for future ideas. Never merge the whole lab into development, main or release.
+An approval to keep an experiment is separate from an instruction to update the working app.
+
 - Port 8765 serves the working library. Keep the running process, its checkout, build, dependencies,
   data and production MCP configuration untouched during development. Never refresh an active review
   tab to test a change. Schedule deployment separately with the reviewer.
-- Make changes in a separate Git worktree on the development branch. Use its own npm install, build,
+- Make normal changes in a separate Git worktree on the development branch. Use its own npm install, build,
   test data and loopback port 8766. On Windows run `Start Development.cmd` in the linked checkout.
   Keep the strict port check. If the port is occupied, inspect the listener before proceeding.
 - Point development CLI, workers and MCP at this worktree and its own ignored `data` folder.
