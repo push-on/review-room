@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { channel } from '#lib/client/channel.js';
+	import { channel, lab } from '#lib/client/channel.js';
+	import Flask from '@lucide/svelte/icons/flask-conical';
+	import Experiments from './Experiments.svelte';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -32,6 +34,7 @@
 	const items: { id: SettingsTab; label: string; icon: typeof X; admin?: boolean }[] = [
 		{ id: 'appearance', label: 'Appearance', icon: Palette },
 		{ id: 'playback', label: 'Review', icon: Sliders },
+		{ id: 'lab', label: 'Lab', icon: Flask },
 		{ id: 'storage', label: 'Storage', icon: Disk, admin: true },
 		{ id: 'cleanup', label: 'Cleanup', icon: Clock, admin: true },
 		{ id: 'trash', label: 'Trash', icon: Trash, admin: true }
@@ -75,7 +78,7 @@
 			</header>
 			<nav aria-label="Settings">
 				{#each items as item}
-					{#if !item.admin || owner}
+					{#if (item.id !== 'lab' || lab) && (!item.admin || owner)}
 						{#if item.id === 'storage'}<span class="kicker">Library</span>{/if}
 						<Button
 							size="room"
@@ -281,6 +284,8 @@
 							></Textarea>
 						</Label>
 					</div>
+				{:else if tab === 'lab'}
+					{#if lab}<Experiments />{/if}
 				{:else if owner}
 					<Storage {tab} />
 				{/if}

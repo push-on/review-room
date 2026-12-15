@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { titlePrefix } from '#lib/client/channel.js';
+	import { lab, titlePrefix } from '#lib/client/channel.js';
+	import Flask from '@lucide/svelte/icons/flask-conical';
 	import { onDestroy, tick } from 'svelte';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import ToolButton from './ToolButton.svelte';
@@ -395,6 +396,19 @@
 						bind:value={query}
 					/>{#if !query}<Kbd>/</Kbd>{/if}
 				</Label>
+				{#if lab}
+					<Button
+						size="room"
+						variant="secondary"
+						class="btn lab-trigger"
+						aria-label="Open experiments"
+						aria-haspopup="dialog"
+						title="Experiments"
+						onclick={() => settings('lab')}
+					>
+						<Flask />Lab
+					</Button>
+				{/if}
 				{#if owner}<Button
 						size="room"
 						variant="ghost"
@@ -929,6 +943,20 @@
 		color: var(--second);
 		background: var(--shelf);
 		min-height: 36px;
+	}
+	header :global(.lab-trigger) {
+		color: var(--iris);
+		background: var(--tint);
+		flex-shrink: 0;
+		min-height: 36px;
+	}
+	header :global(.lab-trigger:hover) {
+		box-shadow: inset 0 0 0 1px var(--iris);
+	}
+	@media (max-width: 767px) {
+		header :global(.lab-trigger) {
+			min-height: 44px;
+		}
 	}
 	:global(kbd) {
 		font-size: 11px;

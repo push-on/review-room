@@ -17,6 +17,8 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Flask from '@lucide/svelte/icons/flask-conical';
+	import { lab } from '#lib/client/channel.js';
 	import Message from '@lucide/svelte/icons/message-square';
 	import X from '@lucide/svelte/icons/x';
 	let { r }: { r: Review } = $props();
@@ -117,6 +119,20 @@
 				<Reset />Reset layout
 			</Button>
 			<Separator class="hr"></Separator>
+			{#if lab}
+				<Button
+					size="room"
+					variant="ghost"
+					class="menu-item"
+					aria-haspopup="dialog"
+					onclick={() => {
+						close();
+						settings('lab');
+					}}
+				>
+					<Flask />Experiments
+				</Button>
+			{/if}
 			<Button size="room" variant="ghost" class="menu-item" onclick={() => (keys = true)}>
 				<Keyboard />Keyboard shortcuts
 			</Button>
