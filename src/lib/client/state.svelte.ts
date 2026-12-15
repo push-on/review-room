@@ -110,7 +110,11 @@ export function usePreferences(library: string, owner: boolean) {
 	prefs.favorites = Array.isArray(prefs.favorites)
 		? prefs.favorites.filter((key) => typeof key === 'string' && /^[a-z0-9][a-z0-9-]{0,63}(\/[a-z0-9][a-z0-9-]{0,63})?$/.test(key))
 		: [];
-	if (owner) libraryStars = connectFavorites(library, [...prefs.favorites], (keys) => (prefs.favorites = keys));
+	if (owner) {
+		libraryStars = connectFavorites(library, [...prefs.favorites], (keys) => {
+			prefs.favorites = keys;
+		});
+	}
 	app.ready = true;
 	return () => {
 		window.removeEventListener('resize', resize);

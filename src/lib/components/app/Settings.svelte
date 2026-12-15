@@ -174,7 +174,7 @@
 								<Choice
 									label={panelNames[key] + ' visibility'}
 									bind:value={layout[key]}
-									options={panelOptions}
+									options={panelOptions(key)}
 								/>
 							</Label>
 						{/each}

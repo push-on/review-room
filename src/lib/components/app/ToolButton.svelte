@@ -16,6 +16,8 @@
 		onclick?: () => void;
 		disabled?: boolean;
 		'aria-pressed'?: boolean;
+		'aria-expanded'?: boolean;
+		'aria-controls'?: string;
 		'data-tool'?: string;
 		label: string;
 		shortcut?: string;

@@ -99,14 +99,19 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | I then O, or Shift + drag on the timeline | Set a review range |
 | Shift + T, F, Backslash | Theater mode, fullscreen, focus mode |
 | Shift + M, M | Mute playback, show or hide marks |
-| C, P, B, A, V, H | Write a note, pin, pen, arrow, select, pan |
+| C, P, B, A, V | Write a note, pin, pen, arrow, select |
+| H, Z, − / + | Pan, zoom tool, zoom out / in |
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
 | 0 / 1, comma / period | Fit, native resolution, previous or next saved image detail |
 | [ / ], Shift + [ / ] | Step between versions, step between open notes. In a review queue both navigate notes |
 | S | Quick switch versions in single view, switch A/B in comparisons and image pairs |
 | Shift + S | Quick switch versions of an image pair |
 
-Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes, controls and filmstrip. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes and controls. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+
+**Filmstrip** opens when you click its icon near the bottom of the left toolbar. Thumbnails appear beside the tools on desktop and above the compact toolbar on phones. Click the icon again or use the close button to dismiss it. **Esc** closes an unpinned filmstrip. In **View and settings → Panels**, choose **On click**, **Pinned** or **Hidden**. Moving the pointer does not open or close the filmstrip.
+
+**Drawing tools** return to navigation when you click the selected tool again. To pan or zoom, use **H** or **Z**, the mouse wheel, touch gestures or **Right-click → Tools** on the picture. For waveform zoom, open **Playback options → Range and zoom**.
 
 **Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 

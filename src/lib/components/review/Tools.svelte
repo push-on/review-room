@@ -11,8 +11,7 @@
 	import PinToggle from './PinToggle.svelte';
 	import { symbols, tools } from '#lib/client/tool-icons.js';
 	import Cursor from '@lucide/svelte/icons/mouse-pointer-2';
-	import Zoom from '@lucide/svelte/icons/zoom-in';
-	import Minus from '@lucide/svelte/icons/zoom-out';
+	import Gallery from '@lucide/svelte/icons/gallery-horizontal';
 	import Undo from '@lucide/svelte/icons/undo-2';
 	import Redo from '@lucide/svelte/icons/redo-2';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -22,17 +21,18 @@
 	import Up from '@lucide/svelte/icons/chevron-up';
 	import Range from '@lucide/svelte/icons/between-vertical-start';
 	import Note from '@lucide/svelte/icons/message-square-plus';
-	import Fit from '@lucide/svelte/icons/scan';
 	let { r }: { r: Review } = $props();
 	const m = $derived(r.mark),
 		p = $derived(r.player);
-	const favorite = $derived(prefs.favoritesTools.filter((t) => tools.includes(t)));
-	const ordered = $derived([...favorite, ...tools.filter((t) => !favorite.includes(t))]);
+	const film = $derived(r.visible('filmstrip'));
+	// Navigation modes still work on the canvas, but never occupy a toolbar slot.
+	const railTools: Mode[] = tools.filter((t) => t !== 'hand' && t !== 'zoom');
+	const favorite = $derived(prefs.favoritesTools.filter((t) => railTools.includes(t)));
+	const ordered = $derived([...favorite, ...railTools.filter((t) => !favorite.includes(t))]);
 	const primary = $derived([
 		...new Set<Mode>([
 			...favorite,
 			'select',
-			'hand',
 			'pin',
 			'pen',
 			'text',
@@ -44,7 +44,9 @@
 		])
 	]);
 	const compact = $derived(
-		[...new Set<Mode>([m.tool, ...favorite, 'pen', 'text', 'pin', 'arrow', 'hand'])].slice(0, 3)
+		[...new Set<Mode>([m.tool, ...favorite, 'pen', 'text', 'pin', 'arrow'])]
+			.filter((t) => railTools.includes(t))
+			.slice(0, 3)
 	);
 	const name = (t: Mode) => toolNames[t] + ' (' + shortcut(t) + ')';
 	function moveUp(i: number) {
@@ -64,10 +66,7 @@
 		shortcut={shortcut(t)}
 		data-tool={t}
 		aria-pressed={m.tool === t}
-		onclick={() => {
-			m.choose(t);
-			if (t === 'text') m.label = '';
-		}}
+		onclick={() => m.choose(m.tool === t ? 'hand' : t)}
 	>
 		<Icon />
 	</ToolButton>
@@ -106,37 +105,6 @@
 				onclick={() => r.write()}
 			>
 				<Note />
-			</Button>
-			<Separator class="separator" />
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon"
-				title="Zoom in"
-				aria-label="Zoom in"
-				onclick={() => p.setZoom(p.zoom * 2)}
-			>
-				<Zoom />
-			</Button>
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon"
-				title="Zoom out"
-				aria-label="Zoom out"
-				onclick={() => p.setZoom(p.zoom / 2)}
-			>
-				<Minus />
-			</Button>
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon"
-				title="Show full track"
-				aria-label="Show full track"
-				onclick={() => p.setZoom(1)}
-			>
-				<Fit />
 			</Button>
 		{:else}
 			{#each app.device === 'narrow' ? compact : ordered as t (t)}
@@ -221,6 +189,18 @@
 			{#if m.show}<Eye />{:else}<Hide />{/if}
 		</Button>
 	{/if}
+	{#if r.layout.filmstrip !== 'hidden' && !r.cinema}
+		<ToolButton
+			class="film-toggle"
+			side={app.device === 'narrow' ? 'top' : 'right'}
+			label={film ? 'Hide filmstrip' : 'Show filmstrip'}
+			aria-expanded={film}
+			aria-controls={film ? 'project-filmstrip' : undefined}
+			onclick={() => r.toggle('filmstrip', !film)}
+		>
+			<Gallery />
+		</ToolButton>
+	{/if}
 	<PinToggle panel="tools" />
 	{#if r.layout.tools === 'auto'}<Button
 			size="room"
@@ -263,7 +243,11 @@
 		width: 36px;
 		min-height: 34px;
 	}
-	.rail :global(.tool[aria-pressed='true']) {
+	.rail :global(.film-toggle) {
+		margin-top: auto;
+	}
+	.rail :global(.tool[aria-pressed='true']),
+	.rail :global(.film-toggle[aria-expanded='true']) {
 		color: var(--iris);
 		background: var(--tint);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--iris) 25%, transparent);
@@ -315,6 +299,11 @@
 			display: none;
 		}
 	}
+	@media (pointer: coarse) and (min-width: 768px) {
+		.rail {
+			padding-inline: 1px;
+		}
+	}
 	@media (max-width: 767px) {
 		.rail,
 		.tool-list {
@@ -335,18 +324,25 @@
 			width: 44px;
 			min-height: 44px;
 		}
+		.rail :global(.film-toggle) {
+			margin-top: 0;
+		}
 		.tool-list {
-			flex: none;
-			width: auto;
+			flex-basis: 132px;
+			justify-content: space-evenly;
+			container: compact-tools / inline-size;
 			gap: 0;
 		}
-		.tool-list > div.secondary {
+	}
+	/* Leave complete touch targets beside the fixed actions. More lists every drawing tool. */
+	@container compact-tools (width < 132px) {
+		.tool-list > div:nth-child(3) {
 			display: none;
 		}
-		.rail :global(.separator) {
-			height: 24px;
-			width: 1px;
-			margin: 0 4px;
+	}
+	@container compact-tools (width < 88px) {
+		.tool-list > div:nth-child(2) {
+			display: none;
 		}
 	}
 </style>

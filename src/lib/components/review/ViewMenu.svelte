@@ -30,6 +30,9 @@
 			<Button size="room" variant="ghost" class="menu-item" onclick={() => (keys = false)}>
 				<X />Keyboard shortcuts
 			</Button>
+			{#if !r.audio}
+				<div class="line">Pan / zoom tool<Kbd>H / Z</Kbd></div>
+			{/if}
 			{#each Object.entries( { 'Write a note': 'C', 'Previous / next open note': '[   ]', 'Play / pause': 'Space', 'Reverse / pause / play': 'J K L', 'Step or nudge': '← → ↑ ↓', 'Range in / out': 'I / O', 'Fit / 100%': '0 / 1', Zoom: '− / +', 'Quick A/B': 'S', 'Show marks': 'M', 'Undo / redo': '⌘/Ctrl (⇧) Z', 'Mute / unmute': '⇧ M', 'Theater mode': '⇧ T', Fullscreen: 'F', 'Focus mode': '\\', 'Cancel gesture': 'Esc' } ) as [label, key]}
 				<div class="line">{label}<Kbd>{key}</Kbd></div>
 			{/each}
@@ -95,7 +98,7 @@
 					{panelNames[panel]}
 					<Choice
 						label={panelNames[panel] + ' visibility'}
-						options={panelOptions}
+						options={panelOptions(panel)}
 						bind:value={r.layout[panel]}
 					/>
 				</Label>

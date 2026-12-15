@@ -407,13 +407,18 @@ export class Review {
 		if (this.layout[panel] === 'pinned' && !open) this.layout[panel] = 'auto';
 		if (panel === 'notes') this.notesOpen = open;
 		if (panel === 'tools') this.toolsOpen = open;
-		if (panel === 'filmstrip') this.stripOpen = open;
+		if (panel === 'filmstrip') {
+			if (!open && document.activeElement?.closest('#project-filmstrip')) {
+				document.querySelector<HTMLButtonElement>('[aria-controls="project-filmstrip"]')?.focus({ preventScroll: true });
+			}
+			this.stripOpen = open;
+		}
 	}
-	enter(panel: Panel) {
+	enter(panel: 'tools' | 'notes') {
 		clearTimeout(this.leaving[panel]);
 		this.wake();
 	}
-	leave(panel: Panel) {
+	leave(panel: 'tools' | 'notes') {
 		clearTimeout(this.leaving[panel]);
 		if (this.layout[panel] !== 'auto' || !prefs.autoHide) return;
 		this.leaving[panel] = setTimeout(() => {
@@ -429,6 +434,8 @@ export class Review {
 			)
 				return;
 			if (panel === 'notes' && this.queue) return;
+			// Keep the thumbnails stationary as the pointer moves from the rail to a project item.
+			if (panel === 'tools' && this.visible('filmstrip') && app.device !== 'narrow') return;
 			this.toggle(panel, false);
 		}, 400);
 	}
@@ -948,6 +955,7 @@ export class Review {
 			else if (this.thread) this.thread = '';
 			else if (this.focus) this.focus = false;
 			else if (this.theater) this.theater = false;
+			else if (this.visible('filmstrip') && this.layout.filmstrip === 'auto') this.toggle('filmstrip', false);
 			else if (this.notesOpen && this.layout.notes !== 'pinned') this.notesOpen = false;
 			else if (m.tool !== 'hand') m.choose('hand');
 			else if (this.external) this.setReference();

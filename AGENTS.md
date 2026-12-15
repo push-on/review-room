@@ -320,6 +320,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   the mobile navigation independent of the desktop preference. Remember the choice across reloads.
 - Let people pin, auto-hide and hide panels. Remember separate layouts for desktop, tablet and phone.
   Keep playback controls accessible in theater and fullscreen. Preserve a way to recover hidden panels.
+- Keep the filmstrip button in the review toolbar. Open thumbnails beside the left toolbar on desktop
+  and above the compact toolbar on phones. Use **On click**, Pinned and Hidden. Pointer entry and exit
+  must never toggle the filmstrip or put a floating filmstrip button over the picture.
 
 ### Player and annotation behaviour
 
@@ -333,6 +336,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
+- Keep Hand and Zoom out of the review toolbar, including More, saved favourites and compact layouts.
+  Keep H, Z, canvas gestures and the picture context menu available. Clicking the active drawing tool
+  again returns to navigation. Keep waveform zoom in the playback controls.
 - Type directly on a paused frame or image with `T`. `Enter` commits, `Shift+Enter` inserts a line and
   `Escape` cancels. Allow existing text to be edited in place. Keep local drafts, undo and redo intact.
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,

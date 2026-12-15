@@ -1,10 +1,11 @@
 import { rates } from '#lib/speed.js';
 import { STATUS } from './util.js';
 import { kinds } from '#lib/types.js';
+import type { Panel } from './state.svelte.js';
 
-export const panelOptions = [
+export const panelOptions = (panel: Panel) => [
 	['pinned', 'Pinned'],
-	['auto', 'Auto-hide'],
+	['auto', panel === 'filmstrip' ? 'On click' : 'Auto-hide'],
 	['hidden', 'Hidden']
 ] as const;
 export const speedOptions = rates.map((n) => [n, n + '×'] as const);

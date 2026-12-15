@@ -4,6 +4,7 @@
 	import { kindOf } from '#lib/types.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { type Review } from '#lib/client/review.svelte.js';
+	import { app } from '#lib/client/state.svelte.js';
 	import { media, clock } from '#lib/client/util.js';
 	import X from '@lucide/svelte/icons/x';
 	import PinToggle from './PinToggle.svelte';
@@ -15,16 +16,33 @@
 	let strip = $state<HTMLDivElement>();
 	$effect(() => {
 		const el = strip?.querySelector<HTMLElement>('[aria-current=page]');
-		if (el && strip) strip.scrollLeft = el.offsetLeft - strip.clientWidth / 2 + el.offsetWidth / 2;
+		if (!el || !strip) return;
+		if (app.device === 'narrow') strip.scrollLeft = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+		else strip.scrollTop = el.offsetTop - (strip.clientHeight - el.offsetHeight) / 2;
 	});
 </script>
 
 <div class="rack">
+	<div class="actions">
+		<strong>Filmstrip</strong>
+		<span class="fine mono">{r.project.assets.length}</span>
+		<PinToggle panel="filmstrip" />
+		<Button
+			size="room"
+			variant="ghost"
+			class="icon small"
+			title="Close filmstrip"
+			aria-label="Close filmstrip"
+			onclick={() => r.toggle('filmstrip', false)}
+		>
+			<X />
+		</Button>
+	</div>
 	<div
 		class="strip"
 		bind:this={strip}
 		onwheel={(e) => {
-			if (e.deltaY && strip && strip.scrollWidth > strip.clientWidth) {
+			if (app.device === 'narrow' && e.deltaY && strip && strip.scrollWidth > strip.clientWidth) {
 				strip.scrollLeft += e.deltaY;
 				e.preventDefault();
 			}
@@ -59,20 +77,11 @@
 			</a>
 		{/each}
 	</div>
-	<PinToggle panel="filmstrip" />
-	{#if r.layout.filmstrip === 'auto'}<Button
-			size="room"
-			variant="ghost"
-			class="icon small"
-			aria-label="Close filmstrip"
-			onclick={() => r.toggle('filmstrip', false)}
-		>
-			<X />
-		</Button>{/if}
 </div>
 
 <style>
 	.rack,
+	.actions,
 	.strip,
 	a,
 	.thumb {
@@ -82,20 +91,39 @@
 		gap: 8px;
 	}
 	.rack {
-		padding: 6px 10px;
-		border-top: 1px solid var(--edge);
+		height: 100%;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+	}
+	.actions {
+		padding: 7px 8px 7px 13px;
+		border-bottom: 1px solid var(--edge);
+		gap: 4px;
+	}
+	.actions strong {
+		font-size: 13px;
+	}
+	.actions .fine {
+		margin-inline: 3px auto;
 	}
 	.strip {
 		position: relative;
-		overflow: auto;
+		flex-direction: column;
+		align-items: stretch;
+		overflow-y: auto;
+		overflow-x: hidden;
+		overscroll-behavior: contain;
 		flex: 1;
-		scrollbar-width: none;
-		padding: 2px;
+		min-height: 0;
+		scrollbar-width: thin;
+		padding: 7px;
+		gap: 3px;
 	}
 	a {
 		border: 1px solid transparent;
 		border-radius: 10px;
-		padding: 4px 9px 4px 4px;
+		padding: 6px;
 		flex: none;
 		line-height: 1.2;
 	}
@@ -107,6 +135,7 @@
 		border-color: color-mix(in srgb, var(--iris) 45%, transparent);
 	}
 	.thumb {
+		flex: none;
 		height: 40px;
 		width: 60px;
 		background: var(--well);
@@ -120,14 +149,14 @@
 		height: 100%;
 		object-fit: cover;
 	}
-	strong,
-	.fine {
-		font-size: 11px;
+	.text {
+		min-width: 0;
 	}
-	strong {
-		font-weight: 570;
-		max-width: 132px;
-		padding-bottom: 2px;
+	.text strong {
+		display: block;
+		font-size: 12px;
+		font-weight: 550;
+		padding-bottom: 4px;
 	}
 	.fine {
 		display: flex;
@@ -135,18 +164,57 @@
 		gap: 5px;
 		font-size: 10px;
 	}
-	@media (max-height: 820px) {
+	@media (min-width: 768px) and (max-width: 1150px) {
 		.thumb {
 			height: 32px;
-			width: 50px;
+			width: 46px;
 		}
-		.rack {
-			padding: 3px 7px;
+	}
+	@container filmstrip (width < 160px) {
+		.actions {
+			justify-content: center;
+			padding: 4px 0;
+			gap: 2px;
+		}
+		.actions strong,
+		.actions .fine,
+		.text {
+			display: none;
+		}
+		.thumb {
+			width: 100%;
+			height: 44px;
 		}
 	}
 	@media (max-width: 767px) {
+		.rack,
+		.strip {
+			flex-direction: row;
+			align-items: center;
+			gap: 4px;
+		}
+		.rack {
+			height: auto;
+			padding: 3px 6px;
+		}
+		.strip {
+			padding: 1px;
+			overflow-x: auto;
+			overflow-y: hidden;
+			scrollbar-width: none;
+		}
+		.actions {
+			order: 1;
+			padding: 0;
+			border: none;
+		}
+		.actions strong,
+		.actions .fine,
 		.text {
 			display: none;
+		}
+		a {
+			padding: 3px;
 		}
 		.thumb {
 			height: 36px;

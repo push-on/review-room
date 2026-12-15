@@ -23,7 +23,6 @@
 	import Draft from './Draft.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil-ruler';
 	import Message from '@lucide/svelte/icons/message-square';
-	import Gallery from '@lucide/svelte/icons/gallery-horizontal';
 	import Minimize from '@lucide/svelte/icons/minimize';
 	import Play from '@lucide/svelte/icons/play';
 	import Audio from '@lucide/svelte/icons/audio-lines';
@@ -58,15 +57,20 @@
 	const floatingProps = $derived(properties && !r.double && r.layout.tools !== 'pinned');
 	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
+	const dockTools = $derived(tools && !narrow && (r.layout.tools === 'pinned' || film));
 	let workWidth = $state(0);
+	let filmWidth = $state(0);
 	let panel = $state<ReturnType<typeof Resizable.Pane>>();
 	const available = $derived(
-		Math.max(1, workWidth - (tools && r.layout.tools === 'pinned' && !narrow ? 48 : 0) - 1)
+		Math.max(1, workWidth - (dockTools ? 48 : 0) - (film && !narrow ? filmWidth : 0) - 1)
 	);
 	const docked = $derived(notes && r.layout.notes === 'pinned' && !narrow && available > 580);
+	// Keep a compact player usable when both sidebars are open, without changing the saved notes width.
+	const notesLimit = $derived(film && !narrow ? within(available - 320, 290, 600) : 600);
+	const notesWidth = $derived(Math.min(r.layout.width, notesLimit));
 	const minPanel = $derived(Math.min(48, 29000 / available));
-	const maxPanel = $derived(Math.min(56, 60000 / available));
-	const wanted = $derived(within((r.layout.width * 100) / available, minPanel, maxPanel));
+	const maxPanel = $derived(Math.min(56, (notesLimit * 100) / available));
+	const wanted = $derived(within((notesWidth * 100) / available, minPanel, maxPanel));
 	$effect(() => {
 		const pane = panel,
 			size = wanted;
@@ -92,7 +96,7 @@
 			view.width / 2 +
 			(x - view.x) * view.scale +
 			(r.display === 'split' && !r.stacked && i ? view.width : 0);
-		return within(r.width - r.layout.width - 72 - at, -r.layout.width, 0);
+		return within(r.width - notesWidth - 72 - at, -notesWidth, 0);
 	});
 	const showCompare = $derived(r.double && !r.cinema && (!r.focus || r.layout.header === 'pinned'));
 	const stagger = $derived(r.double && r.display === 'split');
@@ -169,7 +173,7 @@
 		class="room"
 		class:focused={r.focus}
 		class:quiet={p.playing && r.idle && prefs.autoHide}
-		style:--panel={r.layout.width + 'px'}
+		style:--panel={notesWidth + 'px'}
 	>
 		{#if header || playHeader}<div
 				class="head"
@@ -221,12 +225,23 @@
 				<aside
 					data-chrome="tools"
 					class="tools"
-					class:temporary={r.layout.tools !== 'pinned'}
+					class:temporary={!dockTools && r.layout.tools !== 'pinned'}
 					aria-label="Review tools"
 					onpointerenter={() => r.enter('tools')}
 					onpointerleave={() => r.leave('tools')}
 				>
 					<Tools {r} />
+				</aside>
+			{/if}
+			{#if film}
+				<aside
+					id="project-filmstrip"
+					class="film"
+					data-chrome="filmstrip"
+					aria-label="Project filmstrip"
+					bind:offsetWidth={filmWidth}
+				>
+					<Filmstrip {r} />
 				</aside>
 			{/if}
 			<Resizable.PaneGroup direction="horizontal" class="review-area" keyboardResizeBy={1}>
@@ -350,22 +365,6 @@
 											<Message />
 										</Button>
 									{/if}
-									{#if !film && r.layout.filmstrip === 'auto'}
-										<Button
-											size="room"
-											variant="ghost"
-											class="icon float film-handle"
-											data-chrome="filmstrip"
-											title="Show filmstrip"
-											aria-label="Show filmstrip"
-											onclick={() => r.toggle('filmstrip')}
-											onpointerenter={(e) => {
-												if (e.pointerType === 'mouse' && !narrow) r.toggle('filmstrip');
-											}}
-										>
-											<Gallery />
-										</Button>
-									{/if}
 									{#if r.queue && !notes}
 										<div class="small-queue float" data-chrome="queue">
 											<Button
@@ -423,19 +422,6 @@
 								</Button>
 							{/if}
 						</div>
-						{#if film}
-							<div
-								class="film"
-								class:temporary={r.layout.filmstrip !== 'pinned'}
-								data-chrome="filmstrip"
-								role="group"
-								aria-label="Project filmstrip"
-								onpointerenter={() => r.enter('filmstrip')}
-								onpointerleave={() => r.leave('filmstrip')}
-							>
-								<Filmstrip {r} />
-							</div>
-						{/if}
 					</div>
 				</Resizable.Pane>
 				{#if docked}
@@ -508,14 +494,16 @@
 		transform: translateY(-12px);
 		pointer-events: none;
 	}
-	.head.playback ~ .work .tools:not(.temporary) {
+	.head.playback ~ .work .tools:not(.temporary),
+	.head.playback ~ .work .film {
 		padding-top: 58px;
 	}
 	.head.playback ~ .work .notes {
 		padding-top: 58px;
 	}
 	@media (max-width: 767px) {
-		.head.playback ~ .work .tools:not(.temporary) {
+		.head.playback ~ .work .tools:not(.temporary),
+		.head.playback ~ .work .film {
 			padding-top: 0;
 		}
 	}
@@ -605,9 +593,6 @@
 		padding-inline: clamp(0px, 1vw, 30px);
 		padding-bottom: clamp(2px, 1.1vh, 16px);
 	}
-	.screen-area:has(.overlay) :global(.film-handle) {
-		bottom: 88px;
-	}
 	.screen-area:has(.overlay) :global(.draft) {
 		bottom: 94px;
 	}
@@ -630,8 +615,7 @@
 	.properties {
 		height: 44px;
 	}
-	.overlaid .transport,
-	.overlaid .film {
+	.overlaid .transport {
 		margin-right: min(var(--panel), 56vw);
 	}
 	.quiet :global(.float:not(.escape)) {
@@ -778,11 +762,12 @@
 		bottom: 0;
 		z-index: 9;
 	}
-	.film.temporary {
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 5;
+	.film {
+		width: clamp(190px, 18vw, 248px);
+		container: filmstrip / inline-size;
+		min-height: 0;
+		border-right: 1px solid var(--edge);
+		animation: appear var(--move) var(--curve);
 	}
 	:global(.room .float) {
 		position: absolute;
@@ -816,10 +801,6 @@
 		transform: translateY(-50%);
 		opacity: 0.62;
 	}
-	.room :global(.film-handle) {
-		left: 7px;
-		bottom: 7px;
-	}
 	.room :global(.play-handle) {
 		bottom: 6px;
 		left: 50%;
@@ -840,6 +821,11 @@
 		font-size: 23px;
 		font-weight: 620;
 	}
+	@media (min-width: 768px) and (max-width: 940px) {
+		.work:has(.notes) .film {
+			width: 100px;
+		}
+	}
 	@media (max-width: 870px) {
 		.room .small-queue {
 			display: flex;
@@ -854,17 +840,14 @@
 			overflow-x: auto;
 			scrollbar-width: none;
 		}
-		.poptools .transport {
+		.poptools:not(:has(.film)) .transport,
+		.poptools .film {
 			margin-bottom: 52px;
 		}
-		.poptools .film.temporary {
-			bottom: 52px;
-		}
-		.poptools .film:not(.temporary) {
-			margin-bottom: 52px;
-		}
-		.poptools:has(.film:not(.temporary)) .transport {
-			margin-bottom: 0;
+		.film {
+			width: 100%;
+			border-right: 0;
+			border-top: 1px solid var(--edge);
 		}
 		.tools {
 			width: 100%;
@@ -882,10 +865,6 @@
 			bottom: 7px;
 			transform: none;
 		}
-		.room :global(.film-handle) {
-			left: auto;
-			right: 7px;
-		}
 		.notes.temporary {
 			left: 0;
 			top: auto;
@@ -900,12 +879,10 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.screen-area:has(.overlay) :global(.tools-handle),
-		.screen-area:has(.overlay) :global(.film-handle) {
+		.screen-area:has(.overlay) :global(.tools-handle) {
 			bottom: 96px;
 		}
-		.screen-area.hasrange:has(.overlay) :global(.tools-handle),
-		.screen-area.hasrange:has(.overlay) :global(.film-handle) {
+		.screen-area.hasrange:has(.overlay) :global(.tools-handle) {
 			bottom: 144px;
 		}
 	}
@@ -914,10 +891,6 @@
 			top: 4px;
 			left: 5px;
 			padding: 2px 5px;
-		}
-		.film {
-			max-height: 50px;
-			overflow: auto;
 		}
 		.properties {
 			max-height: 44px;

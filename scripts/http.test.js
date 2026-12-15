@@ -305,6 +305,20 @@ test(
 
 		const { get, post, parse, logs } = await serveFixture(t, fixture);
 		const pathTo = '/api/projects/studio';
+		await t.test('the review toolbar owns the only filmstrip trigger and omits navigation tools', async () => {
+			for (const asset of ['clip', 'poster', 'tone']) {
+				const response = await get('/p/studio/a/' + asset + '?v=1');
+				assert.ok(response.ok);
+				const page = await response.text();
+				const rail = page.match(/<aside[^>]*aria-label="Review tools"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+				assert.ok(rail, asset);
+				assert.match(rail, /<button(?=[^>]*aria-label="Show filmstrip")(?=[^>]*aria-expanded="false")/);
+				assert.equal(page.match(/aria-label="Show filmstrip"/g)?.length, 1);
+				assert.doesNotMatch(page, /film-handle|aria-label="Project filmstrip"/);
+				assert.doesNotMatch(rail, /data-tool="(?:hand|zoom)"|aria-label="(?:Hand|Zoom)\b/);
+				assert.match(rail, asset === 'tone' ? /aria-label="Time marker"/ : /data-tool="pen"/);
+			}
+		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {
 			const view = await parse(await get(pathTo + '?asset=clip'));
 			assert.deepEqual(view.assets.find((a) => a.id === 'clip').versions[0].changes, changes);
