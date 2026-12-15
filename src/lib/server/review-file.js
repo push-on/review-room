@@ -52,7 +52,10 @@ export function runFileAction({ file, action }) {
 	const { program, args, input } = desktopCommand(file, action);
 	return new Promise((resolve, reject) => {
 		const fail = () => reject(new HttpError(503, input ? 'Clipboard unavailable.' : 'Cannot open the file manager.'));
-		const child = spawn(program, args, { windowsHide: true, shell: false, stdio: [input ? 'pipe' : 'ignore', 'ignore', 'ignore'] });
+		// Explorer must receive a normal window state. Hide only the clipboard helper.
+		const child = spawn(program, args, {
+			windowsHide: !!input, shell: false, stdio: [input ? 'pipe' : 'ignore', 'ignore', 'ignore']
+		});
 		child.once('error', fail);
 		// Explorer may forward the request to an existing shell and exit with code 1.
 		if (action === 'reveal' && process.platform === 'win32') {
