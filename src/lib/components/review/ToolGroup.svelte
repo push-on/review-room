@@ -102,10 +102,10 @@
 		color: var(--iris);
 		background: var(--hover);
 	}
-	.family :global(.tool .tool-key) {
+	.family :global(.tool[data-tool] .tool-key) {
 		inset: 0 0 auto auto;
 	}
-	.family :global(.tool:has(.tool-key) svg) {
+	.family :global(.tool[data-tool]:has(.tool-key) svg) {
 		translate: -4px 1px;
 	}
 	:global(.pop.tool-flyout) {
