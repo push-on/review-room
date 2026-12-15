@@ -37,6 +37,7 @@ export const app = $state({
 export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
+	labToolKeys: false,
 	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
 	autoHide: true,
 	motion: true,

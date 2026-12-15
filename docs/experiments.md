@@ -34,6 +34,16 @@ For each idea, record the review task, the expected improvement, the baseline, a
 and the evidence that would make us keep or drop it. Compare one change at a time on the same test media.
 Keep trials off by default. Preserve keyboard access, reduced motion and stable review links.
 
+## Trial 1 · Drawing tool shortcuts
+
+Open **Lab** in the library or **View and settings → Experiments** in a review. Turn on **Drawing
+tool shortcuts**. The switch is off by default and affects this browser in the lab. It adds a key label
+to each available drawing tool on images and video. The audio controls keep their existing layout.
+
+Try a still and a paused video. Switch from Select to Pen to Arrow and back without hovering each icon.
+Repeat with labels off. Keep the idea only if it is easier to find the right key and the tool icons still
+read clearly at the smallest size. Check that the active tool, draft and playhead survive toggling.
+
 ## Keep or drop
 
 - **Keep** after the reviewer chooses the change. Apply only the relevant feature commit or parts of it to

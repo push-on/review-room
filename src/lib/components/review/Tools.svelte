@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ToolButton from '../app/ToolButton.svelte';
+	import { lab } from '#lib/client/channel.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -48,7 +49,10 @@
 			.filter((t) => railTools.includes(t))
 			.slice(0, 3)
 	);
-	const name = (t: Mode) => toolNames[t] + ' (' + shortcut(t) + ')';
+	// When a video range has started, O marks its end instead of selecting Ellipse.
+	const showKeys = $derived(lab && prefs.labToolKeys);
+	const toolKey = (t: Mode) =>
+		showKeys && t === 'ellipse' && !r.still && p.start != null ? undefined : shortcut(t);
 	function moveUp(i: number) {
 		const next = [...favorite];
 		[next[i - 1], next[i]] = [next[i], next[i - 1]];
@@ -58,17 +62,21 @@
 
 {#snippet tool(t: Mode)}
 	{@const Icon = symbols[t]}
+	{@const key = toolKey(t)}
 	<ToolButton
 		class="tool"
 		side={app.device === 'narrow' ? 'top' : 'right'}
-		label={name(t)}
+		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={toolNames[t]}
-		shortcut={shortcut(t)}
+		shortcut={key}
 		data-tool={t}
 		aria-pressed={m.tool === t}
 		onclick={() => m.choose(m.tool === t ? 'select' : t)}
 	>
 		<Icon />
+		{#if showKeys && key}
+			<Kbd class="tool-key" aria-hidden="true">{key}</Kbd>
+		{/if}
 	</ToolButton>
 {/snippet}
 <div class="rail" class:audio={r.audio}>
@@ -119,6 +127,7 @@
 				<span class="kicker">Tools · Star to move up</span>
 				{#each ordered as t, j (t)}
 					{@const Icon = symbols[t]}
+					{@const key = toolKey(t)}
 					<div class="tool-item">
 						<Button
 							size="room"
@@ -129,7 +138,7 @@
 								close();
 							}}
 						>
-							<Icon />{toolNames[t]}<span class="spacer"></span><Kbd>{shortcut(t)}</Kbd>
+							<Icon />{toolNames[t]}<span class="spacer"></span>{#if key}<Kbd>{key}</Kbd>{/if}
 						</Button>
 						{#if j > 0 && favorite.includes(t)}<Button
 								size="room"
@@ -245,6 +254,29 @@
 	}
 	.rail :global(.film-toggle) {
 		margin-top: auto;
+	}
+	.rail :global(.tool:has(.tool-key)) {
+		position: relative;
+	}
+	.rail :global(.tool:has(.tool-key) svg) {
+		translate: -3px -2px;
+	}
+	.rail :global(.tool .tool-key) {
+		position: absolute;
+		inset: auto 1px 1px auto;
+		min-width: 13px;
+		height: 14px;
+		padding: 0 2px;
+		border: 1px solid var(--edge2);
+		background: var(--well);
+		color: var(--second);
+		border-radius: 4px;
+		font-size: 10px;
+		line-height: 1;
+		font-weight: 680;
+	}
+	.rail :global(.tool[aria-pressed='true'] .tool-key) {
+		color: var(--iris);
 	}
 	.rail :global(.tool[aria-pressed='true']),
 	.rail :global(.film-toggle[aria-expanded='true']) {
