@@ -9,7 +9,7 @@
 	import type { Mode } from '#lib/types.js';
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
-	import { symbols, tools } from '#lib/client/tool-icons.js';
+	import { navigationIcon, symbols, tools } from '#lib/client/tool-icons.js';
 	import Cursor from '@lucide/svelte/icons/mouse-pointer-2';
 	import Gallery from '@lucide/svelte/icons/gallery-horizontal';
 	import Undo from '@lucide/svelte/icons/undo-2';
@@ -57,12 +57,13 @@
 </script>
 
 {#snippet tool(t: Mode)}
-	{@const Icon = symbols[t]}
+	{@const cue = t === 'select' && m.tool === t ? r.navigationCue : null}
+	{@const Icon = cue ? navigationIcon(cue.icon) : symbols[t]}
 	<ToolButton
 		class="tool"
 		side={app.device === 'narrow' ? 'top' : 'right'}
 		label={name(t)}
-		hint={toolNames[t]}
+		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' : toolNames[t]}
 		shortcut={shortcut(t)}
 		data-tool={t}
 		aria-pressed={m.tool === t}

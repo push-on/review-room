@@ -337,9 +337,14 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
 - Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
-  Keep draft marks selectable and movable. Clicking empty video plays or pauses it. Retain the audio
-  time marker. Keep Hand and Zoom out of the review toolbar, including More, saved favourites and compact
-  layouts. Preserve H, Z, canvas gestures, the picture context menu and waveform zoom in playback controls.
+  In Select, left-click selects a mark or clears the draft selection. Left-drag must never pan the
+  picture or move a draft. Keep the playhead, player bounds and zoom steady on clicks and double-clicks.
+  Nudge selected draft marks with arrow keys. Use Play or Space for playback.
+- Hold the middle button to pan. Show the hand in the cursor and Select slot until release or cancellation.
+  Wheel zoom shows its direction briefly, then restores the current tool. Keep the tool and selection
+  intact. Right-click opens the picture menu. Apply the same navigation rules to the reference pane.
+  Keep Hand and Zoom out of the toolbar, More, favourites and compact layouts as separate tools.
+  Preserve H, Z, touch gestures, audio time markers and waveform zoom in playback controls.
 - Keep the previous and next file arrows and position counter together in the review header across
   images, pairs, video and audio. Follow project order. Keep version and note navigation separate.
 - Type directly on a paused frame or image with `T`. `Enter` commits, `Shift+Enter` inserts a line and

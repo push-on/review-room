@@ -46,6 +46,7 @@
 	const tools = $derived(r.visible('tools'));
 	const notes = $derived(r.visible('notes'));
 	const film = $derived(r.visible('filmstrip'));
+	const showCompare = $derived(r.double && !r.cinema && (!r.focus || r.layout.header === 'pinned'));
 	const properties = $derived(
 		!r.audio &&
 			!r.focus &&
@@ -54,7 +55,8 @@
 			(r.mark.tool !== 'select' || r.mark.selected.length > 0) &&
 			r.layout.tools !== 'hidden'
 	);
-	const floatingProps = $derived(properties && !r.double && r.layout.tools !== 'pinned');
+	// Tool changes must never take space from the picture. Comparisons already have a fixed row.
+	const floatingProps = $derived(properties && !showCompare);
 	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
 	const dockTools = $derived(tools && !narrow && (r.layout.tools === 'pinned' || film));
@@ -86,9 +88,10 @@
 	}
 	// A temporary panel should reveal the current mark without changing the zoom.
 	const shift = $derived.by(() => {
-		if (!overlaid || !r.selected || r.audio || !r.width || r.unavailable) return 0;
+		if (!overlaid || !r.selected || !r.revealNote || r.audio || !r.width || r.unavailable) return 0;
 		const i = (r.comparing ? r.slot : r.selected.side === 'reference' ? 1 : 0) as 0 | 1;
-		const view = r.getView(i),
+		// Reveal a note once. Recomputing this offset on each camera tick fights the user's pan.
+		const view = untrack(() => r.getView(i)),
 			pin = r.selected.pins?.[0],
 			end = r.selected.draw[0]?.pts.at(-1);
 		const x = (pin?.x ?? end?.[0] ?? 0.5) * view.w;
@@ -98,7 +101,6 @@
 			(r.display === 'split' && !r.stacked && i ? view.width : 0);
 		return within(r.width - notesWidth - 72 - at, -notesWidth, 0);
 	});
-	const showCompare = $derived(r.double && !r.cinema && (!r.focus || r.layout.header === 'pinned'));
 	const stagger = $derived(r.double && r.display === 'split');
 	const showHandle = $derived(!r.cinema && !playHeader && (!header || (r.focus && r.layout.header !== 'pinned')));
 	let stage = $state<HTMLDivElement>();
@@ -607,10 +609,17 @@
 	}
 	.properties.floating {
 		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
+		inset: 8px 8px auto;
+		width: max-content;
+		max-width: calc(100% - 16px);
+		margin-inline: auto;
+		border: 1px solid var(--edge);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--fade);
 		background: color-mix(in srgb, var(--shelf) 94%, transparent);
+	}
+	.head.playback ~ .work .properties.floating {
+		top: 66px;
 	}
 	.properties {
 		height: 44px;

@@ -67,7 +67,7 @@ Hover the timeline for a thumbnail. Drag up while scrubbing for eight times fine
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, shapes and text. The cursor shows the active tool. Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. Double-click a text mark to edit it. Right-click the picture or timeline for actions at that position. Drafts stay local until posted.
+The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, shapes and text. The cursor shows the active tool. Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
@@ -113,7 +113,17 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 
 **File navigation** in the top bar shows your position in the project. The arrows beside the counter move between images, pairs, videos and audio in filmstrip order, wrapping at either end. Use the version picker to switch revisions of the same file.
 
-**Select** starts active on images and videos. Click a draft mark to select it or drag it to move it. Click the active drawing tool again to return to Select. Click empty video to play or pause. To pan or zoom, use **H** or **Z**, the mouse wheel, touch gestures or **Right-click → Tools** on the picture. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
+**Select (V)** starts active on images and videos. Click the active drawing tool again to return to Select. The picture stays in place when you left-click or drag in Select.
+
+| Mouse input in Select | Result |
+| --- | --- |
+| Left-click | Select a draft mark or an existing note. Click empty space to clear the draft selection. |
+| Shift + left-click | Add or remove a draft mark from the selection. |
+| Hold the middle button and drag | Pan the picture. The arrow becomes a hand until you release. |
+| Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |
+| Right-click | Open actions for the picture. A separate reference has view controls only. |
+
+Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
 **Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 

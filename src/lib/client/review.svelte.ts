@@ -25,6 +25,7 @@ import {
 import { bounds } from '#lib/marks.js';
 import { api, byTime, errorText, within, STATUS, typing } from './util.js';
 import { Markup } from './markup.svelte.js';
+import { CanvasNavigation, type NavigationCue } from './navigation.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -146,7 +147,9 @@ export class Review {
 	toolsOpen = $state(false);
 	stripOpen = $state(false);
 	gesturing = $state(false);
-	tempHand = $state(false);
+	navigationCue = $state.raw<NavigationCue | null>(null);
+	navigation = new CanvasNavigation((cue) => (this.navigationCue = cue));
+	revealNote = $state(true);
 	layout = $derived(prefs.layout[app.device]);
 	private timer?: ReturnType<typeof setTimeout>;
 	private leaving: Partial<Record<Panel, ReturnType<typeof setTimeout>>> = {};
@@ -192,7 +195,6 @@ export class Review {
 			(!this.external || this.cinema) &&
 			!this.mark.writing &&
 			!this.unavailable &&
-			(this.mark.tool === 'hand' || (this.mark.tool === 'select' && !this.mark.selected.length)) &&
 			(!prefs.wave || this.cinema)
 		);
 	}
@@ -302,6 +304,7 @@ export class Review {
 		};
 		const hide = () => {
 			if (document.hidden) {
+				this.navigation.clear();
 				save();
 				this.player.pause();
 			}
@@ -315,6 +318,7 @@ export class Review {
 			this.mark.cancel();
 			save();
 			stop();
+			this.navigation.clear();
 			this.player.dispose();
 			window.removeEventListener('resize', resize);
 			window.removeEventListener('pagehide', save);
@@ -350,7 +354,7 @@ export class Review {
 			this.pan(this.slot, loc[0], loc[1], within(loc[2], 0.001, 16) / this.dpr);
 		else if (this.detail < 0 && this.still && prefs.fit === 'native') this.native();
 		const c = this.notes.find((x) => x.id === query.get('c'));
-		if (c) this.select(c, undefined, !loc);
+		if (c) this.select(c, undefined, loc ? 'link' : 'center');
 		else if (query.has('c')) toast.info('This note is no longer available.');
 		else if (!query.has('t') && this.mark.dirty && this.mark.data.start != null) this.restoreTime();
 	}
@@ -361,6 +365,7 @@ export class Review {
 		return (
 			!!this.mark.inline ||
 			this.mark.active ||
+			!!this.navigationCue ||
 			this.gesturing ||
 			this.mark.writing ||
 			this.player.dragging ||
@@ -561,6 +566,8 @@ export class Review {
 		};
 	}
 	zoom(factor: number, which: Slot = this.slot, at?: Point) {
+		if (this.navigation.drag || factor === 1) return;
+		this.navigation.zoom(which, factor);
 		const v = this.getView(which);
 		const s = within(v.scale * factor, Math.min(v.width / v.w, v.height / v.h) * 0.5, 16 / this.dpr);
 		const x = at?.[0] ?? v.width / 2,
@@ -615,7 +622,7 @@ export class Review {
 		const { start, end } = this.mark.data;
 		if (start != null && !this.still) this.pointNote(start, end);
 	}
-	select(c: Comment, pin?: number, center = true) {
+	select(c: Comment, pin?: number, origin: 'center' | 'link' | 'canvas' = 'center') {
 		if (this.mark.saving) return;
 		if (this.external && c.side === 'reference') this.setReference();
 		if ((c.v !== this.left.n && c.v !== this.right?.n) || (c.side === 'reference' && this.comparing)) {
@@ -625,10 +632,11 @@ export class Review {
 		const i = this.right?.n === c.v || (this.reference && c.side === 'reference') ? 1 : 0;
 		this.target(i, c.side || 'both');
 		this.mark.show = true;
+		this.revealNote = origin === 'center';
 		this.comment = c.id;
-		if (!this.still) this.pointNote(c.t, c.end);
-		if (center) this.center(c, pin);
-		this.open();
+		if (!this.still && origin !== 'canvas') this.pointNote(c.t, c.end);
+		if (origin === 'center') this.center(c, pin);
+		if (origin !== 'canvas' || (!this.focus && !this.cinema)) this.open();
 		this.filter = 'all';
 		this.author = '';
 		this.lastFocused = c.id;
@@ -949,6 +957,10 @@ export class Review {
 		}
 		if ((e.target as HTMLElement)?.closest('button,a,summary') && (k === 'enter' || k === ' ')) return;
 		if (k === 'escape') {
+			if (this.navigation.drag) {
+				this.navigation.clear();
+				return;
+			}
 			if (m.cancel()) return;
 			if (m.writing) m.writing = false;
 			else if (m.selected.length) m.selected = [];

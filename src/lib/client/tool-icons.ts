@@ -31,3 +31,7 @@ export const symbols = {
 	trim: Scissors
 };
 export const tools = Object.keys(symbols) as Mode[];
+
+export function navigationIcon(icon: 'hand' | 'zoom-in' | 'zoom-out') {
+	return icon === 'hand' ? Hand : icon === 'zoom-in' ? Zoom : Minus;
+}
