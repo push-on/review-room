@@ -74,6 +74,16 @@ have no desktop path. Only the local owner can trigger the file manager or copy 
 The aim is to find the exact file without searching folders or reopening the library. Switch the trial
 off for the original context menu. Keep it if the usual actions take fewer steps and the target is clear.
 
+## Trial 3 · Grouped drawing tools
+
+Turn on **Grouped drawing tools**. Use a corner triangle, hold the icon or right-click it.
+Choose **Highlighter** under Pen, **Line** under Arrow, **Ellipse** or **Polygon** under Rectangle
+and **Stroke eraser** under Eraser. The last choice stays in the same slot. Keyboard shortcuts and
+the **All tools and favourites** menu still reach individual tools.
+
+This trial frees space on short screens. Compare how quickly you can draw, highlight and erase with
+the switch on and off. Keep it if the extra choices are easy to find and you scroll the rail less.
+
 ## Keep or drop
 
 - **Keep** after the reviewer chooses the change. Apply only the relevant feature commit or parts of it to

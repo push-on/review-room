@@ -39,6 +39,8 @@ export const prefs = $state({
 	favoritesTools: [] as Mode[],
 	labToolKeys: false,
 	labContext: false,
+	labGroups: false,
+	labMembers: {} as Partial<Record<Mode, Mode>>,
 	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
 	autoHide: true,
 	motion: true,

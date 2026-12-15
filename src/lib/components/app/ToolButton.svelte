@@ -13,7 +13,7 @@
 		children,
 		...rest
 	}: {
-		onclick?: () => void;
+		onclick?: (event: MouseEvent) => void;
 		disabled?: boolean;
 		'aria-pressed'?: boolean;
 		'aria-expanded'?: boolean;
