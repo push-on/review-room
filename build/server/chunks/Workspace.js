@@ -5638,7 +5638,7 @@ var Playback = class {
 	markedAt = 0;
 	reversed = false;
 	resumeDirection = 0;
-	lastMaster = -1;
+	lastMaster = 0;
 	constructor(versions, a, b) {
 		this.versions = [a, b];
 		this.tracks[0].duration = a.dur || 0;
@@ -5699,8 +5699,19 @@ var Playback = class {
 			el.muted = prefs.muted || this.sound !== i || this.reversed;
 		}
 	}
-	sync(force = false) {
+	master() {
+		if (!this.versions[1]) return 0;
+		const first = this.tracks[0];
+		return first.el && !first.el.ended && !first.error && !this.gap(0) && this.clock < first.duration ? 0 : 1;
+	}
+	readTime(i) {
+		const { el, error } = this.tracks[i];
+		if (this.seekRaf || !el?.readyState || el.seeking || error || this.gap(i)) return null;
+		return this.onClock(i, el.currentTime);
+	}
+	sync(force = false, only) {
 		for (const i of [0, 1]) {
+			if (only != null && i !== only) continue;
 			const track = this.tracks[i], el = track.el;
 			if (!el || !el.readyState) continue;
 			const t = this.at(i);
@@ -5709,7 +5720,7 @@ var Playback = class {
 				continue;
 			}
 			const error = t - el.currentTime;
-			if (force || Math.abs(error) > .08) {
+			if (force || !el.seeking && Math.abs(error) > .08) {
 				if (Math.abs(error) > 1e-4) el.currentTime = t;
 			}
 			if (this.playing && !this.reversed && el.paused && !track.error) el.play().catch((e) => {
@@ -5738,12 +5749,12 @@ var Playback = class {
 		const direction = this.resumeDirection;
 		this.resumeDirection = 0;
 		this.clock = within(this.clock, 0, this.max);
+		this.sync(true, i);
 		if (direction && (direction < 0 ? this.clock > 0 : this.clock < this.max - .001)) {
 			this.play(direction < 0);
 			return;
 		}
 		this.mix();
-		this.sync(true);
 	}
 	follow() {
 		if (this.clock < this.origin || this.clock > this.origin + this.span) this.origin = within(this.clock - this.span * .12, 0, this.max - this.span);
@@ -5771,19 +5782,21 @@ var Playback = class {
 		const elapsed = Math.max(0, (now - this.markedAt) / 1e3);
 		this.markedAt = now;
 		let next = this.clock;
-		const master = this.tracks[0].el && !this.tracks[0].el.ended && !this.tracks[0].error && !this.gap(0) && this.clock < this.tracks[0].duration ? 0 : 1;
+		const master = this.master();
 		const el = this.tracks[master].el;
 		if (this.reversed) next -= elapsed * prefs.rate;
+		else if (el?.ended && !this.versions[1]) next = this.max;
 		else if (el && !el.ended && !this.gap(master) && !this.tracks[master].error) {
-			if (!el.seeking && this.lastMaster === master) next = this.onClock(master, el.currentTime) ?? this.clock;
+			if (this.lastMaster === master) next = this.readTime(master) ?? this.clock;
 		} else next += elapsed * prefs.rate;
 		this.lastMaster = master;
 		const min = this.loop && this.valid ? this.start : 0, max = this.loop && this.valid ? this.end : this.max;
 		if (!this.reversed && next >= max || this.reversed && next <= min) {
 			if (this.loop) this.seek(this.reversed ? max : min);
 			else {
-				this.clock = this.reversed ? min : max;
+				const boundary = this.reversed ? min : max;
 				this.pause();
+				this.seek(boundary);
 				return;
 			}
 		} else {
@@ -5795,6 +5808,7 @@ var Playback = class {
 	};
 	play(reverse = false) {
 		this.resumeDirection = 0;
+		if (this.playing && this.reversed === reverse) return;
 		if (this.playing) this.pause();
 		if (!this.tracks.some((t) => t.el && !t.error)) {
 			toast.error("Waiting for a playable source.");
@@ -5805,20 +5819,26 @@ var Playback = class {
 		if (reverse && (this.clock <= min || this.clock > max)) this.seek(max);
 		this.reversed = reverse;
 		this.markedAt = performance.now();
-		this.lastMaster = -1;
+		this.lastMaster = this.master();
 		this.playing = true;
 		this.mix();
-		this.sync(true);
+		this.sync();
 		this.raf = requestAnimationFrame(this.update);
 	}
 	pause() {
 		this.resumeDirection = 0;
+		if (!this.playing) return;
 		cancelAnimationFrame(this.raf);
 		for (const t of this.tracks) t.el?.pause();
+		const time = this.reversed ? null : this.readTime(this.lastMaster);
+		if (time != null) {
+			this.clock = within(time, 0, this.max);
+			this.follow();
+		}
 		this.playing = false;
 		this.reversed = false;
 		this.mix();
-		this.sync(true);
+		if (time != null && this.versions[1]) this.sync(true, this.lastMaster === 0 ? 1 : 0);
 	}
 	toggle() {
 		if (this.playing) this.pause();
@@ -6266,10 +6286,19 @@ var Review = class {
 	get busy() {
 		return !!this.mark.inline || this.mark.active || !!this.navigationCue || this.gesturing || this.mark.writing || this.player.dragging || !!app.dialog || !!this.thread;
 	}
+	rowMounted(panel) {
+		if (this.cinema) return panel === "transport";
+		const state = this.layout[panel];
+		return state === "pinned" || state === "auto" && !this.focus;
+	}
 	visible(panel) {
 		const state = this.layout[panel];
+		if (panel === "header" || panel === "transport") {
+			if (!this.rowMounted(panel)) return false;
+			if (!this.cinema && state === "pinned") return true;
+			return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+		}
 		if (this.cinema) {
-			if (panel === "transport") return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
 			if (panel === "notes") return this.notesOpen;
 			if (panel === "tools") return this.toolsOpen;
 			return false;
@@ -6278,8 +6307,7 @@ var Review = class {
 		if (state === "hidden" || this.focus) return false;
 		if (panel === "notes") return this.notesOpen;
 		if (panel === "tools") return this.toolsOpen;
-		if (panel === "filmstrip") return this.stripOpen;
-		return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+		return this.stripOpen;
 	}
 	wake() {
 		this.idle = false;
@@ -11729,20 +11757,25 @@ function Timeline($$renderer, $$props) {
 									$$renderer.push(`<!--]--> `);
 									if (end() != null && end() < p().origin + p().span - .001) $$renderer.push(`<!--[0--><div class="after svelte-1szo85y"${attr_style("", { left: Math.max(0, pct(end())) + "%" })}><span class="svelte-1szo85y">End · ${escape_html(clock(track().duration))}</span></div>`);
 									else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--> <div class="rail svelte-1szo85y"><!--[-->`);
-									const each_array_1 = ensure_array_like(buffer());
-									for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
-										let b = each_array_1[$$index_1];
-										$$renderer.push(`<span class="buffer svelte-1szo85y"${attr_style("", {
-											left: b.start + "%",
-											width: b.size + "%"
-										})}></span>`);
-									}
-									$$renderer.push(`<!--]--> `);
-									$$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--> <div class="rail svelte-1szo85y">`);
+									if (!slim()) {
+										$$renderer.push(`<!--[0--><!--[-->`);
+										const each_array_1 = ensure_array_like(buffer());
+										for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+											let b = each_array_1[$$index_1];
+											$$renderer.push(`<span class="buffer svelte-1szo85y"${attr_style("", {
+												left: b.start + "%",
+												width: b.size + "%"
+											})}></span>`);
+										}
+										$$renderer.push(`<!--]--> `);
+										$$renderer.push("<!--[-1-->");
+										$$renderer.push(`<!--]-->`);
+									} else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--></div> <div class="viewport svelte-1szo85y"${attr_style("", {
 										width: 100 * p().zoom + "%",
-										left: pct(0) + "%"
+										left: pct(0) + "%",
+										"--played": 100 * p().clock / p().max + "%"
 									})}>`);
 									Slider($$renderer, {
 										type: "single",
@@ -15377,8 +15410,8 @@ function Workspace($$renderer, $$props) {
 		const header = derived(() => r.visible("header"));
 		const transport = derived(() => r.visible("transport"));
 		const reviewVideo = derived(() => !r.still && !r.audio && !r.cinema && !r.focus);
-		const headerSlot = derived(() => header() || reviewVideo() && r.layout.header === "auto");
-		const transportSlot = derived(() => transport() || r.overlay && r.layout.transport !== "hidden" || reviewVideo() && r.layout.transport === "auto");
+		const headerSlot = derived(() => r.rowMounted("header"));
+		const transportSlot = derived(() => r.rowMounted("transport"));
 		const tools = derived(() => r.visible("tools"));
 		const notes = derived(() => r.visible("notes"));
 		const film = derived(() => r.visible("filmstrip"));

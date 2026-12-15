@@ -334,6 +334,8 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
   to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
 - Keep one progress bar with comment markers above the playback controls for a single video.
+  Use one solid colour for the played portion and dot, with a neutral unplayed rail. Keep the picture
+  and controls stationary on play, pause and auto-hide. Pause at the actual media time.
   Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked
   edit rows, including when an upload contains changes. Preserve A/B seeking in comparison mode.
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active

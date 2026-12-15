@@ -65,6 +65,7 @@ function HelpCenter($$renderer, $$props) {
 		];
 		const seconds = 6;
 		const total = clips.length * seconds;
+		const stepsPerSecond = 20;
 		const clock = (n) => "0:" + String(Math.floor(n)).padStart(2, "0");
 		let index = 0;
 		let clip = derived(() => clips[index]);
@@ -145,11 +146,10 @@ function HelpCenter($$renderer, $$props) {
 		Range($$renderer, {
 			compact: true,
 			label: "Video progress",
-			max: total,
-			step: .05,
-			value: position,
-			format: clock,
-			oninput: (n) => seek(n, !video.paused)
+			max: total * stepsPerSecond,
+			value: Math.round(position * stepsPerSecond),
+			format: (step) => clock(step / stepsPerSecond),
+			oninput: (step) => seek(step / stepsPerSecond, !video.paused)
 		});
 		$$renderer.push(`<!----> <span class="mono">${escape_html(clock(position))} / ${escape_html(clock(total))}</span> `);
 		if (expandable) {
