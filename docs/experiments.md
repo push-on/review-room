@@ -11,6 +11,11 @@ learn whether a workflow is worth keeping. A reviewer can use the working board 
 
 ## A one-minute tour
 
+Open the [interactive walkthrough](http://127.0.0.1:8767/lab) or **Lab → Show me what's new**.
+Pick any of the five tabs to pause and try its example. The demo uses a sample canvas. It never
+opens folders, writes to the clipboard or posts notes. **Try in Lab** enables contextual menus
+and grouped tools in this Lab browser. Turn either one off in **Lab** to compare.
+
 1. Open the [Lab library](http://127.0.0.1:8767/) and choose an image or video. The purple **Lab**
    badge and **[LAB]** tab title identify the test library. Use the top arrows to move between files.
    The version button keeps you on the current file and switches cuts. The filmstrip opens by click

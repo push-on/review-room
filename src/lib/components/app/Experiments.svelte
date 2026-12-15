@@ -1,15 +1,23 @@
 <script lang="ts">
-	import { prefs } from '#lib/client/state.svelte.js';
+	import { app, prefs } from '#lib/client/state.svelte.js';
+	import { goto } from '$app/navigation';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import Play from '@lucide/svelte/icons/circle-play';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
 	import Mouse from '@lucide/svelte/icons/mouse-pointer-click';
 	import Tools from '@lucide/svelte/icons/shapes';
+	function tour() {
+		app.dialog = app.destination = null;
+		void goto('/lab?from=' + encodeURIComponent(location.pathname + location.search));
+	}
 </script>
 
 <h2>Experiments</h2>
-<p class="fine">Try an idea in this browser. Your development and working libraries stay separate.</p>
+<Button variant="ghost" size="room" class="btn" onclick={tour}><Play />Show me what's new</Button>
+<p class="fine">Changes here only affect this browser in Lab.</p>
 
 <div class="group-box">
 	<div class="setting">
