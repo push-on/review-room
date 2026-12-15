@@ -299,12 +299,19 @@
 					</div>
 				{/if}
 				<div class="rail">
-					{#each buffer as b}<span class="buffer" style:left={b.start + '%'} style:width={b.size + '%'}
-						></span>{/each}
-					{#if over != null}<span class="hover-preview" style:width={within(pct(over), 0, 100) + '%'}
-						></span>{/if}
+					{#if !slim}
+						{#each buffer as b}<span class="buffer" style:left={b.start + '%'} style:width={b.size + '%'}
+							></span>{/each}
+						{#if over != null}<span class="hover-preview" style:width={within(pct(over), 0, 100) + '%'}
+							></span>{/if}
+					{/if}
 				</div>
-				<div class="viewport" style:width={100 * p.zoom + '%'} style:left={pct(0) + '%'}>
+				<div
+					class="viewport"
+					style:width={100 * p.zoom + '%'}
+					style:left={pct(0) + '%'}
+					style:--played={(100 * p.clock) / p.max + '%'}
+				>
 					<Slider
 						type="single"
 						class="playhead"
@@ -562,18 +569,14 @@
 		background: var(--scrub-track, #ffffff36);
 		overflow: hidden;
 	}
-	.slim .buffer {
-		background: var(--scrub-buffer, #ffffff58);
-	}
-	.slim .hover-preview {
-		background: var(--scrub-preview, #ffffff38);
-	}
 	.slim :global(.playhead [data-slot='slider-track']) {
 		border-radius: 6px;
 	}
 	.slim :global(.playhead [data-slot='slider-range']) {
+		/* Match the exact dot position even between discrete keyboard slider steps. */
+		width: var(--played);
 		border-bottom: 0;
-		background: linear-gradient(100deg, #ff3445, var(--play-color));
+		background: var(--play-color);
 	}
 	.slim :global(.playhead [data-slot='slider-thumb']) {
 		background: none;
@@ -597,6 +600,13 @@
 	}
 	.slim :global(.bounds [data-slot='slider-track']) {
 		height: 12px;
+	}
+	.slim :global(.bounds [data-slot='slider-range']) {
+		background: color-mix(in srgb, var(--play-color) 18%, transparent);
+		border-color: var(--play-color);
+	}
+	.slim :global(.bounds [data-slot='slider-thumb']:before) {
+		background: var(--play-color);
 	}
 	.slim :global(.bounds [data-slot='slider-thumb']) {
 		height: 19px;

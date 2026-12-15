@@ -1,0 +1,244 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs';
+import { build } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+
+// Exercise the real reactive playback and layout code without opening a browser.
+// Control media time independently of the refresh clock, as on a busy GPU.
+const fixture = {
+	'$app/navigation': 'export function goto() { throw Error("Unexpected navigation"); }',
+	'svelte-sonner': 'export const toast = { error(message) { throw Error(message); } };',
+	'media-captions': 'export function parseText() {}'
+};
+const compiled = await build({
+	configFile: false,
+	logLevel: 'error',
+	resolve: { alias: { '#lib': path.resolve('src/lib') } },
+	plugins: [
+		{
+			name: 'player-fixture',
+			resolveId: (id) => Object.hasOwn(fixture, id) ? '\0' + id : undefined,
+			load: (id) => id.startsWith('\0') ? fixture[id.slice(1)] : undefined
+		},
+		svelte({ configFile: false })
+	],
+	build: {
+		write: false, minify: false, copyPublicDir: false,
+		lib: { entry: 'scripts/fixtures/player.js', formats: ['es'] },
+		rolldownOptions: { output: { codeSplitting: false } }
+	}
+});
+const { output } = Array.isArray(compiled) ? compiled[0] : compiled;
+const code = output.find((part) => part.isEntry).code + '\n//# sourceURL=player-fixture.js';
+const { Playback, Review, prefs } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+
+function media(duration = 60) {
+	let seconds = 0;
+	return {
+		readyState: 4, paused: true, ended: false, seeking: false, duration, seeks: [],
+		get currentTime() { return seconds; },
+		set currentTime(t) { this.seeks.push(t); this.ended = false; seconds = t; },
+		advance(t) { seconds = t; },
+		pause() { this.paused = true; },
+		async play() { this.paused = false; }
+	};
+}
+
+function animation(t) {
+	const frames = new Map();
+	let id = 0;
+	globalThis.requestAnimationFrame = (fn) => { frames.set(++id, fn); return id; };
+	globalThis.cancelAnimationFrame = (key) => frames.delete(key);
+	t.after(() => {
+		delete globalThis.requestAnimationFrame;
+		delete globalThis.cancelAnimationFrame;
+		prefs.rate = 1;
+	});
+	return (dt = 16) => {
+		const queue = [...frames.values()];
+		frames.clear();
+		for (const frame of queue) frame(performance.now() + dt);
+	};
+}
+
+function player(a, b) {
+	const versions = [a, b].filter(Boolean).map((el, i) => ({ n: i + 1, dur: el.duration, kind: 'video' }));
+	const p = new Playback(versions, versions[0], versions[1]);
+	p.tracks[0].el = a;
+	p.loaded(0);
+	if (b) {
+		p.tracks[1].el = b;
+		p.loaded(1);
+	}
+	return p;
+}
+
+test('pause keeps the media position between refreshes, including an immediate resume at 4×', (t) => {
+	const frame = animation(t);
+	const a = media(), p = player(a);
+	prefs.rate = 4;
+	p.seek(10);
+	a.seeks.length = 0;
+	p.toggle();
+	a.advance(10.36);
+	frame(90);
+	assert.equal(p.clock, 10.36);
+	a.advance(10.42918);
+	p.toggle();
+	assert.equal(p.clock, 10.42918);
+	assert.equal(a.currentTime, 10.42918);
+	assert.equal(a.paused, true);
+	for (let i = 0; i < 12; i++) {
+		p.play();
+		a.advance(a.currentTime + 0.031);
+		p.pause();
+		assert.equal(p.clock, a.currentTime);
+	}
+	frame();
+	assert.deepEqual(a.seeks, [], 'ordinary play and pause should never trigger a decoder seek');
+});
+
+test('a pending seek wins over stale native time and replay starts at the intended boundary', (t) => {
+	const frame = animation(t);
+	const a = media(), p = player(a);
+	p.play();
+	p.seek(7, true);
+	p.pause();
+	assert.equal(p.clock, 7);
+	frame();
+	assert.equal(a.currentTime, 7);
+	p.play();
+	p.seek(18);
+	a.seeking = true;
+	a.advance(7.2);
+	frame();
+	p.pause();
+	assert.equal(p.clock, 18);
+	assert.deepEqual(a.seeks, [7, 18]);
+	a.seeking = false;
+	a.advance(18);
+	p.play();
+	a.advance(60);
+	a.ended = true;
+	frame();
+	assert.equal(p.playing, false);
+	assert.equal(p.clock, 60);
+	p.play();
+	assert.equal(a.currentTime, 0);
+	p.range(13, 15);
+	p.loop = true;
+	p.seek(14);
+	a.advance(15.04);
+	frame();
+	assert.equal(a.currentTime, 13);
+	p.pause();
+});
+
+test('comparison pauses on the leading cut and maps the other side, including a longer second cut', (t) => {
+	const frame = animation(t);
+	const a = media(20), b = media(40), p = player(a, b);
+	p.setAlignment(false, 1.5);
+	p.seek(8);
+	p.play();
+	a.advance(8.047);
+	b.advance(9.51);
+	p.pause();
+	assert.equal(p.clock, 8.047);
+	assert.equal(b.currentTime, 9.547);
+	assert.deepEqual(a.seeks, [8]);
+	p.seek(25);
+	p.play();
+	b.advance(26.75);
+	frame();
+	b.advance(26.775);
+	p.pause();
+	assert.equal(p.clock, 25.275);
+	assert.equal(b.currentTime, 26.775);
+});
+
+test('reverse playback stays on its own clock and frame stepping still seeks exactly once', (t) => {
+	const frame = animation(t);
+	const a = media(), p = player(a);
+	p.seek(10);
+	p.play(true);
+	frame(80);
+	const reverseTime = p.clock;
+	assert.ok(reverseTime < 10);
+	a.advance(9.99);
+	p.pause();
+	assert.equal(p.clock, reverseTime);
+	p.seek(6);
+	p.play();
+	a.advance(6.08);
+	a.seeks.length = 0;
+	p.step(1, 25);
+	assert.equal(a.currentTime, 6.12);
+	assert.deepEqual(a.seeks, [6.12]);
+});
+
+test('loading a second video cannot rewind playback, and switching versions preserves a sub-frame seek', (t) => {
+	animation(t);
+	const a = media(), b = media(), comparison = player(a, b);
+	comparison.play();
+	a.advance(0.035);
+	comparison.loaded(1);
+	assert.deepEqual(a.seeks, []);
+	comparison.pause();
+	const first = player(media());
+	first.seek(0.035);
+	first.play();
+	const replacement = media();
+	const second = player(replacement);
+	second.continueFrom(first);
+	second.loaded(0);
+	assert.equal(second.playing, true);
+	assert.deepEqual(replacement.seeks, [0.035]);
+	second.pause();
+	first.pause();
+});
+
+test('the header and transport keep their layout slots while the controls fade', () => {
+	for (const kind of ['video', 'audio', 'comparison']) {
+		const compare = kind === 'comparison';
+		const type = compare ? 'video' : kind;
+		const versions = [{ kind: type, dur: 120, n: 1 }, { kind: type, dur: 100, n: 2 }];
+		const project = { id: 'p', assets: [{ id: 'film', versions }], comments: [] };
+		const r = new Review(project, 'film', true, new URLSearchParams(), compare);
+		for (const mode of ['normal', 'theater', 'fullscreen', 'focus']) {
+			r.theater = mode === 'theater';
+			r.full = mode === 'fullscreen';
+			r.focus = mode === 'focus';
+			for (const panel of ['header', 'transport']) {
+				for (const layout of ['auto', 'pinned', 'hidden']) {
+					r.layout[panel] = layout;
+					r.player.playing = false;
+					r.idle = false;
+					const mounted = r.rowMounted(panel);
+					const cinema = kind !== 'audio' && (r.theater || r.full);
+					assert.equal(mounted, cinema ? panel === 'transport' :
+						layout === 'pinned' || (mode !== 'focus' && layout === 'auto'));
+					assert.equal(r.visible(panel), mounted);
+					r.player.playing = true;
+					assert.equal(r.rowMounted(panel), mounted);
+					r.idle = true;
+					assert.equal(r.rowMounted(panel), mounted);
+					if (layout === 'auto') assert.equal(r.visible(panel), false);
+					r.player.playing = false;
+					assert.equal(r.rowMounted(panel), mounted);
+				}
+				r.layout[panel] = 'auto';
+			}
+		}
+	}
+});
+
+test('the played bar and playhead share a single solid color and continuous media position', () => {
+	const css = fs.readFileSync('src/lib/components/review/Timeline.svelte', 'utf8');
+	const played = css.match(/\.slim :global\(\.playhead \[data-slot='slider-range'\]\)\s*\{([^}]+)\}/)[1];
+	const dot = css.match(/\n\s*\.dot\s*\{([^}]+background:[^}]+)\}/)[1];
+	for (const rule of [played, dot]) assert.match(rule, /background:\s*var\(--play-color\);/);
+	assert.match(played, /width:\s*var\(--played\)/);
+	assert.doesNotMatch(played + dot, /gradient/);
+});

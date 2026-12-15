@@ -51,6 +51,9 @@
 	];
 	const seconds = 6;
 	const total = clips.length * seconds;
+	// Raw timeupdate samples are fractional. Keep the slider on exact steps so
+	// reflecting playback never fires a seek back into the video.
+	const stepsPerSecond = 20;
 	const clock = (n: number) => '0:' + String(Math.floor(n)).padStart(2, '0');
 	let index = $state(0);
 	let clip = $derived(clips[index]);
@@ -187,11 +190,10 @@
 		<Range
 			compact
 			label="Video progress"
-			max={total}
-			step={0.05}
-			value={position}
-			format={clock}
-			oninput={(n) => seek(n, !video.paused)}
+			max={total * stepsPerSecond}
+			value={Math.round(position * stepsPerSecond)}
+			format={(step) => clock(step / stepsPerSecond)}
+			oninput={(step) => seek(step / stepsPerSecond, !video.paused)}
 		/>
 		<span class="mono">{clock(position)} / {clock(total)}</span>
 		{#if expandable}
@@ -290,6 +292,10 @@
 		flex: 1;
 		min-width: 0;
 		margin: 0 6px;
+	}
+	.controls :global(.range-control [data-slot='slider-range']),
+	.controls :global(.range-control [data-slot='slider-thumb']) {
+		background: var(--video-track);
 	}
 	.player:fullscreen {
 		border: 0;
