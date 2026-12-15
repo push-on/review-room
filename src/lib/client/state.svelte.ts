@@ -2,7 +2,7 @@ import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
 
-export type SettingsTab = 'appearance' | 'playback' | 'storage' | 'cleanup' | 'trash';
+export type SettingsTab = 'appearance' | 'playback' | 'help' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
 export type LibrarySidebar = 'pinned' | 'collapsed' | 'auto';
 export type Position = 'pinned' | 'auto' | 'hidden';

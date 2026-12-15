@@ -145,6 +145,7 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 		req.end(data && JSON.stringify(data));
 	});
 	assert.equal((await guest('/api/info')).body.role, 'guest');
+	assert.equal((await guest('/api/info')).body.updates, undefined);
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
@@ -169,7 +170,36 @@ test('owner walkthrough links stay local and file actions reject invalid request
 	const page = await response.text();
 	for (const name of ['Files', 'Tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name));
 	assert.ok(page.includes('Back to review'));
-	assert.doesNotMatch(page, /Try in Lab|Open Lab|\[LAB\]/);
+	assert.equal((page.match(/<video\b/g) || []).length, 1);
+	assert.match(page, /\/help\/find-file\.webm/);
+	assert.match(page, /Video progress/);
+	assert.doesNotMatch(page, /Try in Lab|Open Lab|\[LAB\]|Try the sample menu|<canvas\b/);
+	let total = 0;
+	for (const id of ['find-file', 'tool-groups', 'brush', 'text', 'line']) {
+		const file = '/help/' + id + '.webm';
+		const movie = await get(file);
+		assert.equal(movie.status, 200);
+		assert.match(movie.headers.get('content-type'), /^video\/webm/);
+		const bytes = Buffer.from(await movie.arrayBuffer());
+		assert.deepEqual(bytes, fs.readFileSync('static' + file));
+		const part = await get(file, { headers: { range: 'bytes=32-63' } });
+		assert.equal(part.status, 206);
+		assert.deepEqual(Buffer.from(await part.arrayBuffer()), bytes.subarray(32, 64));
+		total += bytes.byteLength;
+		const probe = ff().ffprobe;
+		if (probe) {
+			const { streams, format } = JSON.parse(execFileSync(probe, ['-v', 'error', '-of', 'json',
+				'-show_entries', 'format=duration:stream=codec_name,width,height,r_frame_rate', 'static' + file],
+				{ windowsHide: true, encoding: 'utf8' }));
+			assert.equal(streams.length, 1);
+			assert.equal(streams[0].codec_name, 'vp9');
+			assert.equal(streams[0].width, 1024);
+			assert.equal(streams[0].height, 576);
+			assert.equal(streams[0].r_frame_rate, '24/1');
+			assert.equal(Number(format.duration), 6);
+		}
+	}
+	assert.ok(total < 2 * 1024 * 1024, 'Help videos should stay small enough for local sharing');
 	const untrusted = await (await get('/whats-new?from=' + encodeURIComponent('//not-local.invalid/'))).text();
 	assert.ok(untrusted.includes('Open library'));
 	assert.doesNotMatch(untrusted, /href="\/\/not-local/);

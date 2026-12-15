@@ -16,6 +16,17 @@ Open [Review Room](http://127.0.0.1:8765). Use `reviewroom setup` without `--no-
 
 An npm install uses `~/ReviewRoom`. A source checkout uses `data` in the repo. To keep an existing library, pass the same `--data <folder>` or set `REVIEWROOM_DATA` for the web server, CLI and MCP. Back up the complete folder before upgrading. The first start leaves automatic deletion off.
 
+## Automatic updates
+
+Starting with 3.0.8, the production server checks [GitHub Releases](https://github.com/push-on/review-room/releases)
+after startup and every four hours. It verifies a signed stable build, tests it with an empty library,
+then switches when the board is idle or at the next launch. There is no install prompt.
+Open reviews stay on their current build. The owner can see update status in **Settings → Help**.
+
+For an older npm installation, repeat the install command above once and start the server with the same
+library. Source users can fast-forward main and run `npm ci` and `npm run build` when the board is closed.
+Development and Lab stay separate. See [how updates work](docs/updates.md) for offline use and recovery.
+
 ## Add finished work
 
 Use the CLI or MCP on the host. This example adds three pieces to one project and then revises the first one. Substitute the asset ID printed by the first command.
@@ -67,7 +78,8 @@ Hover the timeline for a thumbnail. Drag up while scrubbing for eight times fine
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Open **Settings → What’s new** for a short interactive tour. The demo uses a sample canvas and leaves your files and clipboard alone.
+Press **?** or open **Settings → Help** for five short videos. Jump to a chapter or drag the progress bar.
+Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
 
 **Tools** · Click a corner triangle, hold a tool or right-click it to choose another brush, line, shape or eraser. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
 
@@ -170,6 +182,6 @@ npm run dev
 
 When someone is reviewing, work in a separate Git worktree with its own dependencies and data. On Windows, `Start Development.cmd` in that worktree serves `http://127.0.0.1:8766` with `[DEV]` in the tab title. `Start Development.cmd mcp` starts its stdio tools against the same test data. Keep the live server on 8765 and its library running independently. Check `/api/storage` for the expected root before any test writes.
 
-For the production app, run `npm run build` and `npm start`. Use `npm run check`, `npm run build` and `npm test` to verify changes. `npm run benchmark` measures local HTTP performance using disposable fixtures. `npm run release -- --dry-run` tests a clean install. Maintainers can publish the tested build with `npm run release` from a clean, pushed `main`.
+For the production app, run `npm run build` and `npm start`. Use `npm run check`, `npm run build` and `npm test` to verify changes. `npm run benchmark` measures local HTTP performance using disposable fixtures. `npm run release -- --dry-run` tests a clean install and a signed update. Maintainers can [publish the tested build](docs/updates.md#publishing) from a clean checkout matching GitHub main.
 
 Read the [implementation notes](docs/implementation.md), [requirements](docs/review-room-requirements.md) and [product plan](docs/review-room-product-plan.md) for design decisions, limits and test coverage.

@@ -17,6 +17,7 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import Message from '@lucide/svelte/icons/message-square';
 	import X from '@lucide/svelte/icons/x';
 	let { r }: { r: Review } = $props();
@@ -117,6 +118,10 @@
 				<Reset />Reset layout
 			</Button>
 			<Separator class="hr"></Separator>
+			<Button size="room" variant="ghost" class="menu-item" aria-keyshortcuts="?"
+				onclick={() => { close(); settings('help'); }}>
+				<Help />Help &amp; what’s new<span class="spacer"></span><Kbd>?</Kbd>
+			</Button>
 			<Button size="room" variant="ghost" class="menu-item" onclick={() => (keys = true)}>
 				<Keyboard />Keyboard shortcuts
 			</Button>

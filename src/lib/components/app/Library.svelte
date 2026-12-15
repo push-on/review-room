@@ -37,6 +37,7 @@
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
 	import Gear from '@lucide/svelte/icons/settings';
+	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import Grid from '@lucide/svelte/icons/layout-grid';
 	import List from '@lucide/svelte/icons/list';
 	import Folder from '@lucide/svelte/icons/folder';
@@ -409,6 +410,10 @@
 					>
 						<Drive />
 					</Button>{/if}
+				<Button size="room" variant="ghost" class="icon desktop-only" aria-label="Help"
+					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
+					<Help />
+				</Button>
 				<Button
 					size="room"
 					variant="ghost"

@@ -343,8 +343,12 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   selected tool in each group. Show shortcut badges only when the reviewer enables them.
 - Keep the canvas context menu focused on file actions, notes and applicable mark styles. Resolve the
   exact version and comparison side on the server. Only a local owner can reveal a file or copy its path.
-- Demonstrate new interactions visually in **Settings → What’s new**. Use local examples that leave
-  review files, drafts and the clipboard untouched. Preserve reduced motion and manual navigation.
+- Demonstrate new interactions in **Settings → Help** and on `/whats-new`. Use short, silent,
+  optimized WebM clips with a single progress bar. Keep the demos video-only and preserve reduced
+  motion, chapter selection, the current draft and playhead. See [video sources](docs/help-videos.md).
+- Publish stable, signed GitHub Releases for automatic updates. Keep the private key outside Git.
+  Never switch a running board during a review or a media job. Development and Lab stay independent.
+  See [updates and recovery](docs/updates.md).
 - Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
   In Select, left-click selects a mark or clears the draft selection. Left-drag must never pan the
   picture or move a draft. Keep the playhead, player bounds and zoom steady on clicks and double-clicks.

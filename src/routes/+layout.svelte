@@ -6,11 +6,19 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
-	import { app, prefs, usePreferences } from '#lib/client/state.svelte.js';
+	import { app, prefs, settings, usePreferences } from '#lib/client/state.svelte.js';
+	import { typing } from '#lib/client/util.js';
 	import Prompts from '#lib/components/app/Prompts.svelte';
 	import Settings from '#lib/components/app/Settings.svelte';
 	let { children, data } = $props();
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
+	function help(e: KeyboardEvent) {
+		if (e.key !== '?' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented ||
+			e.isComposing || typing(e) || app.dialog || document.querySelector('[role="dialog"], [role="alertdialog"]') ||
+			location.pathname === '/whats-new') return;
+		e.preventDefault();
+		settings('help');
+	}
 	$effect(() => {
 		if (!app.ready) return;
 		document.documentElement.dataset.accent = prefs.accent;
@@ -22,6 +30,7 @@
 	});
 </script>
 
+<svelte:window onkeydown={help} />
 <svelte:head>
 	<title>{dev ? '[DEV] ' : ''}Review Room</title>
 	<link rel="icon" href="/icon.svg" />

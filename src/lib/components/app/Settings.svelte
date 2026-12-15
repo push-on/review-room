@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { dev } from '$app/env';
-	import { goto } from '$app/navigation';
-	import Tour from '@lucide/svelte/icons/circle-play';
+	import Help from '@lucide/svelte/icons/circle-question-mark';
+	import HelpCenter from './HelpCenter.svelte';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -34,6 +34,7 @@
 	const items: { id: SettingsTab; label: string; icon: typeof X; admin?: boolean }[] = [
 		{ id: 'appearance', label: 'Appearance', icon: Palette },
 		{ id: 'playback', label: 'Review', icon: Sliders },
+		{ id: 'help', label: 'Help', icon: Help },
 		{ id: 'storage', label: 'Storage', icon: Disk, admin: true },
 		{ id: 'cleanup', label: 'Cleanup', icon: Clock, admin: true },
 		{ id: 'trash', label: 'Trash', icon: Trash, admin: true }
@@ -46,10 +47,10 @@
 	const tab = $derived(app.dialog || 'appearance');
 	const layout = $derived(prefs.layout[app.device]);
 
-	function tour() {
-		close();
-		void goto('/whats-new?from=' + encodeURIComponent(location.pathname + location.search));
-	}
+	let body: HTMLDivElement;
+	$effect(() => {
+		if (tab) body?.scrollTo(0, 0);
+	});
 	function close() {
 		app.dialog = null;
 		app.destination = null;
@@ -97,14 +98,9 @@
 						</Button>
 					{/if}
 				{/each}
-				{#if owner}
-					<Button size="room" variant="ghost" class="menu-item" onclick={tour}>
-						<Tour />What’s new
-					</Button>
-				{/if}
 				<small>Review Room {version}{dev ? ' · Dev' : ''}</small>
 			</nav>
-			<div class="settings-body">
+			<div class="settings-body" bind:this={body}>
 				{#if tab === 'appearance'}
 					<h2>Appearance</h2>
 					<p class="fine">Saved in this browser, across projects.</p>
@@ -293,6 +289,8 @@
 							></Textarea>
 						</Label>
 					</div>
+				{:else if tab === 'help'}
+					<HelpCenter {owner} {version} />
 				{:else if owner}
 					<Storage {tab} />
 				{/if}

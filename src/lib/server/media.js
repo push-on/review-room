@@ -40,7 +40,10 @@ export const MIME = {
 	'.json': 'application/json'
 };
 const TILE = 1024;
-const native = createRequire(import.meta.url);
+// A staged update reuses the host's native canvas module. No installers or shell scripts run.
+const native = createRequire(process.env.REVIEWROOM_INSTALL
+	? path.join(process.env.REVIEWROOM_INSTALL, 'package.json')
+	: import.meta.url);
 /** @returns {typeof import('@napi-rs/canvas')} */
 function canvas() {
 	return native('@napi-rs/canvas');

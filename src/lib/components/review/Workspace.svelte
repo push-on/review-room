@@ -39,6 +39,9 @@
 	}: { project: Project; aid: string; owner: boolean; query: URLSearchParams; compare?: boolean } = $props();
 	const r = untrack(() => new Review(project, aid, owner, query, compare));
 	const p = $derived(r.player);
+	$effect(() => {
+		if (app.dialog === 'help') untrack(() => r.player.pause());
+	});
 	let init = false;
 	const header = $derived(r.visible('header'));
 	const transport = $derived(r.visible('transport'));
