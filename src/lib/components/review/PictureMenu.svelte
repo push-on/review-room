@@ -10,16 +10,11 @@
 	import Write from '@lucide/svelte/icons/message-square-plus';
 	import Pin from '@lucide/svelte/icons/map-pin';
 	import Text from '@lucide/svelte/icons/type';
-	import Fit from '@lucide/svelte/icons/scan';
-	import Native from '@lucide/svelte/icons/scan-search';
+	import PictureViewMenu from './PictureViewMenu.svelte';
 	import Copy from '@lucide/svelte/icons/copy';
-	import Link from '@lucide/svelte/icons/link-2';
 	import Trash from '@lucide/svelte/icons/trash-2';
-	import Eye from '@lucide/svelte/icons/eye';
-	import Hide from '@lucide/svelte/icons/eye-off';
 	import Undo from '@lucide/svelte/icons/undo-2';
 	import Redo from '@lucide/svelte/icons/redo-2';
-	import Play from '@lucide/svelte/icons/play';
 	let { r, i, at, W, H, drafting }: { r: Review; i: Slot; at: Point; W: number; H: number; drafting: boolean } =
 		$props();
 	const m = $derived(r.mark);
@@ -42,7 +37,7 @@
 	function pin() {
 		if (!target()) return;
 		m.choose('pin');
-		m.begin(at, W, H, false);
+		m.begin(at, W, H);
 		m.end();
 	}
 	async function type(edit = false) {
@@ -53,12 +48,7 @@
 	}
 </script>
 
-<Menu.Content
-	class="pop room-context"
-	preventScroll={false}
-	collisionPadding={8}
-	onCloseAutoFocus={(e) => e.preventDefault()}
->
+<PictureViewMenu {r}>
 	{#if drafting && m.selected.length}
 		{#if label}<Menu.Item onSelect={() => type(true)}><Text />Edit text</Menu.Item>{/if}
 		<Menu.Item onSelect={() => m.duplicate()}><Copy />Duplicate<Menu.Shortcut>Ctrl D</Menu.Shortcut></Menu.Item>
@@ -95,14 +85,4 @@
 		<Menu.Item disabled={!m.canRedo} onSelect={() => m.redo()}><Redo />Redo</Menu.Item>
 	{/if}
 	<Menu.Separator />
-	{#if !r.still}<Menu.Item onSelect={() => r.player.toggle()}>
-			<Play />Play<Menu.Shortcut>Space</Menu.Shortcut>
-		</Menu.Item>{/if}
-	<Menu.Item onSelect={() => r.fit()}><Fit />Fit to window<Menu.Shortcut>0</Menu.Shortcut></Menu.Item>
-	<Menu.Item onSelect={() => r.native()}><Native />Actual size<Menu.Shortcut>1</Menu.Shortcut></Menu.Item>
-	<Menu.Item onSelect={() => (m.show = !m.show)}>
-		{#if m.show}<Hide />Hide marks{:else}<Eye />Show marks{/if}<Menu.Shortcut>M</Menu.Shortcut>
-	</Menu.Item>
-	<Menu.Separator />
-	<Menu.Item onSelect={() => r.copy()}><Link />Copy view link</Menu.Item>
-</Menu.Content>
+</PictureViewMenu>

@@ -94,7 +94,7 @@ Keep the left strip outside the picture, usable with Notes closed. Place one com
 
 | Group, top to bottom | First release | Follow-up |
 | --- | --- | --- |
-| Select and navigate | Select / move (V), hand (H), zoom (Z), Fit and 100% | Multi-select, duplicate and distribute marks |
+| Select and navigate | Select (V), middle-drag to pan, wheel to zoom, Fit and 100% | Multi-select, duplicate and distribute marks |
 | Feedback | Pin (P), text callout (T), numbered pins with individual notes | Reusable stamps for recurring review requests |
 | Drawing | Pen (B), translucent highlighter, arrow (A), line, rectangle (R), ellipse (O) | Pressure sensitivity, smoothing control and polygon outlines |
 | Correction | Object eraser (E), undo, redo, hide marks temporarily | Partial stroke eraser and per-author visibility |

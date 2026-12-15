@@ -1,6 +1,8 @@
 <script lang="ts">
 	import CanvasText from './CanvasText.svelte';
-	import { symbols } from '#lib/client/tool-icons.js';
+	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
+	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
+	import { untrack } from 'svelte';
 	import { findMark } from '#lib/client/geometry.js';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.js';
 	import PictureMenu from './PictureMenu.svelte';
@@ -55,29 +57,19 @@
 				m.data.start == null ||
 				Math.abs((r.player.at(i) ?? -1) - m.data.start) < 0.65 / (v.fps || 30))
 	);
-	const mode = $derived(r.tempHand ? 'hand' : m.tool);
-	const cursor = $derived(
-		mode === 'hand'
-			? r.gesturing
-				? 'grabbing'
-				: 'grab'
-			: mode === 'select'
-				? 'default'
-				: mode === 'zoom'
-					? 'zoom-in'
-					: mode === 'text'
-						? 'text'
-						: 'crosshair'
-	);
+	const mode = $derived(m.tool);
+	const cue = $derived(r.navigationCue?.slot === i ? r.navigationCue.icon : null);
+	const cursor = $derived(canvasCursor(mode, cue));
 	let badge = $state<HTMLSpanElement>();
 	let menuOpen = $state(false);
 	let contextAt = $state<Point>([0.5, 0.5]);
-	const Icon = $derived(symbols[mode]);
+	const Icon = $derived(cue ? navigationIcon(cue) : symbols[mode]);
 	const editing = $derived(m.inline?.slot === i);
 	const canDraw = $derived(!gap && !v.unavailable && !track.error && !m.saving);
-	function indicate(e: PointerEvent, x: number, y: number) {
+	function indicate(e: PointerEvent | WheelEvent, x: number, y: number) {
 		if (!badge) return;
-		const visible = e.pointerType !== 'touch' && x >= x0 && x <= x0 + W && y >= y0 && y <= y0 + H;
+		const visible =
+			!('pointerType' in e && e.pointerType === 'touch') && x >= x0 && x <= x0 + W && y >= y0 && y <= y0 + H;
 		badge.hidden = !visible;
 		if (!visible) return;
 		const xShift = x > view.width - 42 ? -38 : 13;
@@ -89,10 +81,15 @@
 		live = $state<HTMLCanvasElement>();
 	let renderer = $state.raw<ImageTiles>(),
 		status = $state<'loading' | 'ready' | 'error'>('loading');
-	let pan: { start: Point; x: number; y: number; scale: number; id: number; button: number } | null = null;
+	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean } | undefined;
 	const fingers = new Map<number, Point>();
 	let pinch: { distance: number; cx: number; cy: number; scale: number } | null = null;
-	let moving = false;
+
+	$effect(() => {
+		const slot = i;
+		void v.n;
+		return () => untrack(() => cancelInteraction(slot));
+	});
 
 	$effect(() => {
 		const py = pyramid,
@@ -222,24 +219,26 @@
 	function draftMark(p: Point) {
 		return drafting && m.show ? findMark(p, m.data.draw, m.data.pins, W, H) : undefined;
 	}
-	// Showing selection properties can resize the canvas between pointerdown and pointerup.
-	// Only a real drag in screen coordinates should move a mark or create an undo step.
-	let selectStart: Point | undefined;
-	function moveDraft(e: PointerEvent, p: Point) {
-		if (selectStart) {
-			if (Math.hypot(e.clientX - selectStart[0], e.clientY - selectStart[1]) <= 3) return;
-			selectStart = undefined;
-		}
-		m.move(p, W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+	function selectAt(e: PointerEvent, p: Point, inside: boolean) {
+		const mark = inside ? draftMark(p) : undefined;
+		const note = !mark && inside && m.show
+			? visible.findLast((q) =>
+				pinsOf(q).some((pin) => distance(p, [pin.x, pin.y], W, H) < 16) ||
+				q.draw.some((s) => hit(p, s, W, H))
+			)
+			: undefined;
+		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note };
 	}
 	function pressed(e: PointerEvent) {
-		if (m.inline) {
+		const intent = pointerIntent(e.button, mode);
+		if (e.button === 1) e.preventDefault();
+		if (!canDraw || menuOpen) return;
+		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
+		if (intent === 'ignore' || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
+		if (m.inline && e.button === 0) {
 			m.finishText();
 			return;
 		}
-		if (!canDraw || menuOpen) return;
-		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
-		if (e.button > 1 || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
 		const el = e.currentTarget as HTMLElement;
 		el.setPointerCapture(e.pointerId);
 		const pos = coords(e),
@@ -247,7 +246,8 @@
 		fingers.set(e.pointerId, pos);
 		if (fingers.size === 2) {
 			m.cancel();
-			pan = null;
+			tap = undefined;
+			r.navigation.clear(i);
 			r.gesturing = true;
 			const [a, b] = Array.from(fingers.values());
 			pinch = {
@@ -259,21 +259,19 @@
 			return;
 		}
 		if (fingers.size > 1) return;
-		const inside = pos[0] >= x0 && pos[0] <= x0 + W && pos[1] >= y0 && pos[1] <= y0 + H;
-		// Select edits a draft mark only on a hit. Empty space keeps normal playback and panning.
-		const navigate = mode === 'hand' || (mode === 'select' && !(inside && draftMark(p)));
-		if (navigate || e.button === 1 || (e.shiftKey && mode === 'zoom')) {
-			if (mode === 'zoom' && e.shiftKey) {
-				r.zoom(0.5, i, pos);
-				return;
-			}
-			pan = { start: pos, x: view.x, y: view.y, scale: view.scale, id: e.pointerId, button: e.button };
-			moving = false;
-			r.gesturing = true;
+		r.navigation.clear(i);
+		indicate(e, pos[0], pos[1]);
+		if (intent === 'pan') {
+			r.navigation.start(i, e, view);
 			return;
 		}
-		if (mode === 'zoom') {
-			r.zoom(e.altKey ? 0.5 : 2, i, pos);
+		if (intent === 'zoom') {
+			r.zoom(e.shiftKey || e.altKey ? 0.5 : 2, i, pos);
+			return;
+		}
+		const inside = pos[0] >= x0 && pos[0] <= x0 + W && pos[1] >= y0 && pos[1] <= y0 + H;
+		if (intent === 'select') {
+			selectAt(e, p, inside);
 			return;
 		}
 		if (!inside) return;
@@ -286,19 +284,19 @@
 		}
 		if (!r.lockTime()) return;
 		if (mode === 'text') {
-			// The context trigger is focusable. Do not let the pointer's default
-			// focus action blur the in-frame textarea we are about to mount.
+			// The trigger is focusable. Keep focus on the in-frame textarea instead.
 			e.preventDefault();
 			const label = m.data.draw.findLast((s) => s.tool === 'text' && hit(p, s, W, H));
 			m.startText(i, p, W, H, label);
 			return;
 		}
-		selectStart = mode === 'select' ? [e.clientX, e.clientY] : undefined;
-		m.begin(p, W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined);
 	}
 	function moved(e: PointerEvent) {
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
+		if (tap?.id === e.pointerId && (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 4 || e.buttons !== 1))
+			tap = undefined;
 		if (fingers.has(e.pointerId)) fingers.set(e.pointerId, pos);
 		if (pinch && fingers.size >= 2) {
 			const [a, b] = Array.from(fingers.values());
@@ -310,56 +308,53 @@
 					pinch.cy - (a[1] + b[1] - view.height) / 2 / s,
 					s
 				);
-		} else if (pan && pan.id === e.pointerId) {
-			const dx = pos[0] - pan.start[0],
-				dy = pos[1] - pan.start[1];
-			if (Math.hypot(dx, dy) > 3) moving = true;
-			if (moving) r.pan(i, pan.x - dx / pan.scale, pan.y - dy / pan.scale, pan.scale);
+		} else if (r.navigation.drag) {
+			const camera = r.navigation.move(i, e);
+			if (camera) r.pan(i, camera.x, camera.y, camera.scale);
 		} else if (fingers.has(e.pointerId) && m.active) {
-			moveDraft(e, norm(pos));
+			m.move(norm(pos), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
 		} else if (r.reference && r.display === 'split' && !m.active) r.cursor = norm(pos);
 	}
 	function release(e: PointerEvent, cancel = false) {
-		if (!fingers.has(e.pointerId)) return;
-		const p = norm(coords(e));
-		fingers.delete(e.pointerId);
-		if (!fingers.size) r.gesturing = false;
+		if (!fingers.delete(e.pointerId)) return;
+		if (r.navigation.end(i, e.pointerId)) return;
 		if (pinch) {
-			if (fingers.size < 2) pinch = null;
+			if (fingers.size < 2) {
+				pinch = null;
+				r.gesturing = false;
+			}
 			return;
 		}
-		if (pan?.id === e.pointerId) {
-			if (!moving && !cancel && pan.button === 0) {
-				const c =
-					m.show &&
-					visible.findLast(
-						(q) =>
-							pinsOf(q).some((pin) => distance(p, [pin.x, pin.y], W, H) < 16) ||
-							q.draw.some((s) => hit(p, s, W, H))
-					);
-				if (c) r.select(c, undefined, false);
-				else if (mode === 'select' && m.selected.length) m.select([]);
-				else if (!r.still) r.player.toggle();
-				else if (r.notesOpen && r.layout.notes === 'auto') r.notesOpen = false;
-			}
-			pan = null;
-		} else if (m.active) {
+		if (tap?.id === e.pointerId) {
+			const hit = tap;
+			tap = undefined;
+			if (cancel || e.button !== 0 || mode !== 'select' ||
+				Math.hypot(e.clientX - hit.x, e.clientY - hit.y) > 4) return;
+			m.selectMark(hit.mark, hit.shift);
+			if (hit.note) r.select(hit.note, undefined, 'canvas');
+			return;
+		}
+		if (m.active) {
 			if (cancel) m.cancel();
 			else {
-				moveDraft(e, p);
+				m.move(norm(coords(e)), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
 				m.end();
 			}
 		}
+	}
+	function cancelInteraction(slot: Slot) {
+		r.navigation.clear(slot);
+		if (pinch) r.gesturing = false;
+		if (fingers.size && m.active) m.cancel();
+		tap = undefined;
+		fingers.clear();
+		pinch = null;
 	}
 	function menuChanged(open: boolean) {
 		menuOpen = open;
 		if (!open) return;
 		if (badge) badge.hidden = true;
-		fingers.clear();
-		pan = null;
-		pinch = null;
-		r.gesturing = false;
-		if (m.active) m.cancel();
+		cancelInteraction(i);
 		if (!r.still) r.player.pause();
 		const id = draftMark(contextAt);
 		if (id && !m.selected.includes(id)) {
@@ -367,29 +362,16 @@
 			m.select([id]);
 		}
 	}
-	function doubleClick(e: MouseEvent) {
-		if (m.inline) return;
-		if (mode === 'select') {
-			const p = norm(coords(e));
-			const id = draftMark(p);
-			if (id) {
-				const text = m.data.draw.find((s) => s.id === id && s.tool === 'text');
-				if (text && r.lockTime()) m.startText(i, p, W, H, text);
-				return;
-			}
-		}
-		if (mode === 'polygon') m.finishPolygon();
-		else if (mode === 'hand' || mode === 'select') {
-			if (r.still) r.fit();
-			else void r.fullscreen();
-		}
-	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();
-		r.zoom(Math.exp(-Math.max(-150, Math.min(150, e.deltaY)) * 0.0025), i, coords(e));
+		if (menuOpen || !e.deltaY) return;
+		const pos = coords(e);
+		indicate(e, pos[0], pos[1]);
+		r.zoom(wheelFactor(e.deltaY), i, pos);
 	}
 </script>
 
+<svelte:window onblur={() => cancelInteraction(i)} />
 <ContextMenu.Root open={menuOpen} onOpenChange={menuChanged}>
 	<ContextMenu.Trigger disabled={!canDraw || editing} class="artwork-context">
 		<div
@@ -401,8 +383,11 @@
 			onpointermove={moved}
 			onpointerup={(e) => release(e)}
 			onpointercancel={(e) => release(e, true)}
+			onlostpointercapture={(e) => release(e, true)}
+			onauxclick={(e) => { if (e.button === 1) e.preventDefault(); }}
 			onpointerleave={() => {
 				r.cursor = null;
+				if (r.navigation.zoomSlot === i) r.navigation.clear(i);
 				if (badge) badge.hidden = true;
 			}}
 			oncontextmenu={(e) => {
@@ -410,7 +395,7 @@
 				contextAt = e.clientX || e.clientY ? norm(coords(e)) : [0.5, 0.5];
 			}}
 			onwheel={wheel}
-			ondblclick={doubleClick}
+			ondblclick={() => { if (mode === 'polygon') m.finishPolygon(); }}
 		>
 			{#if r.still}<canvas bind:this={pixels}></canvas>
 			{:else}
@@ -431,14 +416,14 @@
 			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || !!m.inline || r.idle || r.player.playing || r.gesturing}
+				class:quiet={!canDraw || menuOpen || (!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
 				hidden
 				bind:this={badge}
 				aria-hidden="true"
-				data-cursor={mode}
+				data-cursor={cue ?? mode}
 				style:--chosen={m.color}
 			>
-				<Icon />{#if !['hand', 'select', 'zoom', 'eraser', 'trim'].includes(mode)}<i></i>{/if}
+				<Icon />{#if !cue && !['hand', 'select', 'zoom', 'eraser', 'trim'].includes(mode)}<i></i>{/if}
 			</span>
 			{#if gap}<div class="gap">{gap}</div>
 			{:else if v.unavailable || track.error || (r.still && status === 'error')}

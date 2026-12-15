@@ -416,9 +416,15 @@ export class Markup {
 		}
 		this.flush();
 	}
-	begin(p: Point, w: number, h: number, shift: boolean, pressure?: number) {
+	selectMark(id: string | undefined, shift: boolean) {
+		if (!id) this.select([]);
+		else if (shift)
+			this.select(this.selected.includes(id) ? this.selected.filter((key) => key !== id) : [...this.selected, id]);
+		else if (!this.selected.includes(id)) this.select([id]);
+	}
+	begin(p: Point, w: number, h: number, pressure?: number) {
 		const mode = this.tool;
-		if (this.saving || mode === 'hand' || mode === 'zoom') return;
+		if (this.saving || mode === 'select' || mode === 'hand' || mode === 'zoom') return;
 		this.show = true;
 		if (mode === 'polygon') {
 			if (this.polygon.length >= 3 && distance(p, this.polygon[0], w, h) < 12) this.finishPolygon();
@@ -435,15 +441,7 @@ export class Markup {
 		}
 		this.step = { from: this.data, start: p, mode, selected: this.selected };
 		this.active = true;
-		if (mode === 'select') {
-			const id = findMark(p, this.data.draw, this.data.pins, w, h);
-			if (!id) this.select([]);
-			else if (shift)
-				this.select(
-					this.selected.includes(id) ? this.selected.filter((key) => key !== id) : [...this.selected, id]
-				);
-			else if (!this.selected.includes(id)) this.select([id]);
-		} else if (mode === 'eraser' || mode === 'trim') this.erase(p, w, h, mode === 'trim');
+		if (mode === 'eraser' || mode === 'trim') this.erase(p, w, h, mode === 'trim');
 		else if (mode === 'pin') {
 			const id = uid();
 			this.data = { ...this.data, pins: [...this.data.pins, { id, x: p[0], y: p[1], note: '' }] };
@@ -463,8 +461,6 @@ export class Markup {
 				...this.data,
 				pins: this.data.pins.map((q) => (q.id === this.selected[0] ? { ...q, x: p[0], y: p[1] } : q))
 			};
-		} else if (g.mode === 'select') {
-			if (this.selected.length) this.translate(g.from, p[0] - g.start[0], p[1] - g.start[1]);
 		} else if (g.mode === 'eraser' || g.mode === 'trim') this.erase(p, w, h, g.mode === 'trim');
 		else if (g.shape) {
 			const s = g.shape;

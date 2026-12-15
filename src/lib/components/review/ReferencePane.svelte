@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { timelineScale } from '#lib/scrub.js';
+	import { onDestroy } from 'svelte';
+	import * as ContextMenu from '#lib/components/ui/context-menu/index.js';
+	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
+	import PictureViewMenu from './PictureViewMenu.svelte';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
 	import { ImageTiles } from '#lib/client/image-tiles.js';
 	import { prefs } from '#lib/client/state.svelte.js';
@@ -22,7 +26,9 @@
 	let time = $state(0);
 	const scale = $derived(timelineScale(duration));
 	let paused = $state(true);
-	let drag: { x: number; y: number; cx: number; cy: number } | undefined;
+	const cue = $derived(r.navigationCue?.slot === 1 ? r.navigationCue.icon : null);
+	const cursor = $derived(canvasCursor(r.mark.tool === 'hand' || r.mark.tool === 'zoom' ? r.mark.tool : 'select', cue));
+	onDestroy(() => r.navigation.clear(1));
 	$effect(() => {
 		if (source.version) return;
 		const url = URL.createObjectURL(source.file);
@@ -89,80 +95,97 @@
 	$effect(() => {
 		if (r.still && r.display === 'blink' && !r.blink) video?.pause();
 	});
+	function zoom(e: MouseEvent, factor: number) {
+		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		r.zoom(factor, 1, [e.clientX - rect.left, e.clientY - rect.top]);
+	}
 	function down(e: PointerEvent) {
-		if (e.button !== 0) return;
-		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-		drag = { x: e.clientX, y: e.clientY, cx: view.x, cy: view.y };
+		if (e.button === 1) e.preventDefault();
+		if (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform)) return;
+		const intent = pointerIntent(e.button, r.mark.tool);
+		if (intent === 'pan' || e.pointerType === 'touch') {
+			(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+			r.navigation.start(1, e, view);
+		} else if (intent === 'zoom') zoom(e, e.shiftKey || e.altKey ? 0.5 : 2);
+	}
+	function move(e: PointerEvent) {
+		const camera = r.navigation.move(1, e);
+		if (camera) r.pan(1, camera.x, camera.y, camera.scale);
+	}
+	function end(e: PointerEvent) {
+		r.navigation.end(1, e.pointerId);
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();
-		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		r.zoom(Math.exp(-Math.max(-150, Math.min(150, e.deltaY)) * 0.0025), 1, [
-			e.clientX - rect.left,
-			e.clientY - rect.top
-		]);
+		zoom(e, wheelFactor(e.deltaY));
 	}
 </script>
 
-<div
-	class="reference-plane"
-	role="group"
-	aria-label={'Reference · ' + source.title}
-	onpointerdown={down}
-	onpointermove={(e) => {
-		if (drag)
-			r.pan(
-				1,
-				drag.cx - (e.clientX - drag.x) / view.scale,
-				drag.cy - (e.clientY - drag.y) / view.scale,
-				view.scale
-			);
-	}}
-	onlostpointercapture={() => (drag = undefined)}
-	onwheel={wheel}
-	ondblclick={() => r.fit()}
->
-	{#if pyramid}
-		<canvas bind:this={pixels}></canvas>
-	{:else if src}
+<svelte:window onblur={() => r.navigation.clear(1)} />
+<ContextMenu.Root onOpenChange={(open) => {
+	if (!open) return;
+	r.navigation.clear(1);
+	if (!r.still) r.player.pause();
+}}>
+	<ContextMenu.Trigger class="absolute inset-0 block">
 		<div
-			class="picture"
-			style:width={view.w * view.scale + 'px'}
-			style:height={view.h * view.scale + 'px'}
-			style:left={view.width / 2 - view.x * view.scale + 'px'}
-			style:top={view.height / 2 - view.y * view.scale + 'px'}
+			class="reference-plane"
+			role="group"
+			style:cursor
+			aria-label={'Reference · ' + source.title}
+			onpointerdown={down}
+			onpointermove={move}
+			onpointerup={end}
+			onpointercancel={end}
+			onlostpointercapture={end}
+			onpointerleave={() => { if (r.navigation.zoomSlot === 1) r.navigation.clear(1); }}
+			onauxclick={(e) => { if (e.button === 1) e.preventDefault(); }}
+			onwheel={wheel}
 		>
-			{#if source.video}
-				<video
-					bind:this={video}
-					{src}
-					muted
-					playsinline
-					preload="auto"
-					onerror={() => (failed = true)}
-					ontimeupdate={(e) => {
-						if (r.still) time = e.currentTarget.currentTime;
-					}}
-					onplay={() => (paused = false)}
-					onpause={() => (paused = true)}
-				></video>
-			{:else}
-				<img
-					{src}
-					alt={source.title}
-					onload={(e) => {
-						const img = e.currentTarget as HTMLImageElement;
-						dimensions(img.naturalWidth, img.naturalHeight);
-					}}
-					onerror={() => (failed = true)}
-				/>
+			{#if pyramid}
+				<canvas bind:this={pixels}></canvas>
+			{:else if src}
+				<div
+					class="picture"
+					style:width={view.w * view.scale + 'px'}
+					style:height={view.h * view.scale + 'px'}
+					style:left={view.width / 2 - view.x * view.scale + 'px'}
+					style:top={view.height / 2 - view.y * view.scale + 'px'}
+				>
+					{#if source.video}
+						<video
+							bind:this={video}
+							{src}
+							muted
+							playsinline
+							preload="auto"
+							onerror={() => (failed = true)}
+							ontimeupdate={(e) => {
+								if (r.still) time = e.currentTarget.currentTime;
+							}}
+							onplay={() => (paused = false)}
+							onpause={() => (paused = true)}
+						></video>
+					{:else}
+						<img
+							{src}
+							alt={source.title}
+							onload={(e) => {
+								const img = e.currentTarget as HTMLImageElement;
+								dimensions(img.naturalWidth, img.naturalHeight);
+							}}
+							onerror={() => (failed = true)}
+						/>
+					{/if}
+				</div>
 			{/if}
+			{#if failed}<span class="error" role="alert">
+					Can’t open this reference. Choose another image or video.
+				</span>{/if}
 		</div>
-	{/if}
-	{#if failed}<span class="error" role="alert">
-			Can’t open this reference. Choose another image or video.
-		</span>{/if}
-</div>
+	</ContextMenu.Trigger>
+	<PictureViewMenu {r} />
+</ContextMenu.Root>
 {#if r.still && video && duration && !failed}
 	<div class="control">
 		<Button
@@ -198,11 +221,7 @@
 		position: absolute;
 		inset: 0;
 		touch-action: none;
-		cursor: grab;
 		overflow: hidden;
-	}
-	.reference-plane:active {
-		cursor: grabbing;
 	}
 	.picture {
 		position: absolute;

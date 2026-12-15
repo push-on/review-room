@@ -375,8 +375,8 @@
 							<Native />
 						</ToolButton>
 						<div class="spacer"></div>
-						{#if r.cursor}<span class="fine mono coords">
-								{Math.round(r.cursor[0] * view.w)}, {Math.round(r.cursor[1] * view.h)}
+						{#if r.reference && r.display === 'split'}<span class="fine mono coords">
+								{#if r.cursor}{Math.round(r.cursor[0] * view.w)}, {Math.round(r.cursor[1] * view.h)}{/if}
 							</span>{/if}
 						<Menu label="Canvas background" class="icon backdrop">
 							{#snippet trigger()}<Palette /><span
@@ -613,9 +613,13 @@
 	}
 	.transport :global(.scale) {
 		font-size: 12px;
-		min-width: 48px;
+		min-width: calc(7ch + 10px);
 		color: var(--second);
 		padding: 5px;
+	}
+	.coords {
+		width: 12ch;
+		text-align: right;
 	}
 	.swatch {
 		height: 16px;
