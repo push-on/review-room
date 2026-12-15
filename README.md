@@ -111,7 +111,9 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 
 **Filmstrip** opens when you click its icon near the bottom of the left toolbar. Thumbnails appear beside the tools on desktop and above the compact toolbar on phones. Click the icon again or use the close button to dismiss it. **Esc** closes an unpinned filmstrip. In **View and settings → Panels**, choose **On click**, **Pinned** or **Hidden**. Moving the pointer does not open or close the filmstrip.
 
-**Drawing tools** return to navigation when you click the selected tool again. To pan or zoom, use **H** or **Z**, the mouse wheel, touch gestures or **Right-click → Tools** on the picture. For waveform zoom, open **Playback options → Range and zoom**.
+**File navigation** in the top bar shows your position in the project. The arrows beside the counter move between images, pairs, videos and audio in filmstrip order, wrapping at either end. Use the version picker to switch revisions of the same file.
+
+**Select** starts active on images and videos. Click a draft mark to select it or drag it to move it. Click the active drawing tool again to return to Select. Click empty video to play or pause. To pan or zoom, use **H** or **Z**, the mouse wheel, touch gestures or **Right-click → Tools** on the picture. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
 **Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 

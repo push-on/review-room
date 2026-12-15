@@ -21,6 +21,7 @@
 	import Menu from '../app/Menu.svelte';
 	import ViewMenu from './ViewMenu.svelte';
 	import PinToggle from './PinToggle.svelte';
+	import Return from '@lucide/svelte/icons/arrow-left';
 	import Back from '@lucide/svelte/icons/chevron-left';
 	import Next from '@lucide/svelte/icons/chevron-right';
 	import More from '@lucide/svelte/icons/chevron-down';
@@ -32,6 +33,8 @@
 	import { settings } from '#lib/client/state.svelte.js';
 	let { r }: { r: Review } = $props();
 	const rejected = $derived(r.version.status === 'rejected');
+	const total = $derived(r.project.assets.length);
+	const position = $derived(r.project.assets.indexOf(r.asset) + 1);
 	const versions = $derived([...r.asset.versions].reverse());
 	const count = $derived(
 		r.notes.filter((c) => c.status === 'open' && (c.v === r.left.n || c.v === r.right?.n)).length
@@ -48,8 +51,31 @@
 		title={'Back to ' + r.project.title}
 		aria-label="Back to project"
 	>
-		<Back />
+		<Return />
 	</Button>
+	<nav class="assets" aria-label="Project files">
+		<ToolButton
+			class="small"
+			side="bottom"
+			label="Previous asset"
+			shortcut={r.still ? '←' : undefined}
+			disabled={total <= 1 || r.mark.saving}
+			onclick={() => r.stepAsset(-1)}
+		>
+			<Back />
+		</ToolButton>
+		<span class="fine mono" aria-live="polite" aria-atomic="true">{position} / {total}</span>
+		<ToolButton
+			class="small"
+			side="bottom"
+			label="Next asset"
+			shortcut={r.still ? '→' : undefined}
+			disabled={total <= 1 || r.mark.saving}
+			onclick={() => r.stepAsset(1)}
+		>
+			<Next />
+		</ToolButton>
+	</nav>
 	<MediaIcon kind={kindOf(r.version)} filename={r.version.name} tile />
 	<div class="title">
 		<a class="cut project" href={'/p/' + r.pid}>{r.project.title}</a>
@@ -247,6 +273,7 @@
 
 <style>
 	header,
+	.assets,
 	.queue,
 	.versions,
 	.status,
@@ -319,12 +346,19 @@
 	.project:hover {
 		text-decoration: underline;
 	}
+	.assets,
 	.queue {
 		background: var(--well);
 		border-radius: 9px;
 		gap: 2px;
 		flex: none;
 		white-space: nowrap;
+	}
+	.assets .fine {
+		color: var(--ink);
+		font-weight: 550;
+		text-align: center;
+		min-width: 4ch;
 	}
 	header :global(.comments) {
 		position: relative;
@@ -405,7 +439,7 @@
 			min-width: 44px;
 		}
 	}
-	@media (max-width: 465px) {
+	@media (max-width: 640px) {
 		header {
 			flex-wrap: wrap;
 			column-gap: 4px;
@@ -442,7 +476,18 @@
 			font-size: 13px;
 		}
 	}
-	@media (max-width: 345px) {
+	@media (max-width: 390px) {
+		header :global(.comments) {
+			order: 2;
+		}
+		.assets {
+			gap: 0;
+		}
+		.assets .fine {
+			font-size: 11px;
+		}
+	}
+	@media (max-width: 355px) {
 		.status {
 			display: none;
 		}

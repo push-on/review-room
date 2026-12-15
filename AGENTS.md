@@ -336,9 +336,12 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
-- Keep Hand and Zoom out of the review toolbar, including More, saved favourites and compact layouts.
-  Keep H, Z, canvas gestures and the picture context menu available. Clicking the active drawing tool
-  again returns to navigation. Keep waveform zoom in the playback controls.
+- Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
+  Keep draft marks selectable and movable. Clicking empty video plays or pauses it. Retain the audio
+  time marker. Keep Hand and Zoom out of the review toolbar, including More, saved favourites and compact
+  layouts. Preserve H, Z, canvas gestures, the picture context menu and waveform zoom in playback controls.
+- Keep the previous and next file arrows and position counter together in the review header across
+  images, pairs, video and audio. Follow project order. Keep version and note navigation separate.
 - Type directly on a paused frame or image with `T`. `Enter` commits, `Shift+Enter` inserts a line and
   `Escape` cancels. Allow existing text to be edited in place. Keep local drafts, undo and redo intact.
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,

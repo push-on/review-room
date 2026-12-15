@@ -26,11 +26,11 @@ I reviewed the local build at 1280 × 720, including the unpublished image-pair 
 
 | Area | Always available | Changes with the medium |
 | --- | --- | --- |
-| Header | Project, asset switcher, version, review status, Compare, copy link, Settings | Duration or pixel dimensions live in Details. Show the selected side when comparing. |
-| Left | A 48 px tool strip with visible selection, keyboard hints and a filmstrip button | Drawing on video and images. Time markers and range selection on audio. Keep Hand and Zoom accessible through shortcuts and the picture context menu. |
+| Header | Project, previous and next file arrows, file counter, asset switcher, version, review status, Compare, copy link, Settings | Use the same file controls across media. Duration or pixel dimensions live in Details. Show the selected side when comparing. |
+| Left | A 48 px tool strip with visible selection, keyboard hints and a filmstrip button | Start on Select for video and images and the time marker for audio. Keep Hand and Zoom accessible through shortcuts and the picture context menu. |
 | Centre | The largest possible view of the work | Video frame, image canvas, A/B pair or waveform. |
 | Right | Resizable and collapsible Notes, Changes and Details tabs | Jump to a frame, image region or audio passage. Remember panel width locally. |
-| Bottom | Previous and next asset, focus mode | Video transport and timeline, audio waveform ruler, zoom and loop, or image zoom and saved details. |
+| Bottom | Focus mode | Video transport and timeline, audio waveform ruler, zoom and loop, or image zoom and saved details. |
 
 **Focus mode** temporarily hides unpinned controls. Keep pinned panels and a small exit control visible. Leave with Escape after any active gesture or dialog is dismissed. Restore the exact layout, selection, draft and playback position on exit.
 

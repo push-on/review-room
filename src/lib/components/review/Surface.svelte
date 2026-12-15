@@ -219,6 +219,19 @@
 		return [e.clientX - box.left, e.clientY - box.top];
 	}
 	const norm = ([x, y]: Point) => point((x - x0) / W, (y - y0) / H);
+	function draftMark(p: Point) {
+		return drafting && m.show ? findMark(p, m.data.draw, m.data.pins, W, H) : undefined;
+	}
+	// Showing selection properties can resize the canvas between pointerdown and pointerup.
+	// Only a real drag in screen coordinates should move a mark or create an undo step.
+	let selectStart: Point | undefined;
+	function moveDraft(e: PointerEvent, p: Point) {
+		if (selectStart) {
+			if (Math.hypot(e.clientX - selectStart[0], e.clientY - selectStart[1]) <= 3) return;
+			selectStart = undefined;
+		}
+		m.move(p, W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+	}
 	function pressed(e: PointerEvent) {
 		if (m.inline) {
 			m.finishText();
@@ -246,7 +259,10 @@
 			return;
 		}
 		if (fingers.size > 1) return;
-		if (mode === 'hand' || e.button === 1 || (e.shiftKey && mode === 'zoom')) {
+		const inside = pos[0] >= x0 && pos[0] <= x0 + W && pos[1] >= y0 && pos[1] <= y0 + H;
+		// Select edits a draft mark only on a hit. Empty space keeps normal playback and panning.
+		const navigate = mode === 'hand' || (mode === 'select' && !(inside && draftMark(p)));
+		if (navigate || e.button === 1 || (e.shiftKey && mode === 'zoom')) {
 			if (mode === 'zoom' && e.shiftKey) {
 				r.zoom(0.5, i, pos);
 				return;
@@ -260,7 +276,7 @@
 			r.zoom(e.altKey ? 0.5 : 2, i, pos);
 			return;
 		}
-		if (pos[0] < x0 || pos[0] > x0 + W || pos[1] < y0 || pos[1] > y0 + H) return;
+		if (!inside) return;
 		if (!relevant) {
 			if (m.dirty || m.polygon.length) {
 				r.write();
@@ -277,6 +293,7 @@
 			m.startText(i, p, W, H, label);
 			return;
 		}
+		selectStart = mode === 'select' ? [e.clientX, e.clientY] : undefined;
 		m.begin(p, W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
 	}
 	function moved(e: PointerEvent) {
@@ -299,7 +316,7 @@
 			if (Math.hypot(dx, dy) > 3) moving = true;
 			if (moving) r.pan(i, pan.x - dx / pan.scale, pan.y - dy / pan.scale, pan.scale);
 		} else if (fingers.has(e.pointerId) && m.active) {
-			m.move(norm(pos), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+			moveDraft(e, norm(pos));
 		} else if (r.reference && r.display === 'split' && !m.active) r.cursor = norm(pos);
 	}
 	function release(e: PointerEvent, cancel = false) {
@@ -321,6 +338,7 @@
 							q.draw.some((s) => hit(p, s, W, H))
 					);
 				if (c) r.select(c, undefined, false);
+				else if (mode === 'select' && m.selected.length) m.select([]);
 				else if (!r.still) r.player.toggle();
 				else if (r.notesOpen && r.layout.notes === 'auto') r.notesOpen = false;
 			}
@@ -328,7 +346,7 @@
 		} else if (m.active) {
 			if (cancel) m.cancel();
 			else {
-				m.move(p, W, H, e.shiftKey);
+				moveDraft(e, p);
 				m.end();
 			}
 		}
@@ -343,8 +361,7 @@
 		r.gesturing = false;
 		if (m.active) m.cancel();
 		if (!r.still) r.player.pause();
-		if (!relevant || !drafting || !m.show) return;
-		const id = findMark(contextAt, m.data.draw, m.data.pins, W, H);
+		const id = draftMark(contextAt);
 		if (id && !m.selected.includes(id)) {
 			m.choose('select');
 			m.select([id]);
@@ -352,13 +369,20 @@
 	}
 	function doubleClick(e: MouseEvent) {
 		if (m.inline) return;
-		if (mode === 'select' && drafting && m.show) {
+		if (mode === 'select') {
 			const p = norm(coords(e));
-			const text = m.data.draw.findLast((s) => s.tool === 'text' && hit(p, s, W, H));
-			if (text && r.lockTime()) m.startText(i, p, W, H, text);
-		} else if (mode === 'polygon') m.finishPolygon();
-		else if (mode === 'hand' && r.still) r.fit();
-		else if (mode === 'hand' && !r.still) void r.fullscreen();
+			const id = draftMark(p);
+			if (id) {
+				const text = m.data.draw.find((s) => s.id === id && s.tool === 'text');
+				if (text && r.lockTime()) m.startText(i, p, W, H, text);
+				return;
+			}
+		}
+		if (mode === 'polygon') m.finishPolygon();
+		else if (mode === 'hand' || mode === 'select') {
+			if (r.still) r.fit();
+			else void r.fullscreen();
+		}
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();

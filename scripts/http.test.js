@@ -305,6 +305,27 @@ test(
 
 		const { get, post, parse, logs } = await serveFixture(t, fixture);
 		const pathTo = '/api/projects/studio';
+		await t.test('project navigation stays in the header across media and visual reviews start on Select', async () => {
+			const { assets } = await parse(await get(pathTo));
+			for (const [index, asset] of assets.entries()) {
+				const response = await get('/p/studio/a/' + asset.id + '?v=1');
+				assert.ok(response.ok);
+				const page = await response.text();
+				const header = page.match(/<header\b[\s\S]*?<\/header>/)?.[0];
+				assert.ok(header);
+				for (const label of ['Previous asset', 'Next asset']) {
+					assert.ok(header.includes('aria-label="' + label + '"'));
+					assert.equal(page.split('aria-label="' + label + '"').length, 2);
+				}
+				assert.ok(header.includes((index + 1) + ' / ' + assets.length));
+				if (asset.id === 'tone') {
+					assert.match(page, /aria-label="Time marker"[^>]*aria-pressed="true"/);
+				} else {
+					assert.match(page, /<button(?=[^>]*data-tool="select")(?=[^>]*aria-pressed="true")/);
+					assert.match(page, /data-cursor="select"/);
+				}
+			}
+		});
 		await t.test('the review toolbar owns the only filmstrip trigger and omits navigation tools', async () => {
 			for (const asset of ['clip', 'poster', 'tone']) {
 				const response = await get('/p/studio/a/' + asset + '?v=1');

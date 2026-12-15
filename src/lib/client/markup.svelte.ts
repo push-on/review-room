@@ -34,7 +34,7 @@ type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: st
 
 export class Markup {
 	constructor(private aspect: () => number) {}
-	tool = $state<Mode>('hand');
+	tool = $state<Mode>('select');
 	color = $state(COLORS[0]);
 	size = $state(2);
 	opacity = $state(1);

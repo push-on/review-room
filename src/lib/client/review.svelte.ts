@@ -192,7 +192,7 @@ export class Review {
 			(!this.external || this.cinema) &&
 			!this.mark.writing &&
 			!this.unavailable &&
-			this.mark.tool === 'hand' &&
+			(this.mark.tool === 'hand' || (this.mark.tool === 'select' && !this.mark.selected.length)) &&
 			(!prefs.wave || this.cinema)
 		);
 	}
@@ -957,7 +957,7 @@ export class Review {
 			else if (this.theater) this.theater = false;
 			else if (this.visible('filmstrip') && this.layout.filmstrip === 'auto') this.toggle('filmstrip', false);
 			else if (this.notesOpen && this.layout.notes !== 'pinned') this.notesOpen = false;
-			else if (m.tool !== 'hand') m.choose('hand');
+			else if (m.tool !== 'select') m.choose('select');
 			else if (this.external) this.setReference();
 			else if (p.valid) p.clearRange();
 			return;

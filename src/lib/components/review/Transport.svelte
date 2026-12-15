@@ -33,8 +33,6 @@
 	import Pause from '@lucide/svelte/icons/pause';
 	import Left from '@lucide/svelte/icons/step-back';
 	import Right from '@lucide/svelte/icons/step-forward';
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Volume from '@lucide/svelte/icons/volume-2';
 	import Mute from '@lucide/svelte/icons/volume-x';
 	import Repeat from '@lucide/svelte/icons/repeat';
@@ -356,33 +354,6 @@
 			{:else}
 				<div class="row">
 					{#if r.still}
-						<div class="group previous">
-							<Button
-								size="room"
-								variant="ghost"
-								class="icon"
-								title="Previous asset"
-								aria-label="Previous asset"
-								disabled={r.project.assets.length <= 1}
-								onclick={() => r.stepAsset(-1)}
-							>
-								<ChevronLeft />
-							</Button>
-							<span class="fine mono">
-								{r.project.assets.indexOf(r.asset) + 1} / {r.project.assets.length}
-							</span>
-							<Button
-								size="room"
-								variant="ghost"
-								class="icon"
-								title="Next asset"
-								aria-label="Next asset"
-								disabled={r.project.assets.length <= 1}
-								onclick={() => r.stepAsset(1)}
-							>
-								<ChevronRight />
-							</Button>
-						</div>
 						{#if r.areas.length}
 							<Choice
 								class="details"
@@ -698,7 +669,6 @@
 	}
 	@container (max-width:660px) {
 		.extras,
-		.previous,
 		.transport :global(.native),
 		.transport :global(.z-step) {
 			display: none;

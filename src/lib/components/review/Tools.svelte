@@ -66,7 +66,7 @@
 		shortcut={shortcut(t)}
 		data-tool={t}
 		aria-pressed={m.tool === t}
-		onclick={() => m.choose(m.tool === t ? 'hand' : t)}
+		onclick={() => m.choose(m.tool === t ? 'select' : t)}
 	>
 		<Icon />
 	</ToolButton>
