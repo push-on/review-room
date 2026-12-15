@@ -184,7 +184,7 @@
 				</span>{/if}
 		</div>
 	</ContextMenu.Trigger>
-	<PictureViewMenu {r} />
+	<PictureViewMenu {r} i={1} />
 </ContextMenu.Root>
 {#if r.still && video && duration && !failed}
 	<div class="control">

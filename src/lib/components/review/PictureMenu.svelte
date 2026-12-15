@@ -3,6 +3,8 @@
 	import { type Review, toolNames, shortcut } from '#lib/client/review.svelte.js';
 	import { type Slot } from '#lib/client/playback.svelte.js';
 	import { symbols, tools } from '#lib/client/tool-icons.js';
+	import { lab } from '#lib/client/channel.js';
+	import { prefs } from '#lib/client/state.svelte.js';
 	import type { Point } from '#lib/types.js';
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -18,6 +20,7 @@
 	let { r, i, at, W, H, drafting }: { r: Review; i: Slot; at: Point; W: number; H: number; drafting: boolean } =
 		$props();
 	const m = $derived(r.mark);
+	const contextual = $derived(lab && prefs.labContext);
 	const Icon = $derived(symbols[m.tool]);
 	const label = $derived(
 		drafting && m.selected.length === 1 && m.selectedShapes[0]?.tool === 'text'
@@ -48,41 +51,45 @@
 	}
 </script>
 
-<PictureViewMenu {r}>
+<PictureViewMenu {r} {i}>
 	{#if drafting && m.selected.length}
 		{#if label}<Menu.Item onSelect={() => type(true)}><Text />Edit text</Menu.Item>{/if}
 		<Menu.Item onSelect={() => m.duplicate()}><Copy />Duplicate<Menu.Shortcut>Ctrl D</Menu.Shortcut></Menu.Item>
 		<Menu.Item onSelect={() => m.remove()} variant="destructive">
 			<Trash />Delete mark<Menu.Shortcut>Del</Menu.Shortcut>
 		</Menu.Item>
+		{#if !contextual}<Menu.Separator />{/if}
+	{/if}
+	{#if !contextual || !drafting || !m.selected.length}
+		<Menu.Item
+			onSelect={() => {
+				if (target()) r.write();
+			}}
+		>
+			<Write />Add note<Menu.Shortcut>C</Menu.Shortcut>
+		</Menu.Item>
+	{/if}
+	{#if !contextual}
+		<Menu.Item onSelect={pin}><Pin />Pin here<Menu.Shortcut>P</Menu.Shortcut></Menu.Item>
+		<Menu.Item onSelect={() => type()}><Text />Type here<Menu.Shortcut>T</Menu.Shortcut></Menu.Item>
+		<Menu.Sub>
+			<Menu.SubTrigger><Icon />Tools</Menu.SubTrigger>
+			<Menu.SubContent class="pop room-context" collisionPadding={7}>
+				{#each tools as tool}
+					{@const Glyph = symbols[tool]}
+					<Menu.Item onSelect={() => m.choose(tool)}>
+						<Glyph />{toolNames[tool]}
+						{#if tool === m.tool}<Check />{/if}
+						<Menu.Shortcut>{shortcut(tool)}</Menu.Shortcut>
+					</Menu.Item>
+				{/each}
+			</Menu.SubContent>
+		</Menu.Sub>
+		{#if m.canUndo || m.canRedo}
+			<Menu.Separator />
+			<Menu.Item disabled={!m.canUndo} onSelect={() => m.undo()}><Undo />Undo</Menu.Item>
+			<Menu.Item disabled={!m.canRedo} onSelect={() => m.redo()}><Redo />Redo</Menu.Item>
+		{/if}
 		<Menu.Separator />
 	{/if}
-	<Menu.Item
-		onSelect={() => {
-			if (target()) r.write();
-		}}
-	>
-		<Write />Add note<Menu.Shortcut>C</Menu.Shortcut>
-	</Menu.Item>
-	<Menu.Item onSelect={pin}><Pin />Pin here<Menu.Shortcut>P</Menu.Shortcut></Menu.Item>
-	<Menu.Item onSelect={() => type()}><Text />Type here<Menu.Shortcut>T</Menu.Shortcut></Menu.Item>
-	<Menu.Sub>
-		<Menu.SubTrigger><Icon />Tools</Menu.SubTrigger>
-		<Menu.SubContent class="pop room-context" collisionPadding={7}>
-			{#each tools as tool}
-				{@const Glyph = symbols[tool]}
-				<Menu.Item onSelect={() => m.choose(tool)}>
-					<Glyph />{toolNames[tool]}
-					{#if tool === m.tool}<Check />{/if}
-					<Menu.Shortcut>{shortcut(tool)}</Menu.Shortcut>
-				</Menu.Item>
-			{/each}
-		</Menu.SubContent>
-	</Menu.Sub>
-	{#if m.canUndo || m.canRedo}
-		<Menu.Separator />
-		<Menu.Item disabled={!m.canUndo} onSelect={() => m.undo()}><Undo />Undo</Menu.Item>
-		<Menu.Item disabled={!m.canRedo} onSelect={() => m.redo()}><Redo />Redo</Menu.Item>
-	{/if}
-	<Menu.Separator />
 </PictureViewMenu>

@@ -10,6 +10,7 @@
 	import CloseSidebar from '@lucide/svelte/icons/panel-left-close';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import MediaIcon from './MediaIcon.svelte';
+	import FileActions from './FileActions.svelte';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -29,6 +30,7 @@
 		still,
 		type Kind,
 		type Project,
+		type Version,
 		type Summary,
 		type Target,
 		type Status
@@ -75,6 +77,7 @@
 		target: Target;
 		status?: Status;
 		version?: number;
+		source?: Version;
 		keep?: boolean;
 		linked?: boolean;
 		missing?: boolean;
@@ -127,6 +130,7 @@
 				detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1000} kHz` : kinds[kindOf(v)],
 				duration: still(v) ? undefined : v.dur,
 				version: v.n,
+				source: v,
 				favorite: p.id + '/' + a.id,
 				target: { pid: p.id, aid: a.id },
 				kind: kindOf(v),
@@ -666,6 +670,9 @@
 								<Context.Item onSelect={() => goto(item.href)}>
 									{#if project}<KindIcon />{:else}<Folder />{/if}Open
 								</Context.Item>
+								{#if lab && prefs.labContext && item.source && item.target.aid}
+									<FileActions {owner} pid={item.target.pid} aid={item.target.aid} v={item.source} />
+								{/if}
 								{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>
 										<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
 									</Context.Item>{/if}

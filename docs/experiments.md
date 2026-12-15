@@ -63,6 +63,17 @@ Try a still and a paused video. Switch from Select to Pen to Arrow and back with
 Repeat with labels off. Keep the idea only if it is easier to find the right key and the tool icons still
 read clearly at the smallest size. Check that the active tool, draft and playhead survive toggling.
 
+## Trial 2 · Contextual menus
+
+Turn on **Contextual menus** in Lab. Right-click a picture, waveform, filmstrip thumbnail or project
+file. **Show in File Explorer** selects the reviewed file. **Copy** offers its path, display filename
+and, where relevant, the view link and timecode. Test the two sides of a comparison and an older cut.
+Linked media points at the original. A managed review points at the stored copy. Browser-only references
+have no desktop path. Only the local owner can trigger the file manager or copy a path.
+
+The aim is to find the exact file without searching folders or reopening the library. Switch the trial
+off for the original context menu. Keep it if the usual actions take fewer steps and the target is clear.
+
 ## Keep or drop
 
 - **Keep** after the reviewer chooses the change. Apply only the relevant feature commit or parts of it to

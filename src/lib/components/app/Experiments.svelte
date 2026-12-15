@@ -4,10 +4,19 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Mouse from '@lucide/svelte/icons/mouse-pointer-click';
 </script>
 
 <h2>Experiments</h2>
 <p class="fine">Try an idea in this browser. Your development and working libraries stay separate.</p>
+
+<div class="group-box">
+	<div class="setting">
+		<Label for="lab-context"><Mouse size={17} />Contextual menus</Label>
+		<Switch id="lab-context" aria-label="Contextual menus" aria-describedby="lab-context-hint" bind:checked={prefs.labContext} />
+	</div>
+	<p class="fine" id="lab-context-hint">Right-click a picture, waveform or file to find it on disk or copy its path.</p>
+</div>
 
 <div class="group-box">
 	<div class="setting">
