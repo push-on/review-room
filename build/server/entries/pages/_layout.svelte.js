@@ -1,10 +1,14 @@
 import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, l as head, m as html, n as attr_style, o as derived, p as stringify, r as attributes, t as attr_class, u as props_id, v as setContext } from "../../chunks/server2.js";
-import { E as stamp, F as toastState, I as cn, M as Icon, N as SonnerState, P as toast, S as bytes, a as app, b as api, c as prefs, j as cn$1, l as protect, n as Button, o as panelNames, r as buttonVariants, s as panels, t as Trash, u as resetLayout, v as STATUS, w as errorText } from "../../chunks/trash.js";
-import { $ as Focus_scope, I as Label, L as Input, M as Toggle_group_item, Q as Text_selection_layer, Qt as mergeProps, R as X, V as Tooltip_provider, Z as Scroll_lock, an as createSubscriber, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, en as boxWith$1, g as Choice, ht as noop$1, it as Escape_layer, j as Segments, l as panelOptions, mt as createId, n as Shield_check, on, p as volumeLabel, rn as MediaQuery, s as kindOptions, t as Search, u as percent, v as Check, x as MediaIcon } from "../../chunks/search.js";
-import { A as DialogContentState, C as Dialog_description$1, D as Dialog_title, E as Dialog_overlay, M as afterSleep, N as Info, O as AlertDialogCancelState, P as Circle_check, S as Dialog_footer, T as Dialog_description, _ as prompts, a as Play, b as Dialog_title$1, f as Switch, i as Settings_2, j as DialogRootState, k as DialogActionState, l as Disclosure, m as answer, n as Sliders_horizontal, o as Undo_2, p as ColorPicker, r as Palette, s as Checkbox, t as Rotate_ccw, u as Range, v as Textarea, w as Dialog_content, x as Dialog_header, y as Dialog } from "../../chunks/rotate-ccw.js";
+import { A as cn$1, C as errorText, F as cn, M as SonnerState, N as toast, P as toastState, T as stamp, _ as STATUS, a as panelNames, c as protect, i as app, j as Icon, l as resetLayout, n as buttonVariants, o as panels, s as prefs, t as Button, x as bytes, y as api } from "../../chunks/button.js";
+import { St as on, at as mergeProps, d as createId, f as noop$1, ft as boxWith$1, xt as createSubscriber, yt as MediaQuery } from "../../chunks/folder-search.js";
+import { A as Circle_check, C as Dialog_title, D as DialogRootState, E as DialogContentState, O as afterSleep, S as Dialog_overlay, T as DialogActionState, _ as Dialog_header, a as Checkbox, b as Dialog_content, c as Switch, g as Dialog_title$1, h as Dialog, i as Undo_2, k as Info, l as ColorPicker, m as Textarea, n as Palette, p as prompts, r as Settings_2, s as Disclosure, t as Sliders_horizontal, u as answer, v as Dialog_footer, w as AlertDialogCancelState, x as Dialog_description, y as Dialog_description$1 } from "../../chunks/sliders-horizontal.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
+import { $ as Focus_scope, H as Tooltip_provider, I as Label, L as Circle_question_mark, M as Toggle_group_item, Q as Text_selection_layer, R as Input, Z as Scroll_lock, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, g as Choice, it as Escape_layer, j as Segments, l as panelOptions, n as Shield_check, p as volumeLabel, s as kindOptions, t as Search, u as percent, v as Check, x as MediaIcon, z as X } from "../../chunks/search.js";
 import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
+import { t as HelpCenter } from "../../chunks/HelpCenter.js";
+import { c as Range, i as Play, n as Rotate_ccw } from "../../chunks/maximize.js";
 import { t as page } from "../../chunks/state.js";
+import { t as Trash } from "../../chunks/trash.js";
 // node_modules/runed/dist/internal/configurable-globals.js
 var defaultWindow$1 = void 0;
 // node_modules/runed/dist/internal/utils/dom.js
@@ -3376,6 +3380,11 @@ function Settings($$renderer, $$props) {
 				icon: Sliders_horizontal
 			},
 			{
+				id: "help",
+				label: "Help",
+				icon: Circle_question_mark
+			},
+			{
 				id: "storage",
 				label: "Storage",
 				icon: Hard_drive,
@@ -3686,7 +3695,7 @@ function Settings($$renderer, $$props) {
 													$$renderer.push(`<!---->${escape_html(panelNames[key])} `);
 													Choice($$renderer, {
 														label: panelNames[key] + " visibility",
-														options: panelOptions,
+														options: panelOptions(key),
 														get value() {
 															return layout()[key];
 														},
@@ -3900,6 +3909,24 @@ function Settings($$renderer, $$props) {
 										Label($$renderer, {
 											class: "setting toggler",
 											children: ($$renderer) => {
+												$$renderer.push(`<!---->Drawing tool shortcuts`);
+												Switch($$renderer, {
+													get checked() {
+														return prefs.showToolKeys;
+													},
+													set checked($$value) {
+														prefs.showToolKeys = $$value;
+														$$settled = false;
+													}
+												});
+												$$renderer.push(`<!---->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										Label($$renderer, {
+											class: "setting toggler",
+											children: ($$renderer) => {
 												$$renderer.push(`<!---->Pen pressure`);
 												Switch($$renderer, {
 													get checked() {
@@ -3953,8 +3980,14 @@ function Settings($$renderer, $$props) {
 											$$slots: { default: true }
 										});
 										$$renderer.push(`<!----></div>`);
-									} else if (owner) {
+									} else if (tab() === "help") {
 										$$renderer.push("<!--[2-->");
+										HelpCenter($$renderer, {
+											owner,
+											version
+										});
+									} else if (owner) {
+										$$renderer.push("<!--[3-->");
 										Storage($$renderer, { tab: tab() });
 									} else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--></div></div>`);

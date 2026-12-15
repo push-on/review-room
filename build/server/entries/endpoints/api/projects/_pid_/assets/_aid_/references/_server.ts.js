@@ -1,5 +1,5 @@
 import { r as json } from "../../../../../../../../chunks/exports.js";
-import { a as guardWrite, c as route, d as store, k as HttpError, r as body, s as needOwner } from "../../../../../../../../chunks/app.js";
+import { a as guardWrite, c as route, d as store, j as HttpError, r as body, s as needOwner } from "../../../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/assets/[aid]/references/+server.ts
 var GET = route((e) => json({ references: store.listReferences(e.params.pid, e.params.aid) }));
 var POST = route(async (e) => {

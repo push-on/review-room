@@ -1,11 +1,13 @@
 import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, l as head, o as derived, t as attr_class } from "./server2.js";
-import { C as clock, M as Icon, P as toast, R as onDestroy, S as bytes, T as media, a as app, c as prefs, d as settings, l as protect, n as Button, p as toggleLibraryFavorite, t as Trash, v as STATUS, w as errorText, y as ago, z as tick } from "./trash.js";
-import { A as still, C as Image, D as kinds, E as kindOf, I as Label, L as Input, M as Toggle_group_item, R as X, S as Images, T as Film, a as Collapsible_trigger, f as statusOptions, g as Choice, i as Collapsible, j as Segments, n as Shield_check, o as Collapsible_content, r as Chevron_right, s as kindOptions, t as Search, v as Check, w as Audio_lines, x as MediaIcon } from "./search.js";
-import { _ as Panel_left_close, a as Menu, b as ToolButton, c as Context_menu_trigger, f as Context_menu_shortcut, g as Context_menu_content, h as Context_menu_item, i as Settings, n as Message_square, o as Brand, p as Context_menu_separator, r as Star, s as Context_menu, t as Ellipsis, v as Pin_off, x as Kbd, y as Pin } from "./ellipsis.js";
+import { C as errorText, L as onDestroy, N as toast, R as tick, S as clock, _ as STATUS, c as protect, f as toggleLibraryFavorite, i as app, j as Icon, s as prefs, t as Button, u as settings, v as ago, w as media, x as bytes } from "./button.js";
+import { A as still, C as Image, D as kinds, E as kindOf, I as Label, L as Circle_question_mark, M as Toggle_group_item, R as Input, S as Images, T as Film, a as Collapsible_trigger, f as statusOptions, g as Choice, i as Collapsible, j as Segments, n as Shield_check, o as Collapsible_content, r as Chevron_right, s as kindOptions, t as Search, v as Check, w as Audio_lines, x as MediaIcon, z as X } from "./search.js";
+import { C as Pin_off, E as Kbd, S as Panel_left_close, T as ToolButton, a as Menu, b as Context_menu_item, d as Context_menu_trigger, g as Context_menu_separator, h as Context_menu_shortcut, i as Settings, n as Message_square, o as FileActions, r as Star, t as Ellipsis, u as Context_menu, w as Pin, x as Context_menu_content } from "./ellipsis.js";
 import { i as Triangle_exclamation_point, n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { i as invalidateAll, r as goto } from "./navigation.js";
+import { n as Brand, t as Arrow_left } from "./arrow-left.js";
+import { t as Trash } from "./trash.js";
 // node_modules/@lucide/svelte/dist/icons/panel-left-open.svelte
-var __iconData$6 = {
+var __iconData$5 = {
 	"name": "panel-left-open",
 	"size": 24,
 	"node": [
@@ -21,13 +23,13 @@ var __iconData$6 = {
 	],
 	"aliases": ["sidebar-open"]
 };
-__iconData$6.node;
+__iconData$5.node;
 function Panel_left_open($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/layout-grid.svelte
-var __iconData$5 = {
+var __iconData$4 = {
 	"name": "layout-grid",
 	"size": 24,
 	"node": [
@@ -61,13 +63,13 @@ var __iconData$5 = {
 		}]
 	]
 };
-__iconData$5.node;
+__iconData$4.node;
 function Layout_grid($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/list.svelte
-var __iconData$4 = {
+var __iconData$3 = {
 	"name": "list",
 	"size": 24,
 	"node": [
@@ -79,24 +81,24 @@ var __iconData$4 = {
 		["path", { "d": "M8 19h13" }]
 	]
 };
-__iconData$4.node;
+__iconData$3.node;
 function List($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/folder.svelte
-var __iconData$3 = {
+var __iconData$2 = {
 	"name": "folder",
 	"size": 24,
 	"node": [["path", { "d": "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" }]]
 };
-__iconData$3.node;
+__iconData$2.node;
 function Folder($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link.svelte
-var __iconData$2 = {
+var __iconData$1 = {
 	"name": "link",
 	"size": 24,
 	"node": [
@@ -105,19 +107,8 @@ var __iconData$2 = {
 		["path", { "d": "m9 15 6-6" }]
 	]
 };
-__iconData$2.node;
-function Link($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/arrow-left.svelte
-var __iconData$1 = {
-	"name": "arrow-left",
-	"size": 24,
-	"node": [["path", { "d": "m12 19-7-7 7-7" }], ["path", { "d": "M19 12H5" }]]
-};
 __iconData$1.node;
-function Arrow_left($$renderer, $$props) {
+function Link($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
@@ -208,6 +199,7 @@ function Library($$renderer, $$props) {
 					detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1e3} kHz` : kinds[kindOf(v)],
 					duration: still(v) ? void 0 : v.dur,
 					version: v.n,
+					source: v,
 					favorite: p.id + "/" + a.id,
 					target: {
 						pid: p.id,
@@ -506,6 +498,20 @@ function Library($$renderer, $$props) {
 							});
 						} else $$renderer.push("<!--[-1-->");
 						$$renderer.push(`<!--]--> `);
+						Button($$renderer, {
+							size: "room",
+							variant: "ghost",
+							class: "icon desktop-only",
+							"aria-label": "Help",
+							"aria-keyshortcuts": "?",
+							title: "Help · ?",
+							onclick: () => settings("help"),
+							children: ($$renderer) => {
+								Circle_question_mark($$renderer, {});
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push(`<!----> `);
 						Button($$renderer, {
 							size: "room",
 							variant: "ghost",
@@ -920,6 +926,16 @@ function Library($$renderer, $$props) {
 															$$renderer.push("<!--]-->");
 														}
 														$$renderer.push(` `);
+														if (item.source && item.target.aid) {
+															$$renderer.push("<!--[0-->");
+															FileActions($$renderer, {
+																owner,
+																pid: item.target.pid,
+																aid: item.target.aid,
+																v: item.source
+															});
+														} else $$renderer.push("<!--[-1-->");
+														$$renderer.push(`<!--]--> `);
 														if (item.open) {
 															$$renderer.push("<!--[0-->");
 															if (Context_menu_item) {

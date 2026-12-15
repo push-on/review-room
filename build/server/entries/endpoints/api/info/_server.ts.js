@@ -1,5 +1,5 @@
 import { r as json } from "../../../../chunks/exports.js";
-import { _ as STATUSES, t as SHARE, v as VERSION, w as ff } from "../../../../chunks/app.js";
+import { T as ff, _ as STATUSES, t as SHARE, y as VERSION } from "../../../../chunks/app.js";
 // src/routes/api/info/+server.ts
 var GET = ({ locals }) => json({
 	app: "review-room",
@@ -7,7 +7,8 @@ var GET = ({ locals }) => json({
 	role: locals.role,
 	share: SHARE,
 	statuses: STATUSES,
-	ffmpeg: !!ff().ffmpeg
+	ffmpeg: !!ff().ffmpeg,
+	updates: locals.role === "owner" ? globalThis.__rrUpdate : void 0
 });
 export { GET };
 

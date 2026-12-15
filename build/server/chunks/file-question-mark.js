@@ -1,5 +1,5 @@
 import { f as spread_props } from "./server2.js";
-import { M as Icon } from "./trash.js";
+import { j as Icon } from "./button.js";
 // node_modules/@lucide/svelte/dist/icons/file-question-mark.svelte
 var __iconData = {
 	"name": "file-question-mark",

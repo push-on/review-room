@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline as pipeline$1 } from "node:stream/promises";
-import { C as detect, E as release, a as guardWrite, c as route, d as store, h as job, k as HttpError, s as needOwner } from "../../../../../../chunks/app.js";
+import { O as release, a as guardWrite, c as route, d as store, h as job, j as HttpError, s as needOwner, w as detect } from "../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/upload/+server.ts
 var POST = route(async (e) => {
 	needOwner(e);

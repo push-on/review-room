@@ -26,11 +26,11 @@ I reviewed the local build at 1280 × 720, including the unpublished image-pair 
 
 | Area | Always available | Changes with the medium |
 | --- | --- | --- |
-| Header | Project, asset switcher, version, review status, Compare, copy link, Settings | Duration or pixel dimensions live in Details. Show the selected side when comparing. |
-| Left | A 48 px tool strip with visible selection and keyboard hints | Drawing on video and images. Time markers, range selection and zoom on audio. |
+| Header | Project, previous and next file arrows, file counter, asset switcher, version, review status, Compare, copy link, Settings | Use the same file controls across media. Duration or pixel dimensions live in Details. Show the selected side when comparing. |
+| Left | A 48 px tool strip with visible selection, keyboard hints and a filmstrip button | Start on Select for video and images and the time marker for audio. Keep Hand and Zoom accessible through shortcuts and the picture context menu. |
 | Centre | The largest possible view of the work | Video frame, image canvas, A/B pair or waveform. |
 | Right | Resizable and collapsible Notes, Changes and Details tabs | Jump to a frame, image region or audio passage. Remember panel width locally. |
-| Bottom | Previous and next asset, optional filmstrip, focus mode | Video transport and timeline, audio waveform ruler and loop, or image zoom and saved details. |
+| Bottom | Focus mode | Video transport and timeline, audio waveform ruler, zoom and loop, or image zoom and saved details. |
 
 **Focus mode** temporarily hides unpinned controls. Keep pinned panels and a small exit control visible. Leave with Escape after any active gesture or dialog is dismissed. Restore the exact layout, selection, draft and playback position on exit.
 
@@ -46,11 +46,12 @@ Give the header, tool strip, Notes panel, timeline controls and filmstrip indepe
 
 | State | Behaviour | Reopen or change |
 | --- | --- | --- |
-| Pinned | Remains visible during playback, focus mode and pointer exit. Reserve its space once when docked. | Select Unpin to return to Auto-hide. |
+| Pinned | Remains visible during playback, focus mode and pointer exit. Reserve its space once when docked. | Unpin the filmstrip for On click. Other panels return to Auto-hide. |
+| On click | Open the project filmstrip beside the left toolbar or above the compact toolbar on phones. Moving the pointer leaves it unchanged. | Toggle its toolbar button, use the close button or press Escape. |
 | Auto-hide | Reveals temporarily over the workspace. Dismiss after two seconds of idle playback for the header and transport, or after leaving a temporary panel for 400 ms. | Move to its edge handle, focus the handle by keyboard or tap it. Pause reveals playback controls immediately. |
 | Hidden | Stays closed until deliberately reopened. No hover activation. | Use View → Panels, or the persistent View button in focus mode. |
 
-**Defaults.** Pin the tool strip on desktop. Auto-hide the header and transport during playback. Keep the transport visible when paused. Open Notes on demand. Keep the image filmstrip docked where space allows. Treat the audio waveform as content and keep it visible.
+**Defaults.** Pin the tool strip on desktop. Auto-hide the header and transport during playback. Keep the transport visible when paused. Open Notes on demand. Set the filmstrip to On click. Treat the audio waveform as content and keep it visible.
 
 - Suspend dismissal while the pointer is over controls, focus is inside, a menu is open, or someone is drawing, dragging, scrubbing or typing. Preserve unsent feedback if a reviewer closes Notes. Reveal a compact draft indicator.
 - A temporary panel must never refit the media. Keep the current zoom, playhead and point of interest stable. If an overlay would cover the selected detail, open it on the opposite side or shift just enough to keep the detail visible.
@@ -93,7 +94,7 @@ Keep the left strip outside the picture, usable with Notes closed. Place one com
 
 | Group, top to bottom | First release | Follow-up |
 | --- | --- | --- |
-| Select and navigate | Select / move (V), hand (H), zoom (Z), Fit and 100% | Multi-select, duplicate and distribute marks |
+| Select and navigate | Select (V), middle-drag to pan, wheel to zoom, Fit and 100% | Multi-select, duplicate and distribute marks |
 | Feedback | Pin (P), text callout (T), numbered pins with individual notes | Reusable stamps for recurring review requests |
 | Drawing | Pen (B), translucent highlighter, arrow (A), line, rectangle (R), ellipse (O) | Pressure sensitivity, smoothing control and polygon outlines |
 | Correction | Object eraser (E), undo, redo, hide marks temporarily | Partial stroke eraser and per-author visibility |

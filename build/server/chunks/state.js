@@ -1,5 +1,5 @@
 import { g as getContext } from "./server2.js";
-import "./trash.js";
+import "./button.js";
 // node_modules/@sveltejs/kit/src/runtime/app/state/server.js
 function context() {
 	return getContext("__request__");

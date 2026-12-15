@@ -70,7 +70,8 @@ Provide a gear menu accessible from the project list and review screen. Group co
 
 ### Appearance and layout
 
-- Let each reviewer pin, auto-hide or hide individual panels. Provide a permanent way to show them again, turn off auto-hide and reset the layout. Preserve choices across sessions and adapt them to the available space.
+- Offer Pinned, On click and Hidden for the project filmstrip. Open it from the review toolbar without a hover target over the media. Keep Hand and Zoom off the toolbar, including saved favourites and compact layouts.
+- Let each reviewer pin, auto-hide or hide other panels. Provide a permanent way to show them again, turn off auto-hide and reset the layout. Preserve choices across sessions and adapt them to the available space.
 - Keep favourite tools and projects within easy reach. Distinguish favourites, pinned panels, feedback markers and storage protection.
 - Preserve the current zoom, frame, selection and draft during panel changes. Keep controls visible during active work. Automatically hide idle playback controls only when enabled.
 - Use a consistent family of familiar icons, an original Review Room logo and a quiet Apple-inspired visual style across desktop, tablet and phone. Include light, dark and system themes.

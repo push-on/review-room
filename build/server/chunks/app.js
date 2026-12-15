@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { a as bounds, i as TOOLS, n as cleanChanges, o as drawShapes, s as paintPin } from "./history.js";
+import { a as bounds, c as paintPin, i as TOOLS, n as cleanChanges, o as drawShapes, s as markStyle } from "./history.js";
 import { EventEmitter } from "node:events";
 import { Worker } from "node:worker_threads";
 import { t as building } from "./server.js";
@@ -463,7 +463,7 @@ var MIME = {
 	".json": "application/json"
 };
 var TILE = 1024;
-var native = createRequire(import.meta.url);
+var native = createRequire(process.env.REVIEWROOM_INSTALL ? path.join(process.env.REVIEWROOM_INSTALL, "package.json") : import.meta.url);
 /** @returns {typeof import('@napi-rs/canvas')} */
 function canvas() {
 	return native("@napi-rs/canvas");
@@ -1331,7 +1331,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.6";
+var VERSION = "3.0.8";
 var STATUSES = [
 	"needs-review",
 	"in-progress",
@@ -1642,6 +1642,7 @@ var Store = class Store {
 				opacity: num(s.opacity, .05, 1) ?? 1,
 				angle: num(s.angle, -360, 360) ?? 0,
 				smooth: num(s.smooth, 0, 1) ?? 0,
+				...markStyle(s.tool, s.appearance),
 				...s.tool === "text" ? {
 					text: String(s.text || "").slice(0, 500),
 					font: num(s.font, 8, 160) ?? 28
@@ -1898,6 +1899,7 @@ var defaultRoot = () => process.env.REVIEWROOM_DATA || path.resolve(process.cwd(
 // src/lib/server/jobs.ts
 var slots = /* @__PURE__ */ new Set();
 var pending = [];
+globalThis.__rrJobsBusy = () => pending.length > 0 || [...slots].some((slot) => !!slot.current);
 var rendering = /* @__PURE__ */ new Map();
 function start() {
 	const worker = new Worker(path.join(process.env.REVIEWROOM_APP || process.cwd(), "src/lib/server/worker.js"), { workerData: { root: defaultRoot() } });
@@ -2249,5 +2251,5 @@ async function body(e) {
 	if (!d || typeof d !== "object" || Array.isArray(d)) throw new HttpError(400, "body must be a JSON object");
 	return d;
 }
-export { SAFE as A, detect as C, settings as D, release as E, validate as O, MIME as S, locate as T, STATUSES as _, guardWrite as a, saveSettings as b, route as c, store as d, favoriteState as f, representation as g, job as h, bus as i, newId as j, HttpError as k, sessions as l, updateFavorites as m, active as n, libraryChange as o, listFavorites as p, body as r, needOwner as s, SHARE as t, startLibrary as u, VERSION as v, ff as w, holdReview as x, protect as y };
+export { validate as A, MIME as C, sourceOf as D, locate as E, SAFE as M, newId as N, release as O, holdReview as S, ff as T, STATUSES as _, guardWrite as a, protect as b, route as c, store as d, favoriteState as f, representation as g, job as h, bus as i, HttpError as j, settings as k, sessions as l, updateFavorites as m, active as n, libraryChange as o, listFavorites as p, body as r, needOwner as s, SHARE as t, startLibrary as u, Store as v, detect as w, saveSettings as x, VERSION as y };
 

@@ -1,6 +1,7 @@
-import { Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, f as spread_props, o as derived, r as attributes, t as attr_class, u as props_id } from "./server2.js";
-import { M as Icon, j as cn, n as Button } from "./trash.js";
-import { At as HOME, B as Tooltip_trigger, Bt as getDataTransitionAttrs, Ct as isHTMLElement, Dt as ARROW_RIGHT, Et as ARROW_LEFT, F as Popover_content, G as Floating_layer_anchor, Gt as DOMContext, H as Tooltip_content, Ht as Context, It as createBitsAttrs, J as Floating_layer, Jt as afterTick, K as DOMTypeahead, Kt as getDocument, Mt as PAGE_UP, N as Popover, Nt as boolToEmptyStrOrUndef, Ot as ARROW_UP, P as Popover_trigger, Pt as boolToStr, Qt as mergeProps, St as isElementOrSVGElement, Tt as ARROW_DOWN, U as Popper_layer_force_mount, Ut as attachRef, Vt as watch, W as Popper_layer, _t as PresenceManager, bt as isDisabledElement, ct as CustomEventDispatcher, dt as Portal, en as boxWith, et as focusable, ft as resolveDirProp, gt as registerBitAgent, ht as noop, jt as PAGE_DOWN, kt as ENTER, lt as getEventTargetClosest, mt as createId, nt as isTabbable, ot as CONTEXT_MENU_TRIGGER_ATTR, q as getFloatingContentCSSVars, qt as getWindow, r as Chevron_right, rt as tabbable, tn as simpleBox, tt as isFocusable, ut as isEventTargetWithin, vt as RovingFocusGroup, wt as isSelectableInput, xt as isElement, z as Tooltip, zt as getDataOpenClosed } from "./search.js";
+import { Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, f as spread_props, o as derived, r as attributes, u as props_id } from "./server2.js";
+import { A as cn, C as errorText, N as toast, S as clock, j as Icon, t as Button, y as api } from "./button.js";
+import { A as ENTER, D as ARROW_UP, E as ARROW_RIGHT, F as PAGE_UP, G as getDataTransitionAttrs, H as getAriaChecked, J as watch, L as boolToEmptyStrOrUndef, M as HOME, P as PAGE_DOWN, Q as DOMContext, R as boolToStr, S as isSelectableInput, T as ARROW_LEFT, V as createBitsAttrs, W as getDataOpenClosed, X as attachRef, Y as Context, _ as isElementOrSVGElement, at as mergeProps, c as resolveDirProp, d as createId, f as noop, ft as boxWith, g as isElement, gt as simpleBox, h as isDisabledElement, nt as getWindow, p as registerBitAgent, t as Folder_search, tt as getDocument, w as ARROW_DOWN, y as isHTMLElement } from "./folder-search.js";
+import { B as Tooltip, E as kindOf, F as Popover_content, G as Popper_layer, J as getFloatingContentCSSVars, K as Floating_layer_anchor, N as Popover, P as Popover_trigger, U as Tooltip_content, V as Tooltip_trigger, W as Popper_layer_force_mount, Y as Floating_layer, ct as CustomEventDispatcher, dt as Portal, et as focusable, ft as PresenceManager, ht as afterTick, lt as getEventTargetClosest, nt as isTabbable, ot as CONTEXT_MENU_TRIGGER_ATTR, pt as RovingFocusGroup, q as DOMTypeahead, r as Chevron_right, rt as tabbable, tt as isFocusable, ut as isEventTargetWithin, v as Check, x as MediaIcon } from "./search.js";
 // node_modules/bits-ui/dist/bits/menu/utils.js
 var SELECTION_KEYS = [ENTER, " "];
 var FIRST_KEYS = [
@@ -22,6 +23,12 @@ var SUB_CLOSE_KEYS = {
 	ltr: [ARROW_LEFT],
 	rtl: [ARROW_RIGHT]
 };
+function isIndeterminate(checked) {
+	return checked === "indeterminate";
+}
+function getCheckedState(checked) {
+	return isIndeterminate(checked) ? "indeterminate" : checked ? "checked" : "unchecked";
+}
 function isMouseEvent(event) {
 	return event.pointerType === "mouse";
 }
@@ -95,8 +102,8 @@ function getTabbableFromFocusable(currentNode, direction) {
 var MenuRootContext = new Context("Menu.Root");
 var MenuMenuContext = new Context("Menu.Root | Menu.Sub");
 var MenuContentContext = new Context("Menu.Content");
-new Context("Menu.Group | Menu.RadioGroup");
-new Context("Menu.RadioGroup");
+var MenuGroupContext = new Context("Menu.Group | Menu.RadioGroup");
+var MenuRadioGroupContext = new Context("Menu.RadioGroup");
 new Context("Menu.CheckboxGroup");
 var MenuOpenEvent = new CustomEventDispatcher("bitsmenuopen", {
 	bubbles: false,
@@ -1151,6 +1158,79 @@ var MenuSeparatorState = class MenuSeparatorState {
 		return this.#props($$value);
 	}
 };
+var MenuRadioGroupState = class MenuRadioGroupState {
+	static create(opts) {
+		return MenuGroupContext.set(MenuRadioGroupContext.set(new MenuRadioGroupState(opts, MenuContentContext.get())));
+	}
+	opts;
+	content;
+	attachment;
+	groupHeadingId = null;
+	root;
+	constructor(opts, content) {
+		this.opts = opts;
+		this.content = content;
+		this.root = content.parentMenu.root;
+		this.attachment = attachRef(this.opts.ref);
+	}
+	setValue(v) {
+		this.opts.value.current = v;
+	}
+	#props = derived(() => ({
+		id: this.opts.id.current,
+		[this.root.getBitsAttr("radio-group")]: "",
+		role: "group",
+		"aria-labelledby": this.groupHeadingId,
+		...this.attachment
+	}));
+	get props() {
+		return this.#props();
+	}
+	set props($$value) {
+		return this.#props($$value);
+	}
+};
+var MenuRadioItemState = class MenuRadioItemState {
+	static create(opts) {
+		const radioGroup = MenuRadioGroupContext.get();
+		const item = new MenuItemState(opts, new MenuItemSharedState(opts, radioGroup.content));
+		return new MenuRadioItemState(opts, item, radioGroup);
+	}
+	opts;
+	item;
+	group;
+	attachment;
+	#isChecked = derived(() => this.group.opts.value.current === this.opts.value.current);
+	get isChecked() {
+		return this.#isChecked();
+	}
+	set isChecked($$value) {
+		return this.#isChecked($$value);
+	}
+	constructor(opts, item, group) {
+		this.opts = opts;
+		this.item = item;
+		this.group = group;
+		this.attachment = attachRef(this.opts.ref);
+	}
+	selectValue() {
+		this.group.setValue(this.opts.value.current);
+	}
+	#props = derived(() => ({
+		[this.group.root.getBitsAttr("radio-item")]: "",
+		...this.item.props,
+		role: "menuitemradio",
+		"aria-checked": getAriaChecked(this.isChecked, false),
+		"data-state": getCheckedState(this.isChecked),
+		...this.attachment
+	}));
+	get props() {
+		return this.#props();
+	}
+	set props($$value) {
+		return this.#props($$value);
+	}
+};
 var DropdownMenuTriggerState = class DropdownMenuTriggerState {
 	static create(opts) {
 		return new DropdownMenuTriggerState(opts, MenuMenuContext.get());
@@ -1555,6 +1635,41 @@ function Context_menu_trigger$1($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
+// node_modules/bits-ui/dist/bits/menu/components/menu-radio-item.svelte
+function Menu_radio_item($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const uid = props_id($$renderer);
+		let { children, child, ref = null, value, onSelect = noop, id = createId(uid), disabled = false, closeOnSelect = true, $$slots, $$events, ...restProps } = $$props;
+		const radioItemState = MenuRadioItemState.create({
+			value: boxWith(() => value),
+			id: boxWith(() => id),
+			disabled: boxWith(() => disabled),
+			onSelect: boxWith(() => handleSelect),
+			ref: boxWith(() => ref, (v) => ref = v),
+			closeOnSelect: boxWith(() => closeOnSelect)
+		});
+		function handleSelect(e) {
+			onSelect(e);
+			if (e.defaultPrevented) return;
+			radioItemState.selectValue();
+		}
+		const mergedProps = derived(() => mergeProps(restProps, radioItemState.props));
+		if (child) {
+			$$renderer.push("<!--[0-->");
+			child($$renderer, {
+				props: mergedProps(),
+				checked: radioItemState.isChecked
+			});
+			$$renderer.push(`<!---->`);
+		} else {
+			$$renderer.push(`<!--[-1--><div${attributes({ ...mergedProps() })}>`);
+			children?.($$renderer, { checked: radioItemState.isChecked });
+			$$renderer.push(`<!----></div>`);
+		}
+		$$renderer.push(`<!--]-->`);
+		bind_props($$props, { ref });
+	});
+}
 // node_modules/bits-ui/dist/bits/menu/components/menu-separator.svelte
 function Menu_separator($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -1576,6 +1691,36 @@ function Menu_separator($$renderer, $$props) {
 		}
 		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { ref });
+	});
+}
+// node_modules/bits-ui/dist/bits/menu/components/menu-radio-group.svelte
+function Menu_radio_group($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const uid = props_id($$renderer);
+		let { id = createId(uid), children, child, ref = null, value = "", onValueChange = noop, $$slots, $$events, ...restProps } = $$props;
+		const radioGroupState = MenuRadioGroupState.create({
+			value: boxWith(() => value, (v) => {
+				value = v;
+				onValueChange(v);
+			}),
+			ref: boxWith(() => ref, (v) => ref = v),
+			id: boxWith(() => id)
+		});
+		const mergedProps = derived(() => mergeProps(restProps, radioGroupState.props));
+		if (child) {
+			$$renderer.push("<!--[0-->");
+			child($$renderer, { props: mergedProps() });
+			$$renderer.push(`<!---->`);
+		} else {
+			$$renderer.push(`<!--[-1--><div${attributes({ ...mergedProps() })}>`);
+			children?.($$renderer);
+			$$renderer.push(`<!----></div>`);
+		}
+		$$renderer.push(`<!--]-->`);
+		bind_props($$props, {
+			ref,
+			value
+		});
 	});
 }
 // node_modules/bits-ui/dist/bits/menu/components/menu-sub-content.svelte
@@ -1844,18 +1989,18 @@ function ToolButton($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/pin.svelte
-var __iconData$6 = {
+var __iconData$11 = {
 	"name": "pin",
 	"size": 24,
 	"node": [["path", { "d": "M12 17v5" }], ["path", { "d": "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" }]]
 };
-__iconData$6.node;
+__iconData$11.node;
 function Pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pin-off.svelte
-var __iconData$5 = {
+var __iconData$10 = {
 	"name": "pin-off",
 	"size": 24,
 	"node": [
@@ -1865,13 +2010,13 @@ var __iconData$5 = {
 		["path", { "d": "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" }]
 	]
 };
-__iconData$5.node;
+__iconData$10.node;
 function Pin_off($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
-var __iconData$4 = {
+var __iconData$9 = {
 	"name": "panel-left-close",
 	"size": 24,
 	"node": [
@@ -1887,10 +2032,10 @@ var __iconData$4 = {
 	],
 	"aliases": ["sidebar-close"]
 };
-__iconData$4.node;
+__iconData$9.node;
 function Panel_left_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
 // src/lib/components/ui/context-menu/context-menu-portal.svelte
 function Context_menu_portal($$renderer, $$props) {
@@ -2003,6 +2148,109 @@ function Context_menu_label($$renderer, $$props) {
 		})}>`);
 		children?.($$renderer);
 		$$renderer.push(`<!----></div>`);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/context-menu/context-menu-radio-group.svelte
+function Context_menu_radio_group($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, value = "", $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Menu_radio_group) {
+				$$renderer.push("<!--[-->");
+				Menu_radio_group($$renderer, spread_props([
+					{ "data-slot": "context-menu-radio-group" },
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						},
+						get value() {
+							return value;
+						},
+						set value($$value) {
+							value = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, {
+			ref,
+			value
+		});
+	});
+}
+// src/lib/components/ui/context-menu/context-menu-radio-item.svelte
+function Context_menu_radio_item($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, class: className, inset, children: childrenProp, closeOnSelect = false, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			{
+				function children($$renderer, { checked }) {
+					$$renderer.push(`<span class="absolute right-2 pointer-events-none">`);
+					if (checked) {
+						$$renderer.push("<!--[0-->");
+						Check($$renderer, {});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--></span> `);
+					childrenProp?.($$renderer, { checked });
+					$$renderer.push(`<!---->`);
+				}
+				if (Menu_radio_item) {
+					$$renderer.push("<!--[-->");
+					Menu_radio_item($$renderer, spread_props([
+						{
+							closeOnSelect,
+							"data-slot": "context-menu-radio-item",
+							"data-inset": inset,
+							class: cn("focus:bg-accent focus:text-accent-foreground gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm data-inset:pl-8 [&_svg:not([class*='size-'])]:size-4 relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0", className)
+						},
+						restProps,
+						{
+							get ref() {
+								return ref;
+							},
+							set ref($$value) {
+								ref = $$value;
+								$$settled = false;
+							},
+							children,
+							$$slots: { default: true }
+						}
+					]));
+					$$renderer.push("<!--]-->");
+				} else {
+					$$renderer.push("<!--[!-->");
+					$$renderer.push("<!--]-->");
+				}
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
 		bind_props($$props, { ref });
 	});
 }
@@ -2261,15 +2509,300 @@ function Context_menu($$renderer, $$props) {
 		bind_props($$props, { open });
 	});
 }
-// src/lib/components/app/Brand.svelte
-function Brand($$renderer, $$props) {
-	let { compact = false } = $$props;
-	$$renderer.push(`<a${attr_class("wordmark svelte-g5i90d", void 0, { "compact": compact })} href="/" aria-label="Review Room library"${attr("title", "Review Room")}><img src="/icon.svg" alt="" width="30" height="30" class="svelte-g5i90d"/> `);
-	$$renderer.push("<!--[-1-->");
-	$$renderer.push(`<!--]--> `);
-	if (!compact) $$renderer.push(`<!--[0--><span>Review Room</span>`);
-	else $$renderer.push("<!--[-1-->");
-	$$renderer.push(`<!--]--></a>`);
+// node_modules/@lucide/svelte/dist/icons/copy.svelte
+var __iconData$8 = {
+	"name": "copy",
+	"size": 24,
+	"node": [["rect", {
+		"width": "14",
+		"height": "14",
+		"x": "8",
+		"y": "8",
+		"rx": "2",
+		"ry": "2"
+	}], ["path", { "d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]]
+};
+__iconData$8.node;
+function Copy($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/file.svelte
+var __iconData$7 = {
+	"name": "file",
+	"size": 24,
+	"node": [["path", { "d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" }], ["path", { "d": "M14 2v5a1 1 0 0 0 1 1h5" }]]
+};
+__iconData$7.node;
+function File($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/folder-tree.svelte
+var __iconData$6 = {
+	"name": "folder-tree",
+	"size": 24,
+	"node": [
+		["path", { "d": "M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" }],
+		["path", { "d": "M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" }],
+		["path", { "d": "M3 5a2 2 0 0 0 2 2h3" }],
+		["path", { "d": "M3 3v13a2 2 0 0 0 2 2h3" }]
+	]
+};
+__iconData$6.node;
+function Folder_tree($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/timer.svelte
+var __iconData$5 = {
+	"name": "timer",
+	"size": 24,
+	"node": [
+		["line", {
+			"x1": "10",
+			"x2": "14",
+			"y1": "2",
+			"y2": "2"
+		}],
+		["line", {
+			"x1": "12",
+			"x2": "15",
+			"y1": "14",
+			"y2": "11"
+		}],
+		["circle", {
+			"cx": "12",
+			"cy": "14",
+			"r": "8"
+		}]
+	]
+};
+__iconData$5.node;
+function Timer($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/link-horizontal.svelte
+var __iconData$4 = {
+	"name": "link-horizontal",
+	"size": 24,
+	"node": [
+		["path", { "d": "M9 17H7A5 5 0 0 1 7 7h2" }],
+		["path", { "d": "M15 7h2a5 5 0 1 1 0 10h-2" }],
+		["line", {
+			"x1": "8",
+			"x2": "16",
+			"y1": "12",
+			"y2": "12"
+		}]
+	],
+	"aliases": ["link-2"]
+};
+__iconData$4.node;
+function Link_horizontal($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+}
+// src/lib/components/app/FileActions.svelte
+function FileActions($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { pid, aid, v, owner, reference = false, heading = false, time, copyLink } = $$props;
+		const name = derived(() => reference ? v.pair?.name || v.name : v.name);
+		const platform = globalThis.navigator?.platform || "";
+		const reveal = /Win/.test(platform) ? "Show in File Explorer" : /Mac/.test(platform) ? "Show in Finder" : "Open containing folder";
+		async function desktop(action) {
+			try {
+				await api("POST", "/api/projects/" + pid + "/assets/" + aid + "/local-file", {
+					action,
+					version: v.n,
+					side: reference ? "reference" : "render"
+				});
+				if (action === "copy-path") toast.success("File path copied");
+			} catch (e) {
+				toast.error(errorText(e));
+			}
+		}
+		async function copy(value) {
+			try {
+				await navigator.clipboard.writeText(value);
+				toast.success("Copied to clipboard");
+			} catch {
+				toast.error("Clipboard unavailable.");
+			}
+		}
+		if (heading) {
+			$$renderer.push("<!--[0-->");
+			if (Context_menu_label) {
+				$$renderer.push("<!--[-->");
+				Context_menu_label($$renderer, {
+					class: "file-label",
+					children: ($$renderer) => {
+						MediaIcon($$renderer, {
+							kind: kindOf(v),
+							filename: name(),
+							small: true
+						});
+						$$renderer.push(`<!----> <span class="cut"${attr("title", name())}>${escape_html(name())}</span> <span class="mono">v${escape_html(v.n)}</span>`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (owner) {
+			$$renderer.push("<!--[0-->");
+			if (Context_menu_item) {
+				$$renderer.push("<!--[-->");
+				Context_menu_item($$renderer, {
+					disabled: v.unavailable,
+					onSelect: () => desktop("reveal"),
+					children: ($$renderer) => {
+						Folder_search($$renderer, {});
+						$$renderer.push(`<!---->${escape_html(reveal)}`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (Context_menu_sub) {
+			$$renderer.push("<!--[-->");
+			Context_menu_sub($$renderer, {
+				children: ($$renderer) => {
+					if (Context_menu_sub_trigger) {
+						$$renderer.push("<!--[-->");
+						Context_menu_sub_trigger($$renderer, {
+							children: ($$renderer) => {
+								Copy($$renderer, {});
+								$$renderer.push(`<!---->Copy`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+					$$renderer.push(` `);
+					if (Context_menu_sub_content) {
+						$$renderer.push("<!--[-->");
+						Context_menu_sub_content($$renderer, {
+							class: "pop room-context",
+							collisionPadding: 8,
+							children: ($$renderer) => {
+								if (owner) {
+									$$renderer.push("<!--[0-->");
+									if (Context_menu_item) {
+										$$renderer.push("<!--[-->");
+										Context_menu_item($$renderer, {
+											disabled: v.unavailable,
+											onSelect: () => desktop("copy-path"),
+											children: ($$renderer) => {
+												Folder_tree($$renderer, {});
+												$$renderer.push(`<!---->File path`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]--> `);
+								if (Context_menu_item) {
+									$$renderer.push("<!--[-->");
+									Context_menu_item($$renderer, {
+										onSelect: () => copy(name()),
+										children: ($$renderer) => {
+											File($$renderer, {});
+											$$renderer.push(`<!---->Filename`);
+										},
+										$$slots: { default: true }
+									});
+									$$renderer.push("<!--]-->");
+								} else {
+									$$renderer.push("<!--[!-->");
+									$$renderer.push("<!--]-->");
+								}
+								$$renderer.push(` `);
+								if (copyLink) {
+									$$renderer.push("<!--[0-->");
+									if (Context_menu_item) {
+										$$renderer.push("<!--[-->");
+										Context_menu_item($$renderer, {
+											onSelect: copyLink,
+											children: ($$renderer) => {
+												Link_horizontal($$renderer, {});
+												$$renderer.push(`<!---->View link`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]--> `);
+								if (time != null) {
+									$$renderer.push("<!--[0-->");
+									if (Context_menu_item) {
+										$$renderer.push("<!--[-->");
+										Context_menu_item($$renderer, {
+											onSelect: () => copy(clock(time, true)),
+											children: ($$renderer) => {
+												Timer($$renderer, {});
+												$$renderer.push(`<!---->Timecode`);
+												if (Context_menu_shortcut) {
+													$$renderer.push("<!--[-->");
+													Context_menu_shortcut($$renderer, {
+														children: ($$renderer) => {
+															$$renderer.push(`<!---->${escape_html(clock(time, true))}`);
+														},
+														$$slots: { default: true }
+													});
+													$$renderer.push("<!--]-->");
+												} else {
+													$$renderer.push("<!--[!-->");
+													$$renderer.push("<!--]-->");
+												}
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]-->`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push("<!--]-->");
+		} else {
+			$$renderer.push("<!--[!-->");
+			$$renderer.push("<!--]-->");
+		}
+	});
 }
 // src/lib/components/app/Menu.svelte
 function Menu($$renderer, $$props) {
@@ -2440,5 +2973,5 @@ function Ellipsis($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { DropdownMenuTriggerState as C, MenuRootState as E, Menu_item as S, MenuMenuState as T, Panel_left_close as _, Menu as a, ToolButton as b, Context_menu_trigger as c, Context_menu_sub_content as d, Context_menu_shortcut as f, Context_menu_content as g, Context_menu_item as h, Settings as i, Context_menu_sub as l, Context_menu_label as m, Message_square as n, Brand as o, Context_menu_separator as p, Star as r, Context_menu as s, Ellipsis as t, Context_menu_sub_trigger as u, Pin_off as v, MenuContentState as w, Kbd as x, Pin as y };
+export { MenuMenuState as A, Pin_off as C, Menu_item as D, Kbd as E, DropdownMenuTriggerState as O, Panel_left_close as S, ToolButton as T, Context_menu_radio_item as _, Menu as a, Context_menu_item as b, Timer as c, Context_menu_trigger as d, Context_menu_sub as f, Context_menu_separator as g, Context_menu_shortcut as h, Settings as i, MenuRootState as j, MenuContentState as k, Copy as l, Context_menu_sub_content as m, Message_square as n, FileActions as o, Context_menu_sub_trigger as p, Star as r, Link_horizontal as s, Ellipsis as t, Context_menu as u, Context_menu_radio_group as v, Pin as w, Context_menu_content as x, Context_menu_label as y };
 

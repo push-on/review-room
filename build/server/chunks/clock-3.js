@@ -1,6 +1,6 @@
 import { a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, p as stringify, r as attributes, u as props_id } from "./server2.js";
-import { M as Icon, j as cn } from "./trash.js";
-import { It as createBitsAttrs, Qt as mergeProps, Ut as attachRef, en as boxWith, mt as createId } from "./search.js";
+import { A as cn, j as Icon } from "./button.js";
+import { V as createBitsAttrs, X as attachRef, at as mergeProps, d as createId, ft as boxWith } from "./folder-search.js";
 // node_modules/@lucide/svelte/dist/icons/triangle-exclamation-point.svelte
 var __iconData$2 = {
 	"name": "triangle-exclamation-point",

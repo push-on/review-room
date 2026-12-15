@@ -16,6 +16,17 @@ Open [Review Room](http://127.0.0.1:8765). Use `reviewroom setup` without `--no-
 
 An npm install uses `~/ReviewRoom`. A source checkout uses `data` in the repo. To keep an existing library, pass the same `--data <folder>` or set `REVIEWROOM_DATA` for the web server, CLI and MCP. Back up the complete folder before upgrading. The first start leaves automatic deletion off.
 
+## Automatic updates
+
+Starting with 3.0.8, the production server checks [GitHub Releases](https://github.com/push-on/review-room/releases)
+after startup and every four hours. It verifies a signed stable build, tests it with an empty library,
+then switches when the board is idle or at the next launch. There is no install prompt.
+Open reviews stay on their current build. The owner can see update status in **Settings → Help**.
+
+For an older npm installation, repeat the install command above once and start the server with the same
+library. Source users can fast-forward main and run `npm ci` and `npm run build` when the board is closed.
+Development and Lab stay separate. See [how updates work](docs/updates.md) for offline use and recovery.
+
 ## Add finished work
 
 Use the CLI or MCP on the host. This example adds three pieces to one project and then revises the first one. Substitute the asset ID printed by the first command.
@@ -67,7 +78,16 @@ Hover the timeline for a thumbnail. Drag up while scrubbing for eight times fine
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, shapes and text. The cursor shows the active tool. Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. Double-click a text mark to edit it. Right-click the picture or timeline for actions at that position. Drafts stay local until posted.
+Press **?** or open **Settings → Help** for five short videos. Jump to a chapter or drag the progress bar.
+Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
+
+**Tools** · Click a corner triangle, hold a tool or right-click it to choose another brush, line, shape or eraser. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
+
+**Styles** · With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
+
+**Files** · Right-click a project file, filmstrip thumbnail, picture or waveform to find the reviewed version in File Explorer or Finder. Linked files open at the original location. Managed files open at the review copy. Only the local owner can reveal a file or copy its path. Browser-only references have no stored path.
+
+**Text** · Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
@@ -99,14 +119,31 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | I then O, or Shift + drag on the timeline | Set a review range |
 | Shift + T, F, Backslash | Theater mode, fullscreen, focus mode |
 | Shift + M, M | Mute playback, show or hide marks |
-| C, P, B, A, V, H | Write a note, pin, pen, arrow, select, pan |
+| C, P, B, A, V | Write a note, pin, pen, arrow, select |
+| H, Z, − / + | Pan, zoom tool, zoom out / in |
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
 | 0 / 1, comma / period | Fit, native resolution, previous or next saved image detail |
 | [ / ], Shift + [ / ] | Step between versions, step between open notes. In a review queue both navigate notes |
 | S | Quick switch versions in single view, switch A/B in comparisons and image pairs |
 | Shift + S | Quick switch versions of an image pair |
 
-Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes, controls and filmstrip. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes and controls. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+
+**Filmstrip** opens when you click its icon near the bottom of the left toolbar. Thumbnails appear beside the tools on desktop and above the compact toolbar on phones. Click the icon again or use the close button to dismiss it. **Esc** closes an unpinned filmstrip. In **View and settings → Panels**, choose **On click**, **Pinned** or **Hidden**. Moving the pointer does not open or close the filmstrip.
+
+**File navigation** in the top bar shows your position in the project. The arrows beside the counter move between images, pairs, videos and audio in filmstrip order, wrapping at either end. Use the version picker to switch revisions of the same file.
+
+**Select (V)** starts active on images and videos. Click the active drawing tool again to return to Select. The picture stays in place when you left-click or drag in Select.
+
+| Mouse input in Select | Result |
+| --- | --- |
+| Left-click | Select a draft mark or an existing note. Click empty space to clear the draft selection. |
+| Shift + left-click | Add or remove a draft mark from the selection. |
+| Hold the middle button and drag | Pan the picture. The arrow becomes a hand until you release. |
+| Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |
+| Right-click | Show actions for the file, current tool, draft mark or timeline position. A separate reference has file and view actions. |
+
+Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
 **Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 
@@ -145,6 +182,6 @@ npm run dev
 
 When someone is reviewing, work in a separate Git worktree with its own dependencies and data. On Windows, `Start Development.cmd` in that worktree serves `http://127.0.0.1:8766` with `[DEV]` in the tab title. `Start Development.cmd mcp` starts its stdio tools against the same test data. Keep the live server on 8765 and its library running independently. Check `/api/storage` for the expected root before any test writes.
 
-For the production app, run `npm run build` and `npm start`. Use `npm run check`, `npm run build` and `npm test` to verify changes. `npm run benchmark` measures local HTTP performance using disposable fixtures. `npm run release -- --dry-run` tests a clean install. Maintainers can publish the tested build with `npm run release` from a clean, pushed `main`.
+For the production app, run `npm run build` and `npm start`. Use `npm run check`, `npm run build` and `npm test` to verify changes. `npm run benchmark` measures local HTTP performance using disposable fixtures. `npm run release -- --dry-run` tests a clean install and a signed update. Maintainers can [publish the tested build](docs/updates.md#publishing) from a clean checkout matching GitHub main.
 
 Read the [implementation notes](docs/implementation.md), [requirements](docs/review-room-requirements.md) and [product plan](docs/review-room-product-plan.md) for design decisions, limits and test coverage.

@@ -32,6 +32,9 @@ thumbnail search. If the current MCP client predates this tool, run
   Review Room MCP connection is for actual user reviews only.
 - Run checks and builds in the development checkout. Publishing a package and replacing a running
   installation are separate operations. Keep 8765 running until the user requests a live upgrade.
+- For interface experiments, use the separate `codex/review-room-experimental` worktree on 8767.
+  Bring approved features into development without the experimental launcher, switches or sample
+  library. Keep development and experiments available after a promotion to main.
 
 ## 1. Connect
 
@@ -320,6 +323,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   the mobile navigation independent of the desktop preference. Remember the choice across reloads.
 - Let people pin, auto-hide and hide panels. Remember separate layouts for desktop, tablet and phone.
   Keep playback controls accessible in theater and fullscreen. Preserve a way to recover hidden panels.
+- Keep the filmstrip button in the review toolbar. Open thumbnails beside the left toolbar on desktop
+  and above the compact toolbar on phones. Use **On click**, Pinned and Hidden. Pointer entry and exit
+  must never toggle the filmstrip or put a floating filmstrip button over the picture.
 
 ### Player and annotation behaviour
 
@@ -333,6 +339,27 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
+- Keep Select, Pin and Text directly accessible. Group brushes, lines, shapes and erasers. Remember the
+  selected tool in each group. Show shortcut badges only when the reviewer enables them.
+- Keep the canvas context menu focused on file actions, notes and applicable mark styles. Resolve the
+  exact version and comparison side on the server. Only a local owner can reveal a file or copy its path.
+- Demonstrate new interactions in **Settings → Help** and on `/whats-new`. Use short, silent,
+  optimized WebM clips with a single progress bar. Keep the demos video-only and preserve reduced
+  motion, chapter selection, the current draft and playhead. See [video sources](docs/help-videos.md).
+- Publish stable, signed GitHub Releases for automatic updates. Keep the private key outside Git.
+  Never switch a running board during a review or a media job. Development and Lab stay independent.
+  See [updates and recovery](docs/updates.md).
+- Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
+  In Select, left-click selects a mark or clears the draft selection. Left-drag must never pan the
+  picture or move a draft. Keep the playhead, player bounds and zoom steady on clicks and double-clicks.
+  Nudge selected draft marks with arrow keys. Use Play or Space for playback.
+- Hold the middle button to pan. Show the hand in the cursor and Select slot until release or cancellation.
+  Wheel zoom shows its direction briefly, then restores the current tool. Keep the tool and selection
+  intact. Right-click opens the picture menu. Apply the same navigation rules to the reference pane.
+  Keep Hand and Zoom out of the toolbar, More, favourites and compact layouts as separate tools.
+  Preserve H, Z, touch gestures, audio time markers and waveform zoom in playback controls.
+- Keep the previous and next file arrows and position counter together in the review header across
+  images, pairs, video and audio. Follow project order. Keep version and note navigation separate.
 - Type directly on a paused frame or image with `T`. `Enter` commits, `Shift+Enter` inserts a line and
   `Escape` cancels. Allow existing text to be edited in place. Keep local drafts, undo and redo intact.
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,
