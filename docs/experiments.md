@@ -9,6 +9,25 @@ learn whether a workflow is worth keeping. A reviewer can use the working board 
 | Exploring an idea | `codex/review-room-experimental` | [Lab](http://127.0.0.1:8767/) | Experimental worktree only |
 | Actual reviews | `main` and the published `release` package | [Working board](http://127.0.0.1:8765/) | Working library only |
 
+## A one-minute tour
+
+1. Open the [Lab library](http://127.0.0.1:8767/) and choose an image or video. The purple **Lab**
+   badge and **[LAB]** tab title identify the test library. Use the top arrows to move between files.
+   The version button keeps you on the current file and switches cuts. The filmstrip opens by click
+   from the left toolbar.
+2. Try **V** for Select. Left-click a mark to select it. Dragging with the left button leaves both the
+   picture and marks in place. Use **Space** for playback. Hold the middle button and drag to pan,
+   then release. Scroll to zoom around the pointer. The same toolbar slot shows the hand or magnifier
+   briefly. Right-click the picture for actions at that point.
+3. Use **View and settings → Experiments** to enable **Drawing tool shortcuts**. Look for **B**, **A**
+   and **V** on Pen, Arrow and Select. Switch between them, pan, then release. The shortcut stays
+   attached to its button while the icon changes. Turn the switch off to compare.
+
+Steps 1 and 2 cover everyday development controls. The shortcut labels in step 3 are the first optional
+Lab trial. Their purpose is to help reviewers learn the tools without stopping to hover or opening a
+menu. The test is whether they save time without distracting from the picture. The switch affects this
+browser in Lab only. Development and live reviews keep their own settings and drafts.
+
 ## Open the lab
 
 1. In the experimental linked Git worktree, run `npm ci` once. Use the lockfile in that worktree.
