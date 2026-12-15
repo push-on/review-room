@@ -40,9 +40,15 @@
 	const r = untrack(() => new Review(project, aid, owner, query, compare));
 	const p = $derived(r.player);
 	let init = false;
-	const playHeader = $derived(p.playing && r.layout.header === 'auto' && r.overlay && !r.cinema && !r.focus);
 	const header = $derived(r.visible('header'));
 	const transport = $derived(r.visible('transport'));
+	// Keep auto-hidden rows mounted in normal video review. Playing, pausing or waking the
+	// controls must not change the fit scale or the frame coordinates under a pointer.
+	const reviewVideo = $derived(!r.still && !r.audio && !r.cinema && !r.focus);
+	const headerSlot = $derived(header || (reviewVideo && r.layout.header === 'auto'));
+	const transportSlot = $derived(
+		transport || (r.overlay && r.layout.transport !== 'hidden') || (reviewVideo && r.layout.transport === 'auto')
+	);
 	const tools = $derived(r.visible('tools'));
 	const notes = $derived(r.visible('notes'));
 	const film = $derived(r.visible('filmstrip'));
@@ -102,7 +108,7 @@
 		return within(r.width - notesWidth - 72 - at, -notesWidth, 0);
 	});
 	const stagger = $derived(r.double && r.display === 'split');
-	const showHandle = $derived(!r.cinema && !playHeader && (!header || (r.focus && r.layout.header !== 'pinned')));
+	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
 	$effect(() => {
@@ -173,13 +179,13 @@
 {:else}
 	<main
 		class="room"
+		class:review-video={reviewVideo}
 		class:focused={r.focus}
 		class:quiet={p.playing && r.idle && prefs.autoHide}
 		style:--panel={notesWidth + 'px'}
 	>
-		{#if header || playHeader}<div
+		{#if headerSlot}<div
 				class="head"
-				class:playback={playHeader}
 				class:asleep={!header}
 				inert={!header}
 				data-chrome="header"
@@ -402,7 +408,7 @@
 								{/if}
 								{#if !r.focus}<Draft {r} />{/if}
 							</div>
-							{#if transport || (r.overlay && r.layout.transport !== 'hidden')}
+							{#if transportSlot}
 								<div
 									class="transport"
 									class:overlay={r.overlay}
@@ -476,17 +482,14 @@
 		background: var(--paper);
 		color: var(--ink);
 	}
+	.room.review-video {
+		background: #0d0d0f;
+	}
 	.head {
 		z-index: 8;
 		border-bottom: 1px solid var(--edge);
 		background: var(--paper);
 		flex: none;
-	}
-	.head.playback {
-		position: absolute;
-		inset: 0 0 auto;
-		background: color-mix(in srgb, var(--paper) 90%, transparent);
-		backdrop-filter: blur(16px);
 		transition:
 			transform var(--move) var(--curve),
 			opacity var(--move) var(--curve);
@@ -495,19 +498,6 @@
 		opacity: 0;
 		transform: translateY(-12px);
 		pointer-events: none;
-	}
-	.head.playback ~ .work .tools:not(.temporary),
-	.head.playback ~ .work .film {
-		padding-top: 58px;
-	}
-	.head.playback ~ .work .notes {
-		padding-top: 58px;
-	}
-	@media (max-width: 767px) {
-		.head.playback ~ .work .tools:not(.temporary),
-		.head.playback ~ .work .film {
-			padding-top: 0;
-		}
 	}
 	.work,
 	.center,
@@ -568,6 +558,9 @@
 	}
 	.transport {
 		border-top: 1px solid var(--edge);
+		transition:
+			opacity var(--move) var(--curve),
+			transform var(--move) var(--curve);
 	}
 	.transport.overlay {
 		position: absolute;
@@ -575,9 +568,6 @@
 		inset: auto 0 0;
 		background: none;
 		border: none;
-		transition:
-			opacity var(--move) var(--curve),
-			transform var(--move) var(--curve);
 	}
 	.overlay:before {
 		content: '';
@@ -617,9 +607,6 @@
 		border-radius: var(--radius-xl);
 		box-shadow: var(--fade);
 		background: color-mix(in srgb, var(--shelf) 94%, transparent);
-	}
-	.head.playback ~ .work .properties.floating {
-		top: 66px;
 	}
 	.properties {
 		height: 44px;
