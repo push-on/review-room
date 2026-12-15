@@ -57,6 +57,8 @@
 	<span class="sr-only" id={hintId}>Enter to finish. Shift Enter for a new line. Escape to cancel.</span>
 	<div
 		class="label-box"
+		class:filled={edit.shape.appearance === 'label'}
+		class:plain={edit.shape.appearance === 'plain'}
 		style:left={left + 'px'}
 		style:top={top + 'px'}
 		style:width={width + 'px'}
@@ -160,6 +162,13 @@
 		border: 0;
 		user-select: text;
 		cursor: text;
+	}
+	.label-box.filled {
+		background: rgba(10, 12, 17, 0.88);
+		box-shadow: 0 0 0 calc(var(--size) * 0.22) rgba(10, 12, 17, 0.88);
+	}
+	.label-box:is(.plain, .filled) :global(.inline-lettering) {
+		text-shadow: none;
 	}
 	.label-box :global(.inline-lettering::placeholder) {
 		color: #fff9;

@@ -123,7 +123,7 @@ async function serveFixture(t, fixture, guestMode = false) {
 	return { base, get, post, parse, logs: () => log };
 }
 
-test('shared library guests keep separate stars and cannot read or write owner favourites', {
+test('shared guests cannot use owner favourites or desktop file actions', {
 	skip: !fs.existsSync('build/index.js'), timeout: 15000
 }, async (t) => {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-guest-stars-'));
@@ -148,7 +148,45 @@ test('shared library guests keep separate stars and cannot read or write owner f
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
+	for (const action of ['reveal', 'copy-path']) {
+		const result = await guest('/api/projects/example/assets/absent/local-file', {
+			action, side: 'render', version: 1
+		});
+		assert.equal(result.status, 403);
+		assert.match(result.body.error, /only the owner/);
+	}
 	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
+});
+
+test('owner walkthrough links stay local and file actions reject invalid requests before launch', {
+	skip: !fs.existsSync('build/index.js'), timeout: 20000
+}, async (t) => {
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-tour-'));
+	const { base, get } = await serveFixture(t, fixture);
+	const back = '/p/studio/a/art/compare?l=1&r=2';
+	const response = await get('/whats-new?from=' + encodeURIComponent(back));
+	assert.equal(response.status, 200);
+	const page = await response.text();
+	for (const name of ['Files', 'Tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name));
+	assert.ok(page.includes('Back to review'));
+	assert.doesNotMatch(page, /Try in Lab|Open Lab|\[LAB\]/);
+	const untrusted = await (await get('/whats-new?from=' + encodeURIComponent('//not-local.invalid/'))).text();
+	assert.ok(untrusted.includes('Open library'));
+	assert.doesNotMatch(untrusted, /href="\/\/not-local/);
+	// There is no desktop file or project at this path. These requests must never touch the shell.
+	const url = '/api/projects/absent/assets/absent/local-file';
+	const attempt = (origin, patch = {}, site = 'same-origin') => get(url, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json', 'sec-fetch-site': site, ...(origin ? { origin } : {}) },
+		body: JSON.stringify({ action: 'reveal', version: 1, side: 'render', ...patch })
+	});
+	assert.equal((await attempt()).status, 403);
+	assert.equal((await attempt('http://not-local.invalid')).status, 403);
+	assert.equal((await attempt(base, {}, 'cross-site')).status, 403);
+	assert.equal((await attempt('file://' + new URL(base).host)).status, 403);
+	assert.equal((await attempt(base, { path: 'invalid' })).status, 400);
+	assert.equal((await attempt(base, { version: 0 })).status, 400);
+	assert.equal((await attempt(base, { action: 'other' })).status, 400);
 });
 
 test('six open tabs leave connections for edits and catch up across retries', {
@@ -338,6 +376,13 @@ test(
 				assert.doesNotMatch(page, /film-handle|aria-label="Project filmstrip"/);
 				assert.doesNotMatch(rail, /data-tool="(?:hand|zoom)"|aria-label="(?:Hand|Zoom)\b/);
 				assert.match(rail, asset === 'tone' ? /aria-label="Time marker"/ : /data-tool="pen"/);
+				if (asset === 'tone') {
+					assert.doesNotMatch(rail, /data-tool=/);
+				} else {
+					assert.equal(rail.match(/data-tool="/g)?.length, 7);
+					for (const name of ['Brush tools', 'Line tools', 'Shape tools', 'Erasers'])
+						assert.ok(rail.includes('aria-label="' + name + '"'), name);
+				}
 			}
 		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as Menu from '#lib/components/ui/context-menu/index.js';
+	import FileActions from '../app/FileActions.svelte';
 	import Note from '@lucide/svelte/icons/message-square-plus';
 	import Seek from '@lucide/svelte/icons/locate';
 	import Start from '@lucide/svelte/icons/panel-left';
@@ -360,6 +361,10 @@
 	</Menu.Trigger>
 	<Menu.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
 		<Menu.Label class="kicker mono">{clock(contextTime, true)} · v{v.n}</Menu.Label>
+		{#if large}
+			<FileActions pid={r.pid} aid={r.aid} {v} owner={r.owner} time={p.at(i, contextTime)} copyLink={() => r.copy()} />
+			<Menu.Separator />
+		{/if}
 		<Menu.Item onSelect={jumpToContext}><Seek />Seek here</Menu.Item>
 		<Menu.Item
 			onSelect={() => {

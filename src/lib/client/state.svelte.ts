@@ -1,4 +1,4 @@
-import type { Mode, Project, Target } from '#lib/types.js';
+import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
 
@@ -37,6 +37,9 @@ export const app = $state({
 export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
+	showToolKeys: false,
+	toolMembers: {} as Partial<Record<Mode, Mode>>,
+	markStyles: {} as Partial<Record<'brush' | 'line' | 'text', MarkStyle>>,
 	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
 	autoHide: true,
 	motion: true,
@@ -69,6 +72,7 @@ export function resetLayout() {
 	prefs.layout = { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') };
 	prefs.librarySidebar = 'pinned';
 	prefs.favoritesTools = [];
+	prefs.toolMembers = {};
 	prefs.autoHide = true;
 }
 export function switchFavorite<T extends string>(list: T[], id: T) {

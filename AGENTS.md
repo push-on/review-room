@@ -32,6 +32,9 @@ thumbnail search. If the current MCP client predates this tool, run
   Review Room MCP connection is for actual user reviews only.
 - Run checks and builds in the development checkout. Publishing a package and replacing a running
   installation are separate operations. Keep 8765 running until the user requests a live upgrade.
+- For interface experiments, use the separate `codex/review-room-experimental` worktree on 8767.
+  Bring approved features into development without the experimental launcher, switches or sample
+  library. Keep development and experiments available after a promotion to main.
 
 ## 1. Connect
 
@@ -336,6 +339,12 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
+- Keep Select, Pin and Text directly accessible. Group brushes, lines, shapes and erasers. Remember the
+  selected tool in each group. Show shortcut badges only when the reviewer enables them.
+- Keep the canvas context menu focused on file actions, notes and applicable mark styles. Resolve the
+  exact version and comparison side on the server. Only a local owner can reveal a file or copy its path.
+- Demonstrate new interactions visually in **Settings → What’s new**. Use local examples that leave
+  review files, drafts and the clipboard untouched. Preserve reduced motion and manual navigation.
 - Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
   In Select, left-click selects a mark or clears the draft selection. Left-drag must never pan the
   picture or move a draft. Keep the playhead, player bounds and zoom steady on clicks and double-clicks.

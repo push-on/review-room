@@ -1,5 +1,7 @@
 <script lang="ts">
 	import MediaIcon from '../app/MediaIcon.svelte';
+	import FileActions from '../app/FileActions.svelte';
+	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import Comment from '@lucide/svelte/icons/message-square';
 	import { kindOf } from '#lib/types.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -51,30 +53,37 @@
 		{#each r.project.assets as a (a.id)}
 			{@const v = a.id === r.aid ? r.version : a.versions.at(-1)!}
 			{@const duration = !still(v) && v.dur ? ' · ' + clock(v.dur) : ''}
-			<a
-				aria-current={a.id === r.aid ? 'page' : undefined}
-				href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
-				title={a.title}
-				aria-label={a.title + ' v' + v.n + duration}
-			>
-				<span class="thumb">
-					{#if v.poster && !v.unavailable}<img
-							loading="lazy"
-							decoding="async"
-							src={media(r.pid, a.id, v.poster)}
-							alt=""
-						/>
-					{:else if v.kind === 'audio'}<Music />{:else if still(v)}<Image />{:else}<Video />{/if}
-				</span>
-				<span class="text">
-					<strong class="cut">{a.title}</strong>
-					<span class="fine mono">
-						<MediaIcon kind={kindOf(v)} filename={v.name} small />v{v.n}{duration}{#if a.open}<Comment
-								size={12}
-							/>{a.open}{/if}
-					</span>
-				</span>
-			</a>
+			<Context.Root>
+				<Context.Trigger class="contents">
+					<a
+						aria-current={a.id === r.aid ? 'page' : undefined}
+						href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
+						title={a.title}
+						aria-label={a.title + ' v' + v.n + duration}
+					>
+						<span class="thumb">
+							{#if v.poster && !v.unavailable}<img
+									loading="lazy"
+									decoding="async"
+									src={media(r.pid, a.id, v.poster)}
+									alt=""
+								/>
+							{:else if v.kind === 'audio'}<Music />{:else if still(v)}<Image />{:else}<Video />{/if}
+						</span>
+						<span class="text">
+							<strong class="cut">{a.title}</strong>
+							<span class="fine mono">
+								<MediaIcon kind={kindOf(v)} filename={v.name} small />v{v.n}{duration}{#if a.open}<Comment
+										size={12}
+									/>{a.open}{/if}
+							</span>
+						</span>
+					</a>
+				</Context.Trigger>
+				<Context.Content class="pop room-context" collisionPadding={8} preventScroll={false}>
+					<FileActions pid={r.pid} aid={a.id} {v} owner={r.owner} heading />
+				</Context.Content>
+			</Context.Root>
 		{/each}
 	</div>
 </div>

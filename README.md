@@ -67,7 +67,15 @@ Hover the timeline for a thumbnail. Drag up while scrubbing for eight times fine
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-The left toolbar handles pins, freehand drawing, highlighting, arrows, lines, shapes and text. The cursor shows the active tool. Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
+Open **Settings → What’s new** for a short interactive tour. The demo uses a sample canvas and leaves your files and clipboard alone.
+
+**Tools** · Click a corner triangle, hold a tool or right-click it to choose another brush, line, shape or eraser. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
+
+**Styles** · With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
+
+**Files** · Right-click a project file, filmstrip thumbnail, picture or waveform to find the reviewed version in File Explorer or Finder. Linked files open at the original location. Managed files open at the review copy. Only the local owner can reveal a file or copy its path. Browser-only references have no stored path.
+
+**Text** · Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
@@ -121,7 +129,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 | Shift + left-click | Add or remove a draft mark from the selection. |
 | Hold the middle button and drag | Pan the picture. The arrow becomes a hand until you release. |
 | Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |
-| Right-click | Open actions for the picture. A separate reference has view controls only. |
+| Right-click | Show actions for the file, current tool, draft mark or timeline position. A separate reference has file and view actions. |
 
 Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 

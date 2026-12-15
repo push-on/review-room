@@ -1,5 +1,7 @@
 <script lang="ts">
 	import ToolButton from '../app/ToolButton.svelte';
+	import ToolGroup from './ToolGroup.svelte';
+	import { familyOf, groupedTools } from '#lib/client/tool-groups.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -29,26 +31,18 @@
 	const railTools: Mode[] = tools.filter((t) => t !== 'hand' && t !== 'zoom');
 	const favorite = $derived(prefs.favoritesTools.filter((t) => railTools.includes(t)));
 	const ordered = $derived([...favorite, ...railTools.filter((t) => !favorite.includes(t))]);
-	const primary = $derived([
-		...new Set<Mode>([
-			...favorite,
-			'select',
-			'pin',
-			'pen',
-			'text',
-			'arrow',
-			'rect',
-			'ellipse',
-			'eraser',
-			m.tool
-		])
-	]);
-	const compact = $derived(
-		[...new Set<Mode>([m.tool, ...favorite, 'pen', 'text', 'pin', 'arrow'])]
-			.filter((t) => railTools.includes(t))
-			.slice(0, 3)
-	);
-	const name = (t: Mode) => toolNames[t] + ' (' + shortcut(t) + ')';
+	const slots = $derived(groupedTools(
+		app.device === 'narrow' ? [m.tool, ...favorite, 'select', 'pen', 'text', ...railTools] : ordered,
+		m.tool, prefs.toolMembers
+	));
+	$effect(() => {
+		if (r.audio) return;
+		const first = familyOf(m.tool)?.members[0];
+		if (first && prefs.toolMembers[first] !== m.tool) prefs.toolMembers[first] = m.tool;
+	});
+	// When a video range has started, O marks its end instead of selecting Ellipse.
+	const toolKey = (t: Mode) =>
+		t === 'ellipse' && !r.still && p.start != null ? undefined : shortcut(t);
 	function moveUp(i: number) {
 		const next = [...favorite];
 		[next[i - 1], next[i]] = [next[i], next[i - 1]];
@@ -56,20 +50,25 @@
 	}
 </script>
 
-{#snippet tool(t: Mode)}
+{#snippet tool(t: Mode, held = false, groupName = '')}
 	{@const cue = t === 'select' && m.tool === t ? r.navigationCue : null}
 	{@const Icon = cue ? navigationIcon(cue.icon) : symbols[t]}
+	{@const key = toolKey(t)}
 	<ToolButton
 		class="tool"
 		side={app.device === 'narrow' ? 'top' : 'right'}
-		label={name(t)}
-		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' : toolNames[t]}
-		shortcut={shortcut(t)}
+		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
+		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
+			groupName ? toolNames[t] + ' · Hold for ' + groupName.toLowerCase() : toolNames[t]}
+		shortcut={key}
 		data-tool={t}
 		aria-pressed={m.tool === t}
-		onclick={() => m.choose(m.tool === t ? 'select' : t)}
+		onclick={(e) => { if (!held || e.detail === 0) m.choose(m.tool === t ? 'select' : t); }}
 	>
 		<Icon />
+		{#if prefs.showToolKeys && key}
+			<Kbd class="tool-key" aria-hidden="true">{key}</Kbd>
+		{/if}
 	</ToolButton>
 {/snippet}
 <div class="rail" class:audio={r.audio}>
@@ -108,8 +107,17 @@
 				<Note />
 			</Button>
 		{:else}
-			{#each app.device === 'narrow' ? compact : ordered as t (t)}
-				<div class:secondary={!primary.includes(t) && app.device !== 'narrow'}>{@render tool(t)}</div>
+			{#each app.device === 'narrow' ? slots.slice(0, 3) : slots as slot (slot.id)}
+				<div>
+					{#if slot.family}
+						{@const family = slot.family}
+						<ToolGroup {family} tool={slot.tool} {toolKey} choose={(t) => m.choose(t)}>
+							{#snippet children(held)}{@render tool(slot.tool, held, family.name)}{/snippet}
+						</ToolGroup>
+					{:else}
+						{@render tool(slot.tool)}
+					{/if}
+				</div>
 			{/each}
 		{/if}
 	</div>
@@ -120,6 +128,7 @@
 				<span class="kicker">Tools · Star to move up</span>
 				{#each ordered as t, j (t)}
 					{@const Icon = symbols[t]}
+					{@const key = toolKey(t)}
 					<div class="tool-item">
 						<Button
 							size="room"
@@ -130,7 +139,7 @@
 								close();
 							}}
 						>
-							<Icon />{toolNames[t]}<span class="spacer"></span><Kbd>{shortcut(t)}</Kbd>
+							<Icon />{toolNames[t]}<span class="spacer"></span>{#if key}<Kbd>{key}</Kbd>{/if}
 						</Button>
 						{#if j > 0 && favorite.includes(t)}<Button
 								size="room"
@@ -247,6 +256,29 @@
 	.rail :global(.film-toggle) {
 		margin-top: auto;
 	}
+	.rail :global(.tool:has(.tool-key)) {
+		position: relative;
+	}
+	.rail :global(.tool:has(.tool-key) svg) {
+		translate: -3px -2px;
+	}
+	.rail :global(.tool .tool-key) {
+		position: absolute;
+		inset: auto 1px 1px auto;
+		min-width: 13px;
+		height: 14px;
+		padding: 0 2px;
+		border: 1px solid var(--edge2);
+		background: var(--well);
+		color: var(--second);
+		border-radius: 4px;
+		font-size: 10px;
+		line-height: 1;
+		font-weight: 680;
+	}
+	.rail :global(.tool[aria-pressed='true'] .tool-key) {
+		color: var(--iris);
+	}
 	.rail :global(.tool[aria-pressed='true']),
 	.rail :global(.film-toggle[aria-expanded='true']) {
 		color: var(--iris);
@@ -273,11 +305,6 @@
 	:global(kbd) {
 		font-size: 11px;
 		color: var(--hint);
-	}
-	@media (max-height: 840px) and (min-width: 768px) {
-		.tool-list > div.secondary {
-			display: none;
-		}
 	}
 	@media (max-height: 640px) and (min-width: 768px) {
 		.rail {

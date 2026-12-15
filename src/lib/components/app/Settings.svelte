@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { dev } from '$app/env';
+	import { goto } from '$app/navigation';
+	import Tour from '@lucide/svelte/icons/circle-play';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -44,6 +46,10 @@
 	const tab = $derived(app.dialog || 'appearance');
 	const layout = $derived(prefs.layout[app.device]);
 
+	function tour() {
+		close();
+		void goto('/whats-new?from=' + encodeURIComponent(location.pathname + location.search));
+	}
 	function close() {
 		app.dialog = null;
 		app.destination = null;
@@ -91,6 +97,11 @@
 						</Button>
 					{/if}
 				{/each}
+				{#if owner}
+					<Button size="room" variant="ghost" class="menu-item" onclick={tour}>
+						<Tour />What’s new
+					</Button>
+				{/if}
 				<small>Review Room {version}{dev ? ' · Dev' : ''}</small>
 			</nav>
 			<div class="settings-body">
@@ -255,6 +266,7 @@
 					</div>
 					<h3>Drawing</h3>
 					<div class="group-box">
+						<Label class="setting toggler">Drawing tool shortcuts<Switch bind:checked={prefs.showToolKeys} /></Label>
 						<Label class="setting toggler">Pen pressure<Switch bind:checked={prefs.pressure} /></Label>
 						<Label class="setting">
 							Smoothing<Range

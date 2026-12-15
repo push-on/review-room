@@ -360,7 +360,7 @@
 		if (id && !m.selected.includes(id)) {
 			m.choose('select');
 			m.select([id]);
-		}
+		} else if (!id && drafting && m.tool === 'select') m.select([]);
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();
