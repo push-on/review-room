@@ -2,6 +2,7 @@ export type Status = '' | 'needs-review' | 'in-progress' | 'changes' | 'approved
 export type Tool = 'pen' | 'highlight' | 'arrow' | 'line' | 'rect' | 'ellipse' | 'polygon' | 'text';
 export type Mode = Tool | 'pin' | 'select' | 'hand' | 'zoom' | 'eraser' | 'trim';
 export type Point = [number, number];
+export type MarkStyle = 'round' | 'flat' | 'dotted' | 'outline' | 'label' | 'plain' | 'solid' | 'dashed';
 export type Shape = {
 	id?: string;
 	tool: Tool;
@@ -16,6 +17,7 @@ export type Shape = {
 	font?: number;
 	pressure?: number[];
 	smooth?: number;
+	appearance?: MarkStyle;
 };
 export type Pin = { id?: string; x: number; y: number; note: string };
 export type Reply = { id: string; author: string; text: string; created: string };

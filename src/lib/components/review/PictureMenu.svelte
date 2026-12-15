@@ -13,6 +13,7 @@
 	import Pin from '@lucide/svelte/icons/map-pin';
 	import Text from '@lucide/svelte/icons/type';
 	import PictureViewMenu from './PictureViewMenu.svelte';
+	import StyleSample from './StyleSample.svelte';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Undo from '@lucide/svelte/icons/undo-2';
@@ -22,6 +23,8 @@
 	const m = $derived(r.mark);
 	const contextual = $derived(lab && prefs.labContext);
 	const Icon = $derived(symbols[m.tool]);
+	const styles = $derived(m.tool === 'select' && !drafting ? undefined : m.styleOptions);
+	const StyleIcon = $derived(symbols[m.targetTool || 'select']);
 	const label = $derived(
 		drafting && m.selected.length === 1 && m.selectedShapes[0]?.tool === 'text'
 			? m.selectedShapes[0]
@@ -52,6 +55,24 @@
 </script>
 
 <PictureViewMenu {r} {i}>
+	{#if contextual && styles}
+		<Menu.Sub>
+			<Menu.SubTrigger>
+				<StyleIcon />{styles.title}
+				{#if m.currentStyle}<StyleSample kind={styles.id} value={m.currentStyle} />{/if}
+			</Menu.SubTrigger>
+			<Menu.SubContent class="pop room-context" collisionPadding={8}>
+				<Menu.RadioGroup value={m.currentStyle}>
+					{#each styles.choices as choice}
+						<Menu.RadioItem value={choice} closeOnSelect onSelect={() => m.chooseStyle(choice)}>
+							<StyleSample kind={styles.id} value={choice} />
+							{choice[0].toUpperCase() + choice.slice(1)}
+						</Menu.RadioItem>
+					{/each}
+				</Menu.RadioGroup>
+			</Menu.SubContent>
+		</Menu.Sub>
+	{/if}
 	{#if drafting && m.selected.length}
 		{#if label}<Menu.Item onSelect={() => type(true)}><Text />Edit text</Menu.Item>{/if}
 		<Menu.Item onSelect={() => m.duplicate()}><Copy />Duplicate<Menu.Shortcut>Ctrl D</Menu.Shortcut></Menu.Item>

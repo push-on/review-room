@@ -71,6 +71,11 @@ and, where relevant, the view link and timecode. Test the two sides of a compari
 Linked media points at the original. A managed review points at the stored copy. Browser-only references
 have no desktop path. Only the local owner can trigger the file manager or copy a path.
 
+With **Pen** or **Highlighter** active, right-click the canvas for **Brush tip**. With **Text**,
+choose an outline, dark label or plain lettering. **Line style** works on lines, arrows and shapes.
+The tool remembers its default in this browser. Right-clicking a draft mark instead changes just the
+selection, with undo. Disabling the trial preserves the appearance of existing notes.
+
 The aim is to find the exact file without searching folders or reopening the library. Switch the trial
 off for the original context menu. Keep it if the usual actions take fewer steps and the target is clear.
 

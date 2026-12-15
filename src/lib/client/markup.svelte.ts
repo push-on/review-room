@@ -1,6 +1,7 @@
-import type { Comment, Mode, Pin, Point, Shape, Side, Tool } from '#lib/types.js';
+import type { Comment, MarkStyle, Mode, Pin, Point, Shape, Side, Tool } from '#lib/types.js';
 import { pinsOf } from '#lib/types.js';
-import { bounds } from '#lib/marks.js';
+import { bounds, markStyle, styleMenu } from '#lib/marks.js';
+import { lab } from './channel.js';
 import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
 import { confirmAction } from './prompts.svelte.js';
@@ -64,6 +65,13 @@ export class Markup {
 	selectedShapes = $derived(this.data.draw.filter((s) => this.selected.includes(s.id!)));
 	selectedPin = $derived(this.data.pins.find((q) => this.selected.includes(q.id!)));
 	targetTool = $derived(this.tool === 'select' ? this.selectedShapes[0]?.tool : this.tool);
+	styleOptions = $derived(lab && prefs.labContext ? styleMenu(this.targetTool) : undefined);
+	currentStyle = $derived.by(() => {
+		const menu = this.styleOptions;
+		if (!menu) return;
+		const value = this.tool === 'select' ? this.selectedShapes[0]?.appearance : prefs.labStyles[menu.id];
+		return value && menu.choices.includes(value) ? value : menu.choices[0];
+	});
 	private undoSteps = $state.raw<Draft[]>([]);
 	private redoSteps = $state.raw<Draft[]>([]);
 	canUndo = $derived(!!this.undoSteps.length || !!this.polygon.length);
@@ -247,6 +255,18 @@ export class Markup {
 		if (!this.selectedShapes.length) return;
 		this.apply({ draw: this.data.draw.map((s) => (this.selected.includes(s.id!) ? fn(s) : s)) });
 	}
+	chooseStyle(value: MarkStyle) {
+		const menu = this.styleOptions;
+		if (!menu?.choices.includes(value)) return;
+		if (this.tool === 'select') {
+			this.each((s) => styleMenu(s.tool)?.id === menu.id
+				? { ...s, appearance: markStyle(s.tool, value).appearance }
+				: s);
+		} else {
+			prefs.labStyles[menu.id] = value;
+			if (this.polygon.length) this.preview = this.shape('polygon', this.polygon);
+		}
+	}
 	resize(f: number) {
 		this.each((s) => resizeShape(s, f));
 	}
@@ -320,6 +340,7 @@ export class Markup {
 			opacity: this.opacity,
 			fill: this.fill,
 			head: this.head,
+			...(this.styleOptions ? markStyle(tool, this.currentStyle) : {}),
 			...(tool === 'text' ? { font: this.font, text: this.label } : {}),
 			smooth: prefs.smooth
 		};

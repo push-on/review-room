@@ -887,7 +887,7 @@ input[type='range'] {
 	overflow: auto;
 	overscroll-behavior: contain;
 }
-.room-context :is([data-slot='context-menu-item'], [data-slot='context-menu-sub-trigger']) {
+.room-context :is([data-slot='context-menu-item'], [data-slot='context-menu-sub-trigger'], [data-slot='context-menu-radio-item']) {
 	min-height: 33px;
 	gap: 10px;
 	font-size: 13px;
@@ -915,7 +915,7 @@ input[type='range'] {
 	color: var(--red);
 }
 @media (pointer: coarse) {
-	.room-context :is([data-slot='context-menu-item'], [data-slot='context-menu-sub-trigger']) {
+	.room-context :is([data-slot='context-menu-item'], [data-slot='context-menu-sub-trigger'], [data-slot='context-menu-radio-item']) {
 		min-height: 44px;
 	}
 }

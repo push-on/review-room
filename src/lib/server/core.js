@@ -6,7 +6,7 @@ import { SAFE, now, newId, HttpError, withLock, readJSON, writeJSON, managed, en
 export { SAFE, now, newId, HttpError };
 import { detect, frame, ingest, sourceOf } from './media.js';
 import { moveToTrash } from './retention.js';
-import { TOOLS } from '../marks.js';
+import { TOOLS, markStyle } from '../marks.js';
 export { detect, MIME, VIDEO_EXT, AUDIO_EXT, IMAGE_EXT, ff, probe } from './media.js';
 export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
@@ -348,6 +348,7 @@ export class Store {
 				opacity: num(s.opacity, 0.05, 1) ?? 1,
 				angle: num(s.angle, -360, 360) ?? 0,
 				smooth: num(s.smooth, 0, 1) ?? 0,
+				...markStyle(s.tool, s.appearance),
 				...(s.tool === 'text'
 					? { text: String(s.text || '').slice(0, 500), font: num(s.font, 8, 160) ?? 28 }
 					: {}),

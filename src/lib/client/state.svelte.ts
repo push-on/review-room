@@ -1,4 +1,4 @@
-import type { Mode, Project, Target } from '#lib/types.js';
+import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
 
@@ -41,6 +41,7 @@ export const prefs = $state({
 	labContext: false,
 	labGroups: false,
 	labMembers: {} as Partial<Record<Mode, Mode>>,
+	labStyles: {} as Partial<Record<'brush' | 'line' | 'text', MarkStyle>>,
 	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
 	autoHide: true,
 	motion: true,

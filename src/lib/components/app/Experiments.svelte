@@ -16,7 +16,7 @@
 		<Label for="lab-context"><Mouse size={17} />Contextual menus</Label>
 		<Switch id="lab-context" aria-label="Contextual menus" aria-describedby="lab-context-hint" bind:checked={prefs.labContext} />
 	</div>
-	<p class="fine" id="lab-context-hint">Right-click a picture, waveform or file to find it on disk or copy its path.</p>
+	<p class="fine" id="lab-context-hint">Right-click to find a file, copy its path or change a brush, line or text style.</p>
 </div>
 
 <div class="group-box">
