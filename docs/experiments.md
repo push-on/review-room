@@ -34,9 +34,10 @@ No momentum is added to audio, playback, drawing, or the timeline.
 
 Turn **Settings → Lab → Brush preview and sizing** on or off to compare. It starts on in Lab.
 Pick Pen (**B**), Highlighter (**U**) or Stroke eraser (**X**). Move over the media to see the tip.
-Hold **Shift** before pressing the left mouse button or touching down with the pen. Drag right to
+Hold **Shift** (or **Alt** if chosen in Lab settings) before pressing or touching down. Drag right to
 enlarge, left to shrink. The outline stays where you started and the number matches the toolbar.
-Release to keep the width. **Esc** restores it. The Width slider works with a keyboard or touch.
+Release to keep the width. **Esc** restores it. **Alt+[** and **Alt+]** adjust one step.
+The Width slider works with a keyboard or touch. A single tap with Pen or Highlighter leaves a dot.
 
 Pen and Highlighter share the existing picture-relative width. The visible diameter follows zoom.
 With stylus pressure enabled the pen shows its normal width on hover and pressure while drawing.
@@ -45,10 +46,17 @@ whole marks. Right-click keeps the contextual menu. Shift during a stroke keeps 
 
 ## Framing and grayscale
 
-Open **View and settings → Review aids**. Try **Shift+G** to cycle thirds, centre lines, 5% and
-10% insets, then off. Use **Shift+D** to check the picture in grayscale. Keep the colour of
-review marks, captions and controls. Compare alignment on a reference or paired image, pan and
-zoom, then clear with **Esc**. Difference mode temporarily suspends the aids.
+Click **Guides** on the drawing toolbar to show or hide your last combination. Hold it,
+right-click or click the corner for [safe margins](http://127.0.0.1:8767/whats-new?lesson=guides),
+[Instagram](http://127.0.0.1:8767/whats-new?lesson=instagram), custom edges, crop previews
+and rulers. A hidden toolbar moves these options to **View and settings**.
+
+Use **Custom** to change each edge or link them to the top value. Rulers show the original
+coordinates in pixels or percentages. Try **Shift+G** to cycle thirds, centre lines, your
+chosen margins, then off. **Shift+D** checks grayscale while review marks stay in colour.
+Pan and zoom on a reference or paired image, then clear with **Esc**. Difference mode
+temporarily suspends the aids. [Instagram placement notes](lab-workspace.md#instagram-preset)
+explain the ad-safe preset.
 
 These checks stay in the current workspace. They never alter the source, drafts or exported
 feedback. The margins are visual references. Use the delivery spec for required boundaries.
@@ -65,7 +73,7 @@ The ≈ symbol marks an estimate from the displayed image tile or decoded video 
 preview. Compression, scaling and colour management can affect it. Transparent pixels include alpha.
 No screen capture, upload or clipboard access occurs on sampling.
 
-For touch or a keyboard without Alt, open **View and settings → Measure or sample colour**.
+For touch or a keyboard without Alt, open **Guides → Measure or sample colour**.
 Click or drag once, then continue with the original tool. Dismiss the readout with **Esc** or **×**.
 Disable both gestures in **Settings → Lab → Review aids**.
 
@@ -154,12 +162,27 @@ off for the original context menu. Keep it if the usual actions take fewer steps
 ## Trial 3 · Grouped drawing tools
 
 With **Grouped drawing tools** on, use a corner triangle, hold the icon or right-click it.
-Choose **Highlighter** under Pen, **Line** under Arrow, **Ellipse** or **Polygon** under Rectangle
+Choose **Highlighter**, **Arrow** or **Line** under Pen, **Ellipse** or **Polygon** under Rectangle
 and **Stroke eraser** under Eraser. The last choice stays in the same slot. Keyboard shortcuts and
 the **All tools and favourites** menu still reach individual tools.
 
+Press **B** for Pen. **Ctrl+drag** draws straight from the starting point. You can also press
+Ctrl during a stroke to straighten it through release. Use Command on macOS. Add Shift to snap
+to 45° increments. Try [the six-second example](http://127.0.0.1:8767/whats-new?lesson=straight-pen).
+
 This trial frees space on short screens. Compare how quickly you can draw, highlight and erase with
 the switch on and off. Keep it if the extra choices are easy to find and you scroll the rail less.
+
+## Text, notes and local files
+
+Use the grip to float the tools or dock them left or top. Select a draft label to reveal its move,
+size and rotation controls. Double-click or press Enter to edit in place. Shift snaps rotation to 15°.
+
+Use **C** or the note button on the toolbar for any media. Drop a file into the draft or Notes.
+Drop onto a posted comment to draft a reply. Check the paths before posting. If a browser hides the
+path and Windows cannot identify a unique selected file, paste **Copy as path** into the draft or
+its paperclip menu. Only the path is saved. A Lab note is available to the isolated Lab MCP.
+[Watch the file drop](http://127.0.0.1:8767/whats-new?lesson=file-path).
 
 ## Keep or drop
 

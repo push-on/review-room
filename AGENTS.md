@@ -391,6 +391,14 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
 - Keep Select, Pin and Text directly accessible. Group brushes, lines, shapes and erasers. Remember the
   selected tool in each group. Show shortcut badges only when the reviewer enables them.
+- In Lab, group Pen, Highlighter, Arrow and Line together. Ctrl-drag draws a straight pen stroke.
+  Keep one Add note (C) action on the drawing toolbar for all media, with a fallback when hidden.
+  Use the same corner, long press and right-click interactions for the Guides menu. Keep its
+  overlays out of Difference, saved marks and exports. Preserve local presets and a clean first
+  view. See the [Lab workspace plan](docs/lab-workspace.md) and [walkthroughs](docs/help-videos.md).
+- Keep the Lab toolbar movable and dockable on the left or top. Keep the brush and its size
+  readout steady during adjustments. Use explicit handles for moving, scaling and rotating text.
+  Preserve undo, Escape, per-library settings and the chosen auto-hide behaviour.
 - Keep the canvas context menu focused on file actions, notes and applicable mark styles. Resolve the
   exact version and comparison side on the server. Only a local owner can reveal a file or copy its path.
 - Demonstrate new interactions in **Settings → Help** and on `/whats-new`. Use short, silent,
