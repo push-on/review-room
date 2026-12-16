@@ -75,10 +75,13 @@ Press **?** for the same five short videos as development, or open [Help](http:/
 New Lab profiles start with the grouped tools and contextual menus from development. Your existing
 Lab settings are preserved. The switches let you compare the old controls with the current ones.
 
-Open the [interactive walkthrough](http://127.0.0.1:8767/lab) or **Lab → Show me what's new**.
-Pick any of the five tabs to pause and try its example. The demo uses a sample canvas. It never
-opens folders, writes to the clipboard or posts notes. **Try in Lab** enables contextual menus
-and grouped tools in this Lab browser. Turn either one off in **Lab** to compare.
+Open the [walkthrough](http://127.0.0.1:8767/lab) or **Lab → Show me what's new**.
+The opening sequence demonstrates Flick, Size, Guides and Inspect in under 18 seconds.
+Pause, scrub or replay a gesture. **Canvas plan** below the chapters summarises the other ideas.
+The five older examples still have interactive menus. The demo uses a sample canvas. It never
+opens folders, writes to the clipboard or posts notes. **Try in Lab** enables the selected trial
+or the older examples' contextual menus and grouped tools in this Lab browser. Use **×** to exit
+without changing preferences.
 
 1. Open the [Lab library](http://127.0.0.1:8767/) and choose an image or video. The purple **Lab**
    badge and **[LAB]** tab title identify the test library. Use the top arrows to move between files.

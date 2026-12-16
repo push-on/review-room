@@ -10,9 +10,17 @@
 	import type { MarkStyle, Mode } from '#lib/types.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Brand from '#lib/components/app/Brand.svelte';
+	import Disclosure from '#lib/components/app/Disclosure.svelte';
 	import MediaIcon from '#lib/components/app/MediaIcon.svelte';
 	import StyleSample from '#lib/components/review/StyleSample.svelte';
 	import ExampleMark from './ExampleMark.svelte';
+	import CanvasLesson from './CanvasLesson.svelte';
+	import { Slider } from '#lib/components/ui/slider/index.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import Hand from '@lucide/svelte/icons/hand';
+	import Brush from '@lucide/svelte/icons/brush';
+	import Grid from '@lucide/svelte/icons/grid-3x3';
+	import Ruler from '@lucide/svelte/icons/ruler';
 	import Folder from '@lucide/svelte/icons/folder-search';
 	import Copy from '@lucide/svelte/icons/copy';
 	import FolderTree from '@lucide/svelte/icons/folder-tree';
@@ -31,7 +39,15 @@
 	import X from '@lucide/svelte/icons/x';
 
 	let { data }: { data: { from: string } } = $props();
+	const gestures = [
+		{ name: 'Flick', kind: 'glide', icon: Hand, tool: 'select', key: 'Middle', action: 'Drag and release to glide' },
+		{ name: 'Size', kind: 'size', icon: Brush, tool: 'pen', key: 'B', action: 'Shift + drag to resize' },
+		{ name: 'Guides', kind: 'guides', icon: Grid, tool: 'select', key: 'Esc', action: 'Clear review aids' },
+		{ name: 'Inspect', kind: 'inspect', icon: Ruler, tool: 'select', key: 'V', action: 'Alt + click or drag' }
+	] as const;
+	const older = gestures.length;
 	const chapters = [
+		...gestures,
 		{ name: 'Files', icon: Folder, tool: 'select' },
 		{ name: 'Tools', icon: Shapes, tool: 'rect' },
 		{ name: 'Brush', icon: symbols.pen, tool: 'pen' },
@@ -48,19 +64,25 @@
 	let step = $state(0);
 	let phase = $state(1);
 	let playing = $state(false);
+	let progress = $state(.65);
+	let once = $state(false);
+	const lesson = $derived(gestures[step]);
+	const enabled = $derived(lesson
+		? lesson.kind === 'glide' ? prefs.labFlickPan : lesson.kind === 'size' ? prefs.labBrush : prefs.labAids
+		: prefs.labContext && prefs.labGroups);
 	let hidden = $state(false);
 	let tool = $state<Mode>('select');
 	let style = $state<MarkStyle>();
 	let copy = $state(false);
 	let copied = $state('');
 	let last = $state<Partial<Record<Mode, Mode>>>({});
-	const grouped = $derived(step === 1);
+	const grouped = $derived(step === older + 1);
 	const group = $derived(grouped ? familyOf(tool) : undefined);
 	const menu = $derived(!grouped ? styleMenu(tool) : undefined);
 	const slots = $derived(groupedTools(tools, tool, last));
 	const target = $derived(group?.members.find((item) => item !== tool));
-	const desired = $derived(menu?.choices[step === 2 ? 2 : 1]);
-	const done = $derived(step === chapters.length - 1 && phase === 3 && !playing);
+	const desired = $derived(menu?.choices[step === older + 2 ? 2 : 1]);
+	const done = $derived(!playing && (lesson ? progress >= 1 : step === chapters.length - 1 && phase === 3));
 	const gesture = $derived(grouped ? 'Right-click a tool' : 'Right-click the picture');
 	const platform = globalThis.navigator?.platform || '';
 	const reveal = /Mac/.test(platform) ? 'Show in Finder' : /Win/.test(platform) ? 'Show in File Explorer' : 'Open containing folder';
@@ -72,11 +94,24 @@
 		hidden = document.hidden;
 		if (!prefersReducedMotion.current && prefs.motion) {
 			phase = 0;
+			progress = 0;
 			playing = true;
 		}
 	});
 	$effect(() => {
 		if (!playing || hidden || !app.ready) return;
+		if (lesson) {
+			let last = performance.now();
+			let frame = requestAnimationFrame(advance);
+			function advance(now: number) {
+				progress = Math.min(1, progress + Math.max(0, now - last) / 4400);
+				last = now;
+				if (progress < 1) frame = requestAnimationFrame(advance);
+				else if (once || step === older - 1) playing = false;
+				else chapter(step + 1, true);
+			}
+			return () => cancelAnimationFrame(frame);
+		}
 		const wait = [950, 1300, 1000, 1850][phase];
 		const timer = setTimeout(() => {
 			if (phase === 3) {
@@ -93,7 +128,9 @@
 	function chapter(index: number, autoplay = false, mode?: Mode) {
 		step = (index + chapters.length) % chapters.length;
 		phase = autoplay ? 0 : 1;
-		playing = autoplay;
+		once = !autoplay && step < older && prefs.motion && !prefersReducedMotion.current;
+		playing = autoplay || once;
+		progress = playing ? 0 : .65;
 		tool = mode ?? chapters[step].tool;
 		style = undefined;
 		copied = '';
@@ -105,11 +142,11 @@
 		tool = mode;
 	}
 	function useTool(mode: Mode, alternatives = false) {
-		if (alternatives || ['rect','ellipse','polygon','eraser','trim'].includes(mode)) chapter(1, false, mode);
-		else if (mode === 'pen' || mode === 'highlight') chapter(2, false, mode);
-		else if (mode === 'text') chapter(3);
-		else if (mode === 'arrow' || mode === 'line') chapter(4, false, mode);
-		else chapter(0, false, mode);
+		if (alternatives || ['rect','ellipse','polygon','eraser','trim'].includes(mode)) chapter(older + 1, false, mode);
+		else if (mode === 'pen' || mode === 'highlight') chapter(older + 2, false, mode);
+		else if (mode === 'text') chapter(older + 3);
+		else if (mode === 'arrow' || mode === 'line') chapter(older + 4, false, mode);
+		else chapter(older, false, mode);
 	}
 	function interact(event: MouseEvent) {
 		event.preventDefault();
@@ -119,14 +156,22 @@
 		copied = '';
 	}
 	function play() {
-		if (done) chapter(0, true);
+		if (lesson) {
+			if (!playing && progress >= 1) progress = 0;
+			playing = !playing;
+		} else if (done) chapter(older, true);
 		else if (playing) playing = false;
-		else if (copy) chapter(0, true);
+		else if (copy) chapter(older, true);
 		else playing = true;
 	}
 	function activate() {
-		prefs.labContext = true;
-		prefs.labGroups = true;
+		if (lesson?.kind === 'glide') prefs.labFlickPan = true;
+		else if (lesson?.kind === 'size') prefs.labBrush = true;
+		else if (lesson) prefs.labAids = true;
+		else {
+			prefs.labContext = true;
+			prefs.labGroups = true;
+		}
 		void goto(data.from);
 	}
 </script>
@@ -143,7 +188,7 @@
 		<Brand />
 		<span class="spacer"></span>
 		<Button variant="ghost" size="room" class="action" disabled={!app.ready} onclick={activate}>
-			{prefs.labContext && prefs.labGroups ? 'Open Lab' : 'Try in Lab'} <ArrowRight />
+			{enabled ? 'Open Lab' : 'Try in Lab'} <ArrowRight />
 		</Button>
 		<Button variant="ghost" size="room" class="icon" href={data.from} aria-label="Close walkthrough" title="Close walkthrough"><X /></Button>
 	</header>
@@ -161,7 +206,7 @@
 		</div>
 		<div class="viewer">
 			<div class="filename"><MediaIcon kind="video" small />Orbit<span class="version">v2</span>
-				<span class="spacer"></span><span class="demo">Interactive demo</span>
+				<span class="spacer"></span><span class="demo">{lesson ? 'Canvas gestures' : 'Interactive demo'}</span>
 			</div>
 			<div class="workspace">
 				<div class="dock" role="group" aria-label="Sample toolbar">
@@ -183,80 +228,100 @@
 					{/each}
 				</div>
 				<div class="picture" class:grouped>
-					<Button size="room" variant="ghost" class="sky" aria-label="Try the sample menu"
-						oncontextmenu={interact} onclick={interact}>
-						<span class="planet"><span class="ring"></span></span>
-						<span class="hills"></span>
-						<span class="drawing"><ExampleMark {tool} {style} /></span>
-					</Button>
-					{#if phase === 0 && !grouped}
-						<span class="aim">{@render cursor()}</span>
-					{/if}
-					{#if phase !== 0}
-						{#key step + ':' + copy}
-							<div class="pop tour-menu" role="group" aria-label={label}
-								oncontextmenu={(e) => e.preventDefault()}>
-								{#if group}
-									<span class="kicker">{group.name}</span>
-									{#each group.members as item}
-										{@const Icon = symbols[item]}
-										<Button size="room" variant="ghost" class="menu-item" aria-pressed={item === tool}
-											data-aim={item === target && phase === 2}
-											onclick={() => { playing = false; member(item); phase = 3; }}>
-											<Icon />{toolNames[item]}<span class="spacer"></span>{#if tool === item}<Check />{/if}
-											{#if item === target && phase === 2}{@render cursor()}{/if}
-										</Button>
-									{/each}
-								{:else if menu}
-									<span class="kicker">{menu.title}</span>
-									{#each menu.choices as choice}
-										<Button size="room" variant="ghost" class="menu-item" aria-pressed={(style ?? menu.choices[0]) === choice}
-											data-aim={choice === desired && phase === 2}
-											onclick={() => { playing = false; style = choice; phase = 3; }}>
-											<StyleSample kind={menu.id} value={choice} />{choice[0].toUpperCase() + choice.slice(1)}
-											<span class="spacer"></span>{#if (style ?? menu.choices[0]) === choice}<Check />{/if}
-											{#if choice === desired && phase === 2}{@render cursor()}{/if}
-										</Button>
-									{/each}
-								{:else if phase === 3}
-									{#if copied}
-										<span class="kicker">Sample clipboard</span>
-										<div class="selected"><Check />{copied}</div>
+					{#if lesson}
+						<CanvasLesson kind={lesson.kind} t={progress}>
+							<span class="sky">
+								<span class="planet"><span class="ring"></span></span>
+								<span class="hills"></span>
+							</span>
+						</CanvasLesson>
+					{:else}
+						<Button size="room" variant="ghost" class="sky" aria-label="Try the sample menu"
+							oncontextmenu={interact} onclick={interact}>
+							<span class="planet"><span class="ring"></span></span>
+							<span class="hills"></span>
+							<span class="drawing"><ExampleMark {tool} {style} /></span>
+						</Button>
+						{#if phase === 0 && !grouped}
+							<span class="aim">{@render cursor()}</span>
+						{/if}
+						{#if phase !== 0}
+							{#key step + ':' + copy}
+								<div class="pop tour-menu" role="group" aria-label={label}
+									oncontextmenu={(e) => e.preventDefault()}>
+									{#if group}
+										<span class="kicker">{group.name}</span>
+										{#each group.members as item}
+											{@const Icon = symbols[item]}
+											<Button size="room" variant="ghost" class="menu-item" aria-pressed={item === tool}
+												data-aim={item === target && phase === 2}
+												onclick={() => { playing = false; member(item); phase = 3; }}>
+												<Icon />{toolNames[item]}<span class="spacer"></span>{#if tool === item}<Check />{/if}
+												{#if item === target && phase === 2}{@render cursor()}{/if}
+											</Button>
+										{/each}
+									{:else if menu}
+										<span class="kicker">{menu.title}</span>
+										{#each menu.choices as choice}
+											<Button size="room" variant="ghost" class="menu-item" aria-pressed={(style ?? menu.choices[0]) === choice}
+												data-aim={choice === desired && phase === 2}
+												onclick={() => { playing = false; style = choice; phase = 3; }}>
+												<StyleSample kind={menu.id} value={choice} />{choice[0].toUpperCase() + choice.slice(1)}
+												<span class="spacer"></span>{#if (style ?? menu.choices[0]) === choice}<Check />{/if}
+												{#if choice === desired && phase === 2}{@render cursor()}{/if}
+											</Button>
+										{/each}
+									{:else if phase === 3}
+										{#if copied}
+											<span class="kicker">Sample clipboard</span>
+											<div class="selected"><Check />{copied}</div>
+										{:else}
+											<span class="kicker">Exports</span>
+											<div class="file"><MediaIcon kind="video" small />Orbit v1.mp4</div>
+											<div class="selected"><MediaIcon kind="video" small />Orbit v2.mp4<Check /></div>
+										{/if}
+										<Button size="room" variant="ghost" class="menu-item" onclick={interact}><Left />Back to menu</Button>
+									{:else if copy}
+										<Button variant="ghost" size="room" class="menu-item" onclick={interact}><Left />Copy</Button>
+										{#each copies as option}
+											<Button variant="ghost" size="room" class="menu-item" onclick={() => { copied = option.example; phase = 3; }}>
+												<option.icon />{option.title}
+											</Button>
+										{/each}
 									{:else}
-										<span class="kicker">Exports</span>
-										<div class="file"><MediaIcon kind="video" small />Orbit v1.mp4</div>
-										<div class="selected"><MediaIcon kind="video" small />Orbit v2.mp4<Check /></div>
-									{/if}
-									<Button size="room" variant="ghost" class="menu-item" onclick={interact}><Left />Back to menu</Button>
-								{:else if copy}
-									<Button variant="ghost" size="room" class="menu-item" onclick={interact}><Left />Copy</Button>
-									{#each copies as option}
-										<Button variant="ghost" size="room" class="menu-item" onclick={() => { copied = option.example; phase = 3; }}>
-											<option.icon />{option.title}
+										<span class="file"><MediaIcon kind="video" small />Orbit v2.mp4</span>
+										<Button size="room" variant="ghost" class="menu-item" data-aim={phase === 2}
+											onclick={() => { playing = false; phase = 3; }}>
+											<Folder />{reveal}
+											{#if phase === 2}{@render cursor()}{/if}
 										</Button>
-									{/each}
-								{:else}
-									<span class="file"><MediaIcon kind="video" small />Orbit v2.mp4</span>
-									<Button size="room" variant="ghost" class="menu-item" data-aim={phase === 2}
-										onclick={() => { playing = false; phase = 3; }}>
-										<Folder />{reveal}
-										{#if phase === 2}{@render cursor()}{/if}
-									</Button>
-									<Button size="room" variant="ghost" class="menu-item" onclick={() => { playing = false; copy = true; }}>
-										<Copy />Copy<span class="spacer"></span><Right />
-									</Button>
-								{/if}
-							</div>
-						{/key}
+										<Button size="room" variant="ghost" class="menu-item" onclick={() => { playing = false; copy = true; }}>
+											<Copy />Copy<span class="spacer"></span><Right />
+										</Button>
+									{/if}
+								</div>
+							{/key}
+						{/if}
 					{/if}
 				</div>
 			</div>
+			{#if lesson}
+				<div class="scrub">
+					<Slider type="single" min={0} max={500} step={1} value={Math.round(progress * 500)}
+						thumbLabel="Seek canvas walkthrough" thumbValueText={Math.round(progress * 100) + '%'}
+						onValueChange={(value) => { playing = false; progress = value / 500; }} />
+				</div>
+			{/if}
 			<div class="caption" aria-live={playing ? 'off' : 'polite'}>
-				<svg aria-hidden="true" viewBox="0 0 20 28" width="20" height="28">
-					<rect x="2" y="1" width="16" height="26" rx="8" stroke="currentColor" fill="none" stroke-width="1.7"/>
-					<path d="M11 3Q16 4 16 10V12H11Z" fill="var(--iris)" />
-				</svg>
-				{gesture}<Right /><strong>{label}</strong>
+				{#if lesson}
+					<Kbd>{lesson.key}</Kbd><Right /><strong>{lesson.action}</strong>
+				{:else}
+					<svg aria-hidden="true" viewBox="0 0 20 28" width="20" height="28">
+						<rect x="2" y="1" width="16" height="26" rx="8" stroke="currentColor" fill="none" stroke-width="1.7"/>
+						<path d="M11 3Q16 4 16 10V12H11Z" fill="var(--iris)" />
+					</svg>
+					{gesture}<Right /><strong>{label}</strong>
+				{/if}
 			</div>
 		</div>
 		<nav aria-label="Features">
@@ -266,6 +331,20 @@
 				</Button>
 			{/each}
 		</nav>
+		<Disclosure class="ideas">
+			{#snippet title()}<Shapes size={17} />Canvas plan{/snippet}
+			<dl>
+				<dt>Try now</dt>
+				<dd>Flick across a frame, resize a brush, check framing or contrast, then measure a gap.</dd>
+				<dt>Already here</dt>
+				<dd>Pressure, smoothing, brush presets, focus mode, references, version comparison and frame stepping.</dd>
+				<dt>Next candidates</dt>
+				<dd>A navigator at high zoom and a faint neighbouring frame for motion checks.</dd>
+				<dt>Later</dt>
+				<dd>Mirror view, a pixel grid, saved reference sets and named views.</dd>
+			</dl>
+			<a href="https://docs.krita.org/en/reference_manual.html" target="_blank" rel="noreferrer">Krita manual <ArrowRight size={14} /></a>
+		</Disclosure>
 	</section>
 </main>
 
@@ -324,15 +403,41 @@
 	.caption { justify-content: center; min-height: 54px; padding: 8px 12px; color: var(--second); font-weight: 500; font-size: 14px; }
 	.caption strong { color: var(--ink); font-weight: 610; }
 	.caption :global(svg) { flex-shrink: 0; }
-	nav { justify-content: center; margin: 22px auto 0; gap: 6px; }
-	nav :global(.chapter) { gap: 9px; padding: 11px 17px; color: var(--second); font-size: 14px; border-radius: 11px; }
+	.scrub { margin: -6px 10px -5px; height: 14px; position: relative; z-index: 5; }
+	.scrub :global([data-slot='slider']) { height: 14px; }
+	.scrub :global([data-slot='slider-track']) { height: 4px; background: var(--edge2); }
+	.scrub :global([data-slot='slider-range']) { background: var(--iris); }
+	.scrub :global([data-slot='slider-thumb']) { width: 11px; height: 11px; background: var(--iris); border: none; }
+	.caption :global(kbd) { min-height: 23px; font-size: 13px; background: var(--well); color: var(--ink); }
+	nav { justify-content: center; margin: 18px auto 0; gap: 4px; flex-wrap: wrap; }
+	nav :global(.chapter) { gap: 7px; padding: 10px 11px; color: var(--second); font-size: 13px; border-radius: 9px; }
+	nav :global(.chapter svg) { width: 17px; height: 17px; }
 	nav :global(.chapter[aria-pressed=true]) { background: var(--tint); color: var(--iris); }
+	.tour :global(.ideas) { margin: 18px auto 0; max-width: 720px; border-top: 1px solid var(--edge); font-size: 13px; }
+	dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 24px; line-height: 1.55; }
+	dt { font-weight: 580; }
+	dd { margin: 0; color: var(--second); }
+	.tour a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--iris);
+		padding-block: 14px;
+	}
+	@media (max-width: 520px) {
+		dl { grid-template-columns: 1fr; gap: 0; }
+		dd { margin-bottom: 12px; }
+	}
 	@keyframes tap { from { opacity: 1; scale: 0.32; } to { opacity: 0; scale: 1.3; } }
 	@keyframes reveal { from { opacity: 0; scale: 0.96; } }
+	@media (max-width: 860px), (max-height: 560px) {
+		nav :global(.chapter) { flex-direction: column; gap: 4px; flex: 1; padding: 9px 4px; }
+	}
 	@media (max-width: 690px) {
 		section { margin-top: 8px; }
-		nav { margin-top: 14px; gap: 0; }
-		nav :global(.chapter) { flex-direction: column; padding: 9px 0; gap: 5px; font-size: 12px; flex: 1; }
+		nav { margin-top: 10px; gap: 1px 0; }
+		nav :global(.chapter) { padding: 8px 2px; font-size: 12px; flex: 1 0 20%; }
+		nav :global(.chapter:nth-child(-n+4)) { flex-basis: 25%; }
 		.caption { gap: 6px; font-size: 12px; }
 		.caption :global(svg) { width: 16px; }
 		.picture, .picture.grouped {

@@ -35,6 +35,14 @@ The smooth zoom and flick panning trial runs only in experimental mode. Keep sep
 in Settings → Lab. Honour app and OS reduced motion. Only a quick middle-button release may
 start momentum, and a new press must stop it before hit testing. Keep 0 and 1 exact and immediate.
 
+The [canvas trials](docs/krita-review.md) live on the experimental branch. Preserve the
+independent motion, brush and review aid switches under **Settings → Lab**. Shift-drag sizes
+Pen, Highlighter and Stroke eraser only when Shift is held at press. Keep resizing and Alt
+inspection outside the annotation and playback history. Keep guides and grayscale off
+captions, annotations, Difference, audio, exports and frame captures. Preserve ordinary
+Select, middle pan, right-click and the existing drawing shortcuts. Test the interactive
+workspace and the four canvas lessons on /lab before promoting individual trials.
+
 - Port 8765 serves the working library. Keep the running process, its checkout, build, dependencies,
   data and production MCP configuration untouched during development. Never refresh an active review
   tab to test a change. Schedule deployment separately with the reviewer.

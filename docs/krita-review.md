@@ -2,7 +2,19 @@
 
 **Goal** — Point out the right detail on the first pass. Keep the picture visible while adjusting the pen. Leave original media, notes and playback alone during inspection.
 
-[Open Lab](http://127.0.0.1:8767/lab) · [Experiment rules](experiments.md)
+[Watch the four gestures](http://127.0.0.1:8767/lab) · [Experiment rules](experiments.md)
+
+## Ready to try in Lab
+
+| Gesture | Result |
+| --- | --- |
+| Middle drag, release while moving | Glide. Tune distance in **Settings → Lab**. Pause before release to stop in place. |
+| **B**, **U** or **X**, then hold **Shift** and drag horizontally | Preview the pen, highlighter or stroke eraser. Right grows the tip, left shrinks it. Release to commit or use **Esc** to cancel. |
+| **Shift+G** or **Shift+D** | Cycle framing guides or toggle grayscale. |
+| **V** then **Alt+drag** or **Alt+click** | Measure distance and angle or estimate the displayed media colour. Click the result to copy it. |
+
+The [Lab settings](experiments.md#brush-preview-and-sizing) let you disable the experiments.
+Use a still or pause the video for the ruler and colour sample. On touchscreens choose **View and settings → Measure or sample colour**.
 
 ## Trial order
 
