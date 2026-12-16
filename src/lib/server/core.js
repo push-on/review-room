@@ -334,6 +334,7 @@ export class Store {
 					y = num(q[1], 0, 1);
 				if (x !== null && y !== null) pts.push([Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6]);
 			}
+			if (pts.length === 1 && (s.tool === 'pen' || s.tool === 'highlight')) pts.push(pts[0]);
 			if (pts.length < 2) continue;
 			const c = typeof s.c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(s.c) ? s.c : '#ff3b30';
 			const multi = ['pen', 'polygon', 'highlight'].includes(s.tool);

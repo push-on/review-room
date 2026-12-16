@@ -1,5 +1,5 @@
 import type { Point, Shape, Pin } from '#lib/types.js';
-import { bounds } from '#lib/marks.js';
+import { bounds, isTap, tapDiameter } from '#lib/marks.js';
 import { within } from './util.js';
 
 export const limit = (x: number) => within(x, 0, 1);
@@ -17,11 +17,13 @@ function rotate(p: Point, cx: number, cy: number, rad: number, w: number, h: num
 }
 export function boxOf(s: Shape, w: number, h: number) {
 	const { left, top, right, bottom, cx, cy } = bounds(s.pts);
+	const dot = tapDiameter(s, w);
+	const pad = dot ? dot / 2 + 3 : 0, dx = pad / w, dy = pad / h;
 	const corners: Point[] = [
-		[left, top],
-		[right, top],
-		[right, bottom],
-		[left, bottom]
+		[left - dx, top - dy],
+		[right + dx, top - dy],
+		[right + dx, bottom + dy],
+		[left - dx, bottom + dy]
 	];
 	return corners.map((p) => rotate(p, cx, cy, ((s.angle || 0) * Math.PI) / 180, w, h));
 }
@@ -40,6 +42,13 @@ export function hit(p: Point, s: Shape, w: number, h: number, r = 7) {
 	const local = localPoint(p, s, w, h);
 	const { left, top, right, bottom, cx, cy } = bounds(s.pts);
 	const [x, y] = local;
+	const radius = tapDiameter(s, w) / 2;
+	if (radius) {
+		const dx = Math.abs(x - cx) * w, dy = Math.abs(y - cy) * h;
+		return s.appearance === 'flat'
+			? Math.hypot(Math.max(0, dx - radius), Math.max(0, dy - radius)) <= r
+			: Math.hypot(dx, dy) <= radius + r;
+	}
 	const pad = r + (w / 1000) * 1.2 * (s.w || 2) * (s.tool === 'highlight' ? 4 : 1);
 	if (x < left - pad / w || x > right + pad / w || y < top - pad / h || y > bottom + pad / h) return false;
 	if (s.tool === 'rect' || s.tool === 'text') return true;
@@ -65,6 +74,7 @@ export function findMark(p: Point, items: Shape[], pins: Pin[], w: number, h: nu
 /** Split a stroke at a circular eraser. Interpolate intersections on long segments too. */
 export function trim(s: Shape, p: Point, w: number, h: number, r = 14) {
 	if (!freehand(s)) return [s];
+	if (isTap(s)) return hit(p, s, w, h, r) ? [] : [s];
 	const q = localPoint(p, s, w, h),
 		pieces: Shape[] = [];
 	let pts: Point[] = [],
@@ -133,6 +143,7 @@ export function shiftShape(s: Shape, dx: number, dy: number): Shape {
 	return { ...s, pts: s.pts.map((p) => point(p[0] + dx, p[1] + dy)) };
 }
 export function resizeShape(s: Shape, factor: number): Shape {
+	if (isTap(s)) return { ...s, w: within((s.w || 2) * factor, 0.5, 24) };
 	const { cx, cy } = bounds(s.pts);
 	return {
 		...s,
