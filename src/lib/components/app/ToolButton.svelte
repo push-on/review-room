@@ -17,6 +17,7 @@
 		disabled?: boolean;
 		'aria-pressed'?: boolean;
 		'aria-description'?: string;
+		'aria-haspopup'?: 'dialog' | 'menu';
 		'aria-keyshortcuts'?: string;
 		'aria-expanded'?: boolean;
 		'aria-controls'?: string;

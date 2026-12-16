@@ -7,6 +7,8 @@ import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
+import { lessons } from '../src/lib/help.js';
+const helpFiles = new Set(lessons.map(({ id }) => 'build/client/help/' + id + '.webm'));
 import { setTimeout as wait } from 'node:timers/promises';
 import net from 'node:net';
 import { VERSION } from '../src/lib/server/core.js';
@@ -78,7 +80,7 @@ async function smokeTest(staging, dir) {
 		const help = await get('/whats-new');
 		if (!help.ok || !(await help.text()).includes('/help/find-file.webm'))
 			throw Error('Installed Help could not render.');
-		for (const name of ['find-file', 'tool-groups', 'brush', 'text', 'line']) {
+		for (const { id: name } of lessons) {
 			const demo = await get('/help/' + name + '.webm');
 			if (!demo.ok || !demo.headers.get('content-type')?.startsWith('video/webm') ||
 				(await demo.arrayBuffer()).byteLength < 1024) throw Error('Missing help clip ' + name);
@@ -158,7 +160,7 @@ try {
 				file
 			) ||
 			(/\.(map|mp4|mov|webm|mp3|wav|m4a|png|jpg|jpeg|webp)(?:\.(?:br|gz))?$/i.test(file) &&
-				!/^build\/client\/help\/(?:find-file|tool-groups|brush|text|line)\.webm$/.test(file))
+				!helpFiles.has(file))
 		)
 			throw Error('Unexpected file in release package: ' + file);
 	}

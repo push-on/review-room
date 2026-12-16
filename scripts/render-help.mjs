@@ -7,6 +7,8 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createCanvas, GlobalFonts, ImageData, loadImage } from '@napi-rs/canvas';
 import { drawShapes, styleMenu } from '../src/lib/marks.js';
+import { lessonSeconds, lessons } from '../src/lib/help.js';
+import { guideScenes, guideIcons } from './guide-scenes.mjs';
 
 const [bay, cape] = process.argv.slice(2);
 if (!bay || !cape) throw Error('Supply the two original stock clips. See docs/help-videos.md.');
@@ -15,7 +17,10 @@ fs.mkdirSync(dest, { recursive: true });
 const W = 1024,
 	H = 576,
 	fps = 24,
-	seconds = 6;
+	seconds = lessonSeconds;
+// An optional list of IDs keeps routine edits to one lesson inexpensive.
+const chosen = new Set(process.argv.slice(4));
+for (const id of chosen) if (!lessons.some(item => item.id === id)) throw Error('Unknown lesson: ' + id);
 const panel = '#1c1c20',
 	well = '#2b2c32',
 	paper = '#f9fafc',
@@ -31,7 +36,8 @@ const canvas = createCanvas(W, H),
 	c = canvas.getContext('2d');
 const logo = await loadImage('static/icon.svg');
 const icons = {};
-for (const name of [
+for (const name of new Set([
+	...guideIcons,
 	'mouse-pointer-2',
 	'map-pin',
 	'type',
@@ -61,7 +67,7 @@ for (const name of [
 	'link-2',
 	'settings-2',
 	'corner-down-left'
-]) {
+])) {
 	const file = import.meta.resolve('@lucide/svelte/icons/' + name);
 	const component = fs.readFileSync(new URL(file), 'utf8').match(/from "([^"]+\.svelte)"/)?.[1];
 	const source = fs.readFileSync(new URL(component || file, file), 'utf8');
@@ -411,6 +417,8 @@ function styledScene(t, tool) {
 	pointer(t, track, presses);
 }
 async function render(id, source, offset, scene) {
+	if (chosen.size && !chosen.has(id)) return;
+	const framesOfStock = 12;
 	const bg = createCanvas(960, 514),
 		b = bg.getContext('2d');
 	const launch = (args) =>
@@ -428,7 +436,7 @@ async function render(id, source, offset, scene) {
 		'-vf',
 		'fps=24,scale=960:540,crop=960:514:0:12,eq=brightness=-0.04:saturation=0.92',
 		'-frames:v',
-		'28',
+		String(framesOfStock),
 		'-pix_fmt',
 		'rgba',
 		'-f',
@@ -441,7 +449,7 @@ async function render(id, source, offset, scene) {
 	for await (const part of read.stdout) frames.push(part);
 	const bytes = Buffer.concat(frames),
 		size = 960 * 514 * 4;
-	if ((await decoded)[0] !== 0 || bytes.length !== 28 * size) throw Error('Clip too short: ' + id);
+	if ((await decoded)[0] !== 0 || bytes.length !== framesOfStock * size) throw Error('Clip too short: ' + id);
 	const file = path.join(dest, id + '.webm');
 	const encode = launch([
 		'-f',
@@ -480,14 +488,16 @@ async function render(id, source, offset, scene) {
 	]);
 	const encoded = once(encode, 'close');
 	for (let i = 0; i < fps * seconds; i++) {
-		if (i < 28)
+		if (i < framesOfStock)
 			b.putImageData(
 				new ImageData(new Uint8ClampedArray(bytes.buffer, bytes.byteOffset + i * size, size), 960, 514),
 				0,
 				0
 			);
 		c.drawImage(bg, 64, 62);
-		scene(i / fps);
+		c.save();
+		scene(i / fps, bg);
+		c.restore();
 		if (!encode.stdin.write(canvas.data())) await once(encode.stdin, 'drain');
 	}
 	encode.stdin.end();
@@ -499,3 +509,10 @@ await render('tool-groups', cape, 2, groupedScene);
 await render('brush', bay, 8, (t) => styledScene(t, 'pen'));
 await render('text', cape, 6, (t) => styledScene(t, 'text'));
 await render('line', bay, 12, (t) => styledScene(t, 'arrow'));
+const extra = guideScenes({ c, logo, rect, windowBox, icon, label, pointer, advance, hint, row,
+	paper, well, muted, cyan, panel, drawShapes });
+for (const [id, scene] of Object.entries(extra)) {
+	const i = lessons.findIndex(lesson => lesson.id === id);
+	if (i < 0) throw Error('Unlisted help video: ' + id);
+	await render(id, i % 2 ? bay : cape, (i * 2.13) % (i % 2 ? 12 : 8), scene);
+}

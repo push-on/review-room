@@ -5,11 +5,15 @@
 	import { prefs } from '#lib/client/state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Range from './Range.svelte';
-	import Folder from '@lucide/svelte/icons/folder-search';
-	import Shapes from '@lucide/svelte/icons/shapes';
-	import Brush from '@lucide/svelte/icons/pencil';
-	import Text from '@lucide/svelte/icons/type';
-	import Arrow from '@lucide/svelte/icons/move-up-right';
+	import Choice from './Choice.svelte';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { lab } from '#lib/client/channel.js';
+	import { lessonSeconds as seconds, lessonTime as clock, guideSteps, matchLesson, videoGuide } from '#lib/help.js';
+	import Search from '@lucide/svelte/icons/search';
+	import Clear from '@lucide/svelte/icons/x';
+	import Current from '@lucide/svelte/icons/audio-lines';
+	import Back from '@lucide/svelte/icons/skip-back';
+	import Next from '@lucide/svelte/icons/skip-forward';
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Replay from '@lucide/svelte/icons/rotate-ccw';
@@ -17,44 +21,32 @@
 	import Shrink from '@lucide/svelte/icons/minimize';
 
 	let { owner, version }: { owner: boolean; version: string } = $props();
-	const clips = [
-		{
-			id: 'find-file',
-			name: 'Files',
-			icon: Folder,
-			hint: 'Right-click the review to show the current file in its folder.'
-		},
-		{
-			id: 'tool-groups',
-			name: 'Tools',
-			icon: Shapes,
-			hint: 'Click the corner of a tool to see related shapes.'
-		},
-		{
-			id: 'brush',
-			name: 'Brush',
-			icon: Brush,
-			hint: 'With the pen selected, right-click and choose a dotted brush.'
-		},
-		{
-			id: 'text',
-			name: 'Text',
-			icon: Text,
-			hint: 'Choose Label from the text menu, type on the frame and press Enter.'
-		},
-		{
-			id: 'line',
-			name: 'Lines',
-			icon: Arrow,
-			hint: 'Right-click with the arrow tool to switch to a dashed line.'
-		}
-	];
-	const seconds = 6;
-	const total = clips.length * seconds;
+	const clips = $derived(videoGuide(lab, owner));
+	const total = $derived(clips.length * seconds);
+	let query = $state(''), topic = $state('');
+	const subjects = $derived([...new Set(clips.map((item) => item.topic))]);
+	const options = $derived<[string, string][]>([['', 'All topics'], ...subjects.map((s): [string, string] => [s, s])]);
+	const matches = $derived(clips.map((item, i) => ({ item, i })).filter(({item}) => matchLesson(item, query, topic)));
+	let chapters: HTMLDivElement;
+	function reset() {
+		query = topic = '';
+		if (chapters) chapters.scrollTop = 0;
+	}
+	$effect(() => {
+		void index;
+		void topic;
+		void query;
+		const active = chapters?.querySelector<HTMLElement>('[aria-pressed="true"]');
+		if (!chapters || chapters.matches(':hover,:focus-within')) return;
+		if (!active) { chapters.scrollTop = 0; return; }
+		const y = active.offsetTop;
+		if (y < chapters.scrollTop || y + active.offsetHeight > chapters.scrollTop + chapters.clientHeight)
+			chapters.scrollTop = Math.max(0, y - 3);
+	});
 	// Raw timeupdate samples are fractional. Keep the slider on exact steps so
 	// reflecting playback never fires a seek back into the video.
-	const stepsPerSecond = 20;
-	const clock = (n: number) => '0:' + String(Math.floor(n)).padStart(2, '0');
+	// Stay inside Range's 2,000-step budget as the guide grows.
+	const stepsPerSecond = $derived(guideSteps(total));
 	let index = $state(0);
 	let clip = $derived(clips[index]);
 	let position = $state(0);
@@ -117,6 +109,11 @@
 	}
 	onMount(() => {
 		expandable = document.fullscreenEnabled;
+		if (location.pathname === '/whats-new') {
+			const selected = new URLSearchParams(location.search).get('lesson');
+			const at = clips.findIndex((clip) => clip.id === selected);
+			if (at > 0) void seek(at * seconds, prefs.motion && !prefersReducedMotion.current);
+		}
 		void tick().then(() => {
 			if (video && !request && prefs.motion && !prefersReducedMotion.current) void play();
 		});
@@ -142,8 +139,8 @@
 
 <svelte:document onfullscreenchange={syncFullscreen} />
 <div class="heading">
-	<h2>What’s new</h2>
-	<span>v{version}</span>
+	<h2>Video guide</h2>
+	<span>{clips.length} lessons · v{version}</span>
 	{#if owner && updates}<small role="status">{updates}</small>{/if}
 </div>
 <div class="player" bind:this={player}>
@@ -178,6 +175,8 @@
 		{/if}
 	</div>
 	<div class="controls">
+		<Button size="room" variant="ghost" class="icon skip" disabled={!index}
+			aria-label="Previous lesson" onclick={() => seek((index - 1) * seconds, true)}><Back /></Button>
 		<Button
 			size="room"
 			variant="ghost"
@@ -187,6 +186,8 @@
 		>
 			{#if failed || position >= total}<Replay />{:else if playing}<Pause />{:else}<Play />{/if}
 		</Button>
+		<Button size="room" variant="ghost" class="icon skip" disabled={index === clips.length - 1}
+			aria-label="Next lesson" onclick={() => seek((index + 1) * seconds, true)}><Next /></Button>
 		<Range
 			compact
 			label="Video progress"
@@ -209,21 +210,29 @@
 		{/if}
 	</div>
 </div>
-<div role="group" aria-label="Videos" class="clips">
-	{#each clips as item, i}
-		<Button
-			size="room"
-			variant="ghost"
-			class="chapter"
-			aria-pressed={i === index}
-			onclick={() => seek(i * seconds, true)}
-		>
-			<item.icon />{item.name}
+<div class="caption">
+	<strong>{clip.name}</strong>
+	<span>{clip.hint}</span>
+</div>
+<div class="filter">
+	<div class="find">
+		<Search size={16} />
+		<Input type="search" class="guide-search" aria-label="Search videos" placeholder="Search videos"
+			bind:value={query} oninput={() => { if (chapters) chapters.scrollTop = 0; }} />
+	</div>
+	<Choice label="Filter videos" {options} bind:value={topic} />
+</div>
+<div role="group" aria-label="Videos" class="clips" bind:this={chapters}>
+	{#each matches as {item, i} (item.id)}
+		<Button size="room" variant="ghost" class="chapter" aria-pressed={i === index}
+			title={item.hint} onclick={() => seek(i * seconds, true)}>
+			<span class="number">{#if i === index}<Current size={16} />{:else}{String(i + 1).padStart(2, '0')}{/if}</span>
+			<span class="section"><small>{item.topic}</small>{item.name}</span>
 		</Button>
+	{:else}
+		<Button size="room" variant="ghost" class="empty" onclick={reset}><Clear />Clear filters</Button>
 	{/each}
 </div>
-<p class="hint">{clip.hint}</p>
-
 <style>
 	.heading,
 	.controls,
@@ -308,36 +317,67 @@
 		min-height: 0;
 		aspect-ratio: auto;
 	}
+	.caption {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 10px;
+		margin: 10px 1px 14px;
+		font-size: 13px;
+		line-height: 1.45;
+	}
+	.caption strong { color: var(--ink); }
+	.caption span { color: var(--second); }
+	.filter {
+		display: flex;
+		gap: 7px;
+		margin-bottom: 8px;
+		align-items: center;
+	}
+	.find { position: relative; min-width: 0; flex: 1; }
+	.find > :global(svg) { color: var(--hint); position: absolute; left: 11px; top: 50%; translate: 0 -50%; }
+	.find :global(.guide-search) { padding-left: 35px; width: 100%; }
 	.clips {
-		gap: 5px;
-		margin: 14px 0 10px;
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(186px, 100%), 1fr));
+		gap: 4px;
+		max-height: min(29dvh, 239px);
+		min-height: 56px;
+		overflow: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		padding: 3px;
 	}
 	.clips :global(.chapter) {
-		flex: 1;
-		min-width: 0;
-		min-height: 42px;
-		gap: 7px;
+		width: 100%;
+		justify-content: flex-start;
+		height: auto;
+		min-height: 52px;
+		gap: 9px;
 		font-size: 13px;
-		color: var(--hint);
+		font-weight: 550;
+		padding: 7px 9px;
+		text-align: left;
 		border-radius: 10px;
+		white-space: normal;
+		line-height: 1.3;
 	}
-	.clips :global([aria-pressed='true']) {
-		background: var(--tint);
-		color: var(--iris);
-	}
-	.hint {
-		font-size: 13px;
-		text-align: center;
+	.number {
+		flex: none;
+		width: 19px;
+		display: grid;
+		place-items: center;
 		color: var(--hint);
-		text-wrap: balance;
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
 	}
+	.section { display: grid; gap: 2px; }
+	.section small { margin: 0; color: var(--hint); font-size: 11px; font-weight: 450; }
+	.clips :global([aria-pressed='true']) { background: var(--tint); color: var(--iris); }
+	.clips :global([aria-pressed='true'] .number) { color: inherit; }
+	.clips :global(.empty) { grid-column: 1 / -1; }
 	@media (max-width: 620px) {
-		.clips :global(.chapter) {
-			flex-direction: column;
-			gap: 4px;
-			font-size: 11px;
-			min-height: 50px;
-		}
+		.controls :global(.skip) { display: none; }
 		.controls {
 			padding-inline: 4px;
 			gap: 4px;

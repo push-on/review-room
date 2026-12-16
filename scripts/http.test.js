@@ -1,5 +1,6 @@
 // Run after npm run build. Exercises the production adapter from a different cwd.
 import { test } from 'node:test';
+import { lessons, lessonSeconds } from '../src/lib/help.js';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -251,7 +252,7 @@ test('owner walkthrough links stay local and file actions reject invalid request
 	assert.match(page, /Video progress/);
 	assert.doesNotMatch(page, /Try in Lab|Open Lab|\[LAB\]|Try the sample menu|<canvas\b/);
 	let total = 0;
-	for (const id of ['find-file', 'tool-groups', 'brush', 'text', 'line']) {
+	for (const { id } of lessons) {
 		const file = '/help/' + id + '.webm';
 		const movie = await get(file);
 		assert.equal(movie.status, 200);
@@ -272,10 +273,10 @@ test('owner walkthrough links stay local and file actions reject invalid request
 			assert.equal(streams[0].width, 1024);
 			assert.equal(streams[0].height, 576);
 			assert.equal(streams[0].r_frame_rate, '24/1');
-			assert.equal(Number(format.duration), 6);
+			assert.equal(Number(format.duration), lessonSeconds);
 		}
 	}
-	assert.ok(total < 2 * 1024 * 1024, 'Help videos should stay small enough for local sharing');
+	assert.ok(total < lessons.length * 300 * 1024, 'Keep the guide below 300 KiB per lesson on average');
 	const untrusted = await (await get('/whats-new?from=' + encodeURIComponent('//not-local.invalid/'))).text();
 	assert.ok(untrusted.includes('Open library'));
 	assert.doesNotMatch(untrusted, /href="\/\/not-local/);

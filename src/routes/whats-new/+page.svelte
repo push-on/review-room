@@ -7,7 +7,7 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>{titlePrefix}What’s new · Review Room</title></svelte:head>
+<svelte:head><title>{titlePrefix}Video guide · Review Room</title></svelte:head>
 
 <main>
 	<header>

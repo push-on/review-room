@@ -145,7 +145,7 @@
 {/snippet}
 {#snippet transcript()}
 	{#if directTranscript}
-		<ToolButton label="Transcript" hint={transcriptOpen ? 'Back to notes' : 'Transcript · ElevenLabs Scribe'}
+		<ToolButton label="Transcript" hint={transcriptOpen ? 'Back to notes' : 'Transcript · Scribe or API'}
 			aria-pressed={transcriptOpen} onclick={() => r.open(transcriptOpen ? 'notes' : 'transcript')}>
 			<Speech />
 		</ToolButton>

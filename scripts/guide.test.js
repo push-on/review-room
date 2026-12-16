@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { guideSteps, lessons, lessonSeconds, lessonTime, matchLesson, videoGuide } from '../src/lib/help.js';
+
+test('Help lists each finished lesson once and keeps owner tools and Lab trials scoped', () => {
+	const files = readdirSync('static/help').filter(f => f.endsWith('.webm')).sort();
+	assert.deepEqual(lessons.map(({id}) => id + '.webm').sort(), files);
+	assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
+	for (const l of lessons) assert.match(l.id, /^[a-z0-9-]+$/);
+	for (const lab of [false, true]) {
+		for (const owner of [false, true]) {
+			const page = videoGuide(lab, owner);
+			assert.equal(page.some(l => l.id === 'dock'), lab);
+			assert.equal(page.some(l => l.id === 'file-path'), owner);
+			assert.equal(page.some(l => l.id === 'scribe'), owner);
+			assert.ok(page.some(l => l.id === 'seek'));
+			const duration = page.length * lessonSeconds;
+			const steps = guideSteps(duration);
+			assert.ok(Number.isInteger(steps) && duration * steps <= 2000, 'no playback-to-seek feedback');
+		}
+	}
+});
+
+test('lesson search matches topics and alternate terms, including multiple words', () => {
+	const results = (query, topic = '') => lessons.filter(l => matchLesson(l,query,topic)).map(l => l.id);
+	assert.deepEqual(results('  BRUSH  radius  '),['brush-size']);
+	assert.deepEqual(results('offline scribe','Playback'),['scribe']);
+	assert.deepEqual(results('rejection','Markup'),[]);
+	assert.ok(results('drag local').includes('file-path'));
+	assert.equal(lessonTime(238.9),'3:58');
+});
