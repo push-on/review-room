@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { popupMotion } from '#lib/client/ui-motion.js';
 	import { ContextMenu as ContextMenuPrimitive } from "bits-ui";
 	import { cn, type WithoutChildrenOrChild } from "#lib/utils.js";
 	import ContextMenuPortal from "./context-menu-portal.svelte";
@@ -19,6 +20,7 @@
 <ContextMenuPortal {...portalProps}>
 	<ContextMenuPrimitive.SubContent
 		bind:ref
+		{@attach popupMotion}
 		data-slot="context-menu-sub-content"
 		{align}
 		{alignOffset}

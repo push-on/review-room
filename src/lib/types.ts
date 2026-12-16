@@ -20,7 +20,7 @@ export type Shape = {
 	appearance?: MarkStyle;
 };
 export type Pin = { id?: string; x: number; y: number; note: string };
-export type Reply = { id: string; author: string; text: string; created: string };
+export type Reply = { id: string; author: string; text: string; created: string; localPaths?: string[] };
 export type Side = 'both' | 'render' | 'reference';
 export type Comment = {
 	id: string;
@@ -39,7 +39,8 @@ export type Comment = {
 	created: string;
 	edited?: string;
 	replies: Reply[];
-	history?: { text: string; edited: string; draw?: Shape[]; pins?: Pin[] }[];
+	localPaths?: string[];
+	history?: { text: string; edited: string; draw?: Shape[]; pins?: Pin[]; localPaths?: string[] }[];
 };
 export type ImageArea = { label: string; x: number; y: number; width: number; height: number };
 export type Pyramid = { tile: number; levels: number; areas: ImageArea[] };

@@ -7,6 +7,8 @@ import {
 } from '#lib/references.js';
 import { alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
+import { localPaths, pathLimit } from '#lib/local-paths.js';
+import type { FileDrop } from './path-drops.js';
 import { goto } from '$app/navigation';
 import { tick } from 'svelte';
 import { confirmAction, askText } from './prompts.svelte.js';
@@ -16,6 +18,7 @@ import {
 	pinsOf,
 	type Comment,
 	type Point,
+	type Shape,
 	type Project,
 	type Version,
 	type Status,
@@ -26,6 +29,11 @@ import { bounds } from '#lib/marks.js';
 import { api, byTime, errorText, within, STATUS, typing } from './util.js';
 import { Markup } from './markup.svelte.js';
 import { CanvasNavigation, type NavigationCue } from './navigation.js';
+import { CanvasMotion } from './canvas-motion.js';
+import { nextGuide, type Grid, type Guide } from './review-aids.js';
+import { FrameProbe } from './frame-probe.svelte.js';
+import { CustomGuides } from './custom-guides.svelte.js';
+import { SmartSnap, type SnapMarks } from './smart-snap.svelte.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -118,6 +126,74 @@ export class Review {
 	double = $derived(this.reference || this.comparing || !!this.external);
 	still = $derived(!!this.left && still(this.left));
 	audio = $derived(this.left?.kind === 'audio');
+	// These inspection aids belong to this open view only. Keep the original
+	// pixels in Difference, shared links, captures and exported feedback.
+	get aids() {
+		return prefs.reviewAids && !this.audio && !(this.double && this.display === 'difference');
+	}
+	grid = $state<Grid>('off');
+	margins = $state(false);
+	rulers = $state(false);
+	customGuides = new CustomGuides();
+	// Each pane knows which annotations are visible at its own time and side.
+	snapMarks: Partial<Record<Slot, () => SnapMarks>> = {};
+	snapper(slot: Slot, e: PointerEvent, omit?: Shape, forGuide = false) {
+		if (!this.aids || !prefs.guides.snap) return null;
+		return new SmartSnap(this.getView(slot), {
+			grid: this.grid, margins: this.margins, settings: prefs.guides,
+			guides: this.rulers ? this.customGuides.lines : [],
+			guide: forGuide ? this.customGuides.draft ?? undefined : undefined,
+			marks: this.snapMarks[slot]?.(), omit, touch: e.pointerType === 'touch'
+		});
+	}
+	get rulerSize() {
+		return this.aids && this.rulers ? (app.device === 'narrow' ? 30 : 24) : 0;
+	}
+	get guide(): Guide {
+		return this.margins ? 'margins' : this.grid;
+	}
+	set guide(next: Guide) {
+		this.margins = next === 'margins';
+		this.grid = next === 'margins' ? 'off' : next;
+	}
+	get guided() {
+		return this.guide !== 'off' || this.rulers;
+	}
+	toggleAid(name: 'margins' | 'rulers') {
+		if (this.aids) this[name] = !this[name];
+	}
+	grayscale = $state(false);
+	probe = new FrameProbe();
+	get probing() {
+		return this.aids && (this.probe.armed || this.probe.dragging);
+	}
+	get inspecting() {
+		return this.aids && (this.guided || this.grayscale || this.probe.active);
+	}
+	clearAids() {
+		this.guide = 'off';
+		this.customGuides.draft = null;
+		this.rulers = false;
+		this.grayscale = false;
+		this.probe.clear();
+	}
+	probeStart(slot: Slot, e: PointerEvent, playing = false) {
+		if (!this.aids || e.button !== 0 || e.ctrlKey || e.metaKey || this.mark.active ||
+			this.mark.sizing || this.mark.inline || this.gesturing || this.navigation.drag) return false;
+		if (this.probe.dragging) return true;
+		if (!this.probe.armed && !(e.altKey && this.mark.tool === 'select')) {
+			if (this.probe.reading) this.probe.clear();
+			return false;
+		}
+		if (this.player.playing || playing) {
+			toast.info('Pause to measure or sample a frame.');
+			return true;
+		}
+		this.navigation.clear();
+		this.cursor = null;
+		this.probe.start(slot, e, this.getView(slot));
+		return true;
+	}
 	slot = $state<Slot>(0);
 	side = $state<Side>('both');
 	version = $derived(this.slot && this.right ? this.right : this.left);
@@ -139,16 +215,39 @@ export class Review {
 	tab = $state<Tab>('notes');
 	thread = $state('');
 	reply = $state('');
+	replyPaths = $state.raw<string[]>([]);
+	sendingReply = $state(false);
+	linking = $state('');
+	linkHint = $state.raw<{ target: string; session: number; text: string } | null>(null);
 	lastFocused = $state('');
 	focus = $state(false);
 	full = $state(false);
 	idle = $state(false);
+	movingTools = $state(false);
 	notesOpen = $state(false);
 	toolsOpen = $state(false);
 	stripOpen = $state(false);
 	gesturing = $state(false);
 	navigationCue = $state.raw<NavigationCue | null>(null);
-	navigation = new CanvasNavigation((cue) => (this.navigationCue = cue));
+	moving = $state(false);
+	reducedMotion = false;
+	motion = new CanvasMotion(
+		(slot) => ({
+			...this.getView(slot),
+			alignPixels: slot && this.external ? !!this.external.version && !this.external.video : this.still
+		}),
+		(slot, camera) => this.pan(slot, camera.x, camera.y, camera.scale),
+		(kind) => prefs.motion && !this.reducedMotion && !this.audio && !this.closed && !this.unavailable &&
+			!this.mark.active && !this.mark.sizing && !this.gesturing && !app.dialog &&
+			(kind === 'zoom' ? prefs.smoothZoom : prefs.flickPan),
+		(active) => (this.moving = active),
+		undefined,
+		() => prefs.glide
+	);
+	navigation = new CanvasNavigation((cue) => (this.navigationCue = cue), this.motion);
+	get animatingCanvas() {
+		return this.moving || (this.navigationCue?.icon === 'hand' && !!this.navigation.drag?.samples);
+	}
 	revealNote = $state(true);
 	layout = $derived(prefs.layout[app.device]);
 	private timer?: ReturnType<typeof setTimeout>;
@@ -175,10 +274,10 @@ export class Review {
 	paneWidth = $derived(
 		Math.max(
 			1,
-			this.double && this.display === 'split' && !this.stacked ? Math.floor((this.width - 2) / 2) : this.width
+			(this.double && this.display === 'split' && !this.stacked ? Math.floor((this.width - 2) / 2) : this.width) - this.rulerSize
 		)
 	);
-	paneHeight = $derived(Math.max(1, this.stacked ? Math.floor((this.height - 2) / 2) : this.height));
+	paneHeight = $derived(Math.max(1, (this.stacked ? Math.floor((this.height - 2) / 2) : this.height) - this.rulerSize));
 	cameras = $state<[Camera | null, Camera | null]>([null, null]);
 	detail = $state(-1);
 	areas = $derived(this.version?.pair?.areas || this.version?.image?.areas || []);
@@ -258,8 +357,16 @@ export class Review {
 		if (query.has('sound')) this.player.sound = this.comparing && query.get('sound') === 'b' ? 1 : 0;
 		if (query.has('t')) this.player.clock = within(Number(query.get('t')) || 0, 0, this.player.max);
 		if (query.has('end')) this.player.range(this.player.clock, Number(query.get('end')) || 0);
+		if (!this.audio && query.get('rulers') === '1') this.rulers = true;
 	}
 	connect() {
+		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const syncMotion = () => {
+			this.reducedMotion = preference.matches;
+			if (preference.matches) this.motion.stop();
+		};
+		syncMotion();
+		preference.addEventListener('change', syncMotion);
 		const stop = watchProject(
 			this.pid,
 			this.aid,
@@ -297,6 +404,7 @@ export class Review {
 			}
 		);
 		const save = () => this.mark.flush();
+		const interrupt = () => this.motion.stop();
 		const resize = () => {
 			this.dpr = window.devicePixelRatio || 1;
 			this.full = !!document.fullscreenElement;
@@ -304,24 +412,30 @@ export class Review {
 		const hide = () => {
 			if (document.hidden) {
 				this.navigation.clear();
+				this.probe.clear();
+				if (this.mark.sizing) this.mark.cancel();
 				save();
 				this.player.pause();
 			}
 		};
 		resize();
+		window.addEventListener('pointerdown', interrupt, true);
 		window.addEventListener('resize', resize);
 		window.addEventListener('pagehide', save);
 		document.addEventListener('visibilitychange', hide);
 		document.addEventListener('fullscreenchange', resize);
 		return () => {
+			this.closed = true;
 			this.mark.cancel();
 			save();
 			stop();
 			this.navigation.clear();
 			this.player.dispose();
+			window.removeEventListener('pointerdown', interrupt, true);
 			window.removeEventListener('resize', resize);
 			window.removeEventListener('pagehide', save);
 			document.removeEventListener('visibilitychange', hide);
+			preference.removeEventListener('change', syncMotion);
 			document.removeEventListener('fullscreenchange', resize);
 			clearTimeout(this.timer);
 			for (const t of Object.values(this.leaving)) clearTimeout(t);
@@ -331,6 +445,7 @@ export class Review {
 		if (this.unavailable) return;
 		this.loadDraft();
 		const query = this.query;
+		if (!this.audio) this.customGuides.load(app.library, this.pid, this.aid);
 		try {
 			const ids = JSON.parse(localStorage.getItem(this.referenceStore) || '[]');
 			if (Array.isArray(ids))
@@ -363,6 +478,12 @@ export class Review {
 		return (
 			!!this.mark.inline ||
 			this.mark.active ||
+			this.movingTools ||
+			!!this.customGuides.draft ||
+			!!this.linking ||
+			!!this.mark.sizing ||
+			this.probing ||
+			this.moving ||
 			!!this.navigationCue ||
 			this.gesturing ||
 			this.mark.writing ||
@@ -376,12 +497,16 @@ export class Review {
 		const state = this.layout[panel];
 		return state === 'pinned' || (state === 'auto' && !this.focus);
 	}
+	get noteOnRail() {
+		return this.visible('tools');
+	}
 	visible(panel: Panel) {
 		const state = this.layout[panel];
 		if (panel === 'header' || panel === 'transport') {
 			if (!this.rowMounted(panel)) return false;
-			if (!this.cinema && state === 'pinned') return true;
-			return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+			if (state === 'pinned') return true;
+			const fadePaused = panel === 'transport' && this.hidePaused;
+			return !prefs.autoHide || (!this.player.playing && !fadePaused) || !this.idle || this.busy;
 		}
 		if (this.cinema) {
 			if (panel === 'notes') return this.notesOpen;
@@ -394,20 +519,25 @@ export class Review {
 		if (panel === 'tools') return this.toolsOpen;
 		return this.stripOpen;
 	}
+	get hidePaused() {
+		return prefs.hidePaused && !this.still && !this.audio && this.overlay &&
+			(this.layout.transport === 'auto' || this.cinema);
+	}
 	wake() {
 		this.idle = false;
 		clearTimeout(this.timer);
-		if (!this.player.playing || !prefs.autoHide) return;
+		if ((!this.player.playing && !this.hidePaused) || !prefs.autoHide) return;
 		this.timer = setTimeout(() => {
 			if (
 				this.busy ||
 				document.querySelector(
-					'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome]:focus-within:has(:focus-visible), [data-chrome]:hover'
+					'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome]:focus-within:has(:focus-visible), ' +
+						'[data-chrome]:not([data-chrome="transport"]):hover'
 				)
 			)
 				this.wake();
 			else this.idle = true;
-		}, 2000);
+		}, this.player.playing ? 2000 : 2800);
 	}
 	toggle(panel: Panel, open = true) {
 		if (open) {
@@ -433,6 +563,12 @@ export class Review {
 		clearTimeout(this.leaving[panel]);
 		if (this.layout[panel] !== 'auto' || !prefs.autoHide) return;
 		this.leaving[panel] = setTimeout(() => {
+			// The tool strip is portalled. Its own pointerleave never reaches the
+			// dock, so resume auto-hide after the reviewer finishes with the strip.
+			if (panel === 'tools' && document.querySelector('[data-tool-flyout]')) {
+				this.leave(panel);
+				return;
+			}
 			if (
 				this.layout[panel] !== 'auto' ||
 				!prefs.autoHide ||
@@ -484,6 +620,7 @@ export class Review {
 	}
 	setReference(source?: ReferenceSource, remember = true) {
 		if (this.audio || this.comparing || this.mark.saving || this.mark.active || this.unavailable) return;
+		this.navigation.clear();
 		this.pendingReference = undefined;
 		if (remember) this.awaitingSource = undefined;
 		if (remember && source?.version) {
@@ -572,30 +709,24 @@ export class Review {
 		};
 	}
 	zoom(factor: number, which: Slot = this.slot, at?: Point) {
-		if (this.navigation.drag || factor === 1) return;
+		if (this.navigation.drag || this.gesturing || this.mark.active || this.mark.sizing || this.probe.dragging || this.customGuides.draft || factor === 1) return;
 		this.navigation.zoom(which, factor);
-		const v = this.getView(which);
-		const s = within(v.scale * factor, Math.min(v.width / v.w, v.height / v.h) * 0.5, 16 / this.dpr);
-		const x = at?.[0] ?? v.width / 2,
-			y = at?.[1] ?? v.height / 2;
-		this.pan(
-			which,
-			v.x + (x - v.width / 2) * (1 / v.scale - 1 / s),
-			v.y + (y - v.height / 2) * (1 / v.scale - 1 / s),
-			s
-		);
+		this.motion.zoom(which, factor, at);
 	}
 	native() {
+		this.navigation.clear();
 		for (const i of (this.lock ? [0] : [0, 1]) as Slot[]) {
 			const v = this.getView(i);
 			this.pan(i, v.x, v.y, 1 / this.dpr);
 		}
 	}
 	fit(index = -1) {
+		this.navigation.clear();
 		this.cameras = [null, null];
 		this.detail = index;
 	}
 	center(c: Comment, pin?: number) {
+		this.motion.stop();
 		const pins = pinsOf(c);
 		const pts: Point[] =
 			pin != null && pins[pin]
@@ -666,6 +797,7 @@ export class Review {
 		const from = this.left,
 			to = this.asset.versions.find((v) => v.n === n);
 		if (!to || from.n === n || this.mark.saving || this.mark.active || this.player.dragging) return;
+		this.navigation.clear();
 
 		// Keep the workspace mounted. Only the media, timeline and per-version feedback change.
 		const old = this.player;
@@ -845,14 +977,59 @@ export class Review {
 	}
 	write() {
 		if (!this.lockTime()) return;
+		this.focus = false;
 		this.mark.writing = true;
 		void tick().then(() => document.getElementById('comment-draft')?.focus());
+	}
+	async linkFiles(input: FileDrop, thread = '') {
+		const m = this.mark;
+		if (!this.owner || this.closed || m.saving || m.active || this.sendingReply) return;
+		if (this.linking) return toast.info('Finish the previous file drop first.');
+		if (thread && this.thread !== thread) return;
+		if (!thread) {
+			m.finishText();
+			if (!this.lockTime()) return;
+			this.focus = false;
+			m.writing = true;
+		}
+		const target = thread || 'note', session = m.draftSession;
+		const same = () => !this.closed && (thread ? this.thread === thread : m.draftSession === session);
+		const current = () => thread ? this.replyPaths : m.data.localPaths ?? [];
+		this.linkHint = null;
+		if (input.files.length + input.paths.length > pathLimit) {
+			this.linkHint = { target, session, text: 'Link up to ' + pathLimit + ' files at a time.' };
+			return;
+		}
+		const fallback = 'Couldn’t identify the original. In Explorer, use Copy as path and paste it here.';
+		this.linking = target;
+		try {
+			const list = input.files.length
+				? (await api<{ paths: (string | null)[] }>('POST', '/api/local-paths', { files: input.files })).paths
+				: input.paths;
+			if (!same()) return;
+			const found = list.filter((item): item is string => !!item);
+			if (found.length !== list.length || !found.length)
+				this.linkHint = { target, session, text: found.length ? 'Some paths were unavailable. Paste the missing paths here.' : fallback };
+			if (!found.length) return;
+			const next = localPaths([...new Set([...current(), ...found])]);
+			if (!next) {
+				this.linkHint = { target, session, text: 'Use up to ' + pathLimit + ' full file paths.' };
+				return;
+			}
+			if (next.length === current().length) return;
+			if (thread) this.replyPaths = next;
+			else m.setPaths(next);
+		} catch {
+			if (same()) this.linkHint = { target, session, text: fallback };
+		} finally {
+			this.linking = '';
+		}
 	}
 	async post() {
 		this.mark.finishText();
 		const m = this.mark,
 			d = m.data;
-		if (!m.dirty || m.saving) return;
+		if (!m.dirty || m.saving || this.linking === 'note') return;
 		const edit = d.edit;
 		if (edit) {
 			const existing = this.notes.find((c) => c.id === edit);
@@ -874,22 +1051,35 @@ export class Review {
 					t: d.start ?? 0,
 					end: d.end,
 					text: d.text.trim(),
+					localPaths: this.owner ? d.localPaths ?? [] : undefined,
 					draw: d.draw,
 					pins: d.pins,
 					revision: d.revision
 				}
 			);
 			m.clear();
+			this.linkHint = null;
 			this.comment = note.id;
 			this.filter = 'all';
 			this.author = '';
-			if (!this.project.comments.some((c) => c.id === note.id))
+			if (edit)
+				this.project = { ...this.project, comments: this.project.comments.map(c => c.id === note.id ? note : c) };
+			else if (!this.project.comments.some((c) => c.id === note.id))
 				this.project = { ...this.project, comments: [...this.project.comments, note] };
 			toast.success(edit ? 'Saved changes' : 'Note posted');
 		} catch (e) {
 			toast.error(errorText(e));
 		} finally {
 			m.saving = false;
+		}
+	}
+	async sendReply(c: Comment) {
+		if (this.sendingReply || this.linking || c.id !== this.thread || (!this.reply.trim() && !this.replyPaths.length)) return;
+		this.sendingReply = true;
+		try {
+			await this.change(c, { reply: this.reply.trim(), replyPaths: this.owner ? this.replyPaths : undefined });
+		} finally {
+			this.sendingReply = false;
 		}
 	}
 	async change(c: Comment, body: Record<string, unknown> | null) {
@@ -903,13 +1093,17 @@ export class Review {
 		)
 			return;
 		try {
-			await api(
+			const updated = await api<Comment>(
 				body ? 'PATCH' : 'DELETE',
 				'/api/projects/' + this.pid + '/comments/' + c.id,
 				body ? { ...body, author: prefs.reviewer.trim() || 'Reviewer' } : undefined
 			);
-			if (body?.reply) {
+			if (body && 'reply' in body) {
+				if (updated?.id === c.id)
+					this.project = { ...this.project, comments: this.project.comments.map(note => note.id === c.id ? updated : note) };
 				this.reply = '';
+				this.replyPaths = [];
+				this.linkHint = null;
 				this.thread = '';
 				toast.success('Reply posted');
 			}
@@ -928,13 +1122,19 @@ export class Review {
 		}
 	}
 	keys(e: KeyboardEvent) {
+		if (this.movingTools || this.customGuides.draft) return;
+		if (this.idle && e.key === 'Tab') this.wake();
 		if (
 			this.closed ||
 			this.unavailable ||
 			app.dialog ||
 			e.defaultPrevented ||
+			// Browsing a compact tool strip with the mouse shouldn't block playback
+			// or drawing shortcuts. Focused tools and settings keep their own keys.
+			(e.target instanceof Element && e.target.closest('[data-tool-flyout]')) ||
+			(e.key === 'Escape' && document.querySelector('[data-tool-flyout]')) ||
 			document.querySelector(
-				'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog]'
+				'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content]:not([data-tool-flyout]),[data-slot=select-content],[role=alertdialog],[role=dialog]:not([data-tool-flyout]),[data-tool-flyout] [data-advanced]'
 			)
 		)
 			return;
@@ -942,6 +1142,20 @@ export class Review {
 			ctrl = e.ctrlKey || e.metaKey,
 			m = this.mark,
 			p = this.player;
+		if (this.probe.dragging || (this.probe.active && k === 'escape')) {
+			if (k === 'escape') {
+				e.preventDefault();
+				this.probe.clear();
+			}
+			return;
+		}
+		if (m.sizing || m.labelDrag) {
+			if (k === 'escape') {
+				e.preventDefault();
+				m.cancel();
+			}
+			return;
+		}
 		if (
 			(e.target as HTMLElement)?.closest(
 				'[data-slot=slider],[role=combobox],[role=separator],[role=tablist],[data-slot=toggle-group]'
@@ -963,11 +1177,15 @@ export class Review {
 		}
 		if ((e.target as HTMLElement)?.closest('button,a,summary') && (k === 'enter' || k === ' ')) return;
 		if (k === 'escape') {
-			if (this.navigation.drag) {
+			if (this.navigation.drag || this.moving) {
 				this.navigation.clear();
 				return;
 			}
 			if (m.cancel()) return;
+			if (this.inspecting) {
+				this.clearAids();
+				return;
+			}
 			if (m.writing) m.writing = false;
 			else if (m.selected.length) m.selected = [];
 			else if (this.thread) this.thread = '';
@@ -992,7 +1210,31 @@ export class Review {
 			}
 			return;
 		}
-		if (e.altKey) return;
+		if (e.altKey) {
+			if (!ctrl && !this.audio && m.brushEnabled && (e.code === 'BracketLeft' || e.code === 'BracketRight' || k === '[' || k === ']')) {
+				e.preventDefault();
+				m.stepBrush((e.code === 'BracketLeft' || k === '[' ? -1 : 1) * (e.shiftKey ? 5 : 1));
+				this.wake();
+			}
+			return;
+		}
+		if (this.aids && !m.active && k === 'q' && !e.shiftKey) {
+			e.preventDefault();
+			if (!e.repeat) {
+				prefs.guides.snap = !prefs.guides.snap;
+				toast('Smart snapping ' + (prefs.guides.snap ? 'on' : 'off'), { id: 'snap', duration: 900 });
+				this.wake();
+			}
+			return;
+		}
+		if (this.aids && e.shiftKey && (k === 'g' || k === 'd')) {
+			e.preventDefault();
+			if (e.repeat) return;
+			if (k === 'g') this.guide = nextGuide(this.guide);
+			else this.grayscale = !this.grayscale;
+			this.wake();
+			return;
+		}
 		const dx = k === 'arrowleft' ? -1 : k === 'arrowright' ? 1 : 0,
 			dy = k === 'arrowup' ? -1 : k === 'arrowdown' ? 1 : 0;
 		if (m.selected.length && (dx || dy)) {
@@ -1000,6 +1242,11 @@ export class Review {
 			m.nudge((dx * n) / (this.version.w || 1920), (dy * n) / (this.version.h || 1080));
 		} else if (k === 'delete' || k === 'backspace') m.remove();
 		else if (k === 'enter' && m.polygon.length) m.finishPolygon();
+		else if (k === 'enter' && m.show && m.selected.length === 1 &&
+			m.selectedShapes[0]?.tool === 'text' && !m.active && this.lockTime()) {
+			const label = m.selectedShapes[0], view = this.getView(this.slot);
+			m.startText(this.slot, label.pts[0], view.w * view.scale, view.h * view.scale, label);
+		}
 		else if (k === 'c') this.write();
 		else if (k === 'f') void this.fullscreen();
 		else if (k === 't' && e.shiftKey && !this.still && !this.audio) this.toggleTheater();

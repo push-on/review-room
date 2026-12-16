@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { dev } from '$app/env';
+	import { changePage } from '#lib/client/ui-motion.js';
+	import ReviewPreferences from './ReviewPreferences.svelte';
 	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import HelpCenter from './HelpCenter.svelte';
 	import ColorPicker from '../app/ColorPicker.svelte';
@@ -100,7 +102,7 @@
 				{/each}
 				<small>Review Room {version}{dev ? ' · Dev' : ''}</small>
 			</nav>
-			<div class="settings-body" bind:this={body}>
+			<div class="settings-body" bind:this={body} use:changePage={tab}>
 				{#if tab === 'appearance'}
 					<h2>Appearance</h2>
 					<p class="fine">Saved in this browser, across projects.</p>
@@ -269,6 +271,7 @@
 							></Textarea>
 						</Label>
 					</div>
+					<ReviewPreferences />
 				{:else if tab === 'help'}
 					<HelpCenter {owner} {version} />
 				{:else if owner}

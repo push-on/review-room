@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { titlePrefix } from '#lib/client/channel.js';
+	import { interfaceMotion, prepareMotion, stopMotion } from '#lib/client/ui-motion.js';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import './layout.css';
 	import './room.css';
 	import { onMount } from 'svelte';
@@ -12,6 +14,11 @@
 	import Settings from '#lib/components/app/Settings.svelte';
 	let { children, data } = $props();
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
+	onMount(interfaceMotion);
+	$effect(() => {
+		if (!prefs.motion || prefersReducedMotion.current) stopMotion();
+		else void prepareMotion();
+	});
 	function help(e: KeyboardEvent) {
 		if (e.key !== '?' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented ||
 			e.isComposing || typing(e) || app.dialog || document.querySelector('[role="dialog"], [role="alertdialog"]') ||
@@ -32,7 +39,7 @@
 
 <svelte:window onkeydown={help} />
 <svelte:head>
-	<title>{dev ? '[DEV] ' : ''}Review Room</title>
+	<title>{titlePrefix}Review Room</title>
 	<link rel="icon" href="/icon.svg" />
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<meta name="theme-color" content="#141416" />

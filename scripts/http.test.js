@@ -1,5 +1,6 @@
 // Run after npm run build. Exercises the production adapter from a different cwd.
 import { test } from 'node:test';
+import { lessons, lessonSeconds } from '../src/lib/help.js';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -131,12 +132,15 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-guest-stars-'));
 	const store = new Store(path.join(fixture, 'data'));
 	const { id } = store.create('Example');
+	store.edit(id, p => p.assets.push({id:'cut', title:'Cut', versions:[{
+		n:1, kind:'video', dur:60, fps:24, name:'cut.mp4', file:'v1.mp4', status:'needs-review', created:new Date().toISOString()
+	}]}));
 	const { base, parse, post, get } = await serveFixture(t, fixture, true);
 	await parse(await post('/api/favorites', { key: id, favorite: true }));
 	const headers = { host: 'review-room.test', cookie: 'rr_key=' + store.key(), 'content-type': 'application/json' };
-	const guest = (route, data) => new Promise((resolve, reject) => {
+	const guest = (route, data, method = data ? 'POST' : 'GET') => new Promise((resolve, reject) => {
 		const req = http.request(base + route, {
-			headers, method: data ? 'POST' : 'GET', signal: AbortSignal.timeout(4000)
+			headers, method, signal: AbortSignal.timeout(4000)
 		}, (res) => {
 			let body = '';
 			res.setEncoding('utf8');
@@ -172,6 +176,47 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 		assert.match(result.body.error, /only the owner/);
 	}
 	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
+
+	const drop = '/api/local-paths';
+	assert.equal((await guest(drop, {files:[]})).status, 403);
+	assert.equal((await post(drop, {files:[]})).status, 403);
+	assert.equal((await get(drop, { method: 'POST', headers: {'content-type':'application/json', origin:base},
+		body: JSON.stringify({files:[]}) })).status, 400);
+	const route = '/api/projects/example/comments';
+	const input = {asset:'cut', v:1, t:5, author:'You', text:'Check colour', localPaths:['D:\\PrivateFolder\\a.mov']};
+	assert.equal((await guest(route, input)).status, 403);
+	const note = await parse(await post(route, input));
+	assert.deepEqual(note.localPaths, input.localPaths);
+	const edit = route + '/' + note.id;
+	const patch = async data => parse(await get(edit, {method:'PATCH',
+		headers:{'content-type':'application/json'}, body:JSON.stringify(data)}));
+	await patch({text:'Updated colour', localPaths:['D:\\PrivateFolder\\b.png']});
+	const updated = await patch({reply:'Here',replyPaths:['D:\\PrivateFolder\\c.wav']});
+	assert.deepEqual(updated.history[0].localPaths, input.localPaths);
+	assert.equal(updated.replies[0].localPaths.length, 1);
+	assert.equal((await guest(edit, {reply:'bad',replyPaths:input.localPaths}, 'PATCH')).status, 403);
+	assert.deepEqual((await parse(await get('/api/projects/example?asset=cut'))).comments[0].localPaths, updated.localPaths);
+	for (const resp of [await guest('/api/projects/example'), await guest('/api/projects/example?asset=cut'),
+		await guest('/p/example/a/cut'), await guest(edit, {reply:'Feedback'}, 'PATCH')]) {
+		assert.equal(resp.status, 200);
+		assert.match(JSON.stringify(resp.body), /Updated colour/);
+		assert.doesNotMatch(JSON.stringify(resp.body), /localPaths|PrivateFolder/);
+	}
+	const welcome = await new Promise((resolve, reject) => {
+		const req = http.get(base + '/api/events?project=example', {
+			headers:{...headers,'last-event-id':'0'}, signal:AbortSignal.timeout(3500)
+		}, res => {
+			let text = '';
+			res.setEncoding('utf8');
+			res.on('data', chunk => {
+				text += chunk;
+				if (/event: change\ndata: .*\n\n/.test(text)) { resolve(text); res.destroy(); }
+			});
+		});
+		req.on('error',reject);
+	});
+	assert.match(welcome, /Updated colour/);
+	assert.doesNotMatch(welcome, /localPaths|PrivateFolder/);
 });
 
 test('owner library selects visible cards, trashes, restores and permanently removes a precise batch', {
@@ -244,14 +289,14 @@ test('owner walkthrough links stay local and file actions reject invalid request
 	const response = await get('/whats-new?from=' + encodeURIComponent(back));
 	assert.equal(response.status, 200);
 	const page = await response.text();
-	for (const name of ['Files', 'Tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name));
+	for (const name of ['Files', 'More tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name), name);
 	assert.ok(page.includes('Back to review'));
 	assert.equal((page.match(/<video\b/g) || []).length, 1);
 	assert.match(page, /\/help\/find-file\.webm/);
 	assert.match(page, /Video progress/);
 	assert.doesNotMatch(page, /Try in Lab|Open Lab|\[LAB\]|Try the sample menu|<canvas\b/);
 	let total = 0;
-	for (const id of ['find-file', 'tool-groups', 'brush', 'text', 'line']) {
+	for (const { id } of lessons) {
 		const file = '/help/' + id + '.webm';
 		const movie = await get(file);
 		assert.equal(movie.status, 200);
@@ -272,10 +317,10 @@ test('owner walkthrough links stay local and file actions reject invalid request
 			assert.equal(streams[0].width, 1024);
 			assert.equal(streams[0].height, 576);
 			assert.equal(streams[0].r_frame_rate, '24/1');
-			assert.equal(Number(format.duration), 6);
+			assert.equal(Number(format.duration), lessonSeconds);
 		}
 	}
-	assert.ok(total < 2 * 1024 * 1024, 'Help videos should stay small enough for local sharing');
+	assert.ok(total < lessons.length * 300 * 1024, 'Keep the guide below 300 KiB per lesson on average');
 	const untrusted = await (await get('/whats-new?from=' + encodeURIComponent('//not-local.invalid/'))).text();
 	assert.ok(untrusted.includes('Open library'));
 	assert.doesNotMatch(untrusted, /href="\/\/not-local/);
@@ -483,12 +528,14 @@ test(
 				assert.doesNotMatch(rail, /data-tool="(?:hand|zoom)"|aria-label="(?:Hand|Zoom)\b/);
 				assert.match(rail, asset === 'tone' ? /aria-label="Time marker"/ : /data-tool="pen"/);
 				if (asset === 'tone') {
-					assert.doesNotMatch(rail, /data-tool=/);
+					assert.doesNotMatch(rail, /data-tool=|aria-label="(?:Safe zones|Rulers)"/);
 				} else {
-					assert.equal(rail.match(/data-tool="/g)?.length, 7);
-					for (const name of ['Brush tools', 'Line tools', 'Shape tools', 'Erasers'])
+					assert.equal(rail.match(/data-tool="/g)?.length, 6);
+					assert.equal(rail.match(/class="tool-anchor\b/g)?.length, 5);
+					for (const name of ['Pen tools', 'Shape tools', 'Erasers', 'Safe zones', 'Rulers'])
 						assert.ok(rail.includes('aria-label="' + name + '"'), name);
 				}
+				assert.equal(rail.match(/aria-label="Add note"/g)?.length, 1);
 			}
 		});
 		await t.test('players have a single note action, shared clock and actual-size control', async () => {
@@ -520,7 +567,11 @@ test(
 			assert.doesNotMatch(still, /aria-label="100%"/);
 			const video = await read('clip?v=1');
 			assert.equal(video.match(/aria-label="Go to time"/g)?.length, 1);
-			assert.equal(video.match(/class="fold\b/g)?.length, 4);
+			assert.doesNotMatch(video, /family-corner|class="fold\b/);
+			const groups = (video.match(/<button\b[^>]*data-tool="[^"]+"[^>]*>/g) || [])
+				.filter(tag => tag.includes('aria-haspopup="dialog"'));
+			assert.equal(groups.length, 3);
+			for (const tag of groups) assert.match(tag, /aria-expanded="false"/);
 		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {
 			const view = await parse(await get(pathTo + '?asset=clip'));

@@ -1,8 +1,7 @@
 /** @typedef {import('../types.js').Mode} Mode */
 /** @type {{name:string, members:Mode[]}[]} */
 export const families = [
-	{ name: 'Brush tools', members: ['pen', 'highlight'] },
-	{ name: 'Line tools', members: ['arrow', 'line'] },
+	{ name: 'Pen tools', members: ['pen', 'highlight', 'arrow', 'line'] },
 	{ name: 'Shape tools', members: ['rect', 'ellipse', 'polygon'] },
 	{ name: 'Erasers', members: ['eraser', 'trim'] }
 ];

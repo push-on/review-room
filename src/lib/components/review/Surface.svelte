@@ -1,7 +1,15 @@
 <script lang="ts">
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
+	import LabelGrips from './LabelGrips.svelte';
+	import BrushCursor from './BrushCursor.svelte';
+	import FrameGuides from './FrameGuides.svelte';
+	import SnapHints from './SnapHints.svelte';
+	import type { SmartSnap } from '#lib/client/smart-snap.svelte.js';
+	import ProbeReadout from './ProbeReadout.svelte';
+	import { sizeGesture } from '#lib/client/brush-sizing.js';
 	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
+	import { app, prefs } from '#lib/client/state.svelte.js';
 	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
 	import { untrack } from 'svelte';
 	import { findMark } from '#lib/client/geometry.js';
@@ -10,7 +18,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import type { Slot } from '#lib/client/playback.svelte.js';
-	import { drawShapes, paintPin } from '#lib/marks.js';
+	import { drawShapes, paintPin, strokeWidth } from '#lib/marks.js';
 	import { pinLabel, pinsOf, type Point, type Comment } from '#lib/types.js';
 	import { media, userColor } from '#lib/client/util.js';
 	import { ImageTiles } from '#lib/client/image-tiles.js';
@@ -59,23 +67,58 @@
 				Math.abs((r.player.at(i) ?? -1) - m.data.start) < 0.65 / (v.fps || 30))
 	);
 	const mode = $derived(m.tool);
+	let snap = $state.raw<SmartSnap | null>(null);
+	$effect(() => {
+		// Both ruler drags and markup use the marks actually shown in this pane.
+		const slot = i;
+		r.snapMarks[slot] = () => {
+			if (!m.show || gap || v.unavailable || track.error) return { shapes: [], pins: [] };
+			const shapes = visible.flatMap(c => c.draw);
+			const pins = visible.flatMap(c => pinsOf(c));
+			if (drafting) {
+				shapes.push(...m.data.draw.filter(s => !editing || s.id !== m.inline?.id));
+				pins.push(...m.data.pins);
+			}
+			return { shapes, pins };
+		};
+		return () => { delete r.snapMarks[slot]; };
+	});
+	$effect(() => { if (!m.active) snap = null; });
 	const cue = $derived(r.navigationCue?.slot === i ? r.navigationCue.icon : null);
-	const cursor = $derived(canvasCursor(mode, cue));
-	let badge = $state<HTMLSpanElement>();
+	let hover = $state.raw<{ at: Point; pressure?: number } | null>(null);
 	let menuOpen = $state(false);
 	let contextAt = $state<Point>([0.5, 0.5]);
 	const Icon = $derived(cue ? navigationIcon(cue) : symbols[mode]);
 	const editing = $derived(m.inline?.slot === i);
 	const canDraw = $derived(!gap && !v.unavailable && !track.error && !m.saving);
+	const picked = $derived(canDraw && drafting && m.show && !m.inline && mode === 'select' &&
+		m.selected.length === 1 && m.selectedShapes[0]?.tool === 'text' &&
+		!r.player.playing && !r.probing && !menuOpen && !app.dialog && !r.gesturing && !cue &&
+		(!m.labelDrag || m.labelDrag.slot === i) ? m.selectedShapes[0] : null);
+	const sizing = $derived(m.sizing?.slot === i ? m.sizing : null);
+	const onPicture = $derived(hover && hover.at[0] >= x0 && hover.at[0] <= x0 + W &&
+		hover.at[1] >= y0 && hover.at[1] <= y0 + H && hover.at[0] >= 0 && hover.at[0] < view.width &&
+		hover.at[1] >= 0 && hover.at[1] < view.height ? hover.at : null);
+	const tipAt = $derived(m.brushEnabled && !r.probing && !cue && !menuOpen && !app.dialog && canDraw &&
+		!r.animatingCanvas && !r.gesturing && !m.inline && (!r.idle || !r.player.playing)
+		? sizing?.at ?? onPicture : null);
+	const diameter = $derived(!tipAt ? 0 : mode === 'trim' ? m.brushWidth :
+		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
+	const cursor = $derived(m.labelDrag ? m.labelDrag.action === 'move' ? 'grabbing' : 'ew-resize' :
+		tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
+	const badgeTransform = $derived.by(() => {
+		if (!onPicture || tipAt) return '';
+		const [x, y] = onPicture;
+		const gap = 13;
+		const dx = x + gap + 28 > view.width ? -gap - 24 : gap;
+		const dy = y + gap + 28 > view.height ? -gap - 24 : gap;
+		return 'translate3d(' + Math.round(x + dx) + 'px,' + Math.round(y + dy) + 'px,0)';
+	});
 	function indicate(e: PointerEvent | WheelEvent, x: number, y: number) {
-		if (!badge) return;
-		const visible =
-			!('pointerType' in e && e.pointerType === 'touch') && x >= x0 && x <= x0 + W && y >= y0 && y <= y0 + H;
-		badge.hidden = !visible;
-		if (!visible) return;
-		const xShift = x > view.width - 42 ? -38 : 13;
-		const yShift = y > view.height - 42 ? -38 : 13;
-		badge.style.transform = 'translate3d(' + Math.round(x + xShift) + 'px,' + Math.round(y + yShift) + 'px,0)';
+		const type = 'pointerType' in e ? e.pointerType : 'mouse';
+		hover = type === 'touch' ? null : {
+			at: [x, y], pressure: type === 'pen' && 'pressure' in e ? e.pressure : undefined
+		};
 	}
 	let pixels = $state<HTMLCanvasElement>(),
 		ink = $state<HTMLCanvasElement>(),
@@ -85,6 +128,10 @@
 	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean } | undefined;
 	const fingers = new Map<number, Point>();
 	let pinch: { distance: number; cx: number; cy: number; scale: number } | null = null;
+
+	$effect(() => {
+		if (sizing && (!m.brushEnabled || !canDraw || app.dialog)) m.cancel();
+	});
 
 	$effect(() => {
 		const slot = i;
@@ -105,7 +152,7 @@
 		return () => tiles.dispose();
 	});
 	$effect(() => {
-		renderer?.update(view);
+		renderer?.update(view, r.animatingCanvas);
 	});
 	function canvas(el: HTMLCanvasElement) {
 		const { dpr, width, height } = view;
@@ -116,7 +163,9 @@
 		const ctx = el.getContext('2d')!;
 		ctx.resetTransform();
 		ctx.clearRect(0, 0, w, h);
-		ctx.setTransform(dpr, 0, 0, dpr, Math.round(x0 * dpr), Math.round(y0 * dpr));
+		const dx = x0 * dpr, dy = y0 * dpr;
+		if (r.animatingCanvas || !r.still) ctx.setTransform(dpr, 0, 0, dpr, dx, dy);
+		else ctx.setTransform(dpr, 0, 0, dpr, Math.round(dx), Math.round(dy));
 		return ctx;
 	}
 	function note(ctx: CanvasRenderingContext2D, c: Comment, n: number) {
@@ -136,10 +185,14 @@
 		}
 		ctx.restore();
 	}
+	let hasInk = false, hasLive = false;
 	function draw() {
 		if (!ink) return;
+		const needed = m.show && (visible.length > 0 || (drafting && !!(m.data.draw.length || m.data.pins.length)));
+		if (!needed && !hasInk) return;
+		hasInk = needed;
 		const ctx = canvas(ink);
-		if (!m.show) return;
+		if (!needed) return;
 		const order = r.notesFor(v.n);
 		for (const c of visible) note(ctx, c, order.indexOf(c) + 1);
 		if (!drafting) return;
@@ -183,6 +236,7 @@
 		void m.selected;
 		void m.selectedShapes;
 		void drafting;
+		if (r.animatingCanvas) return untrack(draw);
 		const id = requestAnimationFrame(draw);
 		return () => cancelAnimationFrame(id);
 	});
@@ -193,8 +247,11 @@
 		void view;
 		if (!el) return;
 		const show = m.show && drafting,
-			guide = r.reference && r.display === 'split' && pos;
-		const id = requestAnimationFrame(() => {
+			guide = r.reference && r.display === 'split' && !tipAt && pos;
+		const paint = () => {
+			const needed = !!((show && preview) || guide);
+			if (!needed && !hasLive) return;
+			hasLive = needed;
 			const ctx = canvas(el);
 			if (show && preview) drawShapes(ctx, [preview], W, H);
 			if (guide) {
@@ -209,7 +266,9 @@
 				ctx.strokeStyle = 'white';
 				ctx.stroke();
 			}
-		});
+		};
+		if (r.animatingCanvas) return untrack(paint);
+		const id = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(id);
 	});
 	function coords(e: PointerEvent | WheelEvent | MouseEvent): Point {
@@ -230,10 +289,29 @@
 			: undefined;
 		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note };
 	}
+	function editLabel() {
+		if (!picked || m.active || !r.lockTime()) return;
+		m.startText(i, picked.pts[0], W, H, picked);
+	}
+	function doubleClick(e: MouseEvent) {
+		if (mode === 'polygon') m.finishPolygon();
+		else if (picked && hit(norm(coords(e)), picked, W, H) && !(e.target as Element).closest('[data-label-grip]'))
+			editLabel();
+	}
+	function drawTo(e: PointerEvent, pos: Point) {
+		const straight = e.ctrlKey || e.metaKey;
+		if (!snap && mode === 'pen' && straight && !m.straightStroke) snap = r.snapper(i,e);
+		const p = norm(pos);
+		// Explicit Shift constraints win over proximity snapping.
+		const end = snap?.point(p, e.altKey || (mode !== 'pin' && e.shiftKey)) ?? p;
+		m.move(end, W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined, straight);
+	}
 	function pressed(e: PointerEvent) {
+		r.motion.stop();
 		const intent = pointerIntent(e.button, mode);
 		if (e.button === 1) e.preventDefault();
-		if (!canDraw || menuOpen) return;
+		if (!canDraw || menuOpen || m.sizing || m.labelDrag) return;
+		if (!fingers.size && r.probeStart(i, e)) return;
 		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
 		if (intent === 'ignore' || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
 		if (m.inline && e.button === 0) {
@@ -260,9 +338,11 @@
 			return;
 		}
 		if (fingers.size > 1) return;
+		snap = null;
 		r.navigation.clear(i);
 		indicate(e, pos[0], pos[1]);
 		if (intent === 'pan') {
+			r.cursor = null;
 			r.navigation.start(i, e, view);
 			return;
 		}
@@ -272,10 +352,26 @@
 		}
 		const inside = pos[0] >= x0 && pos[0] <= x0 + W && pos[1] >= y0 && pos[1] <= y0 + H;
 		if (intent === 'select') {
+			const grip = (e.target as Element).closest<HTMLElement>('[data-label-grip]')?.dataset.labelGrip;
+			if (picked && (grip === 'move' || grip === 'size' || grip === 'turn')) {
+				e.preventDefault();
+				r.cursor = null;
+				if (r.lockTime()) {
+					if (grip !== 'size') snap = r.snapper(i,e,picked);
+					m.startLabel(i, picked, grip, e, W, H);
+				}
+				return;
+			}
 			selectAt(e, p, inside);
 			return;
 		}
 		if (!inside) return;
+		if (m.brushEnabled && sizeGesture(e, prefs.brushSizeKey)) {
+			e.preventDefault();
+			r.cursor = null;
+			m.startSizing(i, e.pointerId, pos, e.clientX);
+			return;
+		}
 		if (!relevant) {
 			if (m.dirty || m.polygon.length) {
 				r.write();
@@ -288,12 +384,41 @@
 			// The trigger is focusable. Keep focus on the in-frame textarea instead.
 			e.preventDefault();
 			const label = m.data.draw.findLast((s) => s.tool === 'text' && hit(p, s, W, H));
-			m.startText(i, p, W, H, label);
+			if (label && m.show && drafting) {
+				snap = r.snapper(i,e,label);
+				m.startLabel(i, label, 'move', e, W, H);
+			} else {
+				const anchor = label || e.altKey ? p : r.snapper(i,e)?.point(p) ?? p;
+				m.startText(i, anchor, W, H, label);
+			}
 			return;
 		}
-		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined);
+		const straight = e.ctrlKey || e.metaKey;
+		if (mode === 'pin' || mode === 'line' || mode === 'arrow' || mode === 'rect' || mode === 'ellipse' ||
+			mode === 'polygon' || (mode === 'pen' && straight)) snap = r.snapper(i,e);
+		const anchor = snap?.point(p,e.altKey) ?? p;
+		// The start and end have independent attraction radii.
+		snap?.clear();
+		m.begin(anchor, W, H, e.pointerType === 'pen' ? e.pressure : undefined, straight);
 	}
 	function moved(e: PointerEvent) {
+		if (m.labelDrag) {
+			if (m.labelDrag.slot === i && m.labelDrag.id === e.pointerId) {
+				if (e.buttons === 1) m.adjustLabel(e,snap);
+				else m.cancel();
+			}
+			return;
+		}
+		// Resizing is anchored to the initial press. No layout read, tracking
+		// cursor or toolbar update is needed for the intermediate positions.
+		if (m.sizing) {
+			if (sizing?.id === e.pointerId) {
+				if (e.buttons === 1) m.adjustBrush(e.clientX);
+				else m.cancel();
+			}
+			return;
+		}
+		if (r.probe.update(i, e, view)) return;
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
 		if (tap?.id === e.pointerId && (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 4 || e.buttons !== 1))
@@ -313,12 +438,31 @@
 			const camera = r.navigation.move(i, e);
 			if (camera) r.pan(i, camera.x, camera.y, camera.scale);
 		} else if (fingers.has(e.pointerId) && m.active) {
-			m.move(norm(pos), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+			drawTo(e,pos);
 		} else if (r.reference && r.display === 'split' && !m.active) r.cursor = norm(pos);
 	}
 	function release(e: PointerEvent, cancel = false) {
+		if (r.probe.update(i, e, view, !r.still || status === 'ready')) {
+			if (!cancel) indicate(e, ...coords(e));
+			return;
+		}
 		if (!fingers.delete(e.pointerId)) return;
-		if (r.navigation.end(i, e.pointerId)) return;
+		if (cancel) hover = null;
+		if (m.labelDrag?.slot === i && m.labelDrag.id === e.pointerId) {
+			hover = null;
+			if (cancel || e.button !== 0 || e.buttons) m.cancel();
+			else m.finishLabel(e,snap);
+			return;
+		}
+		if (sizing?.id === e.pointerId) {
+			if (cancel || e.button !== 0 || e.buttons) m.cancel();
+			else {
+				m.adjustBrush(e.clientX, true);
+				indicate(e, ...coords(e));
+			}
+			return;
+		}
+		if (r.navigation.end(i, e.pointerId, cancel ? undefined : e)) return;
 		if (pinch) {
 			if (fingers.size < 2) {
 				pinch = null;
@@ -338,13 +482,17 @@
 		if (m.active) {
 			if (cancel) m.cancel();
 			else {
-				m.move(norm(coords(e)), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+				drawTo(e,coords(e));
 				m.end();
 			}
 		}
 	}
 	function cancelInteraction(slot: Slot) {
+		snap = null;
 		r.navigation.clear(slot);
+		if (r.probe.reading?.slot === slot || r.probe.armed) r.probe.clear();
+		hover = null;
+		if (m.sizing?.slot === slot) m.cancel();
 		if (pinch) r.gesturing = false;
 		if (fingers.size && m.active) m.cancel();
 		tap = undefined;
@@ -354,7 +502,6 @@
 	function menuChanged(open: boolean) {
 		menuOpen = open;
 		if (!open) return;
-		if (badge) badge.hidden = true;
 		cancelInteraction(i);
 		if (!r.still) r.player.pause();
 		const id = draftMark(contextAt);
@@ -365,10 +512,10 @@
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();
-		if (menuOpen || !e.deltaY) return;
+		if (menuOpen || m.sizing || !e.deltaY) return;
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
-		r.zoom(wheelFactor(e.deltaY), i, pos);
+		r.zoom(wheelFactor(e.deltaY, e.deltaMode), i, pos);
 	}
 </script>
 
@@ -388,38 +535,51 @@
 			onauxclick={(e) => { if (e.button === 1) e.preventDefault(); }}
 			onpointerleave={() => {
 				r.cursor = null;
-				if (r.navigation.zoomSlot === i) r.navigation.clear(i);
-				if (badge) badge.hidden = true;
+				r.navigation.hideZoom(i);
+				hover = null;
 			}}
 			oncontextmenu={(e) => {
 				if (!canDraw) return;
 				contextAt = e.clientX || e.clientY ? norm(coords(e)) : [0.5, 0.5];
 			}}
 			onwheel={wheel}
-			ondblclick={() => { if (mode === 'polygon') m.finishPolygon(); }}
+			ondblclick={doubleClick}
 		>
-			{#if r.still}<canvas bind:this={pixels}></canvas>
+			{#if r.still}<canvas data-probe-source bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
 			{:else}
 				<div
 					class="video"
-					style:left={x0 + 'px'}
-					style:top={y0 + 'px'}
+					style:transform={'translate3d(' + x0 + 'px,' + y0 + 'px,0)'}
 					style:width={W + 'px'}
 					style:height={H + 'px'}
 				>
 					<Player {r} {i} />
 				</div>
 			{/if}
+			{#if r.aids && r.guide !== 'off' && !gap && !v.unavailable && !track.error}
+				<FrameGuides {view} guide={r.guide} grid={r.grid} settings={prefs.guides} />
+			{/if}
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>
+			{#if snap && m.active && r.aids}<SnapHints {snap} {view} />{/if}
+			{#if r.aids && !r.rulers && r.probe.active}<ProbeReadout {r} {i} {view} />{/if}
+			{#if picked}
+				<LabelGrips {m} label={picked} {x0} {y0} {W} {H} aligned={snap?.angle != null}
+					paneWidth={view.width} paneHeight={view.height} edit={editLabel} />
+			{/if}
 			{#if editing && drafting && m.inline}
 				<CanvasText {m} {x0} {y0} {W} {H} paneWidth={view.width} paneHeight={view.height} />
 			{/if}
+			{#if tipAt}
+				<BrushCursor at={tipAt} {diameter} tip={m.currentStyle} color={m.color}
+					size={sizing?.value} erase={mode === 'trim'} paneWidth={view.width} paneHeight={view.height} />
+			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || (!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
-				hidden
-				bind:this={badge}
+				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag ||
+					(!cue && (!!m.inline || r.player.playing || r.gesturing))}
+				hidden={!!tipAt || !onPicture}
+				style:transform={badgeTransform}
 				aria-hidden="true"
 				data-cursor={cue ?? mode}
 				style:--chosen={m.color}
@@ -479,6 +639,7 @@
 		will-change: transform;
 	}
 	.tool-pointer[hidden],
+	.surface:has(:global([data-label-grip]:hover)) .tool-pointer,
 	.tool-pointer.quiet {
 		display: none;
 	}
@@ -515,6 +676,9 @@
 	}
 	.video {
 		position: absolute;
+		top: 0;
+		left: 0;
+		contain: layout;
 	}
 	.gap {
 		display: flex;

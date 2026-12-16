@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { symbols } from '#lib/client/tool-icons.js';
+	import { penWidth, eraserWidth } from '#lib/client/brush-sizing.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Type from '@lucide/svelte/icons/type';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import { Separator } from '#lib/components/ui/separator/index.js';
@@ -60,7 +62,7 @@
 			>
 				<Copy />
 			</Button>
-			{#if m.selectedShapes.length}
+			{#if m.selectedShapes.length && !(tool === 'text' && m.selected.length === 1)}
 				<Button
 					size="room"
 					variant="ghost"
@@ -137,6 +139,19 @@
 			>
 				<Check />
 			</Button>
+		{/if}
+		{#if m.brushEnabled && tool === 'trim'}
+			<Menu label="Stroke eraser size" class="icon small" align="left" width={270}>
+				{#snippet trigger()}<Tuning />{/snippet}
+				{#snippet children()}
+					<div class="brush">
+						<div class="setting">
+							Diameter <Range label="Stroke eraser diameter" {...eraserWidth} value={m.trimDiameter}
+								format={(n) => n + ' px'} oninput={(n) => (m.trimDiameter = n)} />
+						</div>
+					</div>
+				{/snippet}
+			</Menu>
 		{/if}
 		{#if drawable}
 			{#if m.tool === 'select' || m.tool === 'polygon'}
@@ -259,9 +274,7 @@
 							<div class="setting">
 								Width <Range
 									label="Width"
-									min={0.5}
-									max={24}
-									step={0.5}
+									{...penWidth}
 									value={m.size}
 									oninput={(n) => m.previewProperty({ w: n })}
 									oncommit={() => m.commitProperty()}
@@ -281,6 +294,9 @@
 							/>
 						</div>
 						{#if tool === 'pen' || tool === 'highlight'}
+							{#if m.brushEnabled}
+								<p class="fine"><Kbd>{prefs.brushSizeKey}</Kbd> + drag on the picture to resize</p>
+							{/if}
 							<div class="setting">
 								Smoothing <Range
 									label="Smoothing"

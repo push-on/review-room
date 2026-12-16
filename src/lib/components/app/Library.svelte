@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { titlePrefix } from '#lib/client/channel.js';
+	import { changePage, slideSidebar } from '#lib/client/ui-motion.js';
 	import { onDestroy, tick } from 'svelte';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import ToolButton from './ToolButton.svelte';
@@ -355,7 +356,7 @@
 </script>
 
 <svelte:window onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
-<svelte:head><title>{dev ? '[DEV] ' : ''}{title} · Review Room</title></svelte:head>
+<svelte:head><title>{titlePrefix}{title} · Review Room</title></svelte:head>
 
 <Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
 	<div class="library" class:auto class:collapsed={!sidebarOpen}>
@@ -365,6 +366,7 @@
 		<Collapsible.Content class="sidebar-shell" forceMount inert={!sidebarOpen}>
 			<aside
 				aria-label="Library navigation"
+				use:slideSidebar={auto ? sidebarOpen : null}
 				bind:this={sidebar}
 				onpointerenter={reveal}
 				onpointerleave={leave}
@@ -621,7 +623,7 @@
 						<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
 					</Segments>
 				</div>
-				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0}>
+				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0} use:changePage={prefs.grid}>
 					{#each shown as item (item.favorite)}
 						{@const checked = !item.locked && selection.has(item.favorite)}
 						{@const KindIcon = icons[item.kind]}
@@ -998,7 +1000,7 @@
 			width: 28px;
 			height: 28px;
 		}
-		/* Keep the development and Lab colour badges on the compact logo. */
+		/* Keep the development colour badge on the compact logo. */
 		.sidebar-head :global(.wordmark .dev) {
 			font-size: 0;
 			padding: 0;

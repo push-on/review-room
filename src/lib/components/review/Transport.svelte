@@ -472,9 +472,11 @@
 						{@render transcript()}
 						{@render options()}
 					{/if}
-					<ToolButton label="Add note" class="add" shortcut="C" onclick={() => r.write()}>
-						<Note />
-					</ToolButton>
+					{#if !r.noteOnRail}
+						<ToolButton label="Add note" class="add" shortcut="C" onclick={() => r.write()}>
+							<Note />
+						</ToolButton>
+					{/if}
 					<PinToggle panel="transport" />
 				</div>
 			{/if}

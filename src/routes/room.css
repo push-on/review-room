@@ -476,6 +476,21 @@ input[type='range'] {
 	--ring: var(--iris);
 	--destructive: var(--red);
 }
+/* Keep CSS as the fallback. Don't restart an entrance after the tween finishes. */
+.ui-motion-ready .room :is(.temporary, .film, .draft),
+.ui-motion-ready .room .rail .tool[aria-pressed='true'],
+.ui-motion-ready [data-ui-popup][data-state='open'],
+.ui-motion-ready .pop.quick-tools[data-state='open'] {
+	animation: none !important;
+}
+.ui-motion-ready .room :is(.transport, .head),
+.ui-motion-ready .library.auto .sidebar-shell {
+	transition: none !important;
+}
+[data-ui-motion] {
+	animation: none !important;
+	transition: none !important;
+}
 .pop,
 .room-options {
 	background: var(--lift);
@@ -574,6 +589,11 @@ input[type='range'] {
 .pick[data-slot='select-trigger'][data-state='open'] > svg {
 	transform: rotate(180deg);
 }
+[data-local-drop] {
+	outline: 2px dashed var(--iris);
+	outline-offset: -3px;
+	box-shadow: inset 0 0 0 600px color-mix(in srgb, var(--iris) 8%, transparent);
+}
 .range-control {
 	position: relative;
 	display: inline-flex;
@@ -628,6 +648,8 @@ input[type='range'] {
 .range-control .readout {
 	color: var(--second);
 	font-size: 12px;
+	flex: 0 0 46px;
+	font-variant-numeric: tabular-nums;
 	min-width: 46px;
 	text-align: right;
 	line-height: 1.4;

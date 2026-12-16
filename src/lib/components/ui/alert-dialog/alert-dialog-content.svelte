@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { popupMotion } from '#lib/client/ui-motion.js';
 	import { AlertDialog as AlertDialogPrimitive } from "bits-ui";
 	import { cn, type WithoutChild, type WithoutChildrenOrChild } from "#lib/utils.js";
 	import AlertDialogOverlay from "./alert-dialog-overlay.svelte";
@@ -21,6 +22,7 @@
 	<AlertDialogOverlay />
 	<AlertDialogPrimitive.Content
 		bind:ref
+		{@attach popupMotion}
 		data-slot="alert-dialog-content"
 		data-size={size}
 		class={cn(

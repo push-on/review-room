@@ -1,6 +1,6 @@
 import { store, bus, sessions, libraryChange } from '#lib/server/app.js';
 import { holdReview } from '#lib/server/reviews.js';
-import { SAFE } from '#lib/server/core.js';
+import { SAFE, sharedProject } from '#lib/server/core.js';
 import type { Project } from '#lib/types.js';
 
 // Leave room for navigation, edits and media in the browser's HTTP/1 connection pool.
@@ -44,13 +44,15 @@ export const GET = ({ url, request, getClientAddress, locals }) => {
 		aid = url.searchParams.get('asset');
 	if (pid && !SAFE.test(pid)) return new Response('Invalid project', { status: 400 });
 	const compact = aid !== null;
+	const owner = locals.role === 'owner';
 	const snapshot = (): Project | null => {
 		const p = pid && store.snapshot(pid);
-		return p && compact ? store.view(p, aid) : p || null;
+		if (!p) return null;
+		return compact ? store.view(p, aid, owner) : owner ? p : sharedProject(p);
 	};
 	const client = getClientAddress();
 	const count = streams.get(client) ?? 0;
-	const project = pid ? store.snapshot(pid) : null;
+	const project = snapshot();
 	const token = (p: Project | null) => (pid ? String(p?.rev ?? 'missing') : libraryChange.token);
 	const encode = (ev: string, data: unknown, id: string) =>
 		`id: ${id}\nevent: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -69,7 +71,7 @@ export const GET = ({ url, request, getClientAddress, locals }) => {
 		// already compare the hello revision with their local copy and fetch any gap.
 		return new Response('retry: 1800\n' + welcome, { headers });
 	}
-	let previous = project && compact ? store.view(project, aid) : project;
+	let previous = project;
 	const enc = new TextEncoder();
 	let stop = () => {};
 	const stream = new ReadableStream({

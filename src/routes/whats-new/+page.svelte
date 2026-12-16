@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { titlePrefix } from '#lib/client/channel.js';
 	import Brand from '#lib/components/app/Brand.svelte';
 	import HelpCenter from '#lib/components/app/HelpCenter.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -7,7 +7,7 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>{dev ? '[DEV] ' : ''}What’s new · Review Room</title></svelte:head>
+<svelte:head><title>{titlePrefix}Video guide · Review Room</title></svelte:head>
 
 <main>
 	<header>

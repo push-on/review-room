@@ -80,7 +80,8 @@
 {#if r.audio}<audio bind:this={element} preload="auto"></audio>
 {:else}
 	<!-- svelte-ignore a11y_media_has_caption -->
-	<video bind:this={element} playsinline preload="auto" {poster}></video>
+	<video data-probe-source bind:this={element} playsinline preload="auto" {poster}
+		style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></video>
 	{#if track.showCaptions && track.captions}
 		{#await import('./Captions.svelte') then { default: Captions }}
 			<Captions data={track.captions} time={p.at(i) ?? 0} raised={r.overlay && r.visible('transport')} />

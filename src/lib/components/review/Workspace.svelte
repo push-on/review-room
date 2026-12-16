@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { dev } from '$app/env';
+	import { titlePrefix } from '#lib/client/channel.js';
+	import { arrive, fadeControls, flyPanel } from '#lib/client/ui-motion.js';
+	import ToolDock from './ToolDock.svelte';
+	import RulerOverlay from './RulerOverlay.svelte';
 	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
@@ -57,7 +60,8 @@
 		!r.audio &&
 			!r.focus &&
 			!r.cinema &&
-			!['hand', 'zoom', 'pin', 'eraser', 'trim'].includes(r.mark.tool) &&
+			!['hand', 'zoom', 'pin', 'eraser'].includes(r.mark.tool) &&
+			(r.mark.tool !== 'trim' || r.mark.brushEnabled) &&
 			(r.mark.tool !== 'select' || r.mark.selected.length > 0) &&
 			r.layout.tools !== 'hidden'
 	);
@@ -65,7 +69,11 @@
 	const floatingProps = $derived(properties && !showCompare);
 	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
-	const dockTools = $derived(tools && !narrow && (r.layout.tools === 'pinned' || film));
+	const movable = $derived(tools && !narrow);
+	// Retain the dock gutter while tools auto-hide so showing the toolbar
+	// never moves a guide or blocks the strip where a drag starts.
+	const dockSpace = $derived(movable || (r.rulerSize > 0 && !narrow && !r.focus && !r.cinema && r.layout.tools === 'auto'));
+	const dockTools = $derived(!movable && tools && !narrow && (r.layout.tools === 'pinned' || film));
 	let workWidth = $state(0);
 	let filmWidth = $state(0);
 	let panel = $state<ReturnType<typeof Resizable.Pane>>();
@@ -104,13 +112,36 @@
 		const at =
 			view.width / 2 +
 			(x - view.x) * view.scale +
-			(r.display === 'split' && !r.stacked && i ? view.width : 0);
+			r.rulerSize + (r.display === 'split' && !r.stacked && i ? view.width + r.rulerSize + 2 : 0);
 		return within(r.width - notesWidth - 72 - at, -notesWidth, 0);
 	});
 	const stagger = $derived(r.double && r.display === 'split');
 	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
+	// An inspection is valid only for the same frame, comparison and tool.
+	$effect(() => {
+		void r.aids;
+		void app.dialog;
+		void r.display;
+		void r.blink;
+		void r.mark.tool;
+		void r.numbers;
+		void r.external;
+		if (!p.playing) void p.clock;
+		untrack(() => { if (r.probe.active) r.probe.clear(); });
+	});
+	// A resize or layout change invalidates an animation's screen coordinates.
+	$effect(() => {
+		void r.paneWidth;
+		void r.paneHeight;
+		void r.dpr;
+		void r.lock;
+		void r.display;
+		void r.mark.tool;
+		void app.dialog;
+		untrack(() => r.motion.stop());
+	});
 	$effect(() => {
 		if (app.ready && r.width > 0 && r.height > 0 && !init) {
 			init = true;
@@ -133,6 +164,8 @@
 	$effect(() => {
 		void p.playing;
 		void prefs.autoHide;
+		void prefs.hidePaused;
+		void r.layout.transport;
 		untrack(() => r.wake());
 	});
 	$effect(() => {
@@ -148,9 +181,10 @@
 </script>
 
 <svelte:head>
-	<title>{dev ? '[DEV] ' : ''}{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title>
+	<title>{titlePrefix}{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title>
 </svelte:head>
-<svelte:window onkeydown={key} onpointermove={() => r.wake()} onpointerdown={() => r.wake()} />
+<svelte:window onkeydown={key} onpointermove={() => r.wake()} onpointerdown={() => r.wake()}
+	onfocusin={() => r.wake()} />
 {#if r.closed || r.unavailable}
 	<main class="missing">
 		<h1>
@@ -186,6 +220,7 @@
 	>
 		{#if headerSlot}<div
 				class="head"
+				use:fadeControls={header}
 				class:asleep={!header}
 				inert={!header}
 				data-chrome="header"
@@ -229,9 +264,10 @@
 			class:overlaid
 			class:poptools={tools && narrow && r.layout.tools === 'auto'}
 		>
-			{#if tools}
+			{#if tools && !movable}
 				<aside
 					data-chrome="tools"
+					use:arrive={'tools'}
 					class="tools"
 					class:temporary={!dockTools && r.layout.tools !== 'pinned'}
 					aria-label="Review tools"
@@ -244,6 +280,7 @@
 			{#if film}
 				<aside
 					id="project-filmstrip"
+					use:arrive={'tools'}
 					class="film"
 					data-chrome="filmstrip"
 					aria-label="Project filmstrip"
@@ -254,7 +291,9 @@
 			{/if}
 			<Resizable.PaneGroup direction="horizontal" class="review-area" keyboardResizeBy={1}>
 				<Resizable.Pane order={1} class="main-pane" minSize={42}>
-					<div class="center">
+					<div class="center" style:--ruler={r.rulerSize+'px'} class:measuring={r.rulerSize > 0}
+						class:dockTop={dockSpace && prefs.toolDock === 'top'}
+						class:dockLeft={dockSpace && prefs.toolDock === 'left'}>
 						{#if showCompare || properties}
 							<div class="properties" class:floating={floatingProps} data-chrome="header">
 								{#if showCompare}<CompareBar {r} />{/if}
@@ -263,6 +302,7 @@
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
 							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0f'}>
+								{#if movable}<ToolDock {r} />{/if}
 								<div
 									class="stage"
 									style:transform={shift ? 'translateX(' + shift + 'px)' : undefined}
@@ -285,17 +325,19 @@
 													class:diff={i === 1 && r.display === 'difference'}
 													class:off={r.double && r.display === 'blink' && i !== r.blink}
 													style:clip-path={i === 1 && r.display === 'wipe'
-														? 'inset(0 0 0 ' + r.divider + '%)'
+														? 'inset(0 0 0 calc(' + r.divider + '% + ' + r.rulerSize * (1 - r.divider/100) + 'px))'
 														: undefined}
 													style:background={r.still ? prefs.background : '#0d0d0f'}
 												>
-													{#if i && r.external}
-														{#key r.external.key}<ReferencePane
-																{r}
-																source={r.external}
-															/>{/key}
-													{:else}
-														<Surface {r} {i} />
+													<div class="picture">
+														{#if i && r.external}
+															{#key r.external.key}<ReferencePane {r} source={r.external} />{/key}
+														{:else}
+															<Surface {r} {i} />
+														{/if}
+													</div>
+													{#if r.rulerSize}
+														<RulerOverlay {r} {i} />
 													{/if}
 													{#if r.double && r.display !== 'difference'}
 														<span class="tag" class:right={!!i && r.display === 'wipe'}>
@@ -411,6 +453,7 @@
 							{#if transportSlot}
 								<div
 									class="transport"
+									use:fadeControls={transport}
 									class:overlay={r.overlay}
 									class:sleeping={!transport}
 									inert={!transport}
@@ -446,7 +489,7 @@
 						maxSize={maxPanel}
 						onResize={resized}
 					>
-						<aside class="notes" aria-label="Review panel" data-chrome="notes">
+						<aside class="notes" aria-label="Review panel" data-chrome="notes" use:arrive={'panel'}>
 							<CommentsPanel {r} />
 						</aside>
 					</Resizable.Pane>
@@ -455,6 +498,7 @@
 			{#if notes && !docked}
 				<aside
 					class="notes temporary"
+					transition:flyPanel={'right'}
 					aria-label="Review panel"
 					data-chrome="notes"
 					onpointerenter={() => r.enter('notes')}
@@ -602,6 +646,11 @@
 		box-shadow: var(--fade);
 		background: color-mix(in srgb, var(--shelf) 94%, transparent);
 	}
+	.dockTop .properties.floating { top: 64px; }
+	.dockLeft .properties.floating { left: 64px; max-width: calc(100% - 72px); }
+	.screen-area:has(.overlay) :global(.reach) { bottom: min(94px, 28%); }
+	.screen-area.hasrange:has(.overlay) :global(.reach) { bottom: min(142px, 32%); }
+	.overlaid .canvas-area :global(.reach) { right: calc(min(var(--panel), 56vw) + 8px); }
 	.properties {
 		height: 44px;
 	}
@@ -618,6 +667,19 @@
 		isolation: isolate;
 		overflow: hidden;
 	}
+	.picture { display: contents; }
+	.measuring .picture {
+		display: block;
+		position: absolute;
+		inset: var(--ruler) 0 0 var(--ruler);
+		overflow: hidden;
+	}
+	.measuring.dockLeft .stage { left: 60px; }
+	.measuring.dockTop .stage { top: 60px; }
+	.measuring .tag { top: calc(var(--ruler) + 8px); }
+	.measuring .tag:not(.right) { left: calc(var(--ruler) + 8px); }
+	.measuring .properties.floating { top: calc(var(--ruler) + 8px); }
+	.measuring.dockTop .properties.floating { top: calc(68px + var(--ruler)); }
 	.split {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -675,7 +737,9 @@
 	}
 	.stage :global(.wipe) {
 		position: absolute;
-		inset: 0;
+		inset: var(--ruler) 0 0 var(--ruler);
+		width: calc(100% - var(--ruler));
+		height: calc(100% - var(--ruler));
 		pointer-events: none;
 	}
 	.stage :global(.wipe [data-slot='slider-track']) {
@@ -784,6 +848,14 @@
 		top: 50%;
 		left: 7px;
 		transform: translateY(-50%);
+	}
+	.measuring.dockTop :global(.tools-handle) {
+		top: 8px;
+		left: 50%;
+		transform: translateX(-50%);
+	}
+	.measuring:not(.dockTop, .dockLeft) :global(.tools-handle) {
+		left: calc(var(--ruler) + 7px);
 	}
 	.room :global(.note-handle) {
 		top: 50%;

@@ -1,6 +1,6 @@
 {
 	"name": "review-room",
-	"version": "3.0.10",
+	"version": "3.1.0",
 	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
@@ -19,6 +19,7 @@
 		"CLAUDE.md",
 		"src/lib/server/*.js",
 		"src/lib/marks.js",
+		"src/lib/local-paths.js",
 		"src/lib/history.js",
 		"docs"
 	],
@@ -52,6 +53,7 @@
 		"@types/node": "^26",
 		"bits-ui": "^2.24.0",
 		"cn": "^0.5.2",
+		"gsap": "^3.15.1",
 		"media-captions": "^0.0.18",
 		"mode-watcher": "^1.1.0",
 		"paneforge": "^1.0.2",

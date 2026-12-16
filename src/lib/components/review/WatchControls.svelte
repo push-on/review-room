@@ -97,7 +97,9 @@
 			<Separator orientation="vertical" class="vr" />
 		</div>
 		<div class="span-controls">{@render range()}</div>
-		<ToolButton label="Add note" class="video-note" shortcut="C" onclick={() => r.write()}><Note /></ToolButton>
+		{#if !r.noteOnRail}
+			<ToolButton label="Add note" class="video-note" shortcut="C" onclick={() => r.write()}><Note /></ToolButton>
+		{/if}
 		<div class="pin-control"><PinToggle panel="transport" /></div>
 	</div>
 	<div class="cluster screen">

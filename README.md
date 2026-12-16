@@ -88,16 +88,21 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** for five short videos. Jump to a chapter or drag the progress bar.
-Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
+Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 52 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
-**Tools** · Click a corner triangle, hold a tool or right-click it to choose another brush, line, shape or eraser. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
+**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
+
+**Framing** · Click **Safe zones** for Social - Vertical posts. Hover to choose Social ads or another preset. Click **Rulers** to reveal the bars outside the picture. Drag a guide from the top or left. **Q** toggles smart snapping. Hold **Alt** during a drag for free placement. See [review tools](docs/review-tools.md).
+
+**Navigation** · Scroll over a detail to zoom. Middle-drag to pan. A quick release glides, and a click stops the movement. Adjust the glide, brush shortcut and paused controls in **Settings → Review**.
 
 **Styles** · Tap once for a dot. Brush width, opacity, smoothing and pressure live in the sliders menu. Recent custom colours are inside the colour picker. With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
 
 **Files** · Right-click a project file, filmstrip thumbnail, picture or waveform to find the reviewed version in File Explorer or Finder. Linked files open at the original location. Managed files open at the review copy. Only the local owner can reveal a file or copy its path. Browser-only references have no stored path.
 
-**Text** · Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
+**Text** · Press **T** and click the picture to type. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. In Select, click a draft label and use its handles to move, resize or turn it. Double-click or press **Enter** to edit it.
+
+**Notes** · Press **C** to write a note. On the host, drop a local file into a note or reply to link its path. If the browser cannot identify it, paste **Copy as path** into the draft. Local agents can read these paths. Shared guests cannot. Moving a linked file can break the link.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
@@ -129,6 +134,10 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | I then O, or Shift + drag on the timeline | Set a review range |
 | Shift + T, F, Backslash | Theater mode, fullscreen, focus mode |
 | Shift + M, M | Mute playback, show or hide marks |
+| Q, Alt while dragging | Toggle smart snapping, temporarily bypass snapping |
+| Shift + G, Shift + D | Cycle grids, toggle grayscale |
+| Alt + click or Alt + drag in Select | Sample colour or measure distance and angle |
+| Shift + drag with a brush, Alt + [ or ] | Resize the brush or step its size |
 | C, P, B, A, V | Write a note, pin, pen, arrow, select |
 | H, Z, − / + | Pan, zoom tool, zoom out / in |
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |

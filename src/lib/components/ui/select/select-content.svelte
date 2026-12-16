@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { popupMotion } from '#lib/client/ui-motion.js';
 	import { Select as SelectPrimitive } from "bits-ui";
 	import { cn, type WithoutChild } from "#lib/utils.js";
 	import type { WithoutChildrenOrChild } from "#lib/utils.js";
@@ -23,6 +24,7 @@
 <SelectPortal {...portalProps}>
 	<SelectPrimitive.Content
 		bind:ref
+		{@attach popupMotion}
 		{sideOffset}
 		{preventScroll}
 		data-slot="select-content"

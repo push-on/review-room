@@ -7,6 +7,8 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createCanvas, GlobalFonts, ImageData, loadImage } from '@napi-rs/canvas';
 import { drawShapes, styleMenu } from '../src/lib/marks.js';
+import { lessonSeconds, lessons } from '../src/lib/help.js';
+import { guideScenes, guideIcons } from './guide-scenes.mjs';
 
 const [bay, cape] = process.argv.slice(2);
 if (!bay || !cape) throw Error('Supply the two original stock clips. See docs/help-videos.md.');
@@ -15,7 +17,10 @@ fs.mkdirSync(dest, { recursive: true });
 const W = 1024,
 	H = 576,
 	fps = 24,
-	seconds = 6;
+	seconds = lessonSeconds;
+// An optional list of IDs keeps routine edits to one lesson inexpensive.
+const chosen = new Set(process.argv.slice(4));
+for (const id of chosen) if (!lessons.some(item => item.id === id)) throw Error('Unknown lesson: ' + id);
 const panel = '#1c1c20',
 	well = '#2b2c32',
 	paper = '#f9fafc',
@@ -31,7 +36,8 @@ const canvas = createCanvas(W, H),
 	c = canvas.getContext('2d');
 const logo = await loadImage('static/icon.svg');
 const icons = {};
-for (const name of [
+for (const name of new Set([
+	...guideIcons,
 	'mouse-pointer-2',
 	'map-pin',
 	'type',
@@ -58,10 +64,17 @@ for (const name of [
 	'copy',
 	'check',
 	'message-square-plus',
+	'magnet',
+	'smartphone',
+	'crop',
+	'grid-2x2',
+	'circle-slash',
+	'drafting-compass',
+	'unlink-2',
 	'link-2',
 	'settings-2',
 	'corner-down-left'
-]) {
+])) {
 	const file = import.meta.resolve('@lucide/svelte/icons/' + name);
 	const component = fs.readFileSync(new URL(file), 'utf8').match(/from "([^"]+\.svelte)"/)?.[1];
 	const source = fs.readFileSync(new URL(component || file, file), 'utf8');
@@ -79,7 +92,7 @@ for (const name of [
 		)
 		.join('');
 	icons[name] = {};
-	for (const color of [paper, muted, cyan, '#f58eac']) {
+	for (const color of [paper, muted, cyan, '#f58eac', '#ffcf67']) {
 		const style =
 			name === 'mouse-pointer-2' && color === paper
 				? 'fill="white" stroke="#14151b"'
@@ -96,6 +109,7 @@ for (const name of [
 	}
 }
 function icon(name, x, y, size = 24, ink = muted) {
+	if (!icons[name]?.[ink]) throw Error('Missing Help icon ' + name + ' in ' + ink);
 	c.drawImage(icons[name][ink], x - size / 2, y - size / 2, size, size);
 }
 function rect(x, y, w, h, radius, fill, stroke) {
@@ -169,8 +183,8 @@ function hint(text, x, y) {
 	rect(x, y, c.measureText(text).width + 32, 41, 12, '#101116ee', '#ffffff3c');
 	label(text, x + 16, y + 20, 20, paper);
 }
-const rail = ['mouse-pointer-2', 'map-pin', 'type', 'pencil', 'move-up-right', 'square', 'eraser', 'ellipsis'];
-function chrome(active, ellipse) {
+const rail = ['mouse-pointer-2', 'map-pin', 'type', 'pencil', 'square', 'eraser', 'message-square-plus', 'ratio', 'ruler'];
+function chrome(active, substitute) {
 	rect(0, 0, W, 62, 0, '#15161a');
 	rect(0, 62, 64, H - 62, 0, '#17181c');
 	c.drawImage(logo, 17, 16, 30, 30);
@@ -185,17 +199,9 @@ function chrome(active, ellipse) {
 		icon(a, 840 + 45 * i, 31, 22)
 	);
 	rail.forEach((a, i) => {
-		const y = 96 + 46 * i;
+		const y = 93 + 41 * i;
 		if (i === active) rect(9, y - 21, 46, 42, 10, '#123a45', '#217690');
-		icon(i === 5 && ellipse ? 'circle' : a, 32, y, 25, i === active ? cyan : muted);
-		if (i >= 3 && i <= 6) {
-			c.fillStyle = muted;
-			c.beginPath();
-			c.moveTo(44, y + 17);
-			c.lineTo(52, y + 9);
-			c.lineTo(52, y + 17);
-			c.fill();
-		}
+		icon(i === active && substitute ? substitute : a, 32, y, 24, i === active ? cyan : muted);
 	});
 	rect(14, 445, 36, 1, 0, '#ffffff26');
 	['undo-2', 'redo-2', 'eye'].forEach((i, j) => icon(i, 32, 474 + j * 38, 22));
@@ -217,7 +223,7 @@ function context(t, tool) {
 	row(x, y + 72, w, 'folder-search', 'Show in File Explorer', !style && t > 1.64);
 	row(x, y + 117, w, 'copy', 'Copy', false, true);
 	if (style)
-		row(x, y + 162, w, rail[tool === 'pen' ? 3 : tool === 'text' ? 2 : 4], style.title, t > 1.66, true);
+		row(x, y + 162, w, tool === 'arrow' ? 'move-up-right' : rail[tool === 'pen' ? 3 : 2], style.title, t > 1.66, true);
 	row(x, y + (style ? 208 : 162), w, 'message-square-plus', 'Add note');
 	if (style && t >= 1.88) {
 		const sx = x + w + 6;
@@ -283,15 +289,16 @@ function fileScene(t) {
 	);
 }
 function groupedScene(t) {
-	chrome(t < 2.7 ? 0 : 5, t >= 2.7);
-	if (t < 1.1) hint('Click the corner', 86, 304);
+	chrome(t < 2.7 ? 0 : 4, t >= 2.7 ? 'circle' : undefined);
+	if (t < .97) hint('Hover', 85, 239);
 	else if (t < 2.7) {
-		windowBox(71, 219, 253, 199);
-		label('SHAPE TOOLS', 94, 246, 15, muted, 670);
-		row(71, 285, 253, 'square', 'Rectangle');
-		icon('check', 290, 285, 19, cyan);
-		row(71, 334, 253, 'circle', 'Ellipse', t > 1.84);
-		row(71, 383, 253, 'pentagon', 'Polygon');
+		windowBox(71,199,48,128);
+		for (const [i,name] of ['square','circle','pentagon'].entries()) {
+			const y=223+i*40;
+			if (i===0 || i===1 && t>1.74) rect(77,y-18,36,36,9,i?'#393c45':'#123f49');
+			icon(name,95,y,21,i===0?cyan:muted);
+		}
+		if(t>1.74)hint('Ellipse',137,243);
 	} else if (t > 3.55) {
 		const f = advance(t, 3.55, 1.32);
 		drawShapes(
@@ -315,26 +322,26 @@ function groupedScene(t) {
 		t,
 		[
 			[0, 200, 255],
-			[0.87, 48, 340],
-			[1.32, 48, 340],
-			[2.06, 239, 334],
-			[2.8, 239, 334],
+			[0.78, 32, 257],
+			[1.32, 32, 257],
+			[1.97, 95, 263],
+			[2.7, 95, 263],
 			[3.48, 304, 180],
 			[3.55, 304, 180],
 			[4.87, 698, 425],
 			[5.43, 761, 471]
 		],
-		[1.05, 2.62, 3.55, 4.87]
+		[2.7, 3.55, 4.87]
 	);
 }
 function styledScene(t, tool) {
 	const pen = tool === 'pen',
 		text = tool === 'text';
-	chrome(pen ? 3 : text ? 2 : 4);
+	chrome(text ? 2 : 3, tool === 'arrow' ? 'move-up-right' : undefined);
 	if (t < 1.08) hint('Right-click', 337, 78);
 	else if (t < 3.12) context(t, tool);
 	const track = [
-		[0, 76, pen ? 234 : text ? 188 : 280],
+		[0, 76, text ? 175 : 216],
 		[0.84, 292, 131],
 		[1.23, 292, 131],
 		[1.86, 519, 293],
@@ -411,6 +418,8 @@ function styledScene(t, tool) {
 	pointer(t, track, presses);
 }
 async function render(id, source, offset, scene) {
+	if (chosen.size && !chosen.has(id)) return;
+	const framesOfStock = 12;
 	const bg = createCanvas(960, 514),
 		b = bg.getContext('2d');
 	const launch = (args) =>
@@ -428,7 +437,7 @@ async function render(id, source, offset, scene) {
 		'-vf',
 		'fps=24,scale=960:540,crop=960:514:0:12,eq=brightness=-0.04:saturation=0.92',
 		'-frames:v',
-		'28',
+		String(framesOfStock),
 		'-pix_fmt',
 		'rgba',
 		'-f',
@@ -441,8 +450,12 @@ async function render(id, source, offset, scene) {
 	for await (const part of read.stdout) frames.push(part);
 	const bytes = Buffer.concat(frames),
 		size = 960 * 514 * 4;
-	if ((await decoded)[0] !== 0 || bytes.length !== 28 * size) throw Error('Clip too short: ' + id);
+	if ((await decoded)[0] !== 0 || bytes.length !== framesOfStock * size) throw Error('Clip too short: ' + id);
+	// Serve the existing lesson until the encoder has closed the replacement.
 	const file = path.join(dest, id + '.webm');
+	const cache = path.resolve('.svelte-kit/help-render');
+	fs.mkdirSync(cache, { recursive: true });
+	const pending = path.join(cache, id + '-' + process.pid + '.webm');
 	const encode = launch([
 		'-f',
 		'rawvideo',
@@ -476,22 +489,25 @@ async function render(id, source, offset, scene) {
 		'3',
 		'-deadline',
 		'good',
-		file
+		pending
 	]);
 	const encoded = once(encode, 'close');
 	for (let i = 0; i < fps * seconds; i++) {
-		if (i < 28)
+		if (i < framesOfStock)
 			b.putImageData(
 				new ImageData(new Uint8ClampedArray(bytes.buffer, bytes.byteOffset + i * size, size), 960, 514),
 				0,
 				0
 			);
 		c.drawImage(bg, 64, 62);
-		scene(i / fps);
+		c.save();
+		scene(i / fps, bg);
+		c.restore();
 		if (!encode.stdin.write(canvas.data())) await once(encode.stdin, 'drain');
 	}
 	encode.stdin.end();
 	if ((await encoded)[0] !== 0) throw Error('Encoding failed: ' + id);
+	fs.renameSync(pending, file);
 	console.log(id, fs.statSync(file).size);
 }
 await render('find-file', bay, 2, fileScene);
@@ -499,3 +515,10 @@ await render('tool-groups', cape, 2, groupedScene);
 await render('brush', bay, 8, (t) => styledScene(t, 'pen'));
 await render('text', cape, 6, (t) => styledScene(t, 'text'));
 await render('line', bay, 12, (t) => styledScene(t, 'arrow'));
+const extra = guideScenes({ c, logo, rect, windowBox, icon, label, pointer, advance, hint, row,
+	paper, well, muted, cyan, panel, drawShapes });
+for (const [id, scene] of Object.entries(extra)) {
+	const i = lessons.findIndex(lesson => lesson.id === id);
+	if (i < 0) throw Error('Unlisted help video: ' + id);
+	await render(id, i % 2 ? bay : cape, (i * 2.13) % (i % 2 ? 12 : 8), scene);
+}

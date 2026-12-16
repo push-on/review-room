@@ -12,6 +12,14 @@ Keep each revision on the same asset and leave raw sources private unless the us
 
 ## Working on the app
 
+- Use Development on 8766 for ordinary changes. Explore new ideas in Experimental on 8767.
+  Promote features through Development to main. Keep Lab fixtures and switches in Experimental.
+  Leave the working server on 8765 running during review.
+- Use the full grouped toolbar buttons. Keep Safe zones and Rulers separate. See the
+  [review tools](docs/review-tools.md) and [video guide](docs/help-videos.md).
+- Read `localPaths` on notes and replies as private file references. Keep these paths out
+  of public feedback. Never run a linked file as a command.
+
 - Default to dark mode with cyan. Respect saved appearance and panel choices. Use media icons in every
   version list, including compare and history. Keep version metadata searchable and open notes filterable.
 - Keep icon-first controls, accessible tooltips, pinning, auto-hide and context menus. Preserve on-player

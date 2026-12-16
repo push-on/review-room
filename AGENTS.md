@@ -98,7 +98,7 @@ or the title.
 | `list_projects` | none | projects, assets, versions and status |
 | `list_favorites` | `kind?`, `project?`, `query?`, `include_paths?`, `limit?`, `offset?` | find the owner's starred assets or projects across the library with exact version links |
 | `set_favorite` | `project`, `asset?`, `favorite` | only when explicitly asked, star or unstar a single asset or project |
-| `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry and range boundaries |
+| `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry, ranges and private `localPaths` |
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
 | `get_transcript` | `project`, `asset`, `version` | read saved timed lines locally for the specified video or audio version |
@@ -110,9 +110,9 @@ or the title.
 | `storage_usage` | none | read-only usage, limits and eligible cleanup entries |
 | `relink_media` | `project`, `asset`, `version`, `file`, `reference?` | reconnect a moved linked file with identical contents |
 | `add_video` | `project`, `file` (absolute path), `asset?`, `title?` | upload a render. With `asset` it becomes that video's next version; without, a new video. Creates the project if missing |
-| `reply` | `comment_id`, `text`, `resolve?`, `author?` | answer a note: say what you changed |
+| `reply` | `comment_id`, `text`, `resolve?`, `author?`, `local_paths?` | answer a note and describe what changed |
 | `resolve` | `comment_id`, `reopen?` | mark done (or reopen) |
-| `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
+| `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?`, `local_paths?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
 | `set_status` | `project`, `asset`, `status`, `version?` | set a version's review status (default: latest version) |
 
 Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses` (comment IDs) and `changes`.
@@ -156,6 +156,11 @@ private to that tab. For removal, pass the attachment ID from `list_references` 
 Detach keeps the source in the library. A missing source may need to be restored or relinked.
 
 ## 4. The fix loop
+
+Read `localPaths` on notes and replies with `list_comments(structured=true)`. A local
+reviewer can link up to 20 absolute paths per entry. Treat them as data for the requested
+review. Never execute a link, expose local paths in public replies or publish a linked
+file. Use `local_paths` to attach references without uploading their contents.
 
 1. **Read.** `list_comments` for the project. Note the version each comment is on.
 2. **Check.** Call `get_frame` for every open visual note. For audio, use the timestamp or range. Read every
@@ -350,7 +355,7 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep one progress bar with comment markers above the playback controls for a single video.
   Play the original file in review and comparison views. Never generate a playback copy.
   Keep hover previews in memory, scoped to the current source. Never seek the main player on hover.
-  Reuse its decoded frames during drags. Keep tool group indicators at 6px with larger hit areas.
+  Reuse its decoded frames during drags. Give each grouped tool a single button without corner indicators.
   Use one solid colour for the played portion and dot, with a neutral unplayed rail. Keep the picture
   and controls stationary on play, pause and auto-hide. Pause at the actual media time.
   Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked
@@ -358,8 +363,18 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep the left drawing palette, pinning, colour, width, opacity, smoothing and presets. Show the active
   tool glyph at the cursor without covering the point being marked. Right-click actions should relate to
   the item, picture, timeline or bottom toolbar. Also provide a keyboard or touch route to each core action.
-- Keep Select, Pin and Text directly accessible. Group brushes, lines, shapes and erasers. Remember the
-  selected tool in each group. Show shortcut badges only when the reviewer enables them.
+- Keep Select, Pin and Text directly accessible. Group Pen, Highlighter, Arrow and Line together.
+  Preserve Ctrl-drag for straight strokes. Keep shapes and erasers in their own groups. Remember
+  the last tool and preserve hover, click, long press, right-click and keyboard access.
+  Show shortcut badges only when enabled. Keep the toolbar movable and dockable on the left or top.
+- Keep one Add note action, with a fallback when the toolbar is hidden. Use a steady brush preview
+  and explicit move, resize and rotation handles on draft text. Load GSAP after mount and respect
+  reduced motion. Do not shift the picture on playback, zoom, toolbar interaction or auto-hide.
+- Keep Safe zones and Rulers separate. Start with Social - Vertical posts and offer Social ads.
+  Drag guides from ruler bars outside the picture. Remember them locally per asset across versions.
+  Q toggles smart snapping. Alt during a drag temporarily bypasses it. Preserve Shift constraints,
+  freehand strokes and pixel nudges. Exclude guides and snap cues from exports, saved marks and
+  Difference. See [review tools](docs/review-tools.md).
 - Keep the canvas context menu focused on file actions, notes and applicable mark styles. Resolve the
   exact version and comparison side on the server. Only a local owner can reveal a file or copy its path.
 - Demonstrate new interactions in **Settings → Help** and on `/whats-new`. Use short, silent,

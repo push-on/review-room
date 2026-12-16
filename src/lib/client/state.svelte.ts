@@ -1,6 +1,7 @@
 import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
+import { guideSettings } from './review-aids.js';
 
 export type SettingsTab = 'appearance' | 'playback' | 'help' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
@@ -39,6 +40,18 @@ export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
 	showToolKeys: false,
+	smoothZoom: true,
+	flickPan: true,
+	glide: 100,
+	brushPreview: true,
+	brushSizeKey: 'Shift' as 'Shift' | 'Alt',
+	toolDock: 'left' as import('./tool-dock.js').ToolDock,
+	toolX: .25,
+	toolY: .4,
+	toolRow: false,
+	hidePaused: true,
+	reviewAids: true,
+	guides: guideSettings(),
 	toolMembers: {} as Partial<Record<Mode, Mode>>,
 	markStyles: {} as Partial<Record<'brush' | 'line' | 'text', MarkStyle>>,
 	layout: { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') },
@@ -73,6 +86,11 @@ export function resetLayout() {
 	prefs.librarySidebar = 'pinned';
 	prefs.favoritesTools = [];
 	prefs.toolMembers = {};
+	prefs.toolDock = 'left';
+	prefs.toolX = .25;
+	prefs.toolY = .4;
+	prefs.toolRow = false;
+	prefs.guides = guideSettings();
 	prefs.autoHide = true;
 }
 export function switchFavorite<T extends string>(list: T[], id: T) {
@@ -109,6 +127,12 @@ export function usePreferences(library: string, owner: boolean) {
 	function resize() {
 		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
 	}
+	if (prefs.brushSizeKey !== 'Alt') prefs.brushSizeKey = 'Shift';
+	// Before the split every visit saved "both", even with no choice made.
+	const previous = prefs.guides;
+	prefs.guides = guideSettings(previous.layout !== 2 && previous.preset === 'both'
+		? { ...previous, preset: 'narratives' } : previous);
+	if (!['left', 'top', 'float'].includes(prefs.toolDock)) prefs.toolDock = 'left';
 	resize();
 	window.addEventListener('resize', resize);
 	prefs.favorites = Array.isArray(prefs.favorites)

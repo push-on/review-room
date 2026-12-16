@@ -5,7 +5,8 @@ export const GET = route((e) => {
 	const p = store.require(e.params.pid!);
 	const rev = e.url.searchParams.get('rev');
 	return json(
-		rev && rev === String(p.rev) ? { rev: p.rev, same: true } : store.view(p, e.url.searchParams.get('asset'))
+		rev && rev === String(p.rev) ? { rev: p.rev, same: true } :
+			store.view(p, e.url.searchParams.get('asset'), e.locals.role === 'owner')
 	);
 });
 

@@ -3,8 +3,11 @@ import { pinsOf } from '#lib/types.js';
 import { bounds, markStyle, styleMenu } from '#lib/marks.js';
 import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
+import { transformLabel, type LabelAction } from './label-gesture.js';
+import type { SmartSnap } from './smart-snap.svelte.js';
 import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
+import { adjustedWidth, hasBrushTip, penWidth, eraserWidth } from './brush-sizing.js';
 import { within, COLORS } from './util.js';
 import {
 	uid,
@@ -22,6 +25,7 @@ import {
 
 export type Draft = {
 	text: string;
+	localPaths?: string[];
 	draw: Shape[];
 	pins: Pin[];
 	edit?: string;
@@ -30,13 +34,27 @@ export type Draft = {
 	revision?: string;
 };
 const fresh = (): Draft => ({ text: '', draw: [], pins: [] });
-type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: string[] };
+type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: string[]; straight: boolean };
 
 export class Markup {
 	constructor(private aspect: () => number) {}
 	tool = $state<Mode>('select');
 	color = $state(COLORS[0]);
 	size = $state(2);
+	trimDiameter = $state(28);
+	brushEnabled = $derived(prefs.brushPreview && hasBrushTip(this.tool));
+	sizing = $state.raw<{
+		slot: 0 | 1; id: number; at: Point; left: number; initial: number; value: number;
+	} | null>(null);
+	brushWidth = $derived(this.sizing?.value ?? (this.tool === 'trim' ? this.trimDiameter : this.size));
+	stepBrush(by: number) {
+		if (!this.brushEnabled || this.sizing || this.active || this.saving || this.inline) return;
+		const erasing = this.tool === 'trim';
+		const { min, max, step } = erasing ? eraserWidth : penWidth;
+		const next = within(this.brushWidth + step * by, min, max);
+		if (erasing) this.trimDiameter = next;
+		else this.size = next;
+	}
 	opacity = $state(1);
 	fill = $state(false);
 	head = $state<Shape['head']>('end');
@@ -58,9 +76,14 @@ export class Markup {
 	preview = $state.raw<Shape | null>(null);
 	polygon = $state.raw<Point[]>([]);
 	active = $state(false);
+	labelDrag = $state.raw<{
+		slot: 0 | 1; id: number; action: LabelAction; x: number; y: number; w: number; h: number;
+		base: Shape; before: Draft; direct: boolean; moved: boolean;
+	} | null>(null);
 	writing = $state(false);
 	saving = $state(false);
-	dirty = $derived(!!(this.data.edit || this.data.text.trim() || this.data.draw.length || this.data.pins.length));
+	dirty = $derived(!!(this.data.edit || this.data.text.trim() || this.data.draw.length || this.data.pins.length || this.data.localPaths?.length));
+	draftSession = 0;
 	selectedShapes = $derived(this.data.draw.filter((s) => this.selected.includes(s.id!)));
 	selectedPin = $derived(this.data.pins.find((q) => this.selected.includes(q.id!)));
 	targetTool = $derived(this.tool === 'select' ? this.selectedShapes[0]?.tool : this.tool);
@@ -77,6 +100,7 @@ export class Markup {
 	canRedo = $derived(!!this.redoSteps.length);
 	private key = '';
 	private step?: Step;
+	get straightStroke() { return !!this.step?.straight; }
 	private beforeProperty?: Draft;
 	private timer?: ReturnType<typeof setTimeout>;
 	private failed = false;
@@ -88,7 +112,7 @@ export class Markup {
 		clearTimeout(this.timer);
 		if (!this.key) return;
 		try {
-			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.data));
+			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.labelDrag?.before ?? this.data));
 			else localStorage.removeItem(this.key);
 		} catch {
 			if (!this.failed) toast.error('Browser storage is full. Keep this tab open until you post.');
@@ -116,6 +140,7 @@ export class Markup {
 		}
 	}
 	resetHistory() {
+		this.draftSession++;
 		this.inline = null;
 		this.beforeProperty = undefined;
 		this.selected = [];
@@ -131,7 +156,7 @@ export class Markup {
 			this.dirty &&
 			!(await confirmAction(
 				'Discard draft?',
-				'Your unsent text, drawings and pins will be removed.',
+				'Your unsent text, drawings, pins and file links will be removed.',
 				'Discard'
 			))
 		)
@@ -155,6 +180,7 @@ export class Markup {
 		this.data = {
 			edit: c.id,
 			text: c.text,
+			localPaths: c.localPaths?.slice(),
 			draw: c.draw.map((s) => ({ ...s, id: s.id || uid() })),
 			pins: pinsOf(c).map((q) => ({ ...q, id: q.id || uid() })),
 			start: c.t,
@@ -180,6 +206,9 @@ export class Markup {
 	change(patch: Partial<Draft>) {
 		this.data = { ...this.data, ...patch };
 		this.storeLater();
+	}
+	setPaths(localPaths: string[]) {
+		if (!this.saving) this.apply({ localPaths });
 	}
 	private record(from: Draft) {
 		if (from === this.data) return;
@@ -364,8 +393,9 @@ export class Markup {
 	private erase(p: Point, w: number, h: number, partial: boolean) {
 		const id = findMark(p, this.data.draw, this.data.pins, w, h);
 		if (partial) {
+			const radius = this.brushEnabled ? this.trimDiameter / 2 : 14;
 			const draw = this.data.draw.flatMap((s) =>
-				freehand(s) && hit(p, s, w, h, 14) ? trim(s, p, w, h) : [s]
+				freehand(s) && hit(p, s, w, h, radius) ? trim(s, p, w, h, radius) : [s]
 			);
 			if (
 				(draw.length <= 200 && draw.some((s, i) => s !== this.data.draw[i])) ||
@@ -378,6 +408,50 @@ export class Markup {
 				draw: this.data.draw.filter((s) => s.id !== id),
 				pins: this.data.pins.filter((q) => q.id !== id)
 			};
+	}
+	startLabel(slot: 0 | 1, base: Shape, action: LabelAction, e: PointerEvent, w: number, h: number) {
+		if (this.active || this.saving || this.inline || !base.id || base.tool !== 'text' || !w || !h) return;
+		const direct = this.tool === 'text';
+		this.choose('select');
+		this.select([base.id]);
+		this.active = true;
+		this.labelDrag = { slot, id: e.pointerId, action, x: e.clientX, y: e.clientY,
+			w, h, base, before: this.data, direct, moved: false };
+	}
+	adjustLabel(e: PointerEvent, snap?: SmartSnap | null) {
+		const d = this.labelDrag;
+		if (!d || e.pointerId !== d.id) return;
+		const dx = e.clientX - d.x, dy = e.clientY - d.y;
+		if (!d.moved) {
+			if (Math.hypot(dx, dy) < 3) return;
+			d.moved = true;
+		}
+		const shape = snap ? snap.label(d.base, d.action, dx, dy, d.w, d.h, e)
+			: transformLabel(d.base, d.action, dx, dy, d.w, d.h, e.shiftKey);
+		this.data = shape === d.base ? d.before : {
+			...d.before, draw: d.before.draw.map((s) => s.id === d.base.id ? shape : s)
+		};
+	}
+	finishLabel(e: PointerEvent, snap?: SmartSnap | null) {
+		const d = this.labelDrag;
+		if (!d || e.pointerId !== d.id) return;
+		this.adjustLabel(e, snap);
+		this.labelDrag = null;
+		this.active = false;
+		if (!d.moved && d.direct) {
+			this.startText(d.slot, d.base.pts[0], d.w, d.h, d.base);
+			return;
+		}
+		this.select([d.base.id!]);
+		this.record(d.before);
+	}
+	stepLabel(action: LabelAction, dx: number, dy: number, w: number, h: number) {
+		const base = this.selectedShapes[0];
+		if (this.active || this.saving || this.inline || !base || this.selected.length !== 1) return;
+		const next = transformLabel(base, action, dx, dy, w, h);
+		if (base === next) return;
+		this.each(() => next);
+		this.select([next.id!]);
 	}
 	startText(slot: 0 | 1, p: Point, w: number, h: number, existing?: Shape) {
 		if (this.saving || this.inline || w <= 0 || h <= 0) return;
@@ -397,7 +471,7 @@ export class Markup {
 		this.color = base.c;
 		this.opacity = base.opacity ?? 1;
 		const anchor = base.pts[0];
-		const shape = layoutLabel(base, anchor, value, w / h);
+		const shape = existing?.pts[1] ? existing : layoutLabel(base, anchor, value, w / h);
 		this.inline = {
 			slot,
 			id: base.id!,
@@ -446,9 +520,29 @@ export class Markup {
 			this.select(this.selected.includes(id) ? this.selected.filter((key) => key !== id) : [...this.selected, id]);
 		else if (!this.selected.includes(id)) this.select([id]);
 	}
-	begin(p: Point, w: number, h: number, pressure?: number) {
+	// Sizing lives outside the draft. It cannot create timestamps, dirty the
+	// note, select a comparison side or add a step to the undo history.
+	startSizing(slot: 0 | 1, id: number, at: Point, left: number) {
+		if (!this.brushEnabled || this.active || this.sizing || this.saving) return;
+		const initial = this.brushWidth;
+		this.sizing = { slot, id, at, left, initial, value: initial };
+	}
+	adjustBrush(clientX: number, commit = false) {
+		const drag = this.sizing;
+		if (!drag) return;
+		const value = adjustedWidth(this.tool, drag.initial, clientX - drag.left);
+		if (!commit) {
+			if (value !== drag.value) this.sizing = { ...drag, value };
+			return;
+		}
+		this.sizing = null;
+		if (!this.brushEnabled) return;
+		if (this.tool === 'trim') this.trimDiameter = value;
+		else this.size = value;
+	}
+	begin(p: Point, w: number, h: number, pressure?: number, straight = false) {
 		const mode = this.tool;
-		if (this.saving || mode === 'select' || mode === 'hand' || mode === 'zoom') return;
+		if (this.sizing || this.saving || mode === 'select' || mode === 'hand' || mode === 'zoom') return;
 		this.show = true;
 		if (mode === 'polygon') {
 			if (this.polygon.length >= 3 && distance(p, this.polygon[0], w, h) < 12) this.finishPolygon();
@@ -463,7 +557,7 @@ export class Markup {
 			toast.error('A note can have up to 20 pins.');
 			return;
 		}
-		this.step = { from: this.data, start: p, mode, selected: this.selected };
+		this.step = { from: this.data, start: p, mode, selected: this.selected, straight: mode === 'pen' && straight };
 		this.active = true;
 		if (mode === 'eraser' || mode === 'trim') this.erase(p, w, h, mode === 'trim');
 		else if (mode === 'pin') {
@@ -477,7 +571,7 @@ export class Markup {
 			this.preview = shape;
 		}
 	}
-	move(p: Point, w: number, h: number, shift: boolean, pressure?: number) {
+	move(p: Point, w: number, h: number, shift: boolean, pressure?: number, straight = false) {
 		const g = this.step;
 		if (!g) return;
 		if (g.mode === 'pin') {
@@ -488,7 +582,15 @@ export class Markup {
 		} else if (g.mode === 'eraser' || g.mode === 'trim') this.erase(p, w, h, g.mode === 'trim');
 		else if (g.shape) {
 			const s = g.shape;
-			if (freehand(s)) {
+			// Ctrl can also straighten an in-progress pen stroke. Latch until
+			// pointer-up so releasing Ctrl first cannot leave a small hook.
+			if (s.tool === 'pen' && straight) g.straight = true;
+			if (g.straight) {
+				const end = shift ? constrain(g.start, p, w, h, true) : p;
+				s.pts = [g.start, distance(g.start, end, w, h) < 1 ? g.start : end];
+				// Pen devices usually report zero pressure on the final event.
+				if (s.pressure) s.pressure = [s.pressure[0], pressure || s.pressure.at(-1) || .5];
+			} else if (freehand(s)) {
 				if (distance(s.pts.at(-1)!, p, w, h) < 1) return;
 				if (s.pts.length === 4000) {
 					s.pts = s.pts.filter((_, i) => i % 2 === 0);
@@ -512,6 +614,16 @@ export class Markup {
 		this.flush();
 	}
 	cancel() {
+		if (this.labelDrag) {
+			this.data = this.labelDrag.before;
+			this.labelDrag = null;
+			this.active = false;
+			return true;
+		}
+		if (this.sizing) {
+			this.sizing = null;
+			return true;
+		}
 		if (this.step) {
 			this.data = this.step.from;
 			this.selected = this.step.selected;

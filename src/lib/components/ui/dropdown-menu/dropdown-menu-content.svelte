@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { popupMotion } from '#lib/client/ui-motion.js';
 	import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
 	import { cn, type WithoutChildrenOrChild } from "#lib/utils.js";
 	import DropdownMenuPortal from "./dropdown-menu-portal.svelte";
@@ -19,6 +20,7 @@
 <DropdownMenuPortal {...portalProps}>
 	<DropdownMenuPrimitive.Content
 		bind:ref
+		{@attach popupMotion}
 		data-slot="dropdown-menu-content"
 		{sideOffset}
 		{align}

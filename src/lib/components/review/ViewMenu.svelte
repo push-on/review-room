@@ -7,6 +7,7 @@
 	import Choice from '../app/Choice.svelte';
 	import { panelOptions } from '#lib/client/options.js';
 	import Menu from '../app/Menu.svelte';
+	import GuideTool from './GuideTool.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import { panels, panelNames, prefs, settings, resetLayout } from '#lib/client/state.svelte.js';
 	import Sliders from '@lucide/svelte/icons/panels-top-left';
@@ -17,14 +18,14 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
-	import Help from '@lucide/svelte/icons/circle-question-mark';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Message from '@lucide/svelte/icons/message-square';
 	import X from '@lucide/svelte/icons/x';
 	let { r }: { r: Review } = $props();
 	let keys = $state(false);
 </script>
 
-<Menu label="View and settings" class="icon" width={304}>
+<Menu label="View and settings" class="icon" width={304} active={r.inspecting && !r.visible('tools')}>
 	{#snippet trigger()}<Sliders />{/snippet}
 	{#snippet children(close)}
 		{#if keys}
@@ -33,8 +34,21 @@
 			</Button>
 			{#if !r.audio}
 				<div class="line">Pan / zoom tool<Kbd>H / Z</Kbd></div>
+				<div class="line">Straight pen stroke<Kbd>Ctrl + drag</Kbd></div>
+				{#if prefs.brushPreview}
+					<div class="line">Brush size<Kbd>{prefs.brushSizeKey} + drag</Kbd></div>
+					<div class="line">Step brush size<Kbd>Alt + [ / ]</Kbd></div>
+				{/if}
+				{#if r.aids}
+					<div class="line">Smart snapping<Kbd>Q</Kbd></div>
+					<div class="line">Bypass while dragging<Kbd>Alt</Kbd></div>
+					<div class="line">Cycle guides<Kbd>⇧ G</Kbd></div>
+					<div class="line">Grayscale<Kbd>⇧ D</Kbd></div>
+					<div class="line">Colour in Select<Kbd>Alt + click</Kbd></div>
+					<div class="line">Measure in Select<Kbd>Alt + drag</Kbd></div>
+				{/if}
 			{/if}
-			{#each Object.entries( { 'Write a note': 'C', 'Previous / next open note': '[   ]', 'Play / pause': 'Space', 'Reverse / pause / play': 'J K L', 'Step or nudge': '← → ↑ ↓', 'Range in / out': 'I / O', 'Fit / 100%': '0 / 1', Zoom: '− / +', 'Quick A/B': 'S', 'Show marks': 'M', 'Undo / redo': '⌘/Ctrl (⇧) Z', 'Mute / unmute': '⇧ M', 'Theater mode': '⇧ T', Fullscreen: 'F', 'Focus mode': '\\', 'Cancel gesture': 'Esc' } ) as [label, key]}
+			{#each Object.entries( { 'Write a note': 'C', 'Previous / next version': '[   ]', 'Previous / next open note': 'Shift + [ / ]', 'Play / pause': 'Space', 'Reverse / pause / play': 'J K L', 'Step or nudge': '← → ↑ ↓', 'Range in / out': 'I / O', 'Fit / 100%': '0 / 1', Zoom: '− / +', 'Quick A/B': 'S', 'Show marks': 'M', 'Undo / redo': '⌘/Ctrl (⇧) Z', 'Mute / unmute': '⇧ M', 'Theater mode': '⇧ T', Fullscreen: 'F', 'Focus mode': '\\', 'Cancel gesture': 'Esc' } ) as [label, key]}
 				<div class="line">{label}<Kbd>{key}</Kbd></div>
 			{/each}
 		{:else}
@@ -93,6 +107,15 @@
 				>
 					<Message />Next open note<span class="spacer"></span>{r.queueItems.length}
 				</Button>{/if}
+			{#if r.aids && !r.visible('tools')}
+				<Separator class="hr" />
+				<div class="line"><GuideTool {r} horizontal /></div>
+			{/if}
+			{#if r.inspecting}
+				<Button size="room" variant="ghost" class="menu-item" onclick={() => { r.clearAids(); close(); }}>
+					<EyeOff />Clear review aids<span class="spacer"></span><Kbd>Esc</Kbd>
+				</Button>
+			{/if}
 			<Separator class="hr"></Separator><span class="kicker">Panels</span>
 			{#each panels as panel}
 				<Label class="line">
@@ -118,10 +141,6 @@
 				<Reset />Reset layout
 			</Button>
 			<Separator class="hr"></Separator>
-			<Button size="room" variant="ghost" class="menu-item" aria-keyshortcuts="?"
-				onclick={() => { close(); settings('help'); }}>
-				<Help />Help &amp; what’s new<span class="spacer"></span><Kbd>?</Kbd>
-			</Button>
 			<Button size="room" variant="ghost" class="menu-item" onclick={() => (keys = true)}>
 				<Keyboard />Keyboard shortcuts
 			</Button>

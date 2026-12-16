@@ -30,6 +30,7 @@
 	import Compare from '@lucide/svelte/icons/columns-2';
 	import Notes from '@lucide/svelte/icons/message-square';
 	import Gear from '@lucide/svelte/icons/settings';
+	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import { settings } from '#lib/client/state.svelte.js';
 	let { r }: { r: Review } = $props();
 	const rejected = $derived(r.version.status === 'rejected');
@@ -268,6 +269,8 @@
 		<Gear />
 	</Button>
 	<ViewMenu {r} />
+	<ToolButton label="Video guide" shortcut="?" side="bottom" class="guide-button"
+		aria-haspopup="dialog" onclick={() => settings('help')}><Help /></ToolButton>
 	<div class="pin"><PinToggle panel="header" /></div>
 </header>
 
@@ -488,6 +491,7 @@
 		}
 	}
 	@media (max-width: 355px) {
+		header :global(.guide-button) { order: 2; }
 		.status {
 			display: none;
 		}
