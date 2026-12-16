@@ -32,6 +32,7 @@ import { CanvasMotion } from './canvas-motion.js';
 import { lab } from './channel.js';
 import { nextGuide, type Grid, type Guide } from './review-aids.js';
 import { FrameProbe } from './frame-probe.svelte.js';
+import { CustomGuides } from './custom-guides.svelte.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -132,6 +133,10 @@ export class Review {
 	grid = $state<Grid>('off');
 	margins = $state(false);
 	rulers = $state(false);
+	customGuides = new CustomGuides();
+	get rulerSize() {
+		return this.aids && this.rulers ? (app.device === 'narrow' ? 30 : 24) : 0;
+	}
 	get guide(): Guide {
 		return this.margins ? 'margins' : this.grid;
 	}
@@ -155,6 +160,7 @@ export class Review {
 	}
 	clearAids() {
 		this.guide = 'off';
+		this.customGuides.draft = null;
 		this.rulers = false;
 		this.grayscale = false;
 		this.probe.clear();
@@ -256,10 +262,10 @@ export class Review {
 	paneWidth = $derived(
 		Math.max(
 			1,
-			this.double && this.display === 'split' && !this.stacked ? Math.floor((this.width - 2) / 2) : this.width
+			(this.double && this.display === 'split' && !this.stacked ? Math.floor((this.width - 2) / 2) : this.width) - this.rulerSize
 		)
 	);
-	paneHeight = $derived(Math.max(1, this.stacked ? Math.floor((this.height - 2) / 2) : this.height));
+	paneHeight = $derived(Math.max(1, (this.stacked ? Math.floor((this.height - 2) / 2) : this.height) - this.rulerSize));
 	cameras = $state<[Camera | null, Camera | null]>([null, null]);
 	detail = $state(-1);
 	areas = $derived(this.version?.pair?.areas || this.version?.image?.areas || []);
@@ -339,6 +345,7 @@ export class Review {
 		if (query.has('sound')) this.player.sound = this.comparing && query.get('sound') === 'b' ? 1 : 0;
 		if (query.has('t')) this.player.clock = within(Number(query.get('t')) || 0, 0, this.player.max);
 		if (query.has('end')) this.player.range(this.player.clock, Number(query.get('end')) || 0);
+		if (lab && !this.audio && query.get('rulers') === '1') this.rulers = true;
 	}
 	connect() {
 		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -426,6 +433,7 @@ export class Review {
 		if (this.unavailable) return;
 		this.loadDraft();
 		const query = this.query;
+		if (lab && !this.audio) this.customGuides.load(app.library, this.pid, this.aid);
 		try {
 			const ids = JSON.parse(localStorage.getItem(this.referenceStore) || '[]');
 			if (Array.isArray(ids))
@@ -459,6 +467,7 @@ export class Review {
 			!!this.mark.inline ||
 			this.mark.active ||
 			this.movingTools ||
+			!!this.customGuides.draft ||
 			!!this.linking ||
 			!!this.mark.sizing ||
 			this.probing ||
@@ -688,7 +697,7 @@ export class Review {
 		};
 	}
 	zoom(factor: number, which: Slot = this.slot, at?: Point) {
-		if (this.navigation.drag || this.gesturing || this.mark.active || this.mark.sizing || this.probe.dragging || factor === 1) return;
+		if (this.navigation.drag || this.gesturing || this.mark.active || this.mark.sizing || this.probe.dragging || this.customGuides.draft || factor === 1) return;
 		this.navigation.zoom(which, factor);
 		this.motion.zoom(which, factor, at);
 	}
@@ -1101,7 +1110,7 @@ export class Review {
 		}
 	}
 	keys(e: KeyboardEvent) {
-		if (this.movingTools) return;
+		if (this.movingTools || this.customGuides.draft) return;
 		if (lab && this.idle && e.key === 'Tab') this.wake();
 		if (
 			this.closed ||

@@ -9,7 +9,7 @@
 
 	let { r, horizontal = false }: { r: Review; horizontal?: boolean } = $props();
 	const side = $derived(app.device !== 'narrow' && horizontal ? 'left' : 'top');
-	const names = { narratives: 'Instagram · Narratives', instagram: 'Instagram ads', both: '5% and 10%', action: '5% action', title: '10% title', custom: 'Custom' };
+	const names = { narratives: 'Social - Vertical posts', instagram: 'Social ads', both: '5% and 10%', action: '5% action', title: '10% title', custom: 'Custom' };
 </script>
 
 <QuickTools label="Safe zone presets" {horizontal}>
@@ -25,7 +25,7 @@
 <QuickTools label="Ruler and grid options" {horizontal}>
 	{#snippet children(held)}
 		<ToolButton class="tool" label="Rulers" {side} aria-pressed={r.rulers}
-			hint="Rulers · Grids and measurement"
+			hint="Rulers · Drag from the top or left for a guide"
 			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('rulers'); }}>
 			<Ruler />
 		</ToolButton>

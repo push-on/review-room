@@ -514,12 +514,12 @@
 					<Player {r} {i} />
 				</div>
 			{/if}
-			{#if r.aids && r.guided && !gap && !v.unavailable && !track.error}
-				<FrameGuides {view} guide={r.guide} grid={r.grid} showRulers={r.rulers} settings={prefs.labGuides} />
+			{#if r.aids && r.guide !== 'off' && !gap && !v.unavailable && !track.error}
+				<FrameGuides {view} guide={r.guide} grid={r.grid} settings={prefs.labGuides} />
 			{/if}
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>
-			{#if r.aids && r.probe.active}<ProbeReadout {r} {i} {view} />{/if}
+			{#if r.aids && !r.rulers && r.probe.active}<ProbeReadout {r} {i} {view} />{/if}
 			{#if picked}
 				<LabelGrips {m} label={picked} {x0} {y0} {W} {H}
 					paneWidth={view.width} paneHeight={view.height} edit={editLabel} />

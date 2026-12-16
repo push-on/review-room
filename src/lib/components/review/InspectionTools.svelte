@@ -21,6 +21,7 @@
 	import Percent from '@lucide/svelte/icons/percent';
 	import Pixel from '@lucide/svelte/icons/ruler';
 	import Frame from '@lucide/svelte/icons/scan';
+	import Clear from '@lucide/svelte/icons/list-x';
 
 	let { r, close, kind, horizontal }: {
 		r: Review; close: () => void; kind: 'safe' | 'rulers'; horizontal: boolean;
@@ -63,15 +64,18 @@
 		onclick={() => { r.probe.arm(); close(); }}><Measure /></ToolButton>
 	<ToolButton label="Grayscale" shortcut="⇧ D" {side} aria-pressed={r.grayscale}
 		onclick={() => { r.grayscale = !r.grayscale; close(); }}><Gray /></ToolButton>
+	{#if r.customGuides.lines.length}
+		<ToolButton label="Clear custom guides" {side} onclick={() => { r.customGuides.clear(); close(); }}><Clear /></ToolButton>
+	{/if}
 {:else if !advanced}
-	<ToolButton label="Instagram · Narratives" {side} aria-pressed={r.margins && options.preset === 'narratives'}
+	<ToolButton label="Social - Vertical posts" {side} aria-pressed={r.margins && options.preset === 'narratives'}
 		onclick={() => { choose('narratives'); close(); }}>
 		<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75">
 			<rect x="5" y="1.8" width="14" height="20.4" rx="3" />
 			<path d="M8 5h8v6a2 2 0 0 0-2 2v4H8Z" stroke-linejoin="round" fill="currentColor" fill-opacity=".16" />
 		</svg>
 	</ToolButton>
-	<ToolButton label="Instagram ads" {side} aria-pressed={r.margins && options.preset === 'instagram'}
+	<ToolButton label="Social ads" {side} aria-pressed={r.margins && options.preset === 'instagram'}
 		onclick={() => { choose('instagram'); close(); }}><Phone /></ToolButton>
 	<ToolButton label="5% and 10% margins" {side} aria-pressed={r.margins && options.preset === 'both'}
 		onclick={() => { choose('both'); close(); }}><Margins /></ToolButton>

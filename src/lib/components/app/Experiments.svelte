@@ -78,7 +78,7 @@
 		<Switch id="lab-aids" aria-label="Review aids" aria-describedby="lab-aids-hint" bind:checked={prefs.labAids} />
 	</div>
 	<p class="fine" id="lab-aids-hint">
-		Click Safe zones for Instagram or Rulers for measurements. Hover either for more options. Cycle grids with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
+		Click Rulers, then drag down from the top bar or right from the left bar to add a guide. Hover Safe zones for Social - Vertical posts and Social ads. Cycle grids with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
 		and clear with <Kbd>Esc</Kbd>.
 		In Select, <Kbd>Alt</Kbd> + click samples a colour. Drag with <Kbd>Alt</Kbd> to measure.
 	</p>

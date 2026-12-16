@@ -18,10 +18,13 @@
 	const promptPane = $derived(r.double && r.display === 'blink' ? r.blink :
 		r.double && r.display === 'wipe' && r.divider < 50 ? 1 : 0);
 	const tracking = $derived(r.probe.dragging);
+	const barTop = $derived(r.rulerSize ? Math.max(0, view.height / 2 - view.y * view.scale) - r.rulerSize + 'px' : undefined);
 </script>
 
 {#if r.probe.armed && i === promptPane}
-	<div class="probe prompt" role="status"><Ruler size={15} />Click for colour · Drag to measure</div>
+	<div class="probe prompt" class:inbar={!!r.rulerSize} style:top={barTop} role="status">
+		<Ruler size={15} />Click for colour · Drag to measure
+	</div>
 {:else if reading && start && end}
 	<svg class="probe" aria-hidden="true" width="100%" height="100%" fill="none">
 		{#each ['#06080cce', '#fff'] as color, layer}
@@ -35,9 +38,9 @@
 		{/each}
 	</svg>
 	{#if distance || !tracking}
-		<div class="probe result mono" class:tracking role="group" aria-label="Frame inspection"
-			style:left={Math.max(6, Math.min(view.width - 196, end[0] - 92)) + 'px'}
-			style:top={Math.max(6, Math.min(view.height - 42, end[1] > 62 ? end[1] - 54 : end[1] + 18)) + 'px'}>
+		<div class="probe result mono" class:tracking class:inbar={!!r.rulerSize} role="group" aria-label="Frame inspection"
+			style:left={r.rulerSize ? '50%' : Math.max(6, Math.min(view.width - 196, end[0] - 92)) + 'px'}
+			style:top={barTop ?? Math.max(6, Math.min(view.height - 42, end[1] > 62 ? end[1] - 54 : end[1] + 18)) + 'px'}>
 			{#if distance}<Ruler size={15} />
 			{:else if reading.color}<span class="swatch" style:background={reading.color}></span>{/if}
 			{#if value && !tracking}
@@ -116,4 +119,24 @@
 		.result :global(button) { min-height: 40px; }
 		.result :global(.dismiss) { width: 40px; }
 	}
+	div.probe.inbar {
+		width: max-content;
+		height: var(--ruler);
+		transform: translateX(-50%);
+		padding: 0 6px;
+		font-size: 11px;
+		border-radius: 5px;
+		white-space: nowrap;
+		overflow: hidden;
+		background: #12252a;
+		color: #b3f6ff;
+	}
+	.result.inbar :global(button) {
+		padding: 0 3px;
+		min-height: 0;
+		height: 100%;
+		white-space: nowrap;
+		flex-wrap: nowrap;
+	}
+	.result.inbar :global(.dismiss) { width: var(--ruler); flex: none; }
 </style>

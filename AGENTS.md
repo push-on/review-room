@@ -393,7 +393,10 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   selected tool in each group. Show shortcut badges only when the reviewer enables them.
 - In Lab, group Pen, Highlighter, Arrow and Line together. Ctrl-drag draws a straight pen stroke.
   Keep one Add note (C) action on the drawing toolbar for all media, with a fallback when hidden.
-  Keep Safe zones and Rulers separate. One click toggles either. Use the Narratives frame by default.
+  Keep Safe zones and Rulers separate. One click toggles either.
+  Default to Social - Vertical posts and keep Social ads separate. Keep ruler bars, coordinates
+  and measurement readouts outside the picture. Drag down from the top for a horizontal guide
+  or right from the left for a vertical guide. Save guide positions locally per asset across versions.
   Click or hover to open a compact icon strip. Keep the corner, long press and keyboard routes.
   Use GSAP for short, interruptible motion in Lab. Respect reduced motion and avoid layout shifts.
   Keep overlays out of Difference, saved marks and exports. Preserve local presets and a clean

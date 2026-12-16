@@ -6,7 +6,8 @@ import { drawShapes, strokeWidth } from '../src/lib/marks.js';
 import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush-sizing.js';
 
 const { Markup, Review, prefs, guidePath, guideSettings, guideGeometry, setMargin, rulerTicks,
-	nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe } =
+	nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe,
+	CustomGuides, guidePosition, guideFraction, guideLabel } =
 	await reviewBundle(true);
 
 test('only the chosen modifier and a primary press can start brush sizing', () => {
@@ -242,7 +243,7 @@ test('Safe zones and Rulers toggle independently and never change the draft or c
 	}
 });
 
-test('the one-click Narratives safe zone preserves the rounded control cutout and clears the picture', () => {
+test('Social - Vertical posts preserves the rounded control cutout and clears the picture', () => {
 	const view = { width:1080, height:1920, x:540, y:960, w:1080, h:1920, scale:1, dpr:2 };
 	const settings = guideSettings();
 	assert.equal(settings.preset, 'narratives');
@@ -264,7 +265,7 @@ test('the one-click Narratives safe zone preserves the rounded control cutout an
 	assert.equal(guideGeometry(wide, 'off', false, settings).shadePath, '');
 });
 
-test('Instagram frames the central vertical crop and keeps the safe area inside the source', () => {
+test('Social ads frames the central vertical crop and keeps the safe area inside the source', () => {
 	const v = { width:1080, height:1920, x:540, y:960, w:1080, h:1920, scale:1, dpr:2 };
 	const settings = guideSettings({preset:'instagram',crop:'1:1'});
 	const vertical = guideGeometry(v, 'centre', true, settings);
@@ -314,6 +315,99 @@ test('custom edges and rulers follow the visible original through pan and high z
 			assert.equal(labels.length,new Set(labels.map(t=>t.label)).size);
 		}
 	}
+});
+
+test('ruler gutters keep the full fitted picture clear on every side in both comparison layouts', () => {
+	for (const [w,h] of [[1080,1920],[1920,1080],[1200,1200]]) {
+		const versions = [1,2].map(n => ({kind:'video',w,h,n,dur:8}));
+		const project = {id:'p',assets:[{id:'a',versions}],comments:[]};
+		const r = new Review(project,'a',true,new URLSearchParams('rulers=1&l=1&r=2'),true);
+		for (const [width,height] of [[1366,768],[400,880]]) {
+			r.width = width; r.height = height;
+			assert.equal(r.stacked, width < height);
+			for (const i of [0,1]) {
+				const view = r.getView(i), pad = r.rulerSize;
+				assert.ok(pad > 0);
+				assert.equal(view.width + pad, r.stacked ? width : Math.floor((width-2)/2));
+				assert.equal(view.height + pad, r.stacked ? Math.floor((height-2)/2) : height);
+				const {x,y} = rulerTicks(view,'px');
+				assert.ok(x.from >= 0 && y.from >= 0);
+				assert.ok(x.to <= view.width && y.to <= view.height);
+				assert.ok(Math.abs(x.span-w*view.scale)<1e-6 && Math.abs(y.span-h*view.scale)<1e-6);
+				assert.equal(guideFraction(x,x.from-pad/2,'px'),null);
+				assert.equal(guideFraction(y,y.from-pad/2,'px'),null);
+			}
+		}
+		r.toggleAid('rulers');
+		assert.equal(r.rulerSize,0);
+		assert.equal(r.getView(0).width,400);
+		assert.equal(r.getView(0).height,439);
+	}
+});
+
+test('guide drops use source coordinates and survive zoom, pan, units and resolution changes', () => {
+	const portrait = {width:936,height:516,w:1080,h:1920,x:540,y:960,scale:516/1920,dpr:2};
+	const {x,y}=rulerTicks(portrait,'px');
+	assert.equal(guideFraction(x,468,'px'),.5);
+	assert.equal(guideFraction(x,100,'px'),null);
+	assert.equal(guideFraction(y,258,'%'),.5);
+	assert.equal(guideFraction(y,183,'%',true),.35);
+	assert.equal(guideFraction(y,183,'px'),Math.round(1920*183/516)/1920);
+	assert.equal(guideFraction(y,NaN,'px'),null);
+	const zoom=rulerTicks({...portrait,x:512,y:922,scale:2},'%');
+	assert.equal(guidePosition(zoom.x,.5),524);
+	assert.equal(guidePosition(zoom.y,.5),334);
+	assert.equal(guideFraction(zoom.y,334,'%'),.5);
+	assert.equal(guideFraction(zoom.y,-1,'%'),null);
+	for (const at of [zoom.y.from,zoom.y.to]) {
+		for (const units of ['px','%']) {
+			const fraction=guideFraction(zoom.y,at,units,true);
+			const drop=guidePosition(zoom.y,fraction);
+			assert.ok(drop >= zoom.y.from && drop <= zoom.y.to);
+		}
+	}
+	assert.equal(guideLabel(.375,1080,'px'),'405 px');
+	assert.equal(guideLabel(.375,2160,'px'),'810 px');
+	assert.equal(guideLabel(.375,2160,'%'),'37.5%');
+});
+
+test('custom guides stay local to the asset, persist on release and never store transient drags', (t) => {
+	const stored = new Map();
+	const original = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+	Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+		getItem: key=>stored.get(key),
+		setItem: (key,val)=>stored.set(key,val),
+		removeItem: key=>stored.delete(key)
+	}});
+	t.after(()=>{
+		if (original) Object.defineProperty(globalThis,'localStorage',original);
+		else delete globalThis.localStorage;
+	});
+	const guides = new CustomGuides();
+	guides.load('lab','p','a');
+	guides.begin('y'); guides.move(.25);
+	assert.equal(guides.visible.length,1);
+	assert.equal(stored.size,0);
+	const id = guides.commit();
+	guides.begin('x'); guides.move(.25); guides.commit();
+	guides.begin('y'); guides.move(.25); guides.commit();
+	assert.equal(guides.lines.length,2);
+	guides.begin('y',guides.lines[0]); guides.move(null);
+	assert.equal(guides.visible.length,1);
+	guides.draft=null;
+	assert.equal(guides.lines[0].id,id);
+	guides.begin('y',guides.lines[0]); guides.move(.5); guides.commit();
+	assert.equal(guides.lines[0].id,id);
+	assert.deepEqual(JSON.parse([...stored.values()][0]),[{axis:'y',fraction:.5},{axis:'x',fraction:.25}]);
+	for (const parts of [['other','p','a'],['lab','p2','a'],['lab','p','b']]) {
+		guides.load(...parts); assert.equal(guides.lines.length,0);
+	}
+	guides.load('lab','p','a');
+	assert.equal(guides.lines[0].fraction,.5);
+	guides.begin('x',guides.lines[1]); guides.move(null); guides.commit();
+	assert.equal(guides.lines.length,1);
+	guides.clear();
+	assert.equal(stored.size,0);
 });
 
 test('ruler distance and angle are measured in source pixels and can be reprojected', () => {

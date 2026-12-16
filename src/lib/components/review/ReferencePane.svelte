@@ -200,10 +200,10 @@
 					{/if}
 				</div>
 			{/if}
-			{#if r.aids && r.guided && !failed}
-				<FrameGuides {view} guide={r.guide} grid={r.grid} showRulers={r.rulers} settings={prefs.labGuides} />
+			{#if r.aids && r.guide !== 'off' && !failed}
+				<FrameGuides {view} guide={r.guide} grid={r.grid} settings={prefs.labGuides} />
 			{/if}
-			{#if r.aids && r.probe.active}<ProbeReadout {r} i={1} {view} />{/if}
+			{#if r.aids && !r.rulers && r.probe.active}<ProbeReadout {r} i={1} {view} />{/if}
 			{#if failed}<span class="error" role="alert">
 					Can’t open this reference. Choose another image or video.
 				</span>{/if}

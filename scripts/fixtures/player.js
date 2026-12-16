@@ -5,3 +5,4 @@ export { ImageTiles } from '#lib/client/image-tiles.js';
 export { Markup } from '#lib/client/markup.svelte.js';
 export { guidePath, guideSettings, guideGeometry, rulerTicks, setMargin, nextGuide, measurement, toSource, toScreen, sampleColor } from '#lib/client/review-aids.js';
 export { FrameProbe } from '#lib/client/frame-probe.svelte.js';
+export { CustomGuides, guidePosition, guideFraction, guideLabel } from '#lib/client/custom-guides.svelte.js';

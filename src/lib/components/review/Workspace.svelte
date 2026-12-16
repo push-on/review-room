@@ -2,6 +2,7 @@
 	import { lab, titlePrefix } from '#lib/client/channel.js';
 	import { arrive, fadeControls, flyPanel } from '#lib/client/ui-motion.js';
 	import ToolDock from './ToolDock.svelte';
+	import RulerOverlay from './RulerOverlay.svelte';
 	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
@@ -69,6 +70,9 @@
 	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
 	const movable = $derived(lab && tools && !narrow);
+	// Retain the dock gutter while tools auto-hide so showing the toolbar
+	// never moves a guide or blocks the strip where a drag starts.
+	const dockSpace = $derived(movable || (r.rulerSize > 0 && !narrow && !r.focus && !r.cinema && r.layout.tools === 'auto'));
 	const dockTools = $derived(!movable && tools && !narrow && (r.layout.tools === 'pinned' || film));
 	let workWidth = $state(0);
 	let filmWidth = $state(0);
@@ -108,7 +112,7 @@
 		const at =
 			view.width / 2 +
 			(x - view.x) * view.scale +
-			(r.display === 'split' && !r.stacked && i ? view.width : 0);
+			r.rulerSize + (r.display === 'split' && !r.stacked && i ? view.width + r.rulerSize + 2 : 0);
 		return within(r.width - notesWidth - 72 - at, -notesWidth, 0);
 	});
 	const stagger = $derived(r.double && r.display === 'split');
@@ -287,8 +291,9 @@
 			{/if}
 			<Resizable.PaneGroup direction="horizontal" class="review-area" keyboardResizeBy={1}>
 				<Resizable.Pane order={1} class="main-pane" minSize={42}>
-					<div class="center" class:dockTop={movable && prefs.labDock === 'top'}
-						class:dockLeft={movable && prefs.labDock === 'left'}>
+					<div class="center" style:--ruler={r.rulerSize+'px'} class:measuring={r.rulerSize > 0}
+						class:dockTop={dockSpace && prefs.labDock === 'top'}
+						class:dockLeft={dockSpace && prefs.labDock === 'left'}>
 						{#if showCompare || properties}
 							<div class="properties" class:floating={floatingProps} data-chrome="header">
 								{#if showCompare}<CompareBar {r} />{/if}
@@ -320,17 +325,19 @@
 													class:diff={i === 1 && r.display === 'difference'}
 													class:off={r.double && r.display === 'blink' && i !== r.blink}
 													style:clip-path={i === 1 && r.display === 'wipe'
-														? 'inset(0 0 0 ' + r.divider + '%)'
+														? 'inset(0 0 0 calc(' + r.divider + '% + ' + r.rulerSize * (1 - r.divider/100) + 'px))'
 														: undefined}
 													style:background={r.still ? prefs.background : '#0d0d0f'}
 												>
-													{#if i && r.external}
-														{#key r.external.key}<ReferencePane
-																{r}
-																source={r.external}
-															/>{/key}
-													{:else}
-														<Surface {r} {i} />
+													<div class="picture">
+														{#if i && r.external}
+															{#key r.external.key}<ReferencePane {r} source={r.external} />{/key}
+														{:else}
+															<Surface {r} {i} />
+														{/if}
+													</div>
+													{#if r.rulerSize}
+														<RulerOverlay {r} {i} />
 													{/if}
 													{#if r.double && r.display !== 'difference'}
 														<span class="tag" class:right={!!i && r.display === 'wipe'}>
@@ -660,6 +667,19 @@
 		isolation: isolate;
 		overflow: hidden;
 	}
+	.picture { display: contents; }
+	.measuring .picture {
+		display: block;
+		position: absolute;
+		inset: var(--ruler) 0 0 var(--ruler);
+		overflow: hidden;
+	}
+	.measuring.dockLeft .stage { left: 60px; }
+	.measuring.dockTop .stage { top: 60px; }
+	.measuring .tag { top: calc(var(--ruler) + 8px); }
+	.measuring .tag:not(.right) { left: calc(var(--ruler) + 8px); }
+	.measuring .properties.floating { top: calc(var(--ruler) + 8px); }
+	.measuring.dockTop .properties.floating { top: calc(68px + var(--ruler)); }
 	.split {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -717,7 +737,9 @@
 	}
 	.stage :global(.wipe) {
 		position: absolute;
-		inset: 0;
+		inset: var(--ruler) 0 0 var(--ruler);
+		width: calc(100% - var(--ruler));
+		height: calc(100% - var(--ruler));
 		pointer-events: none;
 	}
 	.stage :global(.wipe [data-slot='slider-track']) {
@@ -826,6 +848,14 @@
 		top: 50%;
 		left: 7px;
 		transform: translateY(-50%);
+	}
+	.measuring.dockTop :global(.tools-handle) {
+		top: 8px;
+		left: 50%;
+		transform: translateX(-50%);
+	}
+	.measuring:not(.dockTop, .dockLeft) :global(.tools-handle) {
+		left: calc(var(--ruler) + 7px);
 	}
 	.room :global(.note-handle) {
 		top: 50%;

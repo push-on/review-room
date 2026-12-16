@@ -117,14 +117,25 @@ export function guidePath(guide: Guide, view: PictureView) {
 	return geometry.gridPath || geometry.marginPath;
 }
 
-// A ruler measures the original, even when the crop changes. Calculate only
-// visible ticks and anchor the strip to the visible edge when zoomed in.
+// Use the same projection for visible ticks, guide positions and pointer hits.
+// The origin can be outside the pane when zoomed in, or inset for letterboxing.
+export function guideAxis(v: PictureView, axis: 'x' | 'y') {
+	const pixels = axis === 'x' ? v.w : v.h;
+	const viewport = axis === 'x' ? v.width : v.height;
+	const origin = viewport / 2 - v[axis] * v.scale;
+	const length = pixels * v.scale;
+	const from = Math.max(0, origin);
+	const to = Math.min(viewport, origin + length);
+	return { pixels, origin, length, from, to, span: Math.max(0, to - from) };
+}
+
+// A ruler measures the original, even when the crop changes.
 export function rulerTicks(view: PictureView, units: GuideSettings['units']) {
-	const source = frame(view);
-	const axis = (origin: number, extent: number, limit: number, pixels: number) => {
-		const from = Math.max(origin, 0), to = Math.min(origin + extent, limit);
+	const axis = (name: 'x' | 'y') => {
+		const scale = guideAxis(view, name);
+		const { from, to, pixels, origin, length: extent } = scale;
 		const ticks: { at: number; label: string }[] = [];
-		if (!(to > from && pixels > 0 && extent > 0 && Number.isFinite(extent))) return { from, to, ticks };
+		if (!(to > from && pixels > 0 && extent > 0 && Number.isFinite(extent))) return { ...scale, ticks };
 		const span = units === 'px' ? pixels : 100;
 		const min = Math.max(68 * span / extent, units === 'px' ? 1 : .01);
 		const base = 10 ** Math.floor(Math.log10(min));
@@ -133,15 +144,15 @@ export function rulerTicks(view: PictureView, units: GuideSettings['units']) {
 		const interval = major / count;
 		const spacing = extent * interval / span;
 		const start = Math.max(0, Math.ceil((from - origin) / spacing));
-		const end = Math.min(Math.floor((to - origin) / spacing), start + Math.ceil(limit / 10) + 2);
+		const end = Math.min(Math.floor((to - origin) / spacing), start + Math.ceil(scale.span / 10) + 2);
 		for (let i = start; i <= end; i++) {
 			const at = origin + i * spacing;
 			const label = i % count === 0 ? String(Math.round(i * interval * 100) / 100) + (units === '%' ? '%' : '') : '';
 			ticks.push({at, label});
 		}
-		return { from, to, ticks };
+		return { ...scale, ticks };
 	};
-	return { x: axis(source.x, source.w, view.width, view.w), y: axis(source.y, source.h, view.height, view.h) };
+	return { x: axis('x'), y: axis('y') };
 }
 
 export function toSource([x, y]: Point, v: PictureView): Point {

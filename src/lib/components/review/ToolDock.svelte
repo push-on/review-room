@@ -20,14 +20,15 @@
 	let drag: { id: number; dx: number; dy: number; x: number; y: number; handle: HTMLElement } | null = null;
 	let preview = $state.raw<ReturnType<typeof dropTools> | null>(null);
 	let suppressClick = false;
-	const row = $derived(prefs.labDock === 'top' || (prefs.labDock === 'float' && prefs.labToolRow));
+	// The outro can run after the dock's local effects are already inactive.
+	const isRow = () => prefs.labDock === 'top' || (prefs.labDock === 'float' && prefs.labToolRow);
 	const spanX = $derived(width - barW), spanY = $derived(height - barH);
 	const at = $derived(preview
 		? toolPosition('float', preview.x, preview.y, spanX, spanY)
 		: toolPosition(prefs.labDock, prefs.labToolX, prefs.labToolY, spanX, spanY));
 
 	function choose(dock: ToolDock) {
-		if (dock === 'float') prefs.labToolRow = row;
+		if (dock === 'float') prefs.labToolRow = isRow();
 		prefs.labDock = dock;
 		r.wake();
 	}
@@ -82,13 +83,13 @@
 
 <svelte:window onblur={() => cancel()} onkeydowncapture={key} />
 <div class="reach" bind:clientWidth={width} bind:clientHeight={height}
-	transition:flyPanel|global={row ? 'top' : 'left'}>
+	transition:flyPanel|global={isRow() ? 'top' : 'left'}>
 	{#if preview}
 		<span class="snap left" class:active={preview.dock === 'left'}></span>
 		<span class="snap top" class:active={preview.dock === 'top'}></span>
 	{/if}
 	<aside data-chrome="tools" data-dock={prefs.labDock} aria-label="Review tools"
-		class="dock" class:row class:dragging={!!preview}
+		class="dock" class:row={isRow()} class:dragging={!!preview}
 		bind:offsetWidth={barW} bind:offsetHeight={barH}
 		style:transform={'translate3d(' + at.x + 'px,' + at.y + 'px,0)'}
 		onpointerenter={() => r.enter('tools')} onpointerleave={() => { if (!drag) r.leave('tools'); }}>
@@ -109,7 +110,7 @@
 				{/snippet}
 			</Menu>
 		</div>
-		<Tools {r} horizontal={row} />
+		<Tools {r} horizontal={isRow()} />
 	</aside>
 </div>
 
