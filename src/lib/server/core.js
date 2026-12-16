@@ -13,7 +13,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.10';
+export const VERSION = '3.1.0';
 
 /** @param {unknown} input */
 function fileLinks(input) {

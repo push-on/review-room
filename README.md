@@ -93,10 +93,12 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** for five short videos. Jump to a chapter or drag the progress bar.
+Press **?** or open **Settings → Help** to search 52 six-second videos. Jump to a chapter or drag the progress bar.
 Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
 
-**Tools** · Hover or click a grouped tool to see its choices. Right-click, long-press or press Down Arrow on a focused tool to browse without activating it. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
+**Tools** · Hover or click the whole tool button. Right-click, long-press or press Down Arrow on a focused tool to browse without activating it. Each group remembers its last tool. Turn on **Settings → Lab → Drawing tool shortcuts** to show keys beside the icons.
+
+Click **Rulers** and drag from either scale to place a guide. Press **Q** to toggle smart snapping or hold **Alt** during a drag to bypass it. See [review tools](docs/review-tools.md) and the [snapping videos](http://127.0.0.1:8767/whats-new?lesson=smart-snap).
 
 **Styles** · Tap once for a dot. Brush width, opacity, smoothing and pressure live in the sliders menu. Recent custom colours are inside the colour picker. With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
 

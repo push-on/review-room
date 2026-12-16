@@ -4,7 +4,7 @@ Use the Experimental launcher on 8767 with its own library. Keep the working boa
 
 ## Feature queue
 
-**Completed in Lab · 16 December 2026.** Both requested features and the matching tutorials are ready.
+**Promoted to main · 16 December 2026.** Both requests and the matching tutorials are in 3.1.0. See the [review tools](review-tools.md) and [video guide](help-videos.md).
 
 1. [x] **Smart snapping for rulers and annotations.** Start with guides dragged from either ruler. Then extend alignment to text, pins, shapes and straight strokes.
 2. [x] **Remove the small toolbar triangles.** Clean up grouped tools, including Safe zones and Rulers. Keep the subtools accessible.
