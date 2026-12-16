@@ -243,6 +243,20 @@ test('the header and transport keep their layout slots while the controls fade',
 	}
 });
 
+test('audio controls allow the volume value above the row and leave space around keyboard focus', () => {
+	const transport = fs.readFileSync('src/lib/components/review/Transport.svelte', 'utf8');
+	const [wide, compact] = transport.split('@container (max-width:760px)');
+	assert.match(wide, /\.row\s*\{[^}]*overflow:\s*visible/);
+	assert.match(compact, /\.extras :global\(\.volume\)[^{]*\{\s*display:\s*none/);
+	const row = compact.match(/\.row\s*\{([^}]+)\}/)[1];
+	assert.match(row, /overflow-x:\s*auto/);
+	const gap = Number(row.match(/\bpadding:\s*(\d+)px/)[1]);
+	const css = fs.readFileSync('src/routes/room.css', 'utf8');
+	const [, width, offset] = css.match(/button:focus-visible[^{]*\{\s*outline:\s*(\d+)px[^;]+;\s*outline-offset:\s*(\d+)px/);
+	assert.ok(gap >= Number(width) + Number(offset));
+	assert.equal(gap, -Number(row.match(/margin:\s*(-?\d+)px/)[1]));
+});
+
 test('the played bar and playhead share a single solid color and continuous media position', () => {
 	const css = fs.readFileSync('src/lib/components/review/Timeline.svelte', 'utf8');
 	const played = css.match(/\.slim :global\(\.playhead \[data-slot='slider-range'\]\)\s*\{([^}]+)\}/)[1];
