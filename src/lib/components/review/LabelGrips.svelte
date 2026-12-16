@@ -8,9 +8,9 @@
 	import type { Markup } from '#lib/client/markup.svelte.js';
 	import type { Shape } from '#lib/types.js';
 
-	let { m, label, W, H, x0, y0, paneWidth, paneHeight, edit }: {
+	let { m, label, W, H, x0, y0, paneWidth, paneHeight, edit, aligned = false }: {
 		m: Markup; label: Shape; W: number; H: number; x0: number; y0: number;
-		paneWidth: number; paneHeight: number; edit: () => void;
+		paneWidth: number; paneHeight: number; edit: () => void; aligned?: boolean;
 	} = $props();
 	const actions = [
 		{ id: 'move', icon: Move, title: 'Move text', hint: 'Drag or use arrow keys' },
@@ -56,13 +56,14 @@
 		</Button>
 	{/each}
 	{#if drag && drag.action !== 'move'}
-		<span class="mono" class:under={top < 30}>
+		<span class="mono" class:aligned class:under={top < 30}>
 			{drag.action === 'size' ? label.font : (label.angle ?? 0) + '°'}
 		</span>
 	{/if}
 </div>
 
 <style>
+	.grips .mono.aligned { background: #4c3711; color: #ffdf8a; }
 	.grips {
 		position: absolute;
 		inset: 0 auto auto 0;

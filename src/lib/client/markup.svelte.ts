@@ -4,6 +4,7 @@ import { bounds, markStyle, styleMenu } from '#lib/marks.js';
 import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
 import { transformLabel, type LabelAction } from './label-gesture.js';
+import type { SmartSnap } from './smart-snap.svelte.js';
 import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
 import { lab } from './channel.js';
@@ -100,6 +101,7 @@ export class Markup {
 	canRedo = $derived(!!this.redoSteps.length);
 	private key = '';
 	private step?: Step;
+	get straightStroke() { return !!this.step?.straight; }
 	private beforeProperty?: Draft;
 	private timer?: ReturnType<typeof setTimeout>;
 	private failed = false;
@@ -417,7 +419,7 @@ export class Markup {
 		this.labelDrag = { slot, id: e.pointerId, action, x: e.clientX, y: e.clientY,
 			w, h, base, before: this.data, direct, moved: false };
 	}
-	adjustLabel(e: PointerEvent) {
+	adjustLabel(e: PointerEvent, snap?: SmartSnap | null) {
 		const d = this.labelDrag;
 		if (!d || e.pointerId !== d.id) return;
 		const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -425,15 +427,16 @@ export class Markup {
 			if (Math.hypot(dx, dy) < 3) return;
 			d.moved = true;
 		}
-		const shape = transformLabel(d.base, d.action, dx, dy, d.w, d.h, e.shiftKey);
+		const shape = snap ? snap.label(d.base, d.action, dx, dy, d.w, d.h, e)
+			: transformLabel(d.base, d.action, dx, dy, d.w, d.h, e.shiftKey);
 		this.data = shape === d.base ? d.before : {
 			...d.before, draw: d.before.draw.map((s) => s.id === d.base.id ? shape : s)
 		};
 	}
-	finishLabel(e: PointerEvent) {
+	finishLabel(e: PointerEvent, snap?: SmartSnap | null) {
 		const d = this.labelDrag;
 		if (!d || e.pointerId !== d.id) return;
-		this.adjustLabel(e);
+		this.adjustLabel(e, snap);
 		this.labelDrag = null;
 		this.active = false;
 		if (!d.moved && d.direct) {

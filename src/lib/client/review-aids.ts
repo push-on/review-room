@@ -22,6 +22,7 @@ export type GuideSettings = {
 	crop: Crop;
 	dim: number;
 	units: 'px' | '%';
+	snap: boolean;
 	linked: boolean;
 };
 
@@ -42,6 +43,7 @@ export function guideSettings(saved?: Partial<GuideSettings> | null): GuideSetti
 		crop: saved?.crop && crops.includes(saved.crop) ? saved.crop : 'original',
 		dim: percent(saved?.dim, 28, 80),
 		units: saved?.units === '%' ? '%' : 'px',
+		snap: saved?.snap !== false,
 		linked: saved?.linked === true && sides.every(side => custom[side] === custom.top)
 	};
 }
@@ -92,7 +94,7 @@ function shortForm(box: Area) {
 	const sx = box.w / 1080, sy = box.h / 1920;
 	const x = (px: number) => box.x + sx * px, y = (px: number) => box.y + sy * px;
 	const path = `M${x(68)} ${y(243)}H${x(986)}V${y(859)}A${97*sx} ${97*sy} 0 0 0 ${x(889)} ${y(956)}V${y(1533)}H${x(68)}Z`;
-	return { path, bounds: { x:x(68), y:y(243), w:918*sx, h:1290*sy } };
+	return { path, cutout: x(889), bounds: { x:x(68), y:y(243), w:918*sx, h:1290*sy } };
 }
 
 // Project paths in pane coordinates. Nothing here touches the media or markup canvas.
@@ -104,7 +106,7 @@ export function guideGeometry(view: PictureView, grid: Grid, margins: boolean, s
 	const positions = grid === 'off' ? [] : grid === 'centre' ? [.5] : [1/3, 2/3];
 	const {x,y,w,h} = box;
 	return {
-		box, safe,
+		box, safe, positions, cutout: template?.cutout,
 		cropPath: box.w < source.w || box.h < source.h ? rect(box) : '',
 		shadePath: margins ? rect(source) + ' ' + (template?.path ?? rect(safe[0])) : '',
 		marginPath: template?.path ?? safe.map(rect).join(' '),

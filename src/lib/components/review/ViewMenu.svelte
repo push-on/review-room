@@ -42,6 +42,8 @@
 					<div class="line">Step brush size<Kbd>Alt + [ / ]</Kbd></div>
 				{/if}
 				{#if r.aids}
+					<div class="line">Smart snapping<Kbd>Q</Kbd></div>
+					<div class="line">Bypass while dragging<Kbd>Alt</Kbd></div>
 					<div class="line">Cycle guides<Kbd>⇧ G</Kbd></div>
 					<div class="line">Grayscale<Kbd>⇧ D</Kbd></div>
 					<div class="line">Colour in Select<Kbd>Alt + click</Kbd></div>

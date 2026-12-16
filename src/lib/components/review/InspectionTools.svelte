@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Magnet from '@lucide/svelte/icons/magnet';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import { app, prefs } from '#lib/client/state.svelte.js';
 	import { guideSettings, verticalPreset, setMargin, sides, type SafePreset } from '#lib/client/review-aids.js';
@@ -54,6 +55,9 @@
 		onclick={() => { options.units = 'px'; r.rulers = true; close(); }}><Pixel /></ToolButton>
 	<ToolButton label="Percentage rulers" {side} aria-pressed={r.rulers && options.units === '%'}
 		onclick={() => { options.units = '%'; r.rulers = true; close(); }}><Percent /></ToolButton>
+	<ToolButton label="Smart snapping" {side} aria-pressed={options.snap} shortcut="Q"
+		hint={options.snap ? 'Smart snapping on · Hold Alt during a drag to bypass' : 'Turn on smart snapping'}
+		onclick={() => { options.snap = !options.snap; close(); }}><Magnet /></ToolButton>
 	{#each grids as [key, Icon, name]}
 		<ToolButton label={name} {side} aria-pressed={r.grid === key}
 			onclick={() => { r.grid = r.grid === key ? 'off' : key; close(); }}><Icon /></ToolButton>

@@ -18,6 +18,7 @@ import {
 	pinsOf,
 	type Comment,
 	type Point,
+	type Shape,
 	type Project,
 	type Version,
 	type Status,
@@ -33,6 +34,7 @@ import { lab } from './channel.js';
 import { nextGuide, type Grid, type Guide } from './review-aids.js';
 import { FrameProbe } from './frame-probe.svelte.js';
 import { CustomGuides } from './custom-guides.svelte.js';
+import { SmartSnap, type SnapMarks } from './smart-snap.svelte.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -134,6 +136,17 @@ export class Review {
 	margins = $state(false);
 	rulers = $state(false);
 	customGuides = new CustomGuides();
+	// Each pane knows which annotations are visible at its own time and side.
+	snapMarks: Partial<Record<Slot, () => SnapMarks>> = {};
+	snapper(slot: Slot, e: PointerEvent, omit?: Shape, forGuide = false) {
+		if (!this.aids || !prefs.labGuides.snap) return null;
+		return new SmartSnap(this.getView(slot), {
+			grid: this.grid, margins: this.margins, settings: prefs.labGuides,
+			guides: this.rulers ? this.customGuides.lines : [],
+			guide: forGuide ? this.customGuides.draft ?? undefined : undefined,
+			marks: this.snapMarks[slot]?.(), omit, touch: e.pointerType === 'touch'
+		});
+	}
 	get rulerSize() {
 		return this.aids && this.rulers ? (app.device === 'narrow' ? 30 : 24) : 0;
 	}
@@ -1202,6 +1215,15 @@ export class Review {
 			if (!ctrl && !this.audio && m.brushEnabled && (e.code === 'BracketLeft' || e.code === 'BracketRight' || k === '[' || k === ']')) {
 				e.preventDefault();
 				m.stepBrush((e.code === 'BracketLeft' || k === '[' ? -1 : 1) * (e.shiftKey ? 5 : 1));
+				this.wake();
+			}
+			return;
+		}
+		if (this.aids && !m.active && k === 'q' && !e.shiftKey) {
+			e.preventDefault();
+			if (!e.repeat) {
+				prefs.labGuides.snap = !prefs.labGuides.snap;
+				toast('Smart snapping ' + (prefs.labGuides.snap ? 'on' : 'off'), { id: 'snap', duration: 900 });
 				this.wake();
 			}
 			return;

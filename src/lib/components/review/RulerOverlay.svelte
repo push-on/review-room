@@ -3,6 +3,8 @@
 	import ProbeReadout from './ProbeReadout.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Trash from '@lucide/svelte/icons/trash-2';
+	import Magnet from '@lucide/svelte/icons/magnet';
+	import type { SmartSnap } from '#lib/client/smart-snap.svelte.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import { arrive } from '#lib/client/ui-motion.js';
 	import { rulerTicks } from '#lib/client/review-aids.js';
@@ -35,6 +37,8 @@
 		guides.lines.some(line => line.id === guides.draft?.id));
 	const coordinate = (e: PointerEvent, axis: Axis, box: DOMRect) =>
 		axis === 'x' ? e.clientX - box.left : e.clientY - box.top;
+	let snap = $state.raw<SmartSnap | null>(null);
+	const lock = $derived(guides.draft && snap?.[guides.draft.axis]);
 	let drag: { pointer: number; axis: Axis; offset: number; start: number; existing: boolean; box: DOMRect } | null = null;
 
 	// The rail owns its handles. On the picture, intercept only a Select drag
@@ -77,6 +81,7 @@
 		drag = { pointer: e.pointerId, axis, start, offset: line ? here(line) - start : 0, existing: !!line, box };
 		hover = null;
 		guides.begin(axis, line);
+		snap = r.snapper(i,e,undefined,true);
 		root.setPointerCapture(e.pointerId);
 	}
 	function move(e: PointerEvent) {
@@ -85,16 +90,24 @@
 		const { axis, start, offset, box, existing } = drag;
 		const at = coordinate(e, axis, box);
 		if (existing && at === start) {
+			snap?.clear();
 			guides.move(guides.lines.find(line => line.id === guides.draft?.id)?.fraction ?? null);
 			return;
 		}
-		guides.move(guideFraction(scales[axis], at + offset, units, e.shiftKey));
+		const scale = scales[axis];
+		const position = at + offset;
+		const fraction = guideFraction(scale, position, units, e.shiftKey);
+		// Test removal before snapping. Returning to the bar must always work.
+		if (fraction == null || e.altKey || e.shiftKey) snap?.clear();
+		else snap?.align(axis, [(position - scale.origin) / scale.length]);
+		guides.move(snap?.[axis]?.at ?? fraction);
 	}
 	function finish(e?: PointerEvent, commit = false) {
 		if (!drag || (e && drag.pointer !== e.pointerId)) return;
 		const id = drag.pointer;
 		if (commit && e) move(e);
 		drag = null;
+		snap = null;
 		if (commit) focusHandle(guides.commit());
 		else guides.draft = null;
 		if (root?.hasPointerCapture?.(id)) root.releasePointerCapture(id);
@@ -198,6 +211,7 @@
 			<div class="guides" aria-hidden="true">
 				{#each lines as line (line.id)}
 					<span class="line" class:vertical={line.axis==='x'} class:hot={active?.id === line.id}
+						class:locked={active?.id === line.id && !!lock}
 						data-custom-guide={line.axis} style:--at={line.at+'px'}></span>
 				{/each}
 			</div>
@@ -212,8 +226,10 @@
 				</Button>
 			{/each}
 			{#if active && active.span > 66}
-				<output class="readout" class:vertical={active.axis === 'x'} aria-live="off"
-					style:--at={Math.max(34, Math.min(active.span-34, active.at))+'px'}>{active.label}</output>
+				<output class="readout" class:vertical={active.axis === 'x'} aria-live="off" data-snapped={lock?.kind}
+					style:--at={Math.max(34, Math.min(active.span-34, active.at))+'px'}>
+					{#if lock}<Magnet size={12} />{/if}{active.label}
+				</output>
 			{/if}
 		</div>
 	{/if}
@@ -277,6 +293,7 @@
 	}
 	.line.vertical { left: clamp(0px, var(--at), 100% - 1px); top: 0; width: 1px; height: 100%; }
 	.line.hot { background: #8ff6ff; box-shadow: 0 0 0 1px #269eb1c9; }
+	.line.locked { background: #ffcf67; box-shadow: 0 0 0 1px #21190880; }
 	.frame :global(.handle) {
 		top: calc(var(--at) - 6px);
 		left: var(--outside);
@@ -327,6 +344,16 @@
 		writing-mode: horizontal-tb;
 		transform: none;
 	}
+	.readout[data-snapped] {
+		display: flex;
+		justify-content: center;
+		gap: 3px;
+		background: #4c3711;
+		color: #ffdf8a;
+		font-size: 10px;
+	}
+	.readout :global(svg) { width: 12px; height: 12px; }
+	.readout:not(.vertical) :global(svg) { transform: rotate(90deg); }
 	.hint { inset: 2px 3px 2px auto; width: 54px; opacity: 0; transition: opacity var(--quick); }
 	:global(.bar:hover) .hint, :global(.bar:focus-visible) .hint { opacity: 1; }
 	:global(.left) .hint { inset: auto 2px 3px; width: auto; height: 54px; writing-mode: vertical-rl; }

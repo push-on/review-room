@@ -80,6 +80,7 @@
 	<p class="fine" id="lab-aids-hint">
 		Click Rulers, then drag down from the top bar or right from the left bar to add a guide. Hover Safe zones for Social - Vertical posts and Social ads. Cycle grids with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
 		and clear with <Kbd>Esc</Kbd>.
+		Press <Kbd>Q</Kbd> for smart snapping or hold <Kbd>Alt</Kbd> during a drag to bypass it.
 		In Select, <Kbd>Alt</Kbd> + click samples a colour. Drag with <Kbd>Alt</Kbd> to measure.
 	</p>
 </div>

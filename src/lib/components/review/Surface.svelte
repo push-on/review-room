@@ -4,6 +4,8 @@
 	import LabelGrips from './LabelGrips.svelte';
 	import BrushCursor from './BrushCursor.svelte';
 	import FrameGuides from './FrameGuides.svelte';
+	import SnapHints from './SnapHints.svelte';
+	import type { SmartSnap } from '#lib/client/smart-snap.svelte.js';
 	import ProbeReadout from './ProbeReadout.svelte';
 	import { sizeGesture } from '#lib/client/brush-sizing.js';
 	import { lab } from '#lib/client/channel.js';
@@ -66,6 +68,23 @@
 				Math.abs((r.player.at(i) ?? -1) - m.data.start) < 0.65 / (v.fps || 30))
 	);
 	const mode = $derived(m.tool);
+	let snap = $state.raw<SmartSnap | null>(null);
+	$effect(() => {
+		// Both ruler drags and markup use the marks actually shown in this pane.
+		const slot = i;
+		r.snapMarks[slot] = () => {
+			if (!m.show || gap || v.unavailable || track.error) return { shapes: [], pins: [] };
+			const shapes = visible.flatMap(c => c.draw);
+			const pins = visible.flatMap(c => pinsOf(c));
+			if (drafting) {
+				shapes.push(...m.data.draw.filter(s => !editing || s.id !== m.inline?.id));
+				pins.push(...m.data.pins);
+			}
+			return { shapes, pins };
+		};
+		return () => { delete r.snapMarks[slot]; };
+	});
+	$effect(() => { if (!m.active) snap = null; });
 	const cue = $derived(r.navigationCue?.slot === i ? r.navigationCue.icon : null);
 	let hover = $state.raw<{ at: Point; pressure?: number } | null>(null);
 	let menuOpen = $state(false);
@@ -280,6 +299,14 @@
 		else if (picked && hit(norm(coords(e)), picked, W, H) && !(e.target as Element).closest('[data-label-grip]'))
 			editLabel();
 	}
+	function drawTo(e: PointerEvent, pos: Point) {
+		const straight = e.ctrlKey || e.metaKey;
+		if (!snap && mode === 'pen' && straight && !m.straightStroke) snap = r.snapper(i,e);
+		const p = norm(pos);
+		// Explicit Shift constraints win over proximity snapping.
+		const end = snap?.point(p, e.altKey || (mode !== 'pin' && e.shiftKey)) ?? p;
+		m.move(end, W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined, straight);
+	}
 	function pressed(e: PointerEvent) {
 		r.motion.stop();
 		const intent = pointerIntent(e.button, mode);
@@ -312,6 +339,7 @@
 			return;
 		}
 		if (fingers.size > 1) return;
+		snap = null;
 		r.navigation.clear(i);
 		indicate(e, pos[0], pos[1]);
 		if (intent === 'pan') {
@@ -329,7 +357,10 @@
 			if (picked && (grip === 'move' || grip === 'size' || grip === 'turn')) {
 				e.preventDefault();
 				r.cursor = null;
-				if (r.lockTime()) m.startLabel(i, picked, grip, e, W, H);
+				if (r.lockTime()) {
+					if (grip !== 'size') snap = r.snapper(i,e,picked);
+					m.startLabel(i, picked, grip, e, W, H);
+				}
 				return;
 			}
 			selectAt(e, p, inside);
@@ -354,16 +385,27 @@
 			// The trigger is focusable. Keep focus on the in-frame textarea instead.
 			e.preventDefault();
 			const label = m.data.draw.findLast((s) => s.tool === 'text' && hit(p, s, W, H));
-			if (lab && label && m.show && drafting) m.startLabel(i, label, 'move', e, W, H);
-			else m.startText(i, p, W, H, label);
+			if (lab && label && m.show && drafting) {
+				snap = r.snapper(i,e,label);
+				m.startLabel(i, label, 'move', e, W, H);
+			} else {
+				const anchor = label || e.altKey ? p : r.snapper(i,e)?.point(p) ?? p;
+				m.startText(i, anchor, W, H, label);
+			}
 			return;
 		}
-		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined, e.ctrlKey || e.metaKey);
+		const straight = e.ctrlKey || e.metaKey;
+		if (mode === 'pin' || mode === 'line' || mode === 'arrow' || mode === 'rect' || mode === 'ellipse' ||
+			mode === 'polygon' || (mode === 'pen' && straight)) snap = r.snapper(i,e);
+		const anchor = snap?.point(p,e.altKey) ?? p;
+		// The start and end have independent attraction radii.
+		snap?.clear();
+		m.begin(anchor, W, H, e.pointerType === 'pen' ? e.pressure : undefined, straight);
 	}
 	function moved(e: PointerEvent) {
 		if (m.labelDrag) {
 			if (m.labelDrag.slot === i && m.labelDrag.id === e.pointerId) {
-				if (e.buttons === 1) m.adjustLabel(e);
+				if (e.buttons === 1) m.adjustLabel(e,snap);
 				else m.cancel();
 			}
 			return;
@@ -397,7 +439,7 @@
 			const camera = r.navigation.move(i, e);
 			if (camera) r.pan(i, camera.x, camera.y, camera.scale);
 		} else if (fingers.has(e.pointerId) && m.active) {
-			m.move(norm(pos), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined, e.ctrlKey || e.metaKey);
+			drawTo(e,pos);
 		} else if (r.reference && r.display === 'split' && !m.active) r.cursor = norm(pos);
 	}
 	function release(e: PointerEvent, cancel = false) {
@@ -410,7 +452,7 @@
 		if (m.labelDrag?.slot === i && m.labelDrag.id === e.pointerId) {
 			hover = null;
 			if (cancel || e.button !== 0 || e.buttons) m.cancel();
-			else m.finishLabel(e);
+			else m.finishLabel(e,snap);
 			return;
 		}
 		if (sizing?.id === e.pointerId) {
@@ -441,12 +483,13 @@
 		if (m.active) {
 			if (cancel) m.cancel();
 			else {
-				m.move(norm(coords(e)), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined, e.ctrlKey || e.metaKey);
+				drawTo(e,coords(e));
 				m.end();
 			}
 		}
 	}
 	function cancelInteraction(slot: Slot) {
+		snap = null;
 		r.navigation.clear(slot);
 		if (r.probe.reading?.slot === slot || r.probe.armed) r.probe.clear();
 		hover = null;
@@ -519,9 +562,10 @@
 			{/if}
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>
+			{#if snap && m.active && r.aids}<SnapHints {snap} {view} />{/if}
 			{#if r.aids && !r.rulers && r.probe.active}<ProbeReadout {r} {i} {view} />{/if}
 			{#if picked}
-				<LabelGrips {m} label={picked} {x0} {y0} {W} {H}
+				<LabelGrips {m} label={picked} {x0} {y0} {W} {H} aligned={snap?.angle != null}
 					paneWidth={view.width} paneHeight={view.height} edit={editLabel} />
 			{/if}
 			{#if editing && drafting && m.inline}
