@@ -43,7 +43,7 @@
 			{#if value && !tracking}
 				<Button variant="ghost" size="room" class="copy" aria-label={label + ' · ' + copy} title={label}
 					onpointerdown={(e) => e.stopPropagation()} onclick={() => r.copy(copy)}>
-					{value}<Copy size={14} />
+					{reading.color ? '≈ ' + value : value}<Copy size={14} />
 				</Button>
 			{:else}
 				<span>{value ?? 'Sample unavailable'}</span>

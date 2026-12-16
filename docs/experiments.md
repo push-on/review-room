@@ -61,7 +61,7 @@ source coordinates. The angle starts at the right and is positive upwards. Click
 to copy the length, angle and horizontal and vertical spans. Pan or zoom to inspect the same line.
 
 **Alt+click** samples the media beneath the annotations. Click the result to copy the hex value.
-It is an estimate from the displayed image tile or decoded video frame, before the grayscale
+The ≈ symbol marks an estimate from the displayed image tile or decoded video frame, before the grayscale
 preview. Compression, scaling and colour management can affect it. Transparent pixels include alpha.
 No screen capture, upload or clipboard access occurs on sampling.
 

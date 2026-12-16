@@ -61,7 +61,7 @@
 			{#if t < .34}
 				<span class="sample" style:left={start + 'px'} style:top={cy + 'px'}></span>
 				<span class="cursor" style:left={start + 'px'} style:top={cy + 'px'}><Pointer /></span>
-				<div class="value" style:top={cy - 62 + 'px'}><span class="chip"></span>#80EDD9</div>
+				<div class="value" style:top={cy - 62 + 'px'}><span class="chip"></span>≈ #80EDD9</div>
 			{:else}
 				<svg class="measure" width="100%" height="100%" fill="none">
 					{#each ['#14141b', 'white'] as stroke, i}
