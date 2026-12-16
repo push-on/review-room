@@ -1,4 +1,189 @@
 import { At as EFFECT_TRANSPARENT, Bt as run, C as active_reaction, D as without_reactive_context, E as set_active_reaction, Ht as clsx, It as define_property, L as add_event_listener, Lt as fallback, Pt as clsx$1, S as active_effect, T as set_active_effect, Vt as to_array, Wt as ATTACHMENT_KEY, X as remove_event_listener, _ as hasContext, a as bind_props, b as lifecycle_function_unavailable, c as ensure_array_like, f as spread_props, g as getContext, kt as EFFECT_PRESERVED, o as derived, r as attributes, rt as current_renderer, s as element, u as props_id, v as setContext, y as ssr_context } from "./server2.js";
+globalThis.Date;
+globalThis.Set;
+var SvelteMap = globalThis.Map;
+globalThis.URL;
+globalThis.URLSearchParams;
+var MediaQuery = class {
+	current;
+	/**
+	* @param {string} query
+	* @param {boolean} [matches]
+	*/
+	constructor(query, matches = false) {
+		this.current = matches;
+	}
+};
+/**
+* @param {any} _
+*/
+function createSubscriber(_) {
+	return () => {};
+}
+// node_modules/svelte/src/internal/client/dom/elements/events.js
+/**
+* Used on elements, as a map of event type -> event handler,
+* and on events themselves to track which element handled an event
+*/
+var event_symbol = Symbol("events");
+var propagation_stopped_at = Symbol("propagation stopped at");
+/**
+* @param {string} event_name
+* @param {EventTarget} dom
+* @param {EventListener} [handler]
+* @param {AddEventListenerOptions} [options]
+*/
+function create_event(event_name, dom, handler, options = {}) {
+	var is_custom_renderer = current_renderer != null;
+	/**
+	* @this {EventTarget}
+	* @param  {...any} args
+	*/
+	function target_handler(...args) {
+		if (is_custom_renderer) return without_reactive_context(() => {
+			return handler?.apply(this, args);
+		});
+		var event = args[0];
+		if (!options.capture) handle_event_propagation.call(dom, event);
+		if (options.capture || event[propagation_stopped_at] !== dom) return without_reactive_context(() => {
+			return handler?.call(this, event);
+		});
+	}
+	add_event_listener(dom, event_name, target_handler, options);
+	return target_handler;
+}
+/**
+* Attaches an event handler to an element and returns a function that removes the handler. Using this
+* rather than `addEventListener` will preserve the correct order relative to handlers added declaratively
+* (with attributes like `onclick`), which use event delegation for performance reasons
+*
+* @param {EventTarget} element
+* @param {string} type
+* @param {EventListener} handler
+* @param {AddEventListenerOptions} [options]
+*/
+function on(element, type, handler, options = {}) {
+	var target_handler = create_event(type, element, handler, options);
+	return () => {
+		remove_event_listener(element, type, target_handler, options);
+	};
+}
+var last_propagated_event = null;
+var last_propagated_event_clear_scheduled = false;
+/**
+* @this {EventTarget}
+* @param {Event} event
+* @returns {void}
+*/
+function handle_event_propagation(event) {
+	var handler_element = this;
+	var was_stopped = event.cancelBubble;
+	if (was_stopped && event[propagation_stopped_at] === handler_element) return;
+	if (!was_stopped) delete event[propagation_stopped_at];
+	var owner_document = handler_element.ownerDocument;
+	var event_name = event.type;
+	var path = event.composedPath?.() || [];
+	var current_target = path[0] || event.target;
+	last_propagated_event = event;
+	if (!last_propagated_event_clear_scheduled) {
+		last_propagated_event_clear_scheduled = true;
+		setTimeout(() => {
+			last_propagated_event_clear_scheduled = false;
+			last_propagated_event = null;
+		});
+	}
+	var path_idx = 0;
+	var handled_at = last_propagated_event === event && event[event_symbol];
+	if (handled_at) {
+		var at_idx = path.indexOf(handled_at);
+		if (at_idx !== -1 && (handler_element === document || handler_element === window)) {
+			event[event_symbol] = handler_element;
+			return;
+		}
+		var handler_idx = path.indexOf(handler_element);
+		if (handler_idx === -1) return;
+		if (at_idx <= handler_idx) path_idx = at_idx;
+	}
+	current_target = path[path_idx] || event.target;
+	if (current_target === handler_element) return;
+	define_property(event, "currentTarget", {
+		configurable: true,
+		get() {
+			return current_target || owner_document;
+		}
+	});
+	var previous_reaction = active_reaction;
+	var previous_effect = active_effect;
+	set_active_reaction(null);
+	set_active_effect(null);
+	try {
+		/**
+		* @type {unknown}
+		*/
+		var throw_error;
+		/**
+		* @type {unknown[]}
+		*/
+		var other_errors = [];
+		while (current_target !== null) {
+			if (current_target === handler_element) break;
+			try {
+				var delegated = current_target[event_symbol]?.[event_name];
+				if (delegated != null && (!current_target.disabled || event.target === current_target)) delegated.call(current_target, event);
+			} catch (error) {
+				if (throw_error) other_errors.push(error);
+				else throw_error = error;
+			}
+			if (event.cancelBubble) {
+				if (!was_stopped) event[propagation_stopped_at] = handler_element;
+				break;
+			}
+			path_idx++;
+			current_target = path_idx < path.length ? path[path_idx] : null;
+		}
+		if (throw_error) {
+			for (let error of other_errors) queueMicrotask(() => {
+				throw error;
+			});
+			throw throw_error;
+		}
+	} finally {
+		current_target = null;
+		event[event_symbol] = handler_element;
+		delete event.currentTarget;
+		set_active_reaction(previous_reaction);
+		set_active_effect(previous_effect);
+	}
+}
+globalThis?.window?.trustedTypes;
+EFFECT_TRANSPARENT | EFFECT_PRESERVED;
+// node_modules/svelte/src/attachments/index.js
+/**
+* Creates an object key that will be recognised as an attachment when the object is spread onto an element,
+* as a programmatic alternative to using `{@attach ...}`. This can be useful for library authors, though
+* is generally not needed when building an app.
+*
+* ```svelte
+* <script>
+* 	import { createAttachmentKey } from 'svelte/attachments';
+*
+* 	const props = {
+* 		class: 'cool',
+* 		onclick: () => alert('clicked'),
+* 		[createAttachmentKey()]: (node) => {
+* 			node.textContent = 'attached!';
+* 		}
+* 	};
+* <\/script>
+*
+* <button {...props}>click me</button>
+* ```
+* @since 5.29
+*/
+function createAttachmentKey() {
+	return Symbol(ATTACHMENT_KEY);
+}
+if (typeof HTMLElement === "function");
 // src/lib/client/util.ts
 var STATUS = {
 	"": "No status",
@@ -89,10 +274,10 @@ var within = (x, min, max) => Math.max(min, Math.min(x, max));
 function onDestroy(fn) {
 	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
 }
-function mount$1() {
+function mount() {
 	lifecycle_function_unavailable("mount");
 }
-function unmount$1() {
+function unmount() {
 	lifecycle_function_unavailable("unmount");
 }
 async function tick() {}
@@ -375,141 +560,6 @@ var toast = Object.assign(toastFunction, {
 		return toastState.toasts.filter((toast) => !toast.dismiss);
 	}
 });
-// node_modules/svelte/src/internal/client/dom/elements/events.js
-/**
-* Used on elements, as a map of event type -> event handler,
-* and on events themselves to track which element handled an event
-*/
-var event_symbol = Symbol("events");
-var propagation_stopped_at = Symbol("propagation stopped at");
-/**
-* @param {string} event_name
-* @param {EventTarget} dom
-* @param {EventListener} [handler]
-* @param {AddEventListenerOptions} [options]
-*/
-function create_event(event_name, dom, handler, options = {}) {
-	var is_custom_renderer = current_renderer != null;
-	/**
-	* @this {EventTarget}
-	* @param  {...any} args
-	*/
-	function target_handler(...args) {
-		if (is_custom_renderer) return without_reactive_context(() => {
-			return handler?.apply(this, args);
-		});
-		var event = args[0];
-		if (!options.capture) handle_event_propagation.call(dom, event);
-		if (options.capture || event[propagation_stopped_at] !== dom) return without_reactive_context(() => {
-			return handler?.call(this, event);
-		});
-	}
-	add_event_listener(dom, event_name, target_handler, options);
-	return target_handler;
-}
-/**
-* Attaches an event handler to an element and returns a function that removes the handler. Using this
-* rather than `addEventListener` will preserve the correct order relative to handlers added declaratively
-* (with attributes like `onclick`), which use event delegation for performance reasons
-*
-* @param {EventTarget} element
-* @param {string} type
-* @param {EventListener} handler
-* @param {AddEventListenerOptions} [options]
-*/
-function on(element, type, handler, options = {}) {
-	var target_handler = create_event(type, element, handler, options);
-	return () => {
-		remove_event_listener(element, type, target_handler, options);
-	};
-}
-var last_propagated_event = null;
-var last_propagated_event_clear_scheduled = false;
-/**
-* @this {EventTarget}
-* @param {Event} event
-* @returns {void}
-*/
-function handle_event_propagation(event) {
-	var handler_element = this;
-	var was_stopped = event.cancelBubble;
-	if (was_stopped && event[propagation_stopped_at] === handler_element) return;
-	if (!was_stopped) delete event[propagation_stopped_at];
-	var owner_document = handler_element.ownerDocument;
-	var event_name = event.type;
-	var path = event.composedPath?.() || [];
-	var current_target = path[0] || event.target;
-	last_propagated_event = event;
-	if (!last_propagated_event_clear_scheduled) {
-		last_propagated_event_clear_scheduled = true;
-		setTimeout(() => {
-			last_propagated_event_clear_scheduled = false;
-			last_propagated_event = null;
-		});
-	}
-	var path_idx = 0;
-	var handled_at = last_propagated_event === event && event[event_symbol];
-	if (handled_at) {
-		var at_idx = path.indexOf(handled_at);
-		if (at_idx !== -1 && (handler_element === document || handler_element === window)) {
-			event[event_symbol] = handler_element;
-			return;
-		}
-		var handler_idx = path.indexOf(handler_element);
-		if (handler_idx === -1) return;
-		if (at_idx <= handler_idx) path_idx = at_idx;
-	}
-	current_target = path[path_idx] || event.target;
-	if (current_target === handler_element) return;
-	define_property(event, "currentTarget", {
-		configurable: true,
-		get() {
-			return current_target || owner_document;
-		}
-	});
-	var previous_reaction = active_reaction;
-	var previous_effect = active_effect;
-	set_active_reaction(null);
-	set_active_effect(null);
-	try {
-		/**
-		* @type {unknown}
-		*/
-		var throw_error;
-		/**
-		* @type {unknown[]}
-		*/
-		var other_errors = [];
-		while (current_target !== null) {
-			if (current_target === handler_element) break;
-			try {
-				var delegated = current_target[event_symbol]?.[event_name];
-				if (delegated != null && (!current_target.disabled || event.target === current_target)) delegated.call(current_target, event);
-			} catch (error) {
-				if (throw_error) other_errors.push(error);
-				else throw_error = error;
-			}
-			if (event.cancelBubble) {
-				if (!was_stopped) event[propagation_stopped_at] = handler_element;
-				break;
-			}
-			path_idx++;
-			current_target = path_idx < path.length ? path[path_idx] : null;
-		}
-		if (throw_error) {
-			for (let error of other_errors) queueMicrotask(() => {
-				throw error;
-			});
-			throw throw_error;
-		}
-	} finally {
-		current_target = null;
-		event[event_symbol] = handler_element;
-		delete event.currentTarget;
-		set_active_reaction(previous_reaction);
-		set_active_effect(previous_effect);
-	}
-}
 // src/lib/client/favorites.ts
 function connectFavorites(library, initial, render) {
 	const marker = "rr:favorites:" + library;
@@ -851,6 +901,7 @@ var layouts = (device) => ({
 	width: 344
 });
 var app = {
+	localRequest: null,
 	libraryTasks: [],
 	crumbs: [],
 	dialog: null,
@@ -874,6 +925,7 @@ var prefs = {
 	toolY: .4,
 	toolRow: false,
 	hidePaused: true,
+	cardMotion: true,
 	reviewAids: true,
 	guides: guideSettings(),
 	toolMembers: {},
@@ -1039,56 +1091,6 @@ async function protect(target, enabled) {
 	});
 	app.generation++;
 }
-globalThis.Date;
-globalThis.Set;
-var SvelteMap = globalThis.Map;
-globalThis.URL;
-globalThis.URLSearchParams;
-var MediaQuery = class {
-	current;
-	/**
-	* @param {string} query
-	* @param {boolean} [matches]
-	*/
-	constructor(query, matches = false) {
-		this.current = matches;
-	}
-};
-/**
-* @param {any} _
-*/
-function createSubscriber(_) {
-	return () => {};
-}
-globalThis?.window?.trustedTypes;
-EFFECT_TRANSPARENT | EFFECT_PRESERVED;
-// node_modules/svelte/src/attachments/index.js
-/**
-* Creates an object key that will be recognised as an attachment when the object is spread onto an element,
-* as a programmatic alternative to using `{@attach ...}`. This can be useful for library authors, though
-* is generally not needed when building an app.
-*
-* ```svelte
-* <script>
-* 	import { createAttachmentKey } from 'svelte/attachments';
-*
-* 	const props = {
-* 		class: 'cool',
-* 		onclick: () => alert('clicked'),
-* 		[createAttachmentKey()]: (node) => {
-* 			node.textContent = 'attached!';
-* 		}
-* 	};
-* <\/script>
-*
-* <button {...props}>click me</button>
-* ```
-* @since 5.29
-*/
-function createAttachmentKey() {
-	return Symbol(ATTACHMENT_KEY);
-}
-if (typeof HTMLElement === "function");
 // node_modules/inline-style-parser/esm/index.mjs
 var COMMENT_REGEX = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
 var NEWLINE_REGEX = /\n/g;
@@ -9231,5 +9233,5 @@ function Button($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-export { cssToStyleObj as $, bytes as $t, boolToStrTrueOrUndef as A, measurement as At, Context as B, SonnerState as Bt, isHTMLElement as C, toggleLibraryFavorite as Ct, isTouch as D, guideAxis as Dt, isSelectableInput as E, watchProject as Et, getDataOpenClosed as F, sides as Ft, getDocument as G, onDestroy as Gt, DOMContext as H, toastState as Ht, getDataTransitionAttrs as I, toScreen as It, onMountEffect as J, COLORS as Jt, getWindow as K, tick as Kt, Previous as L, toSource as Lt, createBitsAttrs as M, rulerTicks as Mt, getAriaChecked as N, sampleColor as Nt, boolToEmptyStrOrUndef as O, guideGeometry as Ot, getDataChecked as P, setMargin as Pt, executeCallbacks as Q, byTime as Qt, ElementSize as R, verticalPreset as Rt, isElementOrSVGElement as S, switchFavorite as St, isNotNull as T, usePreferences as Tt, contains as U, cn$1 as Ut, attachRef as V, toast as Vt, getActiveElement$1 as W, mount$1 as Wt, mergeProps as X, ago as Xt, onDestroyEffect as Y, STATUS as Yt, styleToString as Z, api as Zt, createId as _, panels as _t, Tooltip_trigger as a, typing as an, isWritableBox as at, isDisabledElement as b, resetLayout as bt, TooltipContentState as c, toReadonlyBox as ct, SafePolygon as d, createAttachmentKey as dt, clock as en, BoxSymbol as et, CustomEventDispatcher as f, MediaQuery as ft, isEventTargetWithin as g, panelNames as gt, getEventTargetClosest as h, app as ht, Control_hint as i, tcode as in, isBox as it, boolToTrueOrUndef as j, nextGuide as jt, boolToStr as k, guideSettings as kt, TooltipProviderState as l, Icon as lt, copyEventPath as m, createSubscriber as mt, buttonVariants as n, media as nn, boxFrom as nt, provideHints as o, userColor as on, isWritableSymbol as ot, captureEventPath as p, SvelteMap as pt, afterTick as q, unmount$1 as qt, tv as r, stamp as rn, boxWith as rt, cn as s, within as sn, simpleBox as st, Button as t, errorText as tn, boxFlatten as tt, TooltipRootState as u, StyleToObject as ut, PresenceManager as v, prefs as vt, isIOS as w, togglePin as wt, isElement as x, settings as xt, isBrowser as y, protect as yt, watch as z, on as zt };
+export { cssToStyleObj as $, stamp as $t, boolToStrTrueOrUndef as A, setMargin as At, Context as B, onDestroy as Bt, isHTMLElement as C, guideAxis as Ct, isTouch as D, nextGuide as Dt, isSelectableInput as E, measurement as Et, getDataOpenClosed as F, SonnerState as Ft, getDocument as G, ago as Gt, DOMContext as H, unmount as Ht, getDataTransitionAttrs as I, toast as It, onMountEffect as J, bytes as Jt, getWindow as K, api as Kt, Previous as L, toastState as Lt, createBitsAttrs as M, toScreen as Mt, getAriaChecked as N, toSource as Nt, boolToEmptyStrOrUndef as O, rulerTicks as Ot, getDataChecked as P, verticalPreset as Pt, executeCallbacks as Q, projectWrites as Qt, ElementSize as R, cn$1 as Rt, isElementOrSVGElement as S, watchProject as St, isNotNull as T, guideSettings as Tt, contains as U, COLORS as Ut, attachRef as V, tick as Vt, getActiveElement$1 as W, STATUS as Wt, mergeProps as X, errorText as Xt, onDestroyEffect as Y, clock as Yt, styleToString as Z, media as Zt, createId as _, settings as _t, Tooltip_trigger as a, on as an, isWritableBox as at, isDisabledElement as b, togglePin as bt, TooltipContentState as c, createSubscriber as cn, toReadonlyBox as ct, SafePolygon as d, app as dt, tcode as en, BoxSymbol as et, CustomEventDispatcher as f, panelNames as ft, isEventTargetWithin as g, resetLayout as gt, getEventTargetClosest as h, protect as ht, Control_hint as i, createAttachmentKey as in, isBox as it, boolToTrueOrUndef as j, sides as jt, boolToStr as k, sampleColor as kt, TooltipProviderState as l, Icon as lt, copyEventPath as m, prefs as mt, buttonVariants as n, userColor as nn, boxFrom as nt, provideHints as o, MediaQuery as on, isWritableSymbol as ot, captureEventPath as p, panels as pt, afterTick as q, byTime as qt, tv as r, within as rn, boxWith as rt, cn as s, SvelteMap as sn, simpleBox as st, Button as t, typing as tn, boxFlatten as tt, TooltipRootState as u, StyleToObject as ut, PresenceManager as v, switchFavorite as vt, isIOS as w, guideGeometry as wt, isElement as x, usePreferences as xt, isBrowser as y, toggleLibraryFavorite as yt, watch as z, mount as zt };
 

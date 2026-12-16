@@ -1,21 +1,45 @@
 // Real source entry point included in npm packages. The Node adapter's server
 // bundle and the CLI must agree on both the storage format and the lock.
 import { parentPort, workerData } from 'node:worker_threads';
+import { findOriginals, linkOriginals, settleCopies } from './originals.js';
 import { Store, HttpError } from './core.js';
-import { generate } from './media.js';
-import { reserve } from './space.js';
+import { generate, relink } from './media.js';
+import { reserve, scan, settings } from './space.js';
 import { inventory, cleanup, clearCache, recoverLibrary, moveToTrash, removeSelection, purge, restore } from './retention.js';
 
 const store = new Store(workerData.root);
 /** @param {any} job */
 function run(job) {
+	let bytes = 0, last = 0;
+	/** @param {number} n */
+	const progress = (n) => {
+		bytes += n;
+		if (Date.now() - last >= 150) {
+			last = Date.now();
+			parentPort?.postMessage({ progress: bytes });
+		}
+	};
 	switch (job.type) {
 		case 'reserve':
 			return reserve(store.root, job.pid, job.bytes);
 		case 'import':
-			return store.addMedia(job.pid, job.file, job.name, job.options);
+			return store.addMedia(job.pid, job.file, job.name, { ...job.options, progress });
+		case 'relink':
+			return relink(store, job.pid, job.aid, job.v, job.file, job.reference);
 		case 'generate':
 			return generate(store, job.pid, job.aid, job.name);
+		case 'find-originals':
+			return findOriginals(store, job.pid, job.folder);
+		case 'link-originals':
+			return linkOriginals(store, job.plan);
+		case 'use-snapshots':
+		case 'release-copies':
+			return settleCopies(store, job.pid, job.rev, job.type === 'release-copies' ? 'release' : 'restore');
+		case 'meter': {
+			const { used, free, bytes } = scan(store.root);
+			const { limitGB, warning } = settings(store.root);
+			return { used, free, limit: limitGB * 1e9, warning, trash: bytes.trash };
+		}
 		case 'inventory':
 			return inventory(store, job.active, job.policy);
 		case 'recover':

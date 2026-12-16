@@ -36,6 +36,12 @@ thumbnail search. If the current MCP client predates this tool, run
   Bring approved features into development without the experimental launcher, switches or sample
   library. Keep development and experiments available after a promotion to main.
 
+## Opening and returning to reviews
+
+Keep the card transition in **Settings → Review → Open from card**. Animate only the existing
+thumbnail or symbolic waveform and release the player on exit. Preserve keyboard focus and filters
+with or without motion. Keep the DialKit editor, experimental launcher and demo workspace in Lab.
+
 ## 1. Connect
 
 ### Installing for a user
@@ -109,13 +115,14 @@ or the title.
 | `remove_reference` | `project`, `asset`, `reference_id` | detach by ID, keeping the source, history and comments |
 | `storage_usage` | none | read-only usage, limits and eligible cleanup entries |
 | `relink_media` | `project`, `asset`, `version`, `file`, `reference?` | reconnect a moved linked file with identical contents |
-| `add_video` | `project`, `file` (absolute path), `asset?`, `title?` | upload a render. With `asset` it becomes that video's next version; without, a new video. Creates the project if missing |
+| `add_video` | `project`, `file` (absolute path), `asset?`, `title?` | register a render. With `asset` it becomes that video's next version; without, a new video. Creates the project if missing |
 | `reply` | `comment_id`, `text`, `resolve?`, `author?`, `local_paths?` | answer a note and describe what changed |
 | `resolve` | `comment_id`, `reopen?` | mark done (or reopen) |
 | `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?`, `local_paths?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
 | `set_status` | `project`, `asset`, `status`, `version?` | set a version's review status (default: latest version) |
 
 Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses` (comment IDs) and `changes`.
+Use read-only links for stable exports. Link in place is the default for video, audio, images, pairs and references. Keep revisions under separate filenames on the same asset. Preserve explicit file, project or library choices. Never silently replace a failed link with a copy. Use `mode: "copy"` or `--copy` only for an intentional snapshot. Relink only identical content.
 See [the version and import notes](docs/implementation.md). Errors return `isError: true` with a message.
 
 ---
@@ -284,14 +291,16 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | POST | `/api/favorites` | owner-only `{key:"project/asset",favorite:true}` or use just the project ID as the key |
 | GET / POST | `/api/projects` | list / `{title}` |
 | GET / PATCH | `/api/projects/<p>` | full project (`?rev=N` → `{same:true}` if unchanged) / `{title}` |
-| POST | `/api/projects/<p>/upload?name=f.mp4[&asset=a][&title=T]` | raw file body → `{asset, v}` |
-| PATCH / DELETE | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}` / to `data/trash` (`?v=N` one version) |
+| POST | `/api/projects/<p>/upload?mode=copy&name=f.mp4[&asset=a][&title=T]` | explicit snapshot body → `{asset, v}` |
+| PATCH | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}`. Asset or version deletion is forbidden. |
+| POST | `/api/local-media` | Owner, same origin. Choose a local file and use its one-time selection ticket for open or relink. |
+| POST | `/api/originals` | Owner, same origin. Match snapshots within one chosen folder, link verified originals, restore snapshots or confirm releasing verified recovery copies for the whole project. |
 | GET / POST / DELETE | `/api/projects/<p>/assets/<a>/references` | List attachments. Owners can pin `{reference_asset, reference_version}` or detach `{reference_id}`. Use CLI or MCP for local file registration. |
 | POST | `/api/projects/<p>/comments` | `{asset, v, t, pins, draw, text, author}` |
 | PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
 | GET | `/api/events[?project=<p>]` | full project changes. Add `&asset=<a>` to receive revisioned patches |
 | GET | `/api/storage` | owner-only library inventory and policy |
-| POST | `/api/storage` | Owner library selection uses `action: "remove"`, scope `asset` or `project`, exact items with `pid`, `rev` and an `aid` for assets, and a `permanent` boolean. Permanent removal requires explicit confirmation. |
+| POST | `/api/storage` | Owner library selection uses `action: "remove"`, scope `project`, exact items with `pid` and `rev`, and a `permanent` boolean. Permanent removal requires explicit confirmation. |
 | GET | `/media/<p>/<a>/v<n>.<ext>` | media with Range support |
 
 ---
@@ -299,7 +308,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 ## 8. Rules
 
 - Upload only requested review exports. Keep raw footage and voice recordings private unless explicitly requested.
-- Owner removal moves reviews to Trash. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
+- Only whole projects can go to Trash. Never delete an original, an individual asset or a version. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
 - Keep replies short and specific. One reply per note you touched.
 - If a note is unclear, reply with a question instead of guessing, and leave it open.
 
@@ -415,24 +424,27 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep Reference separate from version history. A project reference pins a specific asset and version.
   A local reference remains in the open review only. Keep it out of the library and shared links.
   Persist owner and MCP attachments across target versions. Delay switching while a draft is being
-  edited. Guard attached sources against automatic cleanup and warn before a manual move to Trash.
+  edited. Keep projects with attached sources out of automatic cleanup.
   Reference comparisons leave annotations on the reviewed asset and keep the reference when switching cuts.
 - Use the same media icons in the filter button and its menu. Only video and audio show durations,
   including in the project grid, filmstrip and file details.
 
 ### Storage and verification
 
-- Keep the owner selection controls in both grid and list layouts. Drag or Ctrl/Cmd+A selects visible
+- Keep owner selection on the Projects page in grid and list layouts. Do not offer deletion inside projects. Drag or Ctrl/Cmd+A selects visible
   unprotected cards. Keep text editing shortcuts local to inputs. Delete moves the selection to Trash
   with Undo. Shift+Delete always asks before permanently deleting the exact selection. Skip changed
   projects, keep linked originals intact and preserve unrelated Trash entries.
 
-- Explain managed copies and offer link-in-place for stable local files. Linked originals are read-only.
+- Open original links stable local files by default. Linked originals are read-only.
+  Keep file paths on the host. Reject ambiguous drops and let the owner choose files again.
+  Compare existing snapshots by size and SHA-256. Keep a project rollback until the owner separately
+  confirms freeing verified recovery copies. Never run this operation on a working library during testing.
   Keep import limits, cache budget, free-space reserve, manual Trash, restore, protection and cleanup
   previews available to the owner. Never enable deletion as part of installing or testing an update.
 - The suggested inactivity period is 30 days. Protect open, approved, pinned for retention and active work.
   Whole inactive projects and permanent deletion after a Trash grace period are separate opt-ins.
-  Moving files to Trash alone does not free SSD space.
+  Moving projects to Trash alone does not free SSD space. Older asset and version entries are restore-only.
 - Bound media jobs, thumbnails and caches. Avoid copying or decoding a full source on routine navigation.
   Keep review links and existing notes valid across upgrades.
 - Use a disposable `REVIEWROOM_DATA` library for automated and browser tests. Test approved real landscape

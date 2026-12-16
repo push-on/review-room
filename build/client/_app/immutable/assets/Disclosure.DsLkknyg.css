@@ -1,0 +1,1 @@
+.disclosure .disclosure-title{text-align:left;align-items:center;gap:8px;width:100%;padding:12px 0;font-weight:560;display:flex}.disclosure .arrow{width:15px;height:15px;color:var(--hint);transition:transform var(--move) var(--curve);margin-left:auto}.disclosure .disclosure-title[aria-expanded=true] .arrow{transform:rotate(90deg)}

@@ -6,10 +6,11 @@ disallow_on_server("disableScrollHandling", "()");
 var goto = disallow_on_server("goto");
 disallow_on_server("invalidate");
 var invalidateAll = disallow_on_server("invalidateAll", "()");
+var onNavigate = noop;
 disallow_on_server("refreshAll", "()");
 disallow_on_server("preloadCode");
 disallow_on_server("preloadData");
 disallow_on_server("pushState");
 disallow_on_server("replaceState");
-export { invalidateAll as i, beforeNavigate as n, goto as r, afterNavigate as t };
+export { onNavigate as a, invalidateAll as i, beforeNavigate as n, goto as r, afterNavigate as t };
 

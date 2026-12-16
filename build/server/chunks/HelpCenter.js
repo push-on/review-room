@@ -1,7 +1,13 @@
 import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, o as derived } from "./server2.js";
-import { Kt as tick, lt as Icon, t as Button } from "./button.js";
-import { _ as Input, n as Choice, t as Search, u as Audio_lines, v as X } from "./search.js";
-import { a as Range, i as Play, n as Rotate_ccw, r as Pause, t as Maximize } from "./maximize.js";
+import { Vt as tick, lt as Icon, t as Button } from "./button.js";
+import { t as Input } from "./input.js";
+import { t as Range } from "./Range.js";
+import { c as Audio_lines, t as Choice } from "./Choice.js";
+import { t as Search } from "./search.js";
+import { t as X } from "./x.js";
+import { t as Play } from "./play.js";
+import { n as Pause, t as Maximize } from "./maximize.js";
+import { t as Rotate_ccw } from "./rotate-ccw.js";
 // src/lib/help.js
 /** Keep whole seconds exactly representable within the shared slider budget.
 * @param {number} duration */
@@ -16,6 +22,14 @@ var lessons = [
 		"Right-click the picture to reveal its source in the file manager.",
 		"explorer folder location path original",
 		true
+	],
+	[
+		"Library",
+		"card-motion",
+		"Open and return",
+		"Click a card. Use Back to return to the same search and scroll position. Change Open from card in Settings → Review.",
+		"open from card animation motion back filter scroll project",
+		false
 	],
 	[
 		"Markup",
@@ -204,8 +218,8 @@ var lessons = [
 	[
 		"Library",
 		"bulk",
-		"Select and remove",
-		"Drag around files or press Ctrl + A. Trash is recoverable. Permanent deletion needs confirmation.",
+		"Remove projects",
+		"In Projects, drag across projects or press Ctrl + A. Trash keeps feedback for restore. Originals stay in place.",
 		"delete permanently multiple selection marquee restore",
 		true
 	],
@@ -213,7 +227,7 @@ var lessons = [
 		"Library",
 		"restore",
 		"Restore from Trash",
-		"Open Trash, select the items you want back and choose Restore.",
+		"Select a project in Trash and choose Restore. Older individual reviews can also be restored.",
 		"undo deletion recover versions",
 		true
 	],
@@ -221,7 +235,7 @@ var lessons = [
 		"Library",
 		"storage",
 		"Storage and cleanup",
-		"Choose linked or copied media, set storage limits and preview cleanup before enabling it.",
+		"Link originals by default. Set limits and preview inactive projects before scheduling cleanup.",
 		"disk limit cache days automatic linked file SSD retention",
 		true
 	],
@@ -229,7 +243,7 @@ var lessons = [
 		"Library",
 		"protect",
 		"Protect a version",
-		"Open Details and protect a version you want to keep during cleanup.",
+		"Protect a version in Details to keep its project out of cleanup.",
 		"lock shield keep version retention details",
 		true
 	],
@@ -432,6 +446,22 @@ var lessons = [
 		"Choose the frame, then copy the view link. It opens the same view for people with access.",
 		"time link share copy view url collaboration",
 		false
+	],
+	[
+		"Library",
+		"open-original",
+		"Open original",
+		"Choose Open original in a project to link your export. Shift-click for snapshot options. Give each revision a separate filename.",
+		"source link in place file read only picker import new media",
+		true
+	],
+	[
+		"Library",
+		"find-originals",
+		"Match existing snapshots",
+		"Open project storage and choose Find originals. Link exact matches and check playback before freeing recovery copies.",
+		"reclaim disk space duplicate storage convert backup restore originals",
+		true
 	]
 ].map(([topic, id, name, hint, keywords, owner]) => ({
 	topic,

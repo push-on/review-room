@@ -1,5 +1,5 @@
 import { Ut as escape_html, l as head } from "../../../chunks/server2.js";
-import { tt as titlePrefix } from "../../../chunks/search.js";
+import { t as titlePrefix } from "../../../chunks/channel.js";
 import { n as Brand, t as Arrow_left } from "../../../chunks/arrow-left.js";
 import { t as HelpCenter } from "../../../chunks/HelpCenter.js";
 import { t as Button } from "../../../chunks/button.js";

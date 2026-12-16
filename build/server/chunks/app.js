@@ -93,8 +93,8 @@ function writeJSON(file, value) {
 		fs.rmSync(tmp, { force: true });
 	}
 }
-/** @param {string} file */
-function digest(file) {
+/** @param {string} file @param {(n:number)=>void} [progress] */
+function digest(file, progress) {
 	const hash = crypto.createHash("sha256"), chunk = Buffer.allocUnsafe(1048576);
 	const fd = fs.openSync(file, "r");
 	try {
@@ -102,6 +102,7 @@ function digest(file) {
 			const n = fs.readSync(fd, chunk, 0, chunk.length, null);
 			if (!n) break;
 			hash.update(chunk.subarray(0, n));
+			progress?.(n);
 		}
 	} finally {
 		fs.closeSync(fd);
@@ -151,14 +152,18 @@ function discard(root, area, id) {
 		maxRetries: 3
 	});
 }
-/** A stable, private sidecar records where a linked review lives. Only the CLI/MCP
-* can register it. Never serialise it into project.json or a response.
-* @param {string} root @param {string} source */
-function fingerprint(root, source) {
+/** A stable, private sidecar records where a linked review lives. Registration is local to
+* the host, through its picker, CLI or MCP. Never serialise it into project.json or a response.
+* @param {string} root @param {string} source @param {(n:number)=>void} [progress] */
+function fingerprint(root, source, progress) {
 	const file = fs.realpathSync(source);
 	const rel = path.relative(fs.realpathSync(root), file);
 	if (!rel || !rel.startsWith(".." + path.sep) && !path.isAbsolute(rel)) throw new HttpError(400, "Linked sources must be outside the Review Room data folder");
-	const stat = fs.statSync(file);
+	return inspectFile(file, progress);
+}
+/** @param {string} file @param {(n:number)=>void} [progress] */
+function inspectFile(file, progress) {
+	const stat = fs.lstatSync(file);
 	if (!stat.isFile()) throw new HttpError(400, "Choose a regular media file");
 	const record = {
 		file,
@@ -167,7 +172,7 @@ function fingerprint(root, source) {
 		ctime: stat.ctimeMs,
 		ino: stat.ino,
 		dev: stat.dev,
-		hash: digest(file)
+		hash: digest(file, progress)
 	};
 	checkLink(record);
 	return record;
@@ -185,7 +190,7 @@ var defaults = {
 	cacheGB: 0,
 	freeGB: 0,
 	warning: 80,
-	mode: "copy",
+	mode: "link",
 	cleanup: false,
 	inactive: false,
 	days: 30,
@@ -198,6 +203,7 @@ var GB = 1e9;
 function settings(root) {
 	const saved = readJSON(managed(root, "settings.json"), {});
 	const cfg = validate(defaults, saved);
+	if (!cfg.inactive) cfg.cleanup = false;
 	if (cfg.purge && (!Number.isSafeInteger(saved.purgeSince) || saved.purgeSince <= 0)) cfg.purge = false;
 	cfg.purgeSince = cfg.purge ? saved.purgeSince : 0;
 	return cfg;
@@ -462,7 +468,7 @@ function reapJobs(root) {
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {import('../types.js').Version} Version */
 /** @typedef {import('../types.js').Kind} Kind */
-/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string}} ImportOptions */
+/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string,progress?:(n:number)=>void}} ImportOptions */
 var VIDEO_EXT = [
 	".mp4",
 	".mov",
@@ -736,7 +742,8 @@ function matchingReference(store, project, source, kind, linked, bytes, knownDig
 function estimate(store, pid, source, name, opt = {}) {
 	const project = store.require(pid);
 	const kind = opt.reference ? "pair" : detect(name);
-	const mode = opt.stage ? "copy" : opt.mode || project.mode || settings(store.root).mode;
+	if (opt.stage && opt.mode === "link") throw new HttpError(400, "Open the original on the host to link it.");
+	const mode = opt.stage ? "copy" : opt.mode ?? (project.mode || settings(store.root).mode);
 	if (!["copy", "link"].includes(mode)) throw new HttpError(400, "Choose copy or link");
 	const bytes = fs.statSync(source).size + (opt.reference ? fs.statSync(opt.reference).size : 0);
 	if (opt.referenceFor !== void 0) {
@@ -790,7 +797,7 @@ function ingest(store, pid, source, name, opt = {}) {
 		const prepare = (input, side, suffix) => {
 			if (!fs.statSync(input).isFile() || !fs.statSync(input).size) throw new HttpError(400, "Select a nonempty file");
 			if (linked) {
-				links[side] = fingerprint(store.root, input);
+				links[side] = fingerprint(store.root, input, opt.progress);
 				return links[side].file;
 			}
 			const dst = path.join(content, side + suffix);
@@ -1105,6 +1112,14 @@ function liveReviews(root, reap = false) {
 /** @typedef {ReturnType<typeof scan>} Scan */
 /** @typedef {ReturnType<typeof settings>} Policy */
 var DAY = 864e5;
+var PROJECTS_ONLY = "Only whole projects can be removed. Original files stay on disk.";
+/** Reject stale clients and partial selections before any files move.
+* @param {Target & {rev?: number}} target */
+function requireProject(target) {
+	if (!target || typeof target !== "object" || Array.isArray(target) || Object.keys(target).some((key) => key !== "pid" && key !== "rev") || target.aid !== void 0 || target.v !== void 0) throw new HttpError(403, PROJECTS_ONLY);
+	guard(target);
+	if (target.rev !== void 0 && (!Number.isSafeInteger(target.rev) || target.rev < 0)) throw new HttpError(400, "Invalid project revision");
+}
 var ITEM = /^[0-9a-f]{20}$/;
 var LEGACY = /^\d{4}-\d\d-\d\d-\d\d-\d\d-\d\d-[a-z0-9-]+$/;
 /** @param {string} date */
@@ -1173,8 +1188,8 @@ function evaluate(p, cfg, busy, time) {
 			const last = events.reduce((a, b) => Math.max(a, b), -1e400);
 			activity.push(last);
 			const protectedBy = p.keep ? "project" : a.keep ? "asset" : v.keep ? "version" : "";
-			const skip = protectedBy ? "Protected " + protectedBy : referenced.has(aid + "/" + v.n) ? "Attached reference" : v.status === "approved" ? "Approved" : open ? "Open notes" : busy.has(pid) ? "Active review or import" : !Number.isFinite(last) ? "Unknown activity" : "";
-			const due = next && !skip ? last + cfg.days * DAY : null;
+			const skip = v.recoveryCopy ? "Recovery copy pending" : protectedBy ? "Protected " + protectedBy : referenced.has(aid + "/" + v.n) ? "Attached reference" : v.status === "approved" ? "Approved" : open ? "Open notes" : busy.has(pid) ? "Active review or import" : !Number.isFinite(last) ? "Unknown activity" : "";
+			const due = null;
 			const target = {
 				pid,
 				aid,
@@ -1189,6 +1204,7 @@ function evaluate(p, cfg, busy, time) {
 				status: v.status,
 				kind: v.pair ? "pair" : v.kind || "video",
 				linked: !!v.linked,
+				recoveryCopy: !!v.recoveryCopy,
 				sourceBytes: v.size,
 				protectedBy,
 				keep: !!v.keep,
@@ -1200,7 +1216,7 @@ function evaluate(p, cfg, busy, time) {
 				latest: !next,
 				skip,
 				due,
-				eligible: due !== null && due <= time
+				eligible: false
 			});
 		}
 	}
@@ -1222,9 +1238,9 @@ function trashPath(store, id) {
 /** Only known files belonging to the requested version ever enter a removal manifest.
 * @param {any} v */
 function files$1(v) {
-	const names = v.linked && !v.pair && v.kind !== "image" ? [] : [v.pair ? `v${v.n}.pair` : v.kind === "image" ? `v${v.n}.image` : v.file];
+	const names = v.linked && !v.recoveryCopy && !v.pair && v.kind !== "image" ? [] : [v.pair ? `v${v.n}.pair` : v.kind === "image" ? `v${v.n}.image` : v.file];
 	if (v.poster && !v.pair && v.kind !== "image") names.push(v.poster);
-	if (v.linked) names.push(`v${v.n}.link.json`);
+	names.push(`v${v.n}.link.json`);
 	names.push(`v${v.n}.peaks.json`, `v${v.n}.proxy.mp4`, `v${v.n}.transcript.json`);
 	return names;
 }
@@ -1270,8 +1286,8 @@ function recover(store, m) {
 }
 /** @param {Store} store @param {Target & {rev?:number}} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function moveToTrash(store, target, time = Date.now(), automatic) {
-	guard(target);
-	const { pid, aid, v } = target;
+	requireProject(target);
+	const { pid } = target;
 	return withLock(path.join(store.root, ".lock"), () => {
 		const p = store.require(pid);
 		if (target.rev !== void 0 && (p.rev || 0) !== target.rev) throw new HttpError(409, "The project changed. Review your selection and try again.");
@@ -1280,16 +1296,14 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 			const policy = settings(store.root);
 			if (automatic.daily && !policy.cleanup) throw new HttpError(409, "Cleanup was disabled");
 			if (liveReviews(store.root).has(pid)) throw new HttpError(409, "A review just opened");
-			const current = evaluate(p, policy, automatic.busy, time);
-			if (aid ? !current.rows.find((r) => r.key === keyOf(target))?.eligible : !current.eligible) throw new HttpError(409, "No longer eligible for cleanup");
+			if (!evaluate(p, policy, automatic.busy, time).eligible) throw new HttpError(409, "No longer eligible for cleanup");
 		}
 		const assets = [];
 		/** @type {{aid:string,name:string}[]} */
 		const moves = [];
 		if (p.keep) throw new HttpError(409, "Remove project protection first");
 		for (const a of p.assets) {
-			if (aid && a.id !== aid) continue;
-			const versions = a.versions.filter((x) => !v || v === x.n);
+			const versions = a.versions;
 			if (!versions.length) continue;
 			if (a.keep || versions.some((x) => x.keep)) throw new HttpError(409, "Remove protection first");
 			const highest = Math.max(a.highest || 0, ...a.versions.map((x) => x.n));
@@ -1308,11 +1322,9 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 					name
 				});
 			}
-			a.versions = a.versions.filter((x) => v && v !== x.n);
 		}
-		if (aid && !assets.length) throw new HttpError(404, "No such asset or version");
 		const id = newId() + newId(), dir = trashPath(store, id);
-		const comments = p.comments.filter((c) => (!aid || c.asset === aid) && (!v || c.v === v));
+		const comments = p.comments;
 		const m = {
 			format: 3,
 			id,
@@ -1327,13 +1339,13 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 				title: p.title,
 				created: p.created
 			},
-			whole: !aid,
-			title: aid ? assets[0].title + (v ? ` · v${v}` : "") : p.title
+			whole: true,
+			title: p.title
 		};
 		p.reserved = [.../* @__PURE__ */ new Set([...p.reserved || [], ...assets.map((a) => a.id)])];
-		p.assets = p.assets.filter((a) => a.versions.length);
-		p.comments = p.comments.filter((c) => !comments.includes(c));
-		if (!aid) p.archived = id;
+		p.assets = [];
+		p.comments = [];
+		p.archived = id;
 		p.lastTransfer = m.token;
 		fs.mkdirSync(dir, { recursive: true });
 		writeJSON(path.join(dir, "removed.json"), m);
@@ -1361,7 +1373,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.1.2";
+var VERSION = "3.2.0";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -1905,7 +1917,7 @@ var Store = class Store {
 			for (const version of a.versions) {
 				versions++;
 				if (a.keep || version.keep) protectedMedia = true;
-				if (!version.linked) bytes += version.size || 0;
+				if (!version.linked || version.recoveryCopy) bytes += version.size || 0;
 			}
 		}
 		const last = p.assets.at(-1), pv = last?.versions.at(-1);
@@ -1978,6 +1990,34 @@ function watch(store) {
 	return bus;
 }
 var defaultRoot = () => process.env.REVIEWROOM_DATA || path.resolve(process.cwd(), "data");
+// src/lib/server/meter.js
+/** @template T @param {()=>Promise<T>} read @param {number} [ttl] @param {()=>number} [clock] */
+function makeMeter(read, ttl = 15e3, clock = Date.now) {
+	/** @type {Promise<T>|undefined} */
+	let cached;
+	let expires = 0;
+	const reset = () => {
+		cached = void 0;
+		expires = 0;
+	};
+	return {
+		reset,
+		read() {
+			if (!cached || expires <= clock()) {
+				expires = 1e400;
+				const work = read().then((summary) => {
+					if (work === cached) expires = clock() + ttl;
+					return summary;
+				}, (error) => {
+					if (work === cached) reset();
+					throw error;
+				});
+				cached = work;
+			}
+			return cached;
+		}
+	};
+}
 // src/lib/server/scribe.js
 /** @param {any} payload @param {number} duration @param {boolean} speakers */
 function phrases(payload, duration, speakers) {
@@ -2820,6 +2860,21 @@ function startTranscript(store, target, input, request = fetch) {
 }
 // src/lib/server/jobs.ts
 var slots = /* @__PURE__ */ new Set();
+var sidebarMeter = makeMeter(() => job({ type: "meter" }));
+var changesStorage = /* @__PURE__ */ new Set([
+	"import",
+	"generate",
+	"cleanup",
+	"cache",
+	"trash",
+	"remove",
+	"purge",
+	"restore",
+	"link-originals",
+	"use-snapshots",
+	"release-copies",
+	"relink"
+]);
 var pending = [];
 globalThis.__rrJobsBusy = () => transcribing() || pending.length > 0 || [...slots].some((slot) => !!slot.current);
 var rendering = /* @__PURE__ */ new Map();
@@ -2828,6 +2883,11 @@ function start() {
 	const slot = { worker };
 	slots.add(slot);
 	worker.on("message", (msg) => {
+		if (typeof msg.progress === "number") {
+			slot.current?.progress?.(msg.progress);
+			return;
+		}
+		if (changesStorage.has(String(slot.current?.payload.type))) sidebarMeter.reset();
 		if (msg.ok) slot.current?.accept(msg.result);
 		else slot.current?.reject(new HttpError(msg.code, msg.error));
 		slot.current = void 0;
@@ -2863,7 +2923,7 @@ function pump() {
 		slot.worker.postMessage(task.payload);
 	}
 }
-function job(payload, signal) {
+function job(payload, signal, progress) {
 	return new Promise((accept, reject) => {
 		if (signal?.aborted) return reject(new HttpError(499, "Request cancelled"));
 		if (pending.length > 16) {
@@ -2877,7 +2937,8 @@ function job(payload, signal) {
 			payload,
 			accept,
 			reject,
-			signal
+			signal,
+			progress
 		});
 		pump();
 	});
@@ -3163,6 +3224,14 @@ function guardWrite(e, kinds = ["application/json"]) {
 function needOwner(e) {
 	if (e.locals.role !== "owner") throw new HttpError(403, "only the owner can do this");
 }
+/** Local file selection is available to an owner on this origin only. */
+function localWrite(e) {
+	needOwner(e);
+	guardWrite(e);
+	const headers = e.request.headers;
+	const origin = headers.get("origin"), site = headers.get("sec-fetch-site");
+	if (!origin || site && site !== "same-origin" || origin !== "http://" + headers.get("host") && origin !== e.url.origin) throw new HttpError(403, "Open the local Review Room tab on this computer.");
+}
 async function body(e) {
 	let d;
 	try {
@@ -3173,5 +3242,5 @@ async function body(e) {
 	if (!d || typeof d !== "object" || Array.isArray(d)) throw new HttpError(400, "body must be a JSON object");
 	return d;
 }
-export { detect as A, VERSION as C, saveSettings as D, protect as E, settings as F, validate as I, HttpError as L, locate$1 as M, sourceOf as N, holdReview as O, release as P, SAFE as R, Store as S, sharedProject as T, cancelTranscript as _, guardWrite as a, openScribeKeys as b, route as c, store as d, favoriteState as f, representation as g, job as h, bus as i, ff as j, MIME as k, sessions as l, updateFavorites as m, active as n, libraryChange as o, listFavorites as p, body as r, needOwner as s, SHARE as t, startLibrary as u, startTranscript as v, sharedNote as w, STATUSES as x, transcriptStatus as y, newId as z };
+export { requireProject as A, validate as B, STATUSES as C, sharedProject as D, sharedNote as E, ff as F, SAFE as H, locate$1 as I, sourceOf as L, holdReview as M, MIME as N, PROJECTS_ONLY as O, detect as P, release as R, openScribeKeys as S, VERSION as T, newId as U, HttpError as V, representation as _, guardWrite as a, startTranscript as b, needOwner as c, startLibrary as d, store as f, job as g, updateFavorites as h, bus as i, saveSettings as j, protect as k, route as l, listFavorites as m, active as n, libraryChange as o, favoriteState as p, body as r, localWrite as s, SHARE as t, sessions as u, sidebarMeter as v, Store as w, transcriptStatus as x, cancelTranscript as y, settings as z };
 

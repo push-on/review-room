@@ -1,5 +1,5 @@
 import { r as json } from "../../../../chunks/exports.js";
-import { D as saveSettings, E as protect, F as settings, I as validate, L as HttpError, a as guardWrite, c as route, d as store, h as job, n as active, r as body, s as needOwner, z as newId } from "../../../../chunks/app.js";
+import { A as requireProject, B as validate, U as newId, V as HttpError, a as guardWrite, c as needOwner, f as store, g as job, j as saveSettings, k as protect, l as route, n as active, r as body, v as sidebarMeter, z as settings } from "../../../../chunks/app.js";
 // src/routes/api/storage/+server.ts
 var previews = /* @__PURE__ */ new Map();
 var policyKey = (s) => JSON.stringify({
@@ -16,18 +16,8 @@ async function inspect(policy) {
 var GET = route(async (e) => {
 	needOwner(e);
 	if (e.url.searchParams.has("settings")) return json(settings(store.root));
-	const report = await inspect();
-	if (e.url.searchParams.has("meter")) {
-		const { used, free, policy, bytes } = report;
-		return json({
-			used,
-			free,
-			limit: policy.limitGB * 1e9,
-			warning: policy.warning,
-			trash: bytes.trash
-		});
-	}
-	return json(report, { headers: { "cache-control": "no-store" } });
+	if (e.url.searchParams.has("meter")) return json(await sidebarMeter.read(), { headers: { "cache-control": "no-store" } });
+	return json(await inspect(), { headers: { "cache-control": "no-store" } });
 });
 var POST = route(async (e) => {
 	needOwner(e);
@@ -66,7 +56,11 @@ var POST = route(async (e) => {
 			"inactive"
 		].some((k) => current[k] !== next[k]);
 		if ((d.action === "run" || changed && (next.cleanup || next.purge)) && (!preview || preview.expires < Date.now() || preview.policy !== policyKey(next))) throw new HttpError(409, "Preview this cleanup policy before continuing");
-		if (d.action === "save") return json(saveSettings(store, options));
+		if (d.action === "save") {
+			const saved = saveSettings(store, options);
+			sidebarMeter.reset();
+			return json(saved);
+		}
 		if (changed) throw new HttpError(409, "Save these settings first, then preview again.");
 		previews.delete(String(d.token));
 		return json(await job({
@@ -101,6 +95,10 @@ var POST = route(async (e) => {
 		"purge"
 	].includes(d.action) || !Array.isArray(d.items) || !d.items.length) throw new HttpError(400, "Select items first");
 	if (d.action === "purge" && d.confirm !== "permanently-delete") throw new HttpError(400, "Confirm permanent deletion");
+	if (d.action === "trash") for (const target of d.items) {
+		requireProject(target);
+		if (target.rev === void 0) throw new HttpError(400, "Select the current project revision");
+	}
 	const failures = [];
 	let freed = 0, done = 0;
 	for (const item of d.items) try {

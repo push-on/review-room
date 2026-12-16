@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline as pipeline$1 } from "node:stream/promises";
-import { A as detect, L as HttpError, P as release, a as guardWrite, c as route, d as store, h as job, s as needOwner } from "../../../../../../chunks/app.js";
+import { P as detect, R as release, V as HttpError, a as guardWrite, c as needOwner, f as store, g as job, l as route } from "../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/upload/+server.ts
 var POST = route(async (e) => {
 	needOwner(e);
@@ -16,6 +16,7 @@ var POST = route(async (e) => {
 	const q = e.url.searchParams, pid = e.params.pid;
 	const name = path.basename(q.get("name") || "video.mp4");
 	detect(name);
+	if (q.get("mode") !== "copy") throw new HttpError(400, "Uploads store a snapshot. Choose Open original to link, or request mode=copy.");
 	store.require(pid);
 	if (!e.request.body) throw new HttpError(400, "Empty upload");
 	const bytes = Number(e.request.headers.get("content-length") || q.get("size"));

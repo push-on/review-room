@@ -1,15 +1,34 @@
 import { a as alignedTime, c as TOOLS, d as isTap, f as markStyle, g as tapDiameter, h as styleMenu, i as pathName, l as bounds, m as strokeWidth, n as copiedPaths, r as localPaths, s as cutMap } from "./local-paths.js";
 import { Bt as run, Ht as clsx, Nt as attr, Pt as clsx$1, Ut as escape_html, _ as hasContext, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, i as await_block, l as head, n as attr_style, o as derived, pt as snapshot, r as attributes, t as attr_class, u as props_id, v as setContext } from "./server2.js";
-import { B as resolveDirProp, G as ARROW_LEFT, H as noop$2, J as ENTER, K as ARROW_RIGHT, Q as srOnlyStyles$1, R as getFirstNonCommentChild, S as Floating_layer_anchor, T as Floating_layer, U as registerBitAgent, W as ARROW_DOWN, Y as HOME, _ as Input, a as Chevron_up, b as Popper_layer, d as Film, f as kindOf, g as still, h as pinsOf, i as Check, l as Image$1, m as pinLabel, n as Choice, o as Chevron_down, p as kinds, q as ARROW_UP, r as Separator, s as MediaIcon, t as Search, tt as titlePrefix, u as Audio_lines, v as X, w as getFloatingContentCSSVars, y as Popper_layer_force_mount, z as Portal } from "./search.js";
-import { $t as bytes, At as measurement, B as Context$1, Dt as guideAxis, Et as watchProject, Ft as sides, Gt as onDestroy, H as DOMContext$1, It as toScreen, Jt as COLORS, Kt as tick, Lt as toSource, M as createBitsAttrs, Mt as rulerTicks, Nt as sampleColor, O as boolToEmptyStrOrUndef, Ot as guideGeometry, Pt as setMargin, Qt as byTime, Rt as verticalPreset, St as switchFavorite, V as attachRef$1, Vt as toast, X as mergeProps$1, Xt as ago, Yt as STATUS, Zt as api, _ as createId, _t as panels, an as typing, bt as resetLayout, dt as createAttachmentKey, en as clock$1, gt as panelNames, h as getEventTargetClosest, ht as app, i as Control_hint, in as tcode, j as boolToTrueOrUndef, jt as nextGuide, k as boolToStr, kt as guideSettings, lt as Icon, mt as createSubscriber, nn as media, on as userColor, pt as SvelteMap, q as afterTick$1, r as tv, rn as stamp, rt as boxWith$1, s as cn, sn as within, t as Button, tn as errorText, ut as StyleToObject, vt as prefs, wt as togglePin, xt as settings, yt as protect, z as watch$2, zt as on } from "./button.js";
-import { D as afterSleep, O as Info, a as Refresh_cw, c as ColorPicker, d as Zoom_in, f as Switch, i as Settings_2, k as Circle_check, l as Grid_3x3, n as Sliders_horizontal, o as Undo_2, p as Textarea, r as Palette, s as Disclosure, u as Hand } from "./monitor.js";
-import { A as Tooltip_provider, C as Popover_content, D as askText, F as cssEscape, O as confirmAction, P as RovingFocusGroup, S as Popover_trigger, T as Label, _ as rates, b as Toggle_group_item, c as TaskProgress, f as panelOptions, g as volumeLabel, h as statusOptions, i as Chevron_right, j as Kbd, m as speedOptions, n as Checkbox, p as percent, r as Minus, t as Shield_check, v as stepRate, w as Circle_question_mark, x as Popover, y as Segments } from "./shield-check.js";
-import { A as MenuMenuState, C as Panel_left_close, D as Menu_item, E as ToolButton, O as DropdownMenuTriggerState, S as Context_menu_content, T as Pin, _ as Context_menu_separator, a as Menu$1, b as Context_menu_label, c as Timer, d as Context_menu, f as Context_menu_trigger, g as Context_menu_shortcut, h as Context_menu_sub_content, i as Settings, j as MenuRootState, k as MenuContentState, l as File$1, m as Context_menu_sub_trigger, n as Message_square, o as FileActions, p as Context_menu_sub, r as Star, s as Link_horizontal, t as Ellipsis, u as Copy, v as Context_menu_radio_item, w as Pin_off, x as Context_menu_item, y as Context_menu_radio_group } from "./ellipsis.js";
-import { a as Range, i as Play, n as Rotate_ccw, o as Slider, r as Pause, t as Maximize } from "./maximize.js";
 import { r as goto } from "./navigation.js";
-import { t as Trash } from "./trash.js";
+import { $t as stamp, At as setMargin, B as Context$1, Bt as onDestroy, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as ago, H as DOMContext$1, It as toast, Jt as bytes, Kt as api, M as createBitsAttrs, Mt as toScreen, Nt as toSource, O as boolToEmptyStrOrUndef, Ot as rulerTicks, Pt as verticalPreset, St as watchProject, Tt as guideSettings, Ut as COLORS, V as attachRef$1, Vt as tick, Wt as STATUS, X as mergeProps$1, Xt as errorText, Yt as clock$1, Zt as media, _ as createId, _t as settings, an as on, bt as togglePin, cn as createSubscriber, dt as app, en as tcode, ft as panelNames, gt as resetLayout, h as getEventTargetClosest, ht as protect, i as Control_hint, in as createAttachmentKey, j as boolToTrueOrUndef, jt as sides, k as boolToStr, kt as sampleColor, lt as Icon, mt as prefs, nn as userColor, pt as panels, q as afterTick$1, qt as byTime, r as tv, rn as within, rt as boxWith$1, s as cn, sn as SvelteMap, t as Button, tn as typing, ut as StyleToObject, vt as switchFavorite, wt as guideGeometry, z as watch$2 } from "./button.js";
+import { A as ENTER, C as registerBitAgent, D as ARROW_UP, E as ARROW_RIGHT, M as HOME, S as noop$2, T as ARROW_LEFT, a as getFloatingContentCSSVars, b as resolveDirProp, n as Popper_layer_force_mount, o as Floating_layer, r as Popper_layer, t as Input, v as getFirstNonCommentChild, w as ARROW_DOWN, y as Portal } from "./input.js";
+import { t as titlePrefix } from "./channel.js";
+import { n as Info, r as Circle_check, t as afterSleep } from "./after-sleep.js";
+import { a as cssEscape, i as RovingFocusGroup, n as Segments, r as Toggle_group_item, t as Hard_drive } from "./hard-drive.js";
+import { a as MediaIcon, b as srOnlyStyles$1, c as Audio_lines, d as kinds, f as pinLabel, g as Floating_layer_anchor, h as Check, i as Chevron_down, l as Film, m as still, n as Separator, p as pinsOf, r as Chevron_up, s as Image$1, t as Choice, u as kindOf } from "./Choice.js";
+import { a as Chevron_right, n as Checkbox, r as Minus, t as Shield_check } from "./shield-check.js";
+import "./dialog.js";
+import { a as prepareSettings, n as askText, r as confirmAction, s as Tooltip_provider } from "./prompts.svelte.js";
+import { A as MenuRootState, C as Pin_off, D as DropdownMenuTriggerState, E as Menu_item, O as MenuContentState, S as Panel_left_close, T as ToolButton, _ as Context_menu_radio_item, a as Settings, b as Context_menu_item, c as Timer, d as Context_menu_trigger, f as Context_menu_sub, g as Context_menu_separator, h as Context_menu_shortcut, i as File_plus_corner, k as MenuMenuState, l as File$1, m as Context_menu_sub_content, n as Message_square, o as Menu$1, p as Context_menu_sub_trigger, r as Star, s as FileActions, t as Ellipsis, u as Context_menu, v as Context_menu_radio_group, w as Pin, x as Context_menu_content, y as Context_menu_label } from "./ellipsis.js";
+import { i as Popover_content, n as Popover, r as Popover_trigger, t as Circle_question_mark } from "./circle-question-mark.js";
+import { a as speedOptions, c as rates, d as TaskProgress, i as percent, l as stepRate, o as statusOptions, r as panelOptions, s as volumeLabel, u as Label } from "./options.js";
+import { n as Slider, t as Range } from "./Range.js";
+import { t as Switch } from "./switch.js";
+import { t as Kbd } from "./kbd.js";
+import { t as X } from "./x.js";
+import { t as Textarea } from "./textarea.js";
 import { t as File_question_mark } from "./file-question-mark.js";
+import { t as Trash } from "./trash.js";
+import { t as Copy } from "./copy.js";
+import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
+import { t as Search } from "./search.js";
+import { a as Grid_3x3, i as Sliders_horizontal, o as Zoom_in, r as ColorPicker, s as Hand, t as Palette } from "./palette.js";
+import { i as Undo_2, n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
+import { t as Rotate_ccw } from "./rotate-ccw.js";
+import { t as Play } from "./play.js";
+import { n as Pause, t as Maximize } from "./maximize.js";
 // node_modules/bits-ui/dist/bits/avatar/avatar.svelte.js
 var avatarAttrs = createBitsAttrs({
 	component: "avatar",
@@ -2082,22 +2101,6 @@ function Tabs_trigger$1($$renderer, $$props) {
 		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { ref });
 	});
-}
-// node_modules/@lucide/svelte/dist/icons/minimize.svelte
-var __iconData$78 = {
-	"name": "minimize",
-	"size": 24,
-	"node": [
-		["path", { "d": "M8 3v3a2 2 0 0 1-2 2H3" }],
-		["path", { "d": "M21 8h-3a2 2 0 0 1-2-2V3" }],
-		["path", { "d": "M3 16h3a2 2 0 0 1 2 2v3" }],
-		["path", { "d": "M16 21v-3a2 2 0 0 1 2-2h3" }]
-	]
-};
-__iconData$78.node;
-function Minimize($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$78 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/grip-horizontal.svelte
 var __iconData$77 = {
@@ -5225,6 +5228,28 @@ var Review = class {
 			replace: true,
 			reset: false
 		});
+	}
+	chooseVersion(relink, reference = false) {
+		if (!this.owner || app.localRequest) return;
+		app.localRequest = {
+			pid: this.pid,
+			project: this.project.title,
+			asset: this.aid,
+			relink: relink ? {
+				version: relink.n,
+				reference,
+				connected: () => void this.retrySource()
+			} : void 0
+		};
+	}
+	async retrySource() {
+		try {
+			const fresh = await api("GET", "/api/projects/" + this.pid + "?asset=" + this.aid);
+			if (fresh.rev >= this.project.rev) this.project = fresh;
+			this.retry++;
+		} catch (error) {
+			toast.error(errorText(error));
+		}
 	}
 	versionAt(which) {
 		return which && this.right ? this.right : this.left;
@@ -10307,25 +10332,8 @@ function Gallery_horizontal_end($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
 }
-// node_modules/@lucide/svelte/dist/icons/file-plus-corner.svelte
-var __iconData$38 = {
-	"name": "file-plus-corner",
-	"size": 24,
-	"node": [
-		["path", { "d": "M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35" }],
-		["path", { "d": "M14 2v5a1 1 0 0 0 1 1h5" }],
-		["path", { "d": "M14 19h6" }],
-		["path", { "d": "M17 16v6" }]
-	],
-	"aliases": ["file-plus-2"]
-};
-__iconData$38.node;
-function File_plus_corner($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
-}
 // node_modules/@lucide/svelte/dist/icons/panel-right-close.svelte
-var __iconData$37 = {
+var __iconData$38 = {
 	"name": "panel-right-close",
 	"size": 24,
 	"node": [
@@ -10340,10 +10348,10 @@ var __iconData$37 = {
 		["path", { "d": "m8 9 3 3-3 3" }]
 	]
 };
-__iconData$37.node;
+__iconData$38.node;
 function Panel_right_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
 }
 // src/lib/components/review/ReferencePicker.svelte
 function ReferencePicker($$renderer, $$props) {
@@ -10475,6 +10483,28 @@ function ReferencePicker($$renderer, $$props) {
 						$$slots: { default: true }
 					});
 					$$renderer.push(`<!----> <p class="fine svelte-mtv7p0">Local files stay in this review tab. No upload or copy.</p> `);
+					if (r.owner) {
+						$$renderer.push("<!--[0-->");
+						Button($$renderer, {
+							size: "room",
+							variant: "ghost",
+							class: "menu-item",
+							onclick: () => {
+								close();
+								app.localRequest = {
+									pid: r.pid,
+									project: r.project.title,
+									referenceFor: r.aid
+								};
+							},
+							children: ($$renderer) => {
+								Pin($$renderer, {});
+								$$renderer.push(`<!---->Pin original across versions`);
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
 					Separator($$renderer, { class: "hr" });
 					$$renderer.push(`<!----> `);
 					if (r.left.pair) {
@@ -11138,7 +11168,7 @@ function VersionResults($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-ccw-clock.svelte
-var __iconData$36 = {
+var __iconData$37 = {
 	"name": "rotate-ccw-clock",
 	"size": 24,
 	"node": [
@@ -11148,21 +11178,21 @@ var __iconData$36 = {
 	],
 	"aliases": ["history"]
 };
-__iconData$36.node;
+__iconData$37.node;
 function Rotate_ccw_clock($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevrons-right.svelte
-var __iconData$35 = {
+var __iconData$36 = {
 	"name": "chevrons-right",
 	"size": 24,
 	"node": [["path", { "d": "m6 17 5-5-5-5" }], ["path", { "d": "m13 17 5-5-5-5" }]]
 };
-__iconData$35.node;
+__iconData$36.node;
 function Chevrons_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
 }
 // src/lib/components/review/VersionPicker.svelte
 function VersionPicker($$renderer, $$props) {
@@ -11215,7 +11245,7 @@ function VersionPicker($$renderer, $$props) {
 											$$renderer.push("<!--[-1-->");
 											Rotate_ccw_clock($$renderer, {});
 										}
-										$$renderer.push(`<!--]-->v${escape_html(v().n)}`);
+										$$renderer.push(`<!--]--><span>v${escape_html(v().n)}</span>`);
 										Chevron_down($$renderer, {});
 										$$renderer.push(`<!---->`);
 									},
@@ -11573,7 +11603,7 @@ function Dropdown_menu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/panels-top-left.svelte
-var __iconData$34 = {
+var __iconData$35 = {
 	"name": "panels-top-left",
 	"size": 24,
 	"node": [
@@ -11589,13 +11619,13 @@ var __iconData$34 = {
 	],
 	"aliases": ["layout"]
 };
-__iconData$34.node;
+__iconData$35.node;
 function Panels_top_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/keyboard.svelte
-var __iconData$33 = {
+var __iconData$34 = {
 	"name": "keyboard",
 	"size": 24,
 	"node": [
@@ -11616,10 +11646,10 @@ var __iconData$33 = {
 		}]
 	]
 };
-__iconData$33.node;
+__iconData$34.node;
 function Keyboard($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
 }
 // src/lib/components/review/ViewMenu.svelte
 function ViewMenu($$renderer, $$props) {
@@ -12005,7 +12035,7 @@ function ViewMenu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/columns-2.svelte
-var __iconData$32 = {
+var __iconData$33 = {
 	"name": "columns-2",
 	"size": 24,
 	"node": [["rect", {
@@ -12017,10 +12047,10 @@ var __iconData$32 = {
 	}], ["path", { "d": "M12 3v18" }]],
 	"aliases": ["columns"]
 };
-__iconData$32.node;
+__iconData$33.node;
 function Columns_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
 }
 // src/lib/components/review/Header.svelte
 function Header($$renderer, $$props) {
@@ -12418,6 +12448,8 @@ function Header($$renderer, $$props) {
 			class: "icon gear",
 			title: "Settings",
 			"aria-label": "Settings",
+			onpointerenter: prepareSettings,
+			onfocus: prepareSettings,
 			onclick: () => settings(),
 			children: ($$renderer) => {
 				Settings($$renderer, {});
@@ -12445,7 +12477,7 @@ function Header($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/square-axis-vertical.svelte
-var __iconData$31 = {
+var __iconData$32 = {
 	"name": "square-axis-vertical",
 	"size": 24,
 	"node": [
@@ -12455,13 +12487,13 @@ var __iconData$31 = {
 	],
 	"aliases": ["square-split-horizontal", "split-square-horizontal"]
 };
-__iconData$31.node;
+__iconData$32.node;
 function Square_axis_vertical($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/carets-to-axis-dashed-horizontal.svelte
-var __iconData$30 = {
+var __iconData$31 = {
 	"name": "carets-to-axis-dashed-horizontal",
 	"size": 24,
 	"node": [
@@ -12474,13 +12506,13 @@ var __iconData$30 = {
 	],
 	"aliases": ["flip-horizontal-2", "triangles-centerline-dashed-horizontal"]
 };
-__iconData$30.node;
+__iconData$31.node;
 function Carets_to_axis_dashed_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/blend.svelte
-var __iconData$29 = {
+var __iconData$30 = {
 	"name": "blend",
 	"size": 24,
 	"node": [["circle", {
@@ -12493,13 +12525,13 @@ var __iconData$29 = {
 		"r": "7"
 	}]]
 };
-__iconData$29.node;
+__iconData$30.node;
 function Blend($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/volume-2.svelte
-var __iconData$28 = {
+var __iconData$29 = {
 	"name": "volume-2",
 	"size": 24,
 	"node": [
@@ -12508,10 +12540,10 @@ var __iconData$28 = {
 		["path", { "d": "M19.364 18.364a9 9 0 0 0 0-12.728" }]
 	]
 };
-__iconData$28.node;
+__iconData$29.node;
 function Volume_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
 }
 // src/lib/components/review/CompareBar.svelte
 function CompareBar($$renderer, $$props) {
@@ -12908,29 +12940,29 @@ function CompareBar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/plus.svelte
-var __iconData$27 = {
+var __iconData$28 = {
 	"name": "plus",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }], ["path", { "d": "M12 5v14" }]]
 };
-__iconData$27.node;
+__iconData$28.node;
 function Plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-cw.svelte
-var __iconData$26 = {
+var __iconData$27 = {
 	"name": "rotate-cw",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" }], ["path", { "d": "M21 3v5h-5" }]]
 };
-__iconData$26.node;
+__iconData$27.node;
 function Rotate_cw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-horizontal-distribute-center.svelte
-var __iconData$25 = {
+var __iconData$26 = {
 	"name": "align-horizontal-distribute-center",
 	"size": 24,
 	"node": [
@@ -12954,13 +12986,13 @@ var __iconData$25 = {
 		["path", { "d": "M7 5V2" }]
 	]
 };
-__iconData$25.node;
+__iconData$26.node;
 function Align_horizontal_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-vertical-distribute-center.svelte
-var __iconData$24 = {
+var __iconData$25 = {
 	"name": "align-vertical-distribute-center",
 	"size": 24,
 	"node": [
@@ -12984,13 +13016,13 @@ var __iconData$24 = {
 		}]
 	]
 };
-__iconData$24.node;
+__iconData$25.node;
 function Align_vertical_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/stamp.svelte
-var __iconData$23 = {
+var __iconData$24 = {
 	"name": "stamp",
 	"size": 24,
 	"node": [
@@ -12999,13 +13031,13 @@ var __iconData$23 = {
 		["path", { "d": "M5 22h14" }]
 	]
 };
-__iconData$23.node;
+__iconData$24.node;
 function Stamp($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/swatch-book.svelte
-var __iconData$22 = {
+var __iconData$23 = {
 	"name": "swatch-book",
 	"size": 24,
 	"node": [
@@ -13015,10 +13047,10 @@ var __iconData$22 = {
 		["path", { "d": "m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" }]
 	]
 };
-__iconData$22.node;
+__iconData$23.node;
 function Swatch_book($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
 }
 // src/lib/components/review/Properties.svelte
 function Properties($$renderer, $$props) {
@@ -13723,7 +13755,7 @@ function CanvasText($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/scaling.svelte
-var __iconData$21 = {
+var __iconData$22 = {
 	"name": "scaling",
 	"size": 24,
 	"node": [
@@ -13733,10 +13765,10 @@ var __iconData$21 = {
 		["path", { "d": "M21 3 9 15" }]
 	]
 };
-__iconData$21.node;
+__iconData$22.node;
 function Scaling($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
 }
 // src/lib/components/review/LabelGrips.svelte
 function LabelGrips($$renderer, $$props) {
@@ -13822,7 +13854,7 @@ function LabelGrips($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/move-horizontal.svelte
-var __iconData$20 = {
+var __iconData$21 = {
 	"name": "move-horizontal",
 	"size": 24,
 	"node": [
@@ -13831,10 +13863,10 @@ var __iconData$20 = {
 		["path", { "d": "m6 8-4 4 4 4" }]
 	]
 };
-__iconData$20.node;
+__iconData$21.node;
 function Move_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
 }
 // src/lib/components/review/BrushCursor.svelte
 function BrushCursor($$renderer, $$props) {
@@ -14151,6 +14183,66 @@ function PictureMenu($$renderer, $$props) {
 		});
 	});
 }
+// src/lib/components/review/SourceRecovery.svelte
+function SourceRecovery($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r, i } = $$props;
+		const v = derived(() => r.versionAt(i));
+		$$renderer.push(`<div class="source-actions svelte-17z9v3r">`);
+		if (r.owner && v().linked) {
+			$$renderer.push("<!--[0-->");
+			Button($$renderer, {
+				size: "room",
+				variant: "secondary",
+				class: "btn",
+				disabled: !!app.localRequest,
+				onclick: () => r.chooseVersion(v(), !!(i && r.reference)),
+				children: ($$renderer) => {
+					Link_horizontal($$renderer, {});
+					$$renderer.push(`<!---->${escape_html(v().pair ? i && r.reference ? "Relink reference" : "Relink render" : "Relink original")}`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Button($$renderer, {
+				size: "room",
+				variant: "secondary",
+				class: "btn",
+				disabled: !!app.localRequest,
+				onclick: () => r.chooseVersion(),
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Add version`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!---->`);
+		} else {
+			$$renderer.push("<!--[-1-->");
+			Button($$renderer, {
+				size: "room",
+				variant: "secondary",
+				class: "btn",
+				onclick: () => r.open("details"),
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Details`);
+				},
+				$$slots: { default: true }
+			});
+		}
+		$$renderer.push(`<!--]--> `);
+		Button($$renderer, {
+			size: "room",
+			variant: "secondary",
+			class: "btn",
+			onclick: () => r.retrySource(),
+			children: ($$renderer) => {
+				$$renderer.push(`<!---->Retry`);
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----></div>`);
+	});
+}
 // src/lib/components/review/Player.svelte
 function Player($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -14158,9 +14250,9 @@ function Player($$renderer, $$props) {
 		const p = derived(() => r.player);
 		const track = derived(() => p().tracks[i]);
 		const v = derived(() => r.versionAt(i));
-		derived(() => media(r.pid, r.aid, v().file));
+		derived(() => v().unavailable ? void 0 : media(r.pid, r.aid, v().file));
 		derived(() => media(r.pid, r.aid, v().peaks || "v" + v().n + ".peaks.json"));
-		const poster = derived(() => v().poster ? media(r.pid, r.aid, v().poster) : void 0);
+		const poster = derived(() => !v().unavailable && v().poster ? media(r.pid, r.aid, v().poster) : void 0);
 		if (r.audio) $$renderer.push(`<!--[0--><audio preload="auto" class="svelte-1yib8gw"></audio>`);
 		else {
 			$$renderer.push(`<!--[-1--><video data-probe-source="" playsinline="" preload="auto"${attr("poster", poster())} class="svelte-1yib8gw"${attr_style("", { filter: r.aids && r.grayscale ? "grayscale(1)" : void 0 })}></video> `);
@@ -14283,7 +14375,7 @@ function Surface($$renderer, $$props) {
 							disabled: !canDraw() || editing(),
 							class: "artwork-context",
 							children: ($$renderer) => {
-								$$renderer.push(`<div class="surface svelte-1j6aw68" role="group"${attr("aria-label", i && r.reference ? v().pair?.name || v().name : v().name)}${attr_style("", { cursor })}>`);
+								$$renderer.push(`<div class="surface svelte-1j6aw68"${attr("data-picture-ready", r.still ? String(false) : void 0)} role="group"${attr("aria-label", i && r.reference ? v().pair?.name || v().name : v().name)}${attr_style("", { cursor })}>`);
 								if (r.still) $$renderer.push(`<!--[0--><canvas data-probe-source="" class="svelte-1j6aw68"${attr_style("", { filter: r.aids && r.grayscale ? "grayscale(1)" : void 0 })}></canvas>`);
 								else {
 									$$renderer.push(`<!--[-1--><div class="video svelte-1j6aw68"${attr_style("", {
@@ -14391,31 +14483,11 @@ function Surface($$renderer, $$props) {
 								if (gap()) $$renderer.push(`<!--[0--><div class="gap svelte-1j6aw68">${escape_html(gap())}</div>`);
 								else if (v().unavailable || track().error || r.still && false) {
 									$$renderer.push(`<!--[1--><div class="gap problem svelte-1j6aw68" role="group" aria-label="Media error"><strong>${escape_html(v().unavailable ? "Source missing or changed" : track().error || "Could not load this area")}</strong> `);
-									if (v().linked) $$renderer.push(`<!--[0--><span>Reconnect the original file from Details.</span>`);
-									else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--> <div>`);
-									Button($$renderer, {
-										size: "room",
-										variant: "secondary",
-										class: "btn",
-										onclick: () => r.retry++,
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->Retry`);
-										},
-										$$slots: { default: true }
+									SourceRecovery($$renderer, {
+										r,
+										i
 									});
-									$$renderer.push(`<!----> `);
-									Button($$renderer, {
-										size: "room",
-										variant: "secondary",
-										class: "btn",
-										onclick: () => r.open("details"),
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->Details`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push(`<!----></div></div>`);
+									$$renderer.push(`<!----></div>`);
 								} else if (r.still ? true : track().waiting) {
 									$$renderer.push(`<!--[2--><div class="loading svelte-1j6aw68">`);
 									TaskProgress($$renderer, {
@@ -14454,7 +14526,7 @@ function Surface($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/locate.svelte
-var __iconData$19 = {
+var __iconData$20 = {
 	"name": "locate",
 	"size": 24,
 	"node": [
@@ -14489,13 +14561,13 @@ var __iconData$19 = {
 		}]
 	]
 };
-__iconData$19.node;
+__iconData$20.node;
 function Locate($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right.svelte
-var __iconData$18 = {
+var __iconData$19 = {
 	"name": "panel-right",
 	"size": 24,
 	"node": [["rect", {
@@ -14506,13 +14578,13 @@ var __iconData$18 = {
 		"rx": "2"
 	}], ["path", { "d": "M15 3v18" }]]
 };
-__iconData$18.node;
+__iconData$19.node;
 function Panel_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/repeat.svelte
-var __iconData$17 = {
+var __iconData$18 = {
 	"name": "repeat",
 	"size": 24,
 	"node": [
@@ -14522,10 +14594,10 @@ var __iconData$17 = {
 		["path", { "d": "M21 13v1a4 4 0 0 1-4 4H3" }]
 	]
 };
-__iconData$17.node;
+__iconData$18.node;
 function Repeat($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
 }
 tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -15004,15 +15076,15 @@ function Timeline($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/headphones.svelte
-var __iconData$16 = {
+var __iconData$17 = {
 	"name": "headphones",
 	"size": 24,
 	"node": [["path", { "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" }]]
 };
-__iconData$16.node;
+__iconData$17.node;
 function Headphones($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
 }
 // src/lib/components/review/AudioStage.svelte
 function AudioStage($$renderer, $$props) {
@@ -15081,26 +15153,9 @@ function AudioStage($$renderer, $$props) {
 					$$renderer.push(`<!--]--></div> `);
 					if (v.unavailable || track.error) {
 						$$renderer.push(`<!--[0--><div class="error svelte-civzh9"><p class="svelte-civzh9">${escape_html(v.unavailable ? "Source missing or changed" : track.error)}</p> `);
-						Button($$renderer, {
-							size: "room",
-							variant: "secondary",
-							class: "btn",
-							onclick: () => r.open("details"),
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Details`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						Button($$renderer, {
-							size: "room",
-							variant: "secondary",
-							class: "btn",
-							onclick: () => r.retry++,
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->Retry`);
-							},
-							$$slots: { default: true }
+						SourceRecovery($$renderer, {
+							r,
+							i
 						});
 						$$renderer.push(`<!----></div>`);
 					} else {
@@ -15162,7 +15217,7 @@ function AudioStage($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/file-text.svelte
-var __iconData$15 = {
+var __iconData$16 = {
 	"name": "file-text",
 	"size": 24,
 	"node": [
@@ -15173,13 +15228,13 @@ var __iconData$15 = {
 		["path", { "d": "M16 17H8" }]
 	]
 };
-__iconData$15.node;
+__iconData$16.node;
 function File_text($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/download.svelte
-var __iconData$14 = {
+var __iconData$15 = {
 	"name": "download",
 	"size": 24,
 	"node": [
@@ -15188,13 +15243,13 @@ var __iconData$14 = {
 		["path", { "d": "m7 10 5 5 5-5" }]
 	]
 };
-__iconData$14.node;
+__iconData$15.node;
 function Download($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/captions.svelte
-var __iconData$13 = {
+var __iconData$14 = {
 	"name": "captions",
 	"size": 24,
 	"node": [["rect", {
@@ -15207,10 +15262,10 @@ var __iconData$13 = {
 	}], ["path", { "d": "M7 15h4m4 0h2M7 11h2m4 0h4" }]],
 	"aliases": ["subtitles"]
 };
-__iconData$13.node;
+__iconData$14.node;
 function Captions($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
 }
 ({
 	"name": "key-round",
@@ -15527,15 +15582,15 @@ function Transcript($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/paperclip.svelte
-var __iconData$11 = {
+var __iconData$12 = {
 	"name": "paperclip",
 	"size": 24,
 	"node": [["path", { "d": "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" }]]
 };
-__iconData$11.node;
+__iconData$12.node;
 function Paperclip($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
 }
 // src/lib/components/review/LinkFile.svelte
 function LinkFile($$renderer, $$props) {
@@ -15688,15 +15743,15 @@ function LocalFiles($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up-right.svelte
-var __iconData$10 = {
+var __iconData$11 = {
 	"name": "arrow-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M7 7h10v10" }], ["path", { "d": "M7 17 17 7" }]]
 };
-__iconData$10.node;
+__iconData$11.node;
 function Arrow_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
 }
 // src/lib/components/ui/tabs/tabs-content.svelte
 function Tabs_content($$renderer, $$props) {
@@ -15978,18 +16033,18 @@ function Avatar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up.svelte
-var __iconData$9 = {
+var __iconData$10 = {
 	"name": "arrow-up",
 	"size": 24,
 	"node": [["path", { "d": "m5 12 7-7 7 7" }], ["path", { "d": "M12 19V5" }]]
 };
-__iconData$9.node;
+__iconData$10.node;
 function Arrow_up($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/list-filter.svelte
-var __iconData$8 = {
+var __iconData$9 = {
 	"name": "list-filter",
 	"size": 24,
 	"node": [
@@ -15998,15 +16053,16 @@ var __iconData$8 = {
 		["path", { "d": "M9 19h6" }]
 	]
 };
-__iconData$8.node;
+__iconData$9.node;
 function List_filter($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
 // src/lib/components/review/CommentsPanel.svelte
 function CommentsPanel($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { r } = $$props;
+		run(() => new Set(r.notes.flatMap((c) => [c.id, ...(c.replies || []).map((reply) => reply.id)])));
 		const list = derived(() => r.notes.filter((c) => (r.allVersions || c.v === r.left.n || c.v === r.right?.n) && (!r.author || c.author === r.author)));
 		const shown = derived(() => list().filter((c) => r.filter === "all" || r.filter === c.status));
 		const authors = derived(() => [...new Set(r.notes.map((c) => c.author))]);
@@ -16082,11 +16138,6 @@ function CommentsPanel($$renderer, $$props) {
 		async function dropReply(c, data) {
 			if (r.thread !== c.id) await reply(c);
 			if (r.thread === c.id) await r.linkFiles(data, c.id);
-		}
-		function copyCommand(reference = false) {
-			const verb = v().pair ? "add-pair \"updated.png\" \"reference.png\"" : "add \"new-version" + v().file.slice(v().file.lastIndexOf(".")) + "\"";
-			const command = reference ? "relink \"" + v().name.replace(/["$`]/g, "") + "\" --version " + v().n : verb;
-			r.copy("reviewroom " + command + " --project " + r.pid + " --asset " + r.aid);
 		}
 		let $$settled = true;
 		let $$inner_renderer;
@@ -16849,7 +16900,7 @@ function CommentsPanel($$renderer, $$props) {
 									});
 									$$renderer.push(`<!----> <!--[-->`);
 									const each_array_10 = ensure_array_like(Object.entries({
-										Storage: v().linked ? "Linked" : "Managed copy",
+										Storage: v().linked ? v().recoveryCopy ? "Original · backup kept" : "Original · read-only link" : "Snapshot",
 										Size: bytes(v().size),
 										Dimensions: size(),
 										Duration: !r.still && v().dur ? clock$1(v().dur, true) : "",
@@ -16875,7 +16926,7 @@ function CommentsPanel($$renderer, $$props) {
 											download: v().name,
 											children: ($$renderer) => {
 												Download($$renderer, {});
-												$$renderer.push(`<!---->Download original`);
+												$$renderer.push(`<!---->${escape_html(v().linked ? "Download original" : "Download snapshot")}`);
 											},
 											$$slots: { default: true }
 										});
@@ -16918,10 +16969,10 @@ function CommentsPanel($$renderer, $$props) {
 											size: "room",
 											variant: "ghost",
 											class: "menu-item",
-											onclick: () => copyCommand(),
+											onclick: () => r.chooseVersion(),
 											children: ($$renderer) => {
-												Copy($$renderer, {});
-												$$renderer.push(`<!---->Copy new version command`);
+												File_plus_corner($$renderer, {});
+												$$renderer.push(`<!---->Add version`);
 											},
 											$$slots: { default: true }
 										});
@@ -16932,13 +16983,29 @@ function CommentsPanel($$renderer, $$props) {
 												size: "room",
 												variant: "ghost",
 												class: "menu-item",
-												onclick: () => copyCommand(true),
+												onclick: () => r.chooseVersion(v()),
 												children: ($$renderer) => {
-													Copy($$renderer, {});
-													$$renderer.push(`<!---->Copy relink command`);
+													Link_horizontal($$renderer, {});
+													$$renderer.push(`<!---->${escape_html(v().pair ? "Relink render" : "Relink original")}`);
 												},
 												$$slots: { default: true }
 											});
+											$$renderer.push(`<!----> `);
+											if (v().pair) {
+												$$renderer.push("<!--[0-->");
+												Button($$renderer, {
+													size: "room",
+													variant: "ghost",
+													class: "menu-item",
+													onclick: () => r.chooseVersion(v(), true),
+													children: ($$renderer) => {
+														Link_horizontal($$renderer, {});
+														$$renderer.push(`<!---->Relink reference`);
+													},
+													$$slots: { default: true }
+												});
+											} else $$renderer.push("<!--[-1-->");
+											$$renderer.push(`<!--]-->`);
 										} else $$renderer.push("<!--[-1-->");
 										$$renderer.push(`<!--]--> `);
 										Button($$renderer, {
@@ -16956,12 +17023,12 @@ function CommentsPanel($$renderer, $$props) {
 										$$renderer.push(`<!----> `);
 										Button($$renderer, {
 											size: "room",
-											variant: "destructive",
-											class: "menu-item danger",
+											variant: "ghost",
+											class: "menu-item",
 											onclick: () => settings("storage", target()),
 											children: ($$renderer) => {
-												Trash($$renderer, {});
-												$$renderer.push(`<!---->Manage storage &amp; Trash`);
+												Hard_drive($$renderer, {});
+												$$renderer.push(`<!---->Storage details`);
 											},
 											$$slots: { default: true }
 										});
@@ -17051,7 +17118,7 @@ function SpeedControl($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/volume-x.svelte
-var __iconData$7 = {
+var __iconData$8 = {
 	"name": "volume-x",
 	"size": 24,
 	"node": [
@@ -17060,24 +17127,24 @@ var __iconData$7 = {
 		["path", { "d": "m16.5 9.5 5 5" }]
 	]
 };
-__iconData$7.node;
+__iconData$8.node;
 function Volume_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/gauge.svelte
-var __iconData$6 = {
+var __iconData$7 = {
 	"name": "gauge",
 	"size": 24,
 	"node": [["path", { "d": "m12 14 4-4" }], ["path", { "d": "M3.34 19a10 10 0 1 1 17.32 0" }]]
 };
-__iconData$6.node;
+__iconData$7.node;
 function Gauge($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan-search.svelte
-var __iconData$5 = {
+var __iconData$6 = {
 	"name": "scan-search",
 	"size": 24,
 	"node": [
@@ -17093,13 +17160,13 @@ var __iconData$5 = {
 		["path", { "d": "m16 16-1.9-1.9" }]
 	]
 };
-__iconData$5.node;
+__iconData$6.node;
 function Scan_search($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan-eye.svelte
-var __iconData$4 = {
+var __iconData$5 = {
 	"name": "scan-eye",
 	"size": 24,
 	"node": [
@@ -17115,10 +17182,10 @@ var __iconData$4 = {
 		["path", { "d": "M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" }]
 	]
 };
-__iconData$4.node;
+__iconData$5.node;
 function Scan_eye($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // src/lib/components/review/TransportMenu.svelte
 function TransportMenu($$renderer, $$props) {
@@ -17539,7 +17606,7 @@ function TransportMenu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/pencil-ruler.svelte
-var __iconData$3 = {
+var __iconData$4 = {
 	"name": "pencil-ruler",
 	"size": 24,
 	"node": [
@@ -17551,30 +17618,46 @@ var __iconData$3 = {
 		["path", { "d": "m15 5 4 4" }]
 	]
 };
-__iconData$3.node;
+__iconData$4.node;
 function Pencil_ruler($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/step-back.svelte
-var __iconData$2 = {
+var __iconData$3 = {
 	"name": "step-back",
 	"size": 24,
 	"node": [["path", { "d": "M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" }], ["path", { "d": "M21 20V4" }]]
 };
-__iconData$2.node;
+__iconData$3.node;
 function Step_back($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/step-forward.svelte
-var __iconData$1 = {
+var __iconData$2 = {
 	"name": "step-forward",
 	"size": 24,
 	"node": [["path", { "d": "M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" }], ["path", { "d": "M3 4v16" }]]
 };
-__iconData$1.node;
+__iconData$2.node;
 function Step_forward($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/minimize.svelte
+var __iconData$1 = {
+	"name": "minimize",
+	"size": 24,
+	"node": [
+		["path", { "d": "M8 3v3a2 2 0 0 1-2 2H3" }],
+		["path", { "d": "M21 8h-3a2 2 0 0 1-2-2V3" }],
+		["path", { "d": "M3 16h3a2 2 0 0 1 2 2v3" }],
+		["path", { "d": "M16 21v-3a2 2 0 0 1 2-2h3" }]
+	]
+};
+__iconData$1.node;
+function Minimize($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
@@ -19005,7 +19088,7 @@ function Workspace($$renderer, $$props) {
 					"review-video": reviewVideo(),
 					"focused": r.focus,
 					"quiet": p().playing && r.idle && prefs.autoHide
-				})}${attr_style("", { "--panel": notesWidth() + "px" })}>`);
+				})}${attr("data-review-player", !r.comparing && !r.external && !r.left.unavailable && !r.cameras[0] && r.detail < 0 ? r.pid + "/" + r.aid : void 0)}${attr("data-version", r.left.n)}${attr_style("", { "--panel": notesWidth() + "px" })}>`);
 				if (headerSlot()) {
 					$$renderer.push(`<!--[0--><div${attr_class("head svelte-we66k2", void 0, { "asleep": !header() })}${attr("inert", !header(), true)} data-chrome="header">`);
 					Header($$renderer, { r });

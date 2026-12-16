@@ -13,7 +13,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.1.2';
+export const VERSION = '3.2.0';
 
 /** @param {unknown} input */
 function fileLinks(input) {
@@ -596,7 +596,7 @@ export class Store {
 			for (const version of a.versions) {
 				versions++;
 				if (a.keep || version.keep) protectedMedia = true;
-				if (!version.linked) bytes += version.size || 0;
+				if (!version.linked || version.recoveryCopy) bytes += version.size || 0;
 			}
 		}
 		const last = p.assets.at(-1),

@@ -1,5 +1,5 @@
 import { r as json } from "../../../../../../../chunks/exports.js";
-import { a as guardWrite, c as route, d as store, r as body, s as needOwner } from "../../../../../../../chunks/app.js";
+import { O as PROJECTS_ONLY, V as HttpError, a as guardWrite, c as needOwner, f as store, l as route, r as body } from "../../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/assets/[aid]/+server.ts
 var PATCH = route(async (e) => {
 	guardWrite(e);
@@ -15,8 +15,7 @@ var PATCH = route(async (e) => {
 var DELETE = route((e) => {
 	needOwner(e);
 	guardWrite(e);
-	store.trash(e.params.pid, e.params.aid, e.url.searchParams.get("v"));
-	return json(store.require(e.params.pid));
+	throw new HttpError(403, PROJECTS_ONLY);
 });
 export { DELETE, PATCH };
 

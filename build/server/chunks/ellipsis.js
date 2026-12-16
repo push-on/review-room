@@ -1,7 +1,14 @@
 import { Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, f as spread_props, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { B as resolveDirProp, C as DOMTypeahead, G as ARROW_LEFT, H as noop, J as ENTER, K as ARROW_RIGHT, L as CONTEXT_MENU_TRIGGER_ATTR, M as isFocusable, N as isTabbable, P as tabbable, S as Floating_layer_anchor, T as Floating_layer, U as registerBitAgent, W as ARROW_DOWN, X as PAGE_DOWN, Y as HOME, Z as PAGE_UP, b as Popper_layer, f as kindOf, i as Check, j as focusable, q as ARROW_UP, s as MediaIcon, w as getFloatingContentCSSVars, y as Popper_layer_force_mount, z as Portal } from "./search.js";
-import { B as Context, C as isHTMLElement, E as isSelectableInput, F as getDataOpenClosed, G as getDocument, H as DOMContext, I as getDataTransitionAttrs, K as getWindow, M as createBitsAttrs, N as getAriaChecked, O as boolToEmptyStrOrUndef, S as isElementOrSVGElement, V as attachRef, Vt as toast, X as mergeProps, Zt as api, _ as createId, a as Tooltip_trigger, b as isDisabledElement, en as clock, f as CustomEventDispatcher, g as isEventTargetWithin, h as getEventTargetClosest, k as boolToStr, lt as Icon, q as afterTick, rt as boxWith, s as cn, st as simpleBox, t as Button, tn as errorText, v as PresenceManager, x as isElement, z as watch } from "./button.js";
-import { C as Popover_content, M as Tooltip, N as Tooltip_content, P as RovingFocusGroup, S as Popover_trigger, i as Chevron_right, j as Kbd, x as Popover } from "./shield-check.js";
+import { B as Context, C as isHTMLElement, E as isSelectableInput, F as getDataOpenClosed, G as getDocument, H as DOMContext, I as getDataTransitionAttrs, It as toast, K as getWindow, Kt as api, M as createBitsAttrs, N as getAriaChecked, O as boolToEmptyStrOrUndef, S as isElementOrSVGElement, V as attachRef, X as mergeProps, Xt as errorText, Yt as clock, _ as createId, a as Tooltip_trigger, b as isDisabledElement, f as CustomEventDispatcher, g as isEventTargetWithin, h as getEventTargetClosest, k as boolToStr, lt as Icon, q as afterTick, rt as boxWith, s as cn, st as simpleBox, t as Button, v as PresenceManager, x as isElement, z as watch } from "./button.js";
+import { A as ENTER, C as registerBitAgent, D as ARROW_UP, E as ARROW_RIGHT, F as PAGE_UP, M as HOME, P as PAGE_DOWN, S as noop, T as ARROW_LEFT, _ as CONTEXT_MENU_TRIGGER_ATTR, a as getFloatingContentCSSVars, b as resolveDirProp, d as focusable, f as isFocusable, m as tabbable, n as Popper_layer_force_mount, o as Floating_layer, p as isTabbable, r as Popper_layer, w as ARROW_DOWN, y as Portal } from "./input.js";
+import { i as RovingFocusGroup } from "./hard-drive.js";
+import { _ as DOMTypeahead, a as MediaIcon, g as Floating_layer_anchor, h as Check, u as kindOf } from "./Choice.js";
+import { a as Chevron_right, i as Folder_search } from "./shield-check.js";
+import { c as Tooltip, l as Tooltip_content } from "./prompts.svelte.js";
+import { i as Popover_content, n as Popover, r as Popover_trigger } from "./circle-question-mark.js";
+import { t as Kbd } from "./kbd.js";
+import { t as Copy } from "./copy.js";
+import { t as Link_horizontal } from "./link-horizontal.js";
 // node_modules/bits-ui/dist/bits/menu/utils.js
 var SELECTION_KEYS = [ENTER, " "];
 var FIRST_KEYS = [
@@ -1980,18 +1987,18 @@ function ToolButton($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/pin.svelte
-var __iconData$12 = {
+var __iconData$10 = {
 	"name": "pin",
 	"size": 24,
 	"node": [["path", { "d": "M12 17v5" }], ["path", { "d": "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" }]]
 };
-__iconData$12.node;
+__iconData$10.node;
 function Pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pin-off.svelte
-var __iconData$11 = {
+var __iconData$9 = {
 	"name": "pin-off",
 	"size": 24,
 	"node": [
@@ -2001,13 +2008,13 @@ var __iconData$11 = {
 		["path", { "d": "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" }]
 	]
 };
-__iconData$11.node;
+__iconData$9.node;
 function Pin_off($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
-var __iconData$10 = {
+var __iconData$8 = {
 	"name": "panel-left-close",
 	"size": 24,
 	"node": [
@@ -2023,10 +2030,10 @@ var __iconData$10 = {
 	],
 	"aliases": ["sidebar-close"]
 };
-__iconData$10.node;
+__iconData$8.node;
 function Panel_left_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
 }
 // src/lib/components/ui/context-menu/context-menu-portal.svelte
 function Context_menu_portal($$renderer, $$props) {
@@ -2500,43 +2507,6 @@ function Context_menu($$renderer, $$props) {
 		bind_props($$props, { open });
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/folder-search.svelte
-var __iconData$9 = {
-	"name": "folder-search",
-	"size": 24,
-	"node": [
-		["path", { "d": "M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1" }],
-		["path", { "d": "m21 21-1.9-1.9" }],
-		["circle", {
-			"cx": "17",
-			"cy": "17",
-			"r": "3"
-		}]
-	]
-};
-__iconData$9.node;
-function Folder_search($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/copy.svelte
-var __iconData$8 = {
-	"name": "copy",
-	"size": 24,
-	"node": [["rect", {
-		"width": "14",
-		"height": "14",
-		"x": "8",
-		"y": "8",
-		"rx": "2",
-		"ry": "2"
-	}], ["path", { "d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]]
-};
-__iconData$8.node;
-function Copy($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
-}
 // node_modules/@lucide/svelte/dist/icons/file.svelte
 var __iconData$7 = {
 	"name": "file",
@@ -2592,27 +2562,6 @@ __iconData$5.node;
 function Timer($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/link-horizontal.svelte
-var __iconData$4 = {
-	"name": "link-horizontal",
-	"size": 24,
-	"node": [
-		["path", { "d": "M9 17H7A5 5 0 0 1 7 7h2" }],
-		["path", { "d": "M15 7h2a5 5 0 1 1 0 10h-2" }],
-		["line", {
-			"x1": "8",
-			"x2": "16",
-			"y1": "12",
-			"y2": "12"
-		}]
-	],
-	"aliases": ["link-2"]
-};
-__iconData$4.node;
-function Link_horizontal($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // src/lib/components/app/FileActions.svelte
 function FileActions($$renderer, $$props) {
@@ -2919,7 +2868,7 @@ function Menu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/settings.svelte
-var __iconData$3 = {
+var __iconData$4 = {
 	"name": "settings",
 	"size": 24,
 	"node": [["path", { "d": "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" }], ["circle", {
@@ -2928,8 +2877,25 @@ var __iconData$3 = {
 		"r": "3"
 	}]]
 };
-__iconData$3.node;
+__iconData$4.node;
 function Settings($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/file-plus-corner.svelte
+var __iconData$3 = {
+	"name": "file-plus-corner",
+	"size": 24,
+	"node": [
+		["path", { "d": "M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35" }],
+		["path", { "d": "M14 2v5a1 1 0 0 0 1 1h5" }],
+		["path", { "d": "M14 19h6" }],
+		["path", { "d": "M17 16v6" }]
+	],
+	"aliases": ["file-plus-2"]
+};
+__iconData$3.node;
+function File_plus_corner($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
@@ -2983,5 +2949,5 @@ function Ellipsis($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { MenuMenuState as A, Panel_left_close as C, Menu_item as D, ToolButton as E, DropdownMenuTriggerState as O, Context_menu_content as S, Pin as T, Context_menu_separator as _, Menu as a, Context_menu_label as b, Timer as c, Context_menu as d, Context_menu_trigger as f, Context_menu_shortcut as g, Context_menu_sub_content as h, Settings as i, MenuRootState as j, MenuContentState as k, File as l, Context_menu_sub_trigger as m, Message_square as n, FileActions as o, Context_menu_sub as p, Star as r, Link_horizontal as s, Ellipsis as t, Copy as u, Context_menu_radio_item as v, Pin_off as w, Context_menu_item as x, Context_menu_radio_group as y };
+export { MenuRootState as A, Pin_off as C, DropdownMenuTriggerState as D, Menu_item as E, MenuContentState as O, Panel_left_close as S, ToolButton as T, Context_menu_radio_item as _, Settings as a, Context_menu_item as b, Timer as c, Context_menu_trigger as d, Context_menu_sub as f, Context_menu_separator as g, Context_menu_shortcut as h, File_plus_corner as i, MenuMenuState as k, File as l, Context_menu_sub_content as m, Message_square as n, Menu as o, Context_menu_sub_trigger as p, Star as r, FileActions as s, Ellipsis as t, Context_menu as u, Context_menu_radio_group as v, Pin as w, Context_menu_content as x, Context_menu_label as y };
 
