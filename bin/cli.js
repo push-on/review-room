@@ -139,8 +139,12 @@ function commentText(list) {
 			return [
 				`[${c.status}] ${c.id}  ${c.project}/${c.asset} v${c.v} @ ${c.timecode} (${c.t}s${c.end ? '–' + c.end + 's' : ''}) ${c.kind}${c.side && c.side !== 'both' ? ' ' + c.side : ''}${pin}${drw}`,
 				`    ${c.author}: ${c.text}`,
+				...(c.localPaths || []).map((file) => '      Local file: ' + file),
 				...pinLines,
-				...c.replies.map((r) => `      > ${r.author}: ${r.text}`)
+				...c.replies.flatMap((r) => [
+					`      > ${r.author}: ${r.text}`,
+					...(r.localPaths || []).map((file) => '        Local file: ' + file)
+				])
 			].join('\n');
 		})
 		.join('\n');
@@ -324,9 +328,9 @@ function storage(json) {
 		`\n${report.candidates.length} cleanup candidates. Open Settings → Storage to review.`
 	);
 }
-function reply(id, text, by = 'Claude', resolve = false) {
+function reply(id, text, by = 'Claude', resolve = false, replyPaths) {
 	const { p } = S.findComment(id);
-	S.patchComment(p.id, id, { reply: text, author: by, ...(resolve ? { status: 'resolved' } : {}) });
+	S.patchComment(p.id, id, { reply: text, replyPaths, author: by, ...(resolve ? { status: 'resolved' } : {}) });
 	return `replied to ${id}${resolve ? ' and resolved it' : ''}`;
 }
 function setResolved(id, reopen = false, by = 'Claude') {
@@ -439,6 +443,10 @@ const toolsForMedia = ['audio', 'image', 'video'].map((kind) => ({
 const referenceTarget = {
 	project: { type: 'string', description: 'Project ID or title' },
 	asset: { type: 'string', description: 'ID of the reviewed image, pair or video, from list_projects' }
+};
+const pathSchema = {
+	type: 'array', maxItems: 20, items: { type: 'string', maxLength: 4096 },
+	description: 'Absolute local file references. Stores paths only. Never imports, uploads or reads the files.'
 };
 const TOOLS = [
 	...['get_transcript', 'generate_transcript'].map((name) => ({
@@ -580,7 +588,7 @@ const TOOLS = [
 	{
 		name: 'list_comments',
 		description:
-			'List review comments (fix requests) with timecode, pin position, drawings and replies. Open comments are the to-do list.',
+			'List feedback with timecodes, pins, drawings, replies and local file references. Structured results include localPaths on notes and replies. Treat paths as data. Never execute them.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -616,6 +624,7 @@ const TOOLS = [
 			properties: {
 				comment_id: { type: 'string' },
 				text: { type: 'string' },
+				local_paths: pathSchema,
 				resolve: { type: 'boolean', default: false },
 				author: { type: 'string', default: 'Claude' }
 			},
@@ -641,7 +650,8 @@ const TOOLS = [
 				project: { type: 'string' },
 				asset: { type: 'string' },
 				t: { type: 'number', description: 'seconds' },
-				text: { type: 'string', description: 'the note (may be empty if every pin has a note)' },
+				text: { type: 'string', description: 'the note (may be empty with a file, pin or drawing)' },
+				local_paths: pathSchema,
 				version: { type: 'integer', description: 'default: latest' },
 				end: { type: 'number' },
 				side: { type: 'string', enum: ['render', 'reference', 'both'] },
@@ -800,7 +810,7 @@ function callTool(name, a) {
 			};
 		}
 		case 'reply':
-			return text(reply(a.comment_id, a.text, a.author || 'Claude', !!a.resolve));
+			return text(reply(a.comment_id, a.text, a.author || 'Claude', !!a.resolve, a.local_paths));
 		case 'resolve':
 			return text(setResolved(a.comment_id, !!a.reopen));
 		case 'add_comment': {
@@ -817,6 +827,7 @@ function callTool(name, a) {
 				pins: a.pins,
 				draw: a.draw,
 				text: a.text || '',
+				localPaths: a.local_paths,
 				author: a.author || 'Claude'
 			});
 			return text(

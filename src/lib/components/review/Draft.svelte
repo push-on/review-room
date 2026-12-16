@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
+	import TaskProgress from '../app/TaskProgress.svelte';
+	import { localDrop } from '#lib/client/path-drops.js';
+	import LocalFiles from './LocalFiles.svelte';
+	import LinkFile from './LinkFile.svelte';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -14,14 +18,15 @@
 	const m = $derived(r.mark),
 		d = $derived(m.data);
 	const count = $derived(d.draw.length + d.pins.length);
-	const canPost = $derived(!!(d.text.trim() || count) && !m.saving && !m.active);
+	const canPost = $derived(!!(d.text.trim() || count || d.localPaths?.length) && !m.saving && !m.active && r.linking !== 'note');
 	function note(i: number, value: string) {
 		m.change({ pins: d.pins.map((q, j) => (j === i ? { ...q, note: value } : q)) });
 	}
 </script>
 
 {#if (m.dirty || m.writing) && !m.active && !m.inline}
-	<div class="draft" data-compose data-chrome="draft" class:expanded={m.writing}>
+	<div class="draft" data-compose data-chrome="draft" class:expanded={m.writing}
+		use:localDrop={r.owner ? (input) => r.linkFiles(input) : undefined}>
 		{#if m.writing}
 			<div class="top">
 				<b>
@@ -39,6 +44,7 @@
 						{clock(d.start ?? 0, true)}{d.end ? ' – ' + clock(d.end, true) : ''}
 					</Button>{/if}
 				<span class="spacer"></span>
+				{#if r.owner}<LinkFile add={(input) => r.linkFiles(input)} />{/if}
 				<Button
 					size="room"
 					variant="ghost"
@@ -55,7 +61,7 @@
 				rows={3}
 				class="field"
 				aria-label="Note"
-				placeholder="Leave feedback…"
+				placeholder={r.owner ? 'Leave feedback or drop files to link…' : 'Leave feedback…'}
 				maxlength={5000}
 				disabled={m.saving}
 				value={d.text}
@@ -67,6 +73,15 @@
 					}
 				}}
 			></Textarea>
+			{#if r.owner}
+				{#if r.linking === 'note'}
+					<TaskProgress label="Finding local paths…" delay={200} />
+				{:else if r.linkHint?.target === 'note' && r.linkHint.session === m.draftSession}
+					<p class="fine" role="status">{r.linkHint.text}</p>
+				{/if}
+				<LocalFiles paths={d.localPaths}
+					remove={(file) => m.setPaths((d.localPaths ?? []).filter((p) => p !== file))} />
+			{/if}
 			{#each d.pins as pin, j (pin.id)}
 				<Label class="pin">
 					<b>{String.fromCharCode(97 + j)}</b>
@@ -101,7 +116,7 @@
 					title="Open draft"
 					aria-label={'Open draft' + (count ? ' · ' + count + (count === 1 ? ' mark' : ' marks') : '')}
 				>
-					<Note /><span class="draft-label">{d.text || d.edit ? 'Draft' : 'Add note'}</span>{count
+					<Note /><span class="draft-label">{d.text || d.edit || d.localPaths?.length ? 'Draft' : 'Add note'}</span>{count
 						? ' · ' + count
 						: ''}
 				</Button>
@@ -122,7 +137,7 @@
 				size="room"
 				variant="ghost"
 				class="icon small danger"
-				disabled={m.saving}
+				disabled={m.saving || r.linking === 'note'}
 				title="Discard draft"
 				aria-label="Discard draft"
 				onclick={() => m.discard()}

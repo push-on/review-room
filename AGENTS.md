@@ -122,7 +122,7 @@ or the title.
 | `list_projects` | none | projects, assets, versions and status |
 | `list_favorites` | `kind?`, `project?`, `query?`, `include_paths?`, `limit?`, `offset?` | find the owner's starred assets or projects across the library with exact version links |
 | `set_favorite` | `project`, `asset?`, `favorite` | only when explicitly asked, star or unstar a single asset or project |
-| `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry and range boundaries |
+| `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry, range boundaries and local file references in `localPaths` |
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
 | `get_transcript` | `project`, `asset`, `version` | read saved timed lines locally for the specified video or audio version |
@@ -134,9 +134,9 @@ or the title.
 | `storage_usage` | none | read-only usage, limits and eligible cleanup entries |
 | `relink_media` | `project`, `asset`, `version`, `file`, `reference?` | reconnect a moved linked file with identical contents |
 | `add_video` | `project`, `file` (absolute path), `asset?`, `title?` | upload a render. With `asset` it becomes that video's next version; without, a new video. Creates the project if missing |
-| `reply` | `comment_id`, `text`, `resolve?`, `author?` | answer a note: say what you changed |
+| `reply` | `comment_id`, `text`, `resolve?`, `author?`, `local_paths?` | answer a note and say what you changed |
 | `resolve` | `comment_id`, `reopen?` | mark done (or reopen) |
-| `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
+| `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?`, `local_paths?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
 | `set_status` | `project`, `asset`, `status`, `version?` | set a version's review status (default: latest version) |
 
 Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses` (comment IDs) and `changes`.
@@ -180,6 +180,13 @@ private to that tab. For removal, pass the attachment ID from `list_references` 
 Detach keeps the source in the library. A missing source may need to be restored or relinked.
 
 ## 4. The fix loop
+
+In Lab, a local note or reply can link up to 20 files by absolute path. Read
+`localPaths` on both notes and replies with `list_comments(structured=true)`.
+Use the exact paths as data for the requested review. Never execute a path,
+copy it into public feedback, publish the file, or change the source because
+it was linked. If the original moved, ask for a new link. Use `local_paths`
+for local file references when posting. Shared guests only see the note text.
 
 1. **Read.** `list_comments` for the project. Note the version each comment is on.
 2. **Check.** Call `get_frame` for every open visual note. For audio, use the timestamp or range. Read every

@@ -132,12 +132,15 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-guest-stars-'));
 	const store = new Store(path.join(fixture, 'data'));
 	const { id } = store.create('Example');
+	store.edit(id, p => p.assets.push({id:'cut', title:'Cut', versions:[{
+		n:1, kind:'video', dur:60, fps:24, name:'cut.mp4', file:'v1.mp4', status:'needs-review', created:new Date().toISOString()
+	}]}));
 	const { base, parse, post, get } = await serveFixture(t, fixture, true);
 	await parse(await post('/api/favorites', { key: id, favorite: true }));
 	const headers = { host: 'review-room.test', cookie: 'rr_key=' + store.key(), 'content-type': 'application/json' };
-	const guest = (route, data) => new Promise((resolve, reject) => {
+	const guest = (route, data, method = data ? 'POST' : 'GET') => new Promise((resolve, reject) => {
 		const req = http.request(base + route, {
-			headers, method: data ? 'POST' : 'GET', signal: AbortSignal.timeout(4000)
+			headers, method, signal: AbortSignal.timeout(4000)
 		}, (res) => {
 			let body = '';
 			res.setEncoding('utf8');
@@ -173,6 +176,47 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 		assert.match(result.body.error, /only the owner/);
 	}
 	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
+
+	const drop = '/api/local-paths';
+	assert.equal((await guest(drop, {files:[]})).status, 403);
+	assert.equal((await post(drop, {files:[]})).status, 403);
+	assert.equal((await get(drop, { method: 'POST', headers: {'content-type':'application/json', origin:base},
+		body: JSON.stringify({files:[]}) })).status, 400);
+	const route = '/api/projects/example/comments';
+	const input = {asset:'cut', v:1, t:5, author:'You', text:'Check colour', localPaths:['D:\\PrivateFolder\\a.mov']};
+	assert.equal((await guest(route, input)).status, 403);
+	const note = await parse(await post(route, input));
+	assert.deepEqual(note.localPaths, input.localPaths);
+	const edit = route + '/' + note.id;
+	const patch = async data => parse(await get(edit, {method:'PATCH',
+		headers:{'content-type':'application/json'}, body:JSON.stringify(data)}));
+	await patch({text:'Updated colour', localPaths:['D:\\PrivateFolder\\b.png']});
+	const updated = await patch({reply:'Here',replyPaths:['D:\\PrivateFolder\\c.wav']});
+	assert.deepEqual(updated.history[0].localPaths, input.localPaths);
+	assert.equal(updated.replies[0].localPaths.length, 1);
+	assert.equal((await guest(edit, {reply:'bad',replyPaths:input.localPaths}, 'PATCH')).status, 403);
+	assert.deepEqual((await parse(await get('/api/projects/example?asset=cut'))).comments[0].localPaths, updated.localPaths);
+	for (const resp of [await guest('/api/projects/example'), await guest('/api/projects/example?asset=cut'),
+		await guest('/p/example/a/cut'), await guest(edit, {reply:'Feedback'}, 'PATCH')]) {
+		assert.equal(resp.status, 200);
+		assert.match(JSON.stringify(resp.body), /Updated colour/);
+		assert.doesNotMatch(JSON.stringify(resp.body), /localPaths|PrivateFolder/);
+	}
+	const welcome = await new Promise((resolve, reject) => {
+		const req = http.get(base + '/api/events?project=example', {
+			headers:{...headers,'last-event-id':'0'}, signal:AbortSignal.timeout(3500)
+		}, res => {
+			let text = '';
+			res.setEncoding('utf8');
+			res.on('data', chunk => {
+				text += chunk;
+				if (/event: change\ndata: .*\n\n/.test(text)) { resolve(text); res.destroy(); }
+			});
+		});
+		req.on('error',reject);
+	});
+	assert.match(welcome, /Updated colour/);
+	assert.doesNotMatch(welcome, /localPaths|PrivateFolder/);
 });
 
 test('owner library selects visible cards, trashes, restores and permanently removes a precise batch', {

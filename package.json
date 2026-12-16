@@ -19,6 +19,7 @@
 		"CLAUDE.md",
 		"src/lib/server/*.js",
 		"src/lib/marks.js",
+		"src/lib/local-paths.js",
 		"src/lib/history.js",
 		"docs"
 	],

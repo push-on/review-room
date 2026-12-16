@@ -25,6 +25,7 @@ import {
 
 export type Draft = {
 	text: string;
+	localPaths?: string[];
 	draw: Shape[];
 	pins: Pin[];
 	edit?: string;
@@ -81,7 +82,8 @@ export class Markup {
 	} | null>(null);
 	writing = $state(false);
 	saving = $state(false);
-	dirty = $derived(!!(this.data.edit || this.data.text.trim() || this.data.draw.length || this.data.pins.length));
+	dirty = $derived(!!(this.data.edit || this.data.text.trim() || this.data.draw.length || this.data.pins.length || this.data.localPaths?.length));
+	draftSession = 0;
 	selectedShapes = $derived(this.data.draw.filter((s) => this.selected.includes(s.id!)));
 	selectedPin = $derived(this.data.pins.find((q) => this.selected.includes(q.id!)));
 	targetTool = $derived(this.tool === 'select' ? this.selectedShapes[0]?.tool : this.tool);
@@ -137,6 +139,7 @@ export class Markup {
 		}
 	}
 	resetHistory() {
+		this.draftSession++;
 		this.inline = null;
 		this.beforeProperty = undefined;
 		this.selected = [];
@@ -152,7 +155,7 @@ export class Markup {
 			this.dirty &&
 			!(await confirmAction(
 				'Discard draft?',
-				'Your unsent text, drawings and pins will be removed.',
+				'Your unsent text, drawings, pins and file links will be removed.',
 				'Discard'
 			))
 		)
@@ -176,6 +179,7 @@ export class Markup {
 		this.data = {
 			edit: c.id,
 			text: c.text,
+			localPaths: c.localPaths?.slice(),
 			draw: c.draw.map((s) => ({ ...s, id: s.id || uid() })),
 			pins: pinsOf(c).map((q) => ({ ...q, id: q.id || uid() })),
 			start: c.t,
@@ -201,6 +205,9 @@ export class Markup {
 	change(patch: Partial<Draft>) {
 		this.data = { ...this.data, ...patch };
 		this.storeLater();
+	}
+	setPaths(localPaths: string[]) {
+		if (!this.saving) this.apply({ localPaths });
 	}
 	private record(from: Draft) {
 		if (from === this.data) return;

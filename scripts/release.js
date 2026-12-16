@@ -156,7 +156,7 @@ try {
 	)[0];
 	for (const { path: file } of packed.files) {
 		if (
-			!/^(?:(?:AGENTS|CLAUDE|README)\.md|package\.json|bin\/(?:(?:reviewroom|cli)\.js|(?:update|supervisor)\.mjs)|build\/.+|docs\/[^/]+\.md|src\/lib\/(?:server\/[\w-]+|history|marks)\.js)$/.test(
+			!/^(?:(?:AGENTS|CLAUDE|README)\.md|package\.json|bin\/(?:(?:reviewroom|cli)\.js|(?:update|supervisor)\.mjs)|build\/.+|docs\/[^/]+\.md|src\/lib\/(?:server\/[\w-]+|history|marks|local-paths)\.js)$/.test(
 				file
 			) ||
 			(/\.(map|mp4|mov|webm|mp3|wav|m4a|png|jpg|jpeg|webp)(?:\.(?:br|gz))?$/i.test(file) &&

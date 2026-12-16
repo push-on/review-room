@@ -286,7 +286,7 @@ test(
 		const next = '999.0.0';
 		const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 		write('package.json', JSON.stringify({ ...manifest, version: next }));
-		for (const name of ['bin', 'build', 'src/lib/server', 'src/lib/marks.js', 'src/lib/history.js'])
+		for (const name of ['bin', 'build', 'src/lib/server', 'src/lib/marks.js', 'src/lib/history.js', 'src/lib/local-paths.js'])
 			fs.cpSync(name, path.join(app, name), { recursive: true, filter: (file) => !file.endsWith('.map') });
 		for (const name of [
 			'src/lib/server/core.js',

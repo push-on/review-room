@@ -7,6 +7,8 @@ import {
 } from '#lib/references.js';
 import { alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
+import { localPaths, pathLimit } from '#lib/local-paths.js';
+import type { FileDrop } from './path-drops.js';
 import { goto } from '$app/navigation';
 import { tick } from 'svelte';
 import { confirmAction, askText } from './prompts.svelte.js';
@@ -179,6 +181,10 @@ export class Review {
 	tab = $state<Tab>('notes');
 	thread = $state('');
 	reply = $state('');
+	replyPaths = $state.raw<string[]>([]);
+	sendingReply = $state(false);
+	linking = $state('');
+	linkHint = $state.raw<{ target: string; session: number; text: string } | null>(null);
 	lastFocused = $state('');
 	focus = $state(false);
 	full = $state(false);
@@ -384,6 +390,7 @@ export class Review {
 		document.addEventListener('visibilitychange', hide);
 		document.addEventListener('fullscreenchange', resize);
 		return () => {
+			this.closed = true;
 			this.mark.cancel();
 			save();
 			stop();
@@ -436,6 +443,7 @@ export class Review {
 			!!this.mark.inline ||
 			this.mark.active ||
 			this.movingTools ||
+			!!this.linking ||
 			!!this.mark.sizing ||
 			this.probing ||
 			this.moving ||
@@ -923,14 +931,59 @@ export class Review {
 	}
 	write() {
 		if (!this.lockTime()) return;
+		this.focus = false;
 		this.mark.writing = true;
 		void tick().then(() => document.getElementById('comment-draft')?.focus());
+	}
+	async linkFiles(input: FileDrop, thread = '') {
+		const m = this.mark;
+		if (!this.owner || this.closed || m.saving || m.active || this.sendingReply) return;
+		if (this.linking) return toast.info('Finish the previous file drop first.');
+		if (thread && this.thread !== thread) return;
+		if (!thread) {
+			m.finishText();
+			if (!this.lockTime()) return;
+			this.focus = false;
+			m.writing = true;
+		}
+		const target = thread || 'note', session = m.draftSession;
+		const same = () => !this.closed && (thread ? this.thread === thread : m.draftSession === session);
+		const current = () => thread ? this.replyPaths : m.data.localPaths ?? [];
+		this.linkHint = null;
+		if (input.files.length + input.paths.length > pathLimit) {
+			this.linkHint = { target, session, text: 'Link up to ' + pathLimit + ' files at a time.' };
+			return;
+		}
+		const fallback = 'Couldn’t identify the original. In Explorer, use Copy as path and paste it here.';
+		this.linking = target;
+		try {
+			const list = input.files.length
+				? (await api<{ paths: (string | null)[] }>('POST', '/api/local-paths', { files: input.files })).paths
+				: input.paths;
+			if (!same()) return;
+			const found = list.filter((item): item is string => !!item);
+			if (found.length !== list.length || !found.length)
+				this.linkHint = { target, session, text: found.length ? 'Some paths were unavailable. Paste the missing paths here.' : fallback };
+			if (!found.length) return;
+			const next = localPaths([...new Set([...current(), ...found])]);
+			if (!next) {
+				this.linkHint = { target, session, text: 'Use up to ' + pathLimit + ' full file paths.' };
+				return;
+			}
+			if (next.length === current().length) return;
+			if (thread) this.replyPaths = next;
+			else m.setPaths(next);
+		} catch {
+			if (same()) this.linkHint = { target, session, text: fallback };
+		} finally {
+			this.linking = '';
+		}
 	}
 	async post() {
 		this.mark.finishText();
 		const m = this.mark,
 			d = m.data;
-		if (!m.dirty || m.saving) return;
+		if (!m.dirty || m.saving || this.linking === 'note') return;
 		const edit = d.edit;
 		if (edit) {
 			const existing = this.notes.find((c) => c.id === edit);
@@ -952,22 +1005,35 @@ export class Review {
 					t: d.start ?? 0,
 					end: d.end,
 					text: d.text.trim(),
+					localPaths: this.owner ? d.localPaths ?? [] : undefined,
 					draw: d.draw,
 					pins: d.pins,
 					revision: d.revision
 				}
 			);
 			m.clear();
+			this.linkHint = null;
 			this.comment = note.id;
 			this.filter = 'all';
 			this.author = '';
-			if (!this.project.comments.some((c) => c.id === note.id))
+			if (edit)
+				this.project = { ...this.project, comments: this.project.comments.map(c => c.id === note.id ? note : c) };
+			else if (!this.project.comments.some((c) => c.id === note.id))
 				this.project = { ...this.project, comments: [...this.project.comments, note] };
 			toast.success(edit ? 'Saved changes' : 'Note posted');
 		} catch (e) {
 			toast.error(errorText(e));
 		} finally {
 			m.saving = false;
+		}
+	}
+	async sendReply(c: Comment) {
+		if (this.sendingReply || this.linking || c.id !== this.thread || (!this.reply.trim() && !this.replyPaths.length)) return;
+		this.sendingReply = true;
+		try {
+			await this.change(c, { reply: this.reply.trim(), replyPaths: this.owner ? this.replyPaths : undefined });
+		} finally {
+			this.sendingReply = false;
 		}
 	}
 	async change(c: Comment, body: Record<string, unknown> | null) {
@@ -981,13 +1047,17 @@ export class Review {
 		)
 			return;
 		try {
-			await api(
+			const updated = await api<Comment>(
 				body ? 'PATCH' : 'DELETE',
 				'/api/projects/' + this.pid + '/comments/' + c.id,
 				body ? { ...body, author: prefs.reviewer.trim() || 'Reviewer' } : undefined
 			);
-			if (body?.reply) {
+			if (body && 'reply' in body) {
+				if (updated?.id === c.id)
+					this.project = { ...this.project, comments: this.project.comments.map(note => note.id === c.id ? updated : note) };
 				this.reply = '';
+				this.replyPaths = [];
+				this.linkHint = null;
 				this.thread = '';
 				toast.success('Reply posted');
 			}

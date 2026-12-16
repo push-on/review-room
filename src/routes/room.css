@@ -574,6 +574,11 @@ input[type='range'] {
 .pick[data-slot='select-trigger'][data-state='open'] > svg {
 	transform: rotate(180deg);
 }
+[data-local-drop] {
+	outline: 2px dashed var(--iris);
+	outline-offset: -3px;
+	box-shadow: inset 0 0 0 600px color-mix(in srgb, var(--iris) 8%, transparent);
+}
 .range-control {
 	position: relative;
 	display: inline-flex;

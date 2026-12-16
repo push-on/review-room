@@ -6,6 +6,10 @@
 	import History from '@lucide/svelte/icons/history';
 	import Speech from '@lucide/svelte/icons/file-text';
 	import Transcript from './Transcript.svelte';
+	import TaskProgress from '../app/TaskProgress.svelte';
+	import { localDrop, type FileDrop } from '#lib/client/path-drops.js';
+	import LinkFile from './LinkFile.svelte';
+	import LocalFiles from './LocalFiles.svelte';
 	import Message from '@lucide/svelte/icons/message-square';
 	import Search from '@lucide/svelte/icons/search';
 	import OpenItem from '@lucide/svelte/icons/arrow-up-right';
@@ -111,12 +115,13 @@
 	}
 
 	async function reply(c: Comment) {
+		if (r.sendingReply || r.linking) return;
 		if (r.thread === c.id) {
 			r.thread = '';
 			return;
 		}
 		if (
-			r.reply &&
+			(r.reply || r.replyPaths.length) &&
 			r.thread !== c.id &&
 			!(await confirmAction(
 				'Discard reply?',
@@ -126,8 +131,18 @@
 		)
 			return;
 		r.reply = '';
+		r.replyPaths = [];
+		r.linkHint = null;
 		r.thread = c.id;
 		void tick().then(() => document.getElementById('reply')?.focus());
+	}
+	async function dropReply(c: Comment, data: FileDrop) {
+		if (r.thread !== c.id) await reply(c);
+		if (r.thread === c.id) await r.linkFiles(data, c.id);
+	}
+	function dropNote(data: FileDrop) {
+		if (r.layout.notes !== 'pinned' || app.device === 'narrow') r.toggle('notes', false);
+		void r.linkFiles(data);
 	}
 	function copyCommand(reference = false) {
 		const verb = v.pair
@@ -234,13 +249,14 @@
 					</Button>
 				</div>
 			{/if}
-			<div class="scroll" role="feed" aria-label="Feedback">
+			<div class="scroll" role="feed" aria-label="Feedback" use:localDrop={r.owner ? dropNote : undefined}>
 				{#each shown.slice(0, cap) as c (c.id)}
 					{@const n = r.num(c)}
 					{@const pins = pinsOf(c)}
 					{@const fixes = versions.filter((v) => v.addresses?.includes(c.id))}
 					<article
 						data-comment={c.id}
+						use:localDrop={r.owner ? (input) => dropReply(c, input) : undefined}
 						class:active={r.comment === c.id}
 						aria-label={'Note ' + n + ' by ' + c.author}
 					>
@@ -319,6 +335,7 @@
 									{c.draw.length === 1 ? 'drawing' : 'drawings'}
 								</span>{/if}
 						</Button>
+						{#if r.owner}<LocalFiles paths={c.localPaths} />{/if}
 						{#each pins as pin, j}
 							<Button size="room" variant="ghost" class="pin" onclick={() => r.select(c, j)}>
 								<b>{pinLabel(n, j, pins.length)}</b>{pin.note || 'Show pin'}
@@ -344,14 +361,15 @@
 						{#each c.replies as rep}
 							<div class="reply">
 								<b>{rep.author}</b> <time>{ago(rep.created)}</time>
-								<p>{rep.text}</p>
+								{#if rep.text}<p>{rep.text}</p>{/if}
+								{#if r.owner}<LocalFiles paths={rep.localPaths} />{/if}
 							</div>
 						{/each}
 						{#if r.thread === c.id}
 							<form
 								onsubmit={(e) => {
 									e.preventDefault();
-									if (r.reply.trim()) void r.change(c, { reply: r.reply.trim() });
+									void r.sendReply(c);
 								}}
 							>
 								<Input
@@ -359,21 +377,32 @@
 									id="reply"
 									type="text"
 									bind:value={r.reply}
+									disabled={r.sendingReply}
 									maxlength={5000}
 									aria-label="Reply"
-									placeholder="Write a reply…"
+									placeholder={r.owner ? 'Reply or drop files…' : 'Write a reply…'}
 								/>
+								{#if r.owner}<LinkFile add={(input) => dropReply(c, input)} />{/if}
 								<Button
 									size="room"
 									variant="default"
 									type="submit"
 									class="action mini"
 									aria-label="Post reply"
-									disabled={!r.reply.trim()}
+									disabled={r.sendingReply || !!r.linking || (!r.reply.trim() && !r.replyPaths.length)}
 								>
 									<Arrow />
 								</Button>
 							</form>
+							{#if r.owner}
+								{#if r.linking === c.id}
+									<TaskProgress label="Finding local paths…" delay={200} />
+								{:else if r.linkHint?.target === c.id}
+									<p class="fine" role="status">{r.linkHint.text}</p>
+								{/if}
+								<LocalFiles paths={r.replyPaths} remove={r.sendingReply ? undefined :
+									(file) => { r.replyPaths = r.replyPaths.filter((path) => path !== file); }} />
+							{/if}
 						{:else}
 							<Button size="room" variant="ghost" class="reply-link" onclick={() => reply(c)}>
 								Reply
@@ -384,7 +413,7 @@
 					<div class="empty">
 						<Note /><b>{list.length ? 'No matching notes' : 'No notes here yet'}</b>
 						<span class="fine">
-							{list.length ? 'Check your filters.' : 'Press C to leave feedback.'}
+							{list.length ? 'Check your filters.' : r.owner ? 'Press C or drop files to link them.' : 'Press C to leave feedback.'}
 						</span>
 					</div>
 				{/each}
@@ -397,7 +426,7 @@
 						Show more
 					</Button>{/if}
 			</div>
-			<div class="foot">
+			<div class="foot" use:localDrop={r.owner ? dropNote : undefined}>
 				<Button size="room" variant="secondary" class="btn" onclick={compose}>
 					<Note />{r.mark.dirty ? 'Continue draft' : 'Add note'}<span class="spacer"></span><Kbd>C</Kbd>
 				</Button>
@@ -811,6 +840,7 @@
 	}
 	form :global(input) {
 		flex: 1;
+		min-width: 0;
 	}
 	.empty {
 		display: grid;
