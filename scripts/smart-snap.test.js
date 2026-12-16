@@ -109,6 +109,86 @@ test('snap feedback is transient, text movement is one undo and cancelling resto
 	assert.deepEqual(m.data.draw,[label]);
 });
 
+test('Select moves only selected draft marks at display scale and one undo restores the gesture', () => {
+	const hit = { id: 7, x: 145, y: 72, mark: 'target' };
+	for (const tool of ['rect', 'ellipse', 'polygon', 'line', 'arrow', 'pen', 'highlight', 'text', 'pin']) {
+		const m = new Markup(() => 5/3);
+		const pts = tool === 'polygon' ? [[.2,.3],[.28,.2],[.41,.35]] : [[.2,.3],[.4,.45]];
+		const shape = { ...label, id: hit.mark, tool, pts, angle: 24, opacity: .8 };
+		const pin = { id: hit.mark, x: .2, y: .3 };
+		const before = { text: 'check here', edit: 'note', start: 4, end: 6,
+			pins: tool === 'pin' ? [pin] : [], draw: tool === 'pin' ? [label] : [label, shape] };
+		m.data = before;
+		assert.equal(m.startMove(1,hit,500,300), undefined);
+		m.select([hit.mark]);
+		assert.ok(m.startMove(1,hit,500,300));
+		m.moveSelection({ pointerId: 9, clientX: 50, clientY: 20 });
+		assert.equal(m.data, before);
+		for (let i=1; i<20; i++) m.moveSelection({ pointerId: 7, clientX: hit.x + i, clientY: hit.y + i });
+		m.moveSelection({ pointerId: 7, clientX: hit.x + 50, clientY: hit.y - 15 }, null, true);
+		assert.equal(m.active, false);
+		const changed = m.data;
+		const point = tool === 'pin' ? [changed.pins[0].x,changed.pins[0].y] : changed.draw[1].pts[0];
+		near(point[0],.3);
+		near(point[1],.25);
+		assert.equal(changed.draw[0],label);
+		assert.equal(changed.edit, 'note');
+		assert.equal(changed.start,4);
+		assert.equal(changed.end,6);
+		if (tool !== 'pin') assert.equal(changed.draw[1].angle,24);
+		m.undo();
+		assert.equal(m.data,before);
+		assert.equal(m.canUndo,false);
+		m.redo();
+		assert.equal(m.data,changed);
+	}
+});
+
+test('a multi-selection stays rigid at the frame edges and cancellation restores all originals', () => {
+	const m = new Markup(() => 5/3);
+	const rect = { tool:'rect', id:'box', pts:[[.15,.3],[.45,.65]], c:'#fff' };
+	const pin = { id:'p', x:.8, y:.5 };
+	const before = { draw:[rect], pins:[pin], text:'' };
+	m.data = before;
+	m.select(['box','p']);
+	const hit = { id: 4, x: 12, y: 12, mark:'box' };
+	const d = m.startMove(0,hit,1000,600);
+	const s = make({ marks:{ shapes:before.draw, pins:before.pins }, omit:d.members });
+	// A small diagonal motion must not stick to either member's old position.
+	m.moveSelection({pointerId:4,clientX:16,clientY:16},s);
+	near(m.data.draw[0].pts[0][0],.154);
+	near(m.data.pins[0].x,.804);
+	m.moveSelection({pointerId:4,clientX:2012,clientY:-1012},s);
+	near(m.data.pins[0].x,1);
+	near(m.data.pins[0].y,.2);
+	near(m.data.draw[0].pts[0][0],.35);
+	near(m.data.draw[0].pts[0][1],0);
+	assert.equal(m.cancel(),true);
+	assert.equal(m.data,before);
+	assert.equal(m.canUndo,false);
+	assert.deepEqual([...m.selected],['box','p']);
+});
+
+test('translated marks snap to visible targets, allow Alt override and leave no undo step on return', () => {
+	const m = new Markup(() => 5/3);
+	const rect = { tool:'rect', id:'box', pts:[[.1,.15],[.3,.35]], c:'#fff' };
+	const before = { text:'', draw:[rect], pins:[] };
+	m.data = before;
+	m.select(['box']);
+	const d = m.startMove(0,{id:3,x:100,y:50,mark:'box'},1000,600);
+	const s = make({ guides:[guide(1,.42)], marks:{ shapes:[rect],pins:[] }, omit:d.members });
+	const e = { pointerId:3,clientX:218,clientY:50 };
+	m.moveSelection(e,s);
+	assert.equal(s.x.kind,'guide');
+	near(m.data.draw[0].pts[1][0],.42);
+	m.moveSelection({...e,altKey:true},s);
+	assert.equal(s.x,null);
+	near(m.data.draw[0].pts[1][0],.418);
+	m.moveSelection({...e,clientX:100},s,true);
+	assert.equal(m.data,before);
+	assert.equal(m.canUndo,false);
+});
+
 test('snapping honours the library preference, hidden guides, review aids, Difference and audio', () => {
 	const project={id:'p',assets:[{id:'a',versions:[{kind:'video',n:1,w:2000,h:1200,dur:30},{kind:'video',n:2,w:2000,h:1200,dur:30}]}],comments:[]};
 	const r=new Review(project,'a',true,new URLSearchParams('l=1&r=2'),true);

@@ -90,7 +90,7 @@ Disable both gestures in **Settings → Lab → Review aids**.
 
 ## A one-minute tour
 
-Press **?** for the full set of 52 six-second tutorials, or open [Help](http://127.0.0.1:8767/whats-new).
+Press **?** for the full set of 53 six-second tutorials, or open [Help](http://127.0.0.1:8767/whats-new).
 Try the four [snapping chapters](http://127.0.0.1:8767/whats-new?lesson=smart-snap) for rulers, spacing, text and drawing.
 New Lab profiles start with the grouped tools and contextual menus from development. Your existing
 Lab settings are preserved. The switches let you compare the old controls with the current ones.

@@ -15,6 +15,7 @@
 <QuickTools label="Safe zone presets" {horizontal}>
 	{#snippet children(held, open, id)}
 		<ToolButton class="tool" label="Safe zones" {side} aria-pressed={r.margins}
+			flyoutOnHover={app.device !== 'narrow'}
 			aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
 			hint={'Safe zones · ' + names[prefs.labGuides.preset]}
 			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('margins'); }}>
@@ -26,6 +27,7 @@
 <QuickTools label="Ruler and grid options" {horizontal}>
 	{#snippet children(held, open, id)}
 		<ToolButton class="tool" label="Rulers" {side} aria-pressed={r.rulers}
+			flyoutOnHover={app.device !== 'narrow'}
 			aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
 			hint="Rulers · Drag from the top or left for a guide"
 			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('rulers'); }}>

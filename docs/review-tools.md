@@ -6,6 +6,7 @@ Press **?** to see each gesture in six seconds. Search for a word in the first c
 | --- | --- |
 | Move the toolbar | Drag the grip to the left or top edge to dock. Release over the canvas to float. Click the grip for placement options. |
 | More tools | Hover or click the main icon for related tools. Right-click, long press or focus it and press Down Arrow. Use Esc to close. |
+| Move selected shapes | Press V, click a draft shape and drag inside it. Shift-click more marks to move them together. Hold Alt during a drag for free placement. Esc cancels. One Undo restores the whole move. |
 | Pen | Open Pen for Highlighter, Arrow and Line. Tap for a dot. Ctrl-drag draws a straight pen stroke. |
 | Resize the brush | Hold Shift and drag left or right. Pick Alt in Settings if preferred. Alt + [ or ] steps the size. Add Shift for five steps. |
 | Move and turn text | Press T and click to type. Press Enter. With Select, click the draft label and use a handle to move, resize or rotate it. Double-click to edit. |
@@ -13,7 +14,7 @@ Press **?** to see each gesture in six seconds. Search for a word in the first c
 | Add note | Press C on any media. On this machine, drop a file onto a note or reply. Paste its absolute path if the browser hides the location. |
 | Rulers | Drag from the top bar for a horizontal guide or the left bar for a vertical guide. Click the corner unit to switch between pixels and percentages. |
 
-**Select** leaves the picture stationary on a left drag. Right-click opens controls for the current file or mark. The review stays usable with animations disabled. Pinned controls stay visible. If controls have faded, move the pointer or press Tab.
+**Select** keeps the picture stationary. Dragging empty space or an unselected mark leaves the draft alone. To move a posted shape, edit its note first, then save the change. Right-click opens controls for the current file or mark. Hovering a grouped tool opens its choices. Rest the pointer over a choice to see its hint. Pinned controls stay visible. If controls have faded, move the pointer or press Tab.
 
 ## Safe zones
 

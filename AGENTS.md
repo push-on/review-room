@@ -415,8 +415,11 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   Never switch a running board during a review or a media job. Development and Lab stay independent.
   See [updates and recovery](docs/updates.md).
 - Start visual reviews with **Select** active. Clicking the active drawing tool again returns to Select.
-  In Select, left-click selects a mark or clears the draft selection. Left-drag must never pan the
-  picture or move a draft. Keep the playhead, player bounds and zoom steady on clicks and double-clicks.
+  In Select, left-click selects a mark or clears the draft selection. A left drag starting on a
+  selected draft mark moves the selection as one unit. Keep empty space, unselected marks and
+  saved notes stationary. Keep the playhead, picture and zoom fixed. Esc cancels and one Undo
+  restores the gesture. Hoverable tool groups show their flyout without a parent tooltip. Keep
+  hints on the subtools and on keyboard focus.
   Nudge selected draft marks with arrow keys. Use Play or Space for playback.
 - Hold the middle button to pan. Show the hand in the cursor and Select slot until release or cancellation.
   Wheel zoom shows its direction briefly, then restores the current tool. Keep the tool and selection

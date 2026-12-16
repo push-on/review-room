@@ -93,7 +93,7 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** to search 52 six-second videos. Jump to a chapter or drag the progress bar.
+Press **?** or open **Settings → Help** to search 53 six-second videos. Jump to a chapter or drag the progress bar.
 Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
 
 **Tools** · Hover or click the whole tool button. Right-click, long-press or press Down Arrow on a focused tool to browse without activating it. Each group remembers its last tool. Turn on **Settings → Lab → Drawing tool shortcuts** to show keys beside the icons.
@@ -155,6 +155,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 | Mouse input in Select | Result |
 | --- | --- |
 | Left-click | Select a draft mark or an existing note. Click empty space to clear the draft selection. |
+| Left-drag a selected mark | Move the selection. Hold Alt during the drag to bypass snapping. Esc cancels. To adjust a posted drawing, edit its note first. |
 | Shift + left-click | Add or remove a draft mark from the selection. |
 | Hold the middle button and drag | Pan the picture. The arrow becomes a hand until you release. |
 | Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |

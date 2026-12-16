@@ -25,6 +25,7 @@ const entries = [
 	["Lab", "snap-spacing", "Mirror and split guides", "Drag a guide from the ruler. It snaps opposite another guide or halfway between two guides.", "snap spacing symmetric equal gap midpoint mirror align", false],
 	["Lab", "snap-text", "Align text", "Move a draft label to the centre lines. Turn it near 45° to snap, or hold Shift for 15° steps.", "snap align text rotation handle title center", false],
 	["Lab", "snap-shapes", "Align shapes and pins", "Drag a corner to the guide intersection. Place a pin against the shape’s edge. Release when the dashed lines turn gold.", "snap arrow rectangle marks draw grid position placement", false],
+	["Markup", "move-shapes", "Move selected shapes", "Press V, click a draft mark, then drag it. Shift-click another mark to move both. Esc cancels the drag.", "move box rectangle ellipse oval drawing pin reposition selected group multi select", false],
 	["Lab", "pen-tools", "Pen, Arrow and Line", "Click or hover over Pen for Highlighter, Arrow or Line. Press B to return to Pen.", "group toolbar straight draw tools A N U", false],
 	["Lab", "straight-pen", "Draw a straight stroke", "With Pen selected, hold Ctrl and drag from the start point. Add Shift to snap the angle.", "straight line ctrl drag pencil mark brush constrain", false],
 	["Lab", "add-note", "Add a note", "Click the note icon on the toolbar or press C. Type your feedback and post it.", "feedback comment audio video image timecode annotation", false],

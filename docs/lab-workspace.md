@@ -14,7 +14,7 @@ Use the Experimental launcher on 8767 with its own library. Keep the working boa
 | Gesture | Behaviour |
 | --- | --- |
 | Drag a guide | Snap to nearby frame edges, centre lines, visible thirds, crop and safe-zone boundaries, other guides and visible annotation bounds. Ignore the guide being moved. |
-| Move text | Align the visible edges or centre of the label, including rotated text. Keep ordinary Select drags stationary. |
+| Move text | Align the visible edges or centre of the label, including rotated text. Drag a selected draft mark to move it or its group. Dragging empty space leaves the picture alone. |
 | Place a pin or draw a shape | Align the pin, corners, line endpoints, arrows and straight Pen strokes. Leave freehand strokes, erasing, colour sampling and measurements precise. |
 | Fine-tune a position | Toggle the magnet in Rulers or press Q. Hold Alt during a drag to bypass it. Keep Shift for 5% guide steps and existing drawing constraints. Keep keyboard nudges exact. |
 
@@ -30,7 +30,7 @@ Check the left, top, floating and narrow layouts. Verify that all subtools remai
 
 ## Order of work
 
-1. **Text on the frame.** Keep ordinary Select drags stationary. Select a draft label to expose separate move, size and rotation grips. In Text mode drag a label directly. Double-click to edit in place. Keep nudging, snap rotation with Shift, support Escape and record one undo per drag. Posted notes still require an explicit edit before their marks can change.
+1. **Text on the frame.** Drag a selected draft mark to move it or its group. Dragging empty space leaves the picture alone. Select a draft label to expose separate move, size and rotation grips. In Text mode drag a label directly. Double-click to edit in place. Keep nudging, snap rotation with Shift, support Escape and record one undo per drag. Posted notes still require an explicit edit before their marks can change.
 2. **Brush stability.** Pin the contact point and size readout through a resize. Keep the icon, numeric columns and tool positions fixed as the value changes. Offer bracket keys and a choice of drag modifier. Keep tap dots and pressure working.
 3. **Workspace.** Put the margin and composition guides on the drawing toolbar. Add a grab handle, top and left snap targets and free placement. Keep a keyboard and touch alternative. Remember the position locally and keep the handle reachable after layout changes. Hide idle playback controls without changing the frame rectangle. Respect pinning, keyboard focus and reduced motion.
 4. **Help.** Provide a Help button in the main toolbar. Make short, silent, seekable walkthroughs searchable by task, from opening the library to comparing versions and exporting feedback. Reuse the licensed demonstration footage. Load only the chosen clip.
