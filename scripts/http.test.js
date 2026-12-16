@@ -289,7 +289,7 @@ test('owner walkthrough links stay local and file actions reject invalid request
 	const response = await get('/whats-new?from=' + encodeURIComponent(back));
 	assert.equal(response.status, 200);
 	const page = await response.text();
-	for (const name of ['Files', 'Tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name));
+	for (const name of ['Files', 'More tools', 'Brush', 'Text', 'Lines']) assert.ok(page.includes(name), name);
 	assert.ok(page.includes('Back to review'));
 	assert.equal((page.match(/<video\b/g) || []).length, 1);
 	assert.match(page, /\/help\/find-file\.webm/);
@@ -565,7 +565,11 @@ test(
 			assert.doesNotMatch(still, /aria-label="100%"/);
 			const video = await read('clip?v=1');
 			assert.equal(video.match(/aria-label="Go to time"/g)?.length, 1);
-			assert.equal(video.match(/class="fold\b/g)?.length, 4);
+			assert.doesNotMatch(video, /family-corner|class="fold\b/);
+			const groups = (video.match(/<button\b[^>]*data-tool="[^"]+"[^>]*>/g) || [])
+				.filter(tag => tag.includes('aria-haspopup="dialog"'));
+			assert.equal(groups.length, 4);
+			for (const tag of groups) assert.match(tag, /aria-expanded="false"/);
 		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {
 			const view = await parse(await get(pathTo + '?asset=clip'));
