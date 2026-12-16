@@ -9,6 +9,8 @@ import { clearCache, moveToTrash, restore, saveSettings } from '../src/lib/serve
 import { locate } from '../src/lib/server/media.js';
 import { cancelTranscript, startTranscript, transcriptStatus, transcribing } from '../src/lib/server/transcript.js';
 import { phrases } from '../src/lib/server/scribe.js';
+import { appStatus, scribeArgs, scribeLines } from '../src/lib/server/scribe-app.js';
+import { installScribe, canInstall } from '../src/lib/server/scribe-install.js';
 import { currentLine, transcriptText } from '../src/lib/transcript.js';
 
 const media = { skip: !ff().ffmpeg || !ff().ffprobe };
@@ -36,6 +38,53 @@ function room(t, video = false, silent = false) {
 	const { asset: aid } = store.addMedia(pid, file, path.basename(file));
 	return { store, file, target: { pid, aid, v: 1 } };
 }
+
+test('Scribe app consumes timed segments and never infers a cloud engine from a language', () => {
+	const local = scribeArgs('local', 'accurate', '', 'audio.wav', 'support');
+	assert.deepEqual(local.slice(0, 2), ['--engine', 'local']);
+	assert.ok(local.includes('--words') && !local.includes('--lang'));
+	const bn = scribeArgs('deepgram', 'deepgram', 'bn', 'audio.wav', 'support');
+	assert.deepEqual(bn.slice(0, 2), ['--engine', 'deepgram']);
+	assert.deepEqual(bn.slice(-3), ['--lang', 'bn', 'audio.wav']);
+	const segments = [
+		{ start: -.1, end: 1.5, text: ' A  line. ', file: 'private' }, { start: 1, end: 20, text: 'workshopটা' },
+		{ start: 2, end: 5, text: 'overrun' }, { start: '1', end: 3, text: 'invalid' }, { start: 0, end: 1, text: '' }
+	];
+	assert.deepEqual(scribeLines({ segments }, 2), [
+		{ start: 0, end: 1, text: 'A line.' }, { start: 1, end: 2, text: 'workshopটা' }
+	]);
+	assert.throws(() => scribeLines({ errors: 1, segments }, 2), /incomplete/);
+	assert.throws(() => scribeLines({}, 2), /no timed speech/);
+	assert.ok(Object.values(appStatus()).every((v) => ['boolean', 'number'].includes(typeof v)));
+});
+
+test('Scribe app rejects implicit requests, unsafe options, key reuse and ambiguous language before starting', media, (t) => {
+	const { store, target } = room(t);
+	const attempt = (opts) => startTranscript(store, target, { provider: 'local', consent: true, ...opts },
+		() => assert.fail('unexpected network request'));
+	for (const opts of [{ consent: false }, { provider: 'unknown' }, { model: '--engine' },
+		{ model: 'fast', language: 'bn' }, { model: 'accurate', language: 'fr' }, { speakers: true },
+		{ apiKey: 'must-stay-private' }, { provider: 'gemini', install: true }, { provider: 'deepgram', apiKey: 'wrong' }])
+		assert.throws(() => attempt(opts), (e) => e.code === 400 || e.code === 409);
+	assert.equal(transcriptStatus(store, target).task, null);
+});
+
+test('opt-in installer verifies downloads, rejects redirects and does not keep partial files',
+	{ skip: !canInstall() }, async (t) => {
+		const base = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-optin-'));
+		t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+		const abort = new AbortController();
+		const noProgress = () => {};
+		await assert.rejects(installScribe(abort.signal, noProgress, async () => new Response('corrupt'), base), /verification/);
+		let count = 0;
+		await assert.rejects(installScribe(abort.signal, noProgress, async () => {
+			count++;
+			return Response.redirect('https://invalid.example/unknown');
+		}, base), /download/);
+		assert.equal(count, 1);
+		await assert.rejects(installScribe(abort.signal, () => abort.abort(), async () => new Response('cancel'), base));
+		assert.deepEqual(fs.readdirSync(base), []);
+	});
 
 test('readable timed phrases, speaker labels, language, safe subtitle exports and playback gaps', () => {
 	const lines = phrases(sample, 2, true);

@@ -156,6 +156,8 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	const transcript = '/api/projects/example/assets/absent/transcript';
 	assert.equal((await guest(transcript + '?v=1')).status, 403);
 	assert.equal((await guest(transcript, { action: 'generate', v: 1, consent: true })).status, 403);
+	assert.equal((await guest(transcript, { action: 'keys', v: 1 })).status, 403);
+	assert.equal((await guest(transcript, { action: 'install-and-generate', v: 1, consent: true, install: true })).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
 	assert.equal((await guest('/api/storage', {
 		action: 'remove', scope: 'project', items: [{ pid: id, rev: store.require(id).rev }],
@@ -551,6 +553,16 @@ test(
 		assert.equal((await state.json()).transcript, null);
 		assert.equal((await get(speech)).status, 400);
 		assert.equal((await post(speech, { action: 'generate', v: 1 })).status, 403);
+		assert.equal((await post(speech, { action: 'keys', v: 1 })).status, 403);
+		for (const data of [
+			{ action: 'install-and-generate', provider: 'local', consent: true },
+			{ action: 'install-and-generate', provider: 'local', install: true },
+			{ action: 'install-and-generate', provider: 'deepgram', install: true, consent: true },
+			{ action: 'generate', provider: 'fake', consent: true }
+		]) assert.equal((await get(speech, {
+			method: 'POST', headers: { origin: base, 'content-type': 'application/json' },
+			body: JSON.stringify({ v: 1, ...data })
+		})).status, 400);
 		assert.equal((await get(speech, {
 			method: 'POST', headers: { origin: base, 'content-type': 'application/json' },
 			body: JSON.stringify({ action: 'generate', v: 1, consent: false })

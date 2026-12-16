@@ -77,7 +77,13 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 ## Review
 
-**Transcript** · Open an audio or video version and choose the document icon on the player or in the review panel. On compact players, use **Playback options → Transcript**. Enter your ElevenLabs API key for this tab or start the server with `ELEVENLABS_API_KEY` set. Use **Generate transcript** to send only that version’s audio to [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert). This requires FFmpeg, an internet connection and access to the paid API. Leave language blank for automatic detection or enter a code like `en` or `bn`.
+**Transcript** · Open an audio or video version and choose the document icon on the player or in the review panel. On compact players, use **Playback options → Transcript**. All services need FFmpeg.
+
+- **Scribe · Offline** uses [push-on/Scribe 2](https://github.com/push-on/scribe) on Windows. Parakeet detects the language. Canary accepts English, German, Spanish or French. If no local model is available, **Install Scribe…** offers an optional Windows x64 setup. Confirm once to download about 165 MB, verify the files and transcribe this version on the PC. Opening the panel never installs software.
+- **Scribe · Deepgram** and **Scribe · Gemini** use the app's **Manage keys** window. Try **bn** with Deepgram for Bangla mixed with English. Each cloud job sends the extracted audio to the named provider and may use paid credits.
+- **ElevenLabs API** keeps the existing [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) integration, speaker labels and optional language code. Use a tab-only key or set `ELEVENLABS_API_KEY` on the server.
+
+See [Scribe setup](docs/scribe.md) for storage, detection, privacy and troubleshooting.
 
 You can close the panel and return while Scribe works. Cancel stops local processing, though a submitted request may still cost credits. Search the saved text, click a line to seek, or use **Now** to find the current passage. Download TXT, SRT or WebVTT, copy the text or show it as captions on video. Each transcript stays with its version, including in Trash. Guests cannot open transcripts.
 
@@ -92,7 +98,7 @@ Your review pauses in place and your draft stays open. The [videos](docs/help-vi
 
 **Tools** · Click a corner triangle, hold a tool or right-click it to choose another brush, line, shape or eraser. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
 
-**Styles** · With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
+**Styles** · Tap once for a dot. Brush width, opacity, smoothing and pressure live in the sliders menu. Recent custom colours are inside the colour picker. With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
 
 **Files** · Right-click a project file, filmstrip thumbnail, picture or waveform to find the reviewed version in File Explorer or Finder. Linked files open at the original location. Managed files open at the review copy. Only the local owner can reveal a file or copy its path. Browser-only references have no stored path.
 

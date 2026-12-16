@@ -126,7 +126,7 @@ or the title.
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
 | `get_transcript` | `project`, `asset`, `version` | read saved timed lines locally for the specified video or audio version |
-| `generate_transcript` | `project`, `asset`, `version`, `consent`, `model?`, `language?`, `speakers?`, `replace?` | send audio to ElevenLabs Scribe only with explicit approval for the upload and possible charges. The MCP process reads `ELEVENLABS_API_KEY`. Never pass credentials through a tool or chat. |
+| `generate_transcript` | `project`, `asset`, `version`, `consent`, `provider?`, `model?`, `language?`, `speakers?`, `replace?` | For requested offline jobs select `provider: "local"` explicitly. Check installed models with `get_transcript` first. Cloud providers require explicit permission to upload audio and incur charges. Omitted provider keeps the previous ElevenLabs API. Never pass credentials or install software through MCP. |
 | `add_image_pair` | `project`, `render`, `reference`, `asset?`, `title?`, `left?`, `right?`, `areas?` | compare equal-size PNGs with optional named crops |
 | `add_reference` | `project`, `asset`, either `reference_asset` with optional `reference_version` or `file` with optional `mode`, `title` and `dry_run` | attach an image or video to all cuts of the reviewed asset and open it in connected reviews |
 | `list_references` | `project`, `asset` | list attachment IDs, pinned versions and availability in selection order |
@@ -347,7 +347,8 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Avoid repeated controls within the same view. Keep actions reachable when a panel collapses.
   Audio uses the clock beside Play. Use waveform clocks when the transport is hidden or compared
   tracks have different time mappings or lengths. Keep waveform zoom distinct from playback speed.
-- Keep transcripts private to the owner and scoped to an explicit version. Test Scribe with an
+- Keep [Scribe](docs/scribe.md) optional. Never download on startup, fall back to cloud or read keys into Review Room.
+  Keep transcripts private to the owner and scoped to an explicit version. Test cloud providers with an
   injected response. Never send review content to a provider during automated tests.
   Show measured progress where available and a labelled activity bar for work of unknown duration.
 - Use **shadcn-svelte first**. Compose the installed components under `src/lib/components/ui` with the
