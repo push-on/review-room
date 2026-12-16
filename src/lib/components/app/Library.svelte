@@ -14,6 +14,7 @@
 	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
 	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
 	import TaskProgress from './TaskProgress.svelte';
+	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { prompts } from '#lib/client/prompts.svelte.js';
 	import SelectAll from '@lucide/svelte/icons/square-dashed-mouse-pointer';
 	import Shredder from '@lucide/svelte/icons/shredder';
@@ -685,14 +686,16 @@
 											}}
 											onCheckedChange={() => toggle(item)} />
 									{/if}
-									{#if item.open}<a
-											class="open-count"
-											href={item.first || item.href}
-											title="Jump to open notes"
-											aria-label={item.open + (item.open === 1 ? ' open note in ' : ' open notes in ') + item.label}
-										>
-											<Note />{item.open}
-										</a>{/if}
+									{#if item.open}
+										<ControlHint attributes={{ title: 'Jump to open notes' }}>
+											{#snippet render(attributes)}
+												<a class="open-count" href={item.first || item.href} {...attributes}
+													aria-label={item.open + (item.open === 1 ? ' open note in ' : ' open notes in ') + item.label}>
+													<Note />{item.open}
+												</a>
+											{/snippet}
+										</ControlHint>
+									{/if}
 									<div class="actions">
 										<Button
 											size="room"

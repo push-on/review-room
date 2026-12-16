@@ -495,6 +495,13 @@ test(
 				assert.ok(response.ok);
 				const html = await response.text();
 				assert.equal(html.match(/aria-label="Add note"/g)?.length, 1);
+				const controls = html.match(/<button\b[^>]*>/g) || [];
+				assert.ok(controls.some((tag) => tag.includes('data-tooltip-trigger')));
+				for (const tag of controls) {
+					assert.ok(!/\stitle="/.test(tag), 'A button should not show a second native tooltip');
+					if (/aria-label="(Go to time|Undo|Redo|Close panel|Play|More tools|Add note)"/.test(tag))
+						assert.match(tag, /data-tooltip-trigger/);
+				}
 				return html;
 			};
 			const sound = await read('tone?v=2');

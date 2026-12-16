@@ -1,19 +1,18 @@
 <script lang="ts">
+	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { dev } from '$app/env';
 	let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<a
-	class="wordmark"
-	class:compact
-	href="/"
-	aria-label="Review Room library"
-	title={dev ? 'Review Room · Development library' : 'Review Room'}
->
-	<img src="/icon.svg" alt="" width="30" height="30" />
-	{#if dev}<span class="dev" aria-hidden="true">DEV</span>{/if}
-	{#if !compact}<span>Review Room</span>{/if}
-</a>
+<ControlHint attributes={{ title: dev ? 'Review Room · Development library' : 'Review Room library' }}>
+	{#snippet render(attributes)}
+		<a class="wordmark" class:compact href="/" {...attributes} aria-label="Review Room library">
+			<img src="/icon.svg" alt="" width="30" height="30" />
+			{#if dev}<span class="dev" aria-hidden="true">DEV</span>{/if}
+			{#if !compact}<span>Review Room</span>{/if}
+		</a>
+	{/snippet}
+</ControlHint>
 
 <style>
 	.wordmark {

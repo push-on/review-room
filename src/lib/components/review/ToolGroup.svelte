@@ -49,7 +49,7 @@
 >
 	{@render children(open || held)}
 	<Dropdown.Root bind:open>
-		<Dropdown.Trigger class="family-corner" aria-label={family.name} title={family.name}>
+		<Dropdown.Trigger class="family-corner" aria-label={family.name} title={'Choose from ' + family.name.toLowerCase()}>
 			<span class="fold" aria-hidden="true"></span>
 		</Dropdown.Trigger>
 		<Dropdown.Content
