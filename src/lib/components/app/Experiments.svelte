@@ -11,6 +11,7 @@
 	import Tools from '@lucide/svelte/icons/shapes';
 	import Zoom from '@lucide/svelte/icons/zoom-in';
 	import Hand from '@lucide/svelte/icons/hand';
+	import Dials from '@lucide/svelte/icons/sliders-horizontal';
 	import Brush from '@lucide/svelte/icons/brush';
 	import Grid from '@lucide/svelte/icons/grid-3x3';
 	import Range from './Range.svelte';
@@ -24,6 +25,18 @@
 <h2>Experiments</h2>
 <Button variant="ghost" size="room" class="btn" onclick={tour}><Play />Show me what's new</Button>
 <p class="fine">Changes here only affect this browser in Lab.</p>
+
+<div class="group-box">
+	<div class="setting">
+		<Label for="lab-travel"><Play size={17} />Open from card</Label>
+		<Switch id="lab-travel" aria-label="Open from card" bind:checked={prefs.labTravel} />
+	</div>
+	<p class="fine">Open a review and go back to its card. Your search, filters and place in the list stay put.</p>
+	<Button size="room" variant="secondary" class="btn" disabled={!prefs.labTravel || !prefs.motion}
+		onclick={() => { app.tuningMotion = !app.tuningMotion; app.dialog = null; }}>
+		<Dials />{app.tuningMotion ? 'Hide motion controls' : 'Tune motion'}
+	</Button>
+</div>
 
 <div class="group-box">
 	<div class="setting">

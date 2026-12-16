@@ -63,24 +63,17 @@ function animate(node: Surface, start: number, end: number, seconds: number,
 	});
 }
 
-let batch = 0, batchStart = 0;
 function enter(node: Surface, kind: Entrance) {
 	if (!enabled()) return;
 	if (!gsap) { void prepareMotion(); return; }
-	let delay = 0;
-	if (kind === 'note') {
-		// Don't allocate an animation for every item in a long comment history.
-		if (performance.now() - batchStart > 80) { batchStart = performance.now(); batch = 0; }
-		if (batch >= 5) return;
-		delay = .014 * batch++;
-	}
+	const duration = kind === 'menu' || kind === 'guides' ? .14 : kind === 'note' ? .15 : .17;
 	const dx = kind === 'panel' ? 10 : kind === 'tools' ? -5 : 0;
 	const dy = kind === 'draft' ? 7 : kind === 'note' || kind === 'page' ? 4 : kind === 'menu' ? 3 : 0;
 	const from = kind === 'note' || kind === 'page' ? .55 : 0;
-	animate(node, 0, 1, kind === 'menu' || kind === 'guides' ? .14 : .21, t => {
+	animate(node, 0, 1, duration, t => {
 		node.style.opacity = String(from + (1 - from) * t);
 		if (dx || dy) node.style.translate = dx*(1-t) + 'px ' + dy*(1-t) + 'px';
-	}, dx || dy ? ['opacity','translate'] : ['opacity'], delay);
+	}, dx || dy ? ['opacity','translate'] : ['opacity']);
 }
 
 export function arrive(node: Surface, kind: Entrance) {
@@ -103,6 +96,18 @@ export function popupMotion(node: HTMLElement) {
 	return () => {
 		finish(node);
 		delete node.dataset.labPopup;
+	};
+}
+
+// Mark the version change on the label. The comparison pixels cut immediately.
+export function versionNumber(node: HTMLElement, number: number) {
+	return {
+		update(next: number) {
+			if (next === number) return;
+			number = next;
+			animate(node, .72, 1, .14, value => { node.style.opacity = String(value); }, ['opacity']);
+		},
+		destroy: () => finish(node)
 	};
 }
 
@@ -166,7 +171,7 @@ export function flyPanel(node: HTMLElement, edge: 'left'|'right'|'top', {directi
 	const dx = edge === 'right' ? 14 : edge === 'left' ? -10 : 0;
 	const dy = edge === 'top' ? -8 : 0;
 	return {
-		duration: direction === 'out' ? 125 : 190,
+		duration: direction === 'out' ? 125 : 165,
 		easing: gsap.parseEase('power2.out'),
 		css: (t: number) => `opacity:${t}; translate:${dx*(1-t)}px ${dy*(1-t)}px`
 	};

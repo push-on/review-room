@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { titlePrefix } from '#lib/client/channel.js';
+	import { onNavigate } from '$app/navigation';
+	import { navigateReview, stopTravel, watchTravel } from '#lib/client/review-motion.js';
+	import { lab, titlePrefix } from '#lib/client/channel.js';
 	import { interfaceMotion, prepareMotion, stopMotion } from '#lib/client/ui-motion.js';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import './layout.css';
@@ -14,12 +16,21 @@
 	import { toast } from 'svelte-sonner';
 	function unavailable(_node: HTMLElement) {
 		app.localRequest = null;
+		app.tuningMotion = false;
 		app.dialog = null;
 		toast.error('This panel could not load. Refresh and try again.');
 	}
 	let { children, data } = $props();
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
 	onMount(interfaceMotion);
+	const motionDials = import.meta.env.MODE === 'experimental' ? () => import('#lib/components/app/MotionDials.svelte') : null;
+	if (lab) {
+		onNavigate(navigateReview);
+		onMount(watchTravel);
+	}
+	$effect(() => {
+		if (lab && (!prefs.motion || !prefs.labTravel || prefersReducedMotion.current)) stopTravel();
+	});
 	$effect(() => {
 		if (!prefs.motion || prefersReducedMotion.current) stopMotion();
 		else void prepareMotion();
@@ -68,5 +79,25 @@
 			<span hidden use:unavailable></span>
 		{/await}
 	{/if}
+	{#if lab && motionDials && data.role === 'owner' && app.tuningMotion}
+		{#await motionDials() then { default: MotionDials }}
+			<MotionDials />
+		{:catch}
+			<span hidden use:unavailable></span>
+		{/await}
+	{/if}
 	<Prompts />
 </Tooltip.Provider>
+
+<style>
+	:global(html[data-review-return] [data-slot="tooltip-content"]) { visibility: hidden; }
+	:global([data-review-flight]) { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 45; contain: strict; }
+	:global([data-review-flight] > :first-child) { position: absolute; inset: 0; background: var(--paper); }
+	:global(.review-bridge) { position: absolute; inset: 0 auto auto 0; overflow: hidden; transform-origin: 0 0; }
+	:global(.review-bridge > img) {
+		position: absolute; width: 100%; height: 100%; max-width: none; max-height: none;
+		left: 50%; top: 50%; transform: translate(-50%,-50%);
+	}
+	:global(.review-bridge.review-wave) { display: grid; place-items: center; background: linear-gradient(125deg,#2c2a53,#212134); }
+	:global(.review-wave svg) { width: 100%; height: 68%; stroke: var(--iris); stroke-linecap: round; stroke-width: 1.1; }
+</style>

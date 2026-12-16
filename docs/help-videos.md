@@ -2,7 +2,7 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The local Lab guide has 55 silent, six-second chapters. Search a task, filter by topic or use
+The local Lab guide has 56 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
 
@@ -12,6 +12,7 @@ gestures appear only with the Experimental launcher. The lessons include Library
 Compare, Markup and Feedback, plus the Lab controls for text, brush, inspection and navigation.
 The graphics use simplified controls and invented example content. Each animation shows one task.
 
+In Lab, play [Open and return](/whats-new?lesson=card-motion) to see a filtered project keep your place.
 See **Social - Vertical posts** at `/whats-new?lesson=instagram` and **Social ads** at
 `/whats-new?lesson=social-ads`. Start `/whats-new?lesson=rulers` to see how to drag from each bar.
 The next two clips show how to move and remove guides, change units and switch grids.

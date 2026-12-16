@@ -1,6 +1,7 @@
 import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
+import { profile } from './motion-profile.js';
 import { guideSettings } from './review-aids.js';
 
 export type SettingsTab = 'appearance' | 'playback' | 'lab' | 'help' | 'storage' | 'cleanup' | 'trash';
@@ -37,6 +38,7 @@ export type LocalRequest = {
 };
 export const app = $state({
 	localRequest: null as LocalRequest | null,
+	tuningMotion: false,
 	libraryTasks: [] as { label: string }[],
 	crumbs: [] as { label: string; href?: string }[],
 	dialog: null as SettingsTab | null,
@@ -50,6 +52,8 @@ export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
 	labToolKeys: false,
+	labTravel: true,
+	labTiming: profile(null),
 	labSmoothZoom: true,
 	labFlickPan: true,
 	labGlide: 100,
@@ -140,6 +144,7 @@ export function usePreferences(library: string, owner: boolean) {
 	function resize() {
 		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
 	}
+	prefs.labTiming = profile(prefs.labTiming);
 	if (prefs.labSizeKey !== 'Alt') prefs.labSizeKey = 'Shift';
 	// Before the split every visit saved "both", even with no choice made.
 	const previous = prefs.labGuides;

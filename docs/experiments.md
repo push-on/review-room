@@ -9,6 +9,22 @@ learn whether a workflow is worth keeping. A reviewer can use the working board 
 | Exploring an idea | `codex/review-room-experimental` | [Lab](http://127.0.0.1:8767/) | Experimental worktree only |
 | Actual reviews | `main` and the published `release` package | [Working board](http://127.0.0.1:8765/) | Working library only |
 
+## Open from card
+
+Open an asset in a filtered project, then choose **Back to project**. Review Room returns to the same
+search, filters, sort order, scroll position and keyboard focus. Try [the six-second guide](http://127.0.0.1:8767/whats-new?lesson=card-motion).
+The header's version switch changes the picture immediately and briefly highlights the new version number.
+
+Use **Settings → Lab → Open from card** to compare with an instant switch. **Tune motion** opens
+DialKit locally. Start with 250 ms to open, 190 ms to return, a pressed scale of 0.976 and ease out
+of 0.86. **Restore defaults** resets all four. Only this browser's Lab preferences change.
+The panel loads on demand. No editor plugin or file writer is configured.
+
+Only an existing poster or symbolic waveform moves. The player opens immediately and handles input
+during the transition. Play, a resize or a new interaction ends it early. Cases without a matching
+picture, including a direct link, a zoomed view, a different version or a missing source, switch
+directly. Reduced motion and the app motion switch preserve focus and navigation without travel.
+
 ## Smooth zoom and flick panning
 
 Open **Settings → Lab** to try the two motion switches separately. Both start on in Lab.

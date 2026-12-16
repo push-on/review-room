@@ -7,6 +7,7 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { type Slot } from '#lib/client/playback.svelte.js';
+	import { versionNumber } from '#lib/client/ui-motion.js';
 	import { nearbyVersions } from '#lib/version-search.js';
 	import { settings } from '#lib/client/state.svelte.js';
 	import ToolButton from '../app/ToolButton.svelte';
@@ -46,7 +47,7 @@
 			>
 				{#if r.comparing}<MediaIcon kind={kindOf(v)} filename={v.name} small />{slot
 						? 'B · '
-						: 'A · '}{:else}<History />{/if}v{v.n}<More />
+						: 'A · '}{:else}<History />{/if}<span use:versionNumber={v.n}>v{v.n}</span><More />
 			</Button>
 		{/snippet}
 	</Popover.Trigger>

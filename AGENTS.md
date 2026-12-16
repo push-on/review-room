@@ -17,6 +17,12 @@ thumbnail search. If the current MCP client predates this tool, run
 
 ---
 
+## Card transitions in Lab
+
+Use **Settings → Lab → Tune motion** on 8767 for the experimental card transition. Keep DialKit
+out of production and disabled until opened. Reuse posters, never a second media player. Check rapid
+Back, keyboard focus, filters and reduced motion with a disposable library before promotion.
+
 ## Keep active reviews online during development
 
 **Development is the default for everyday app changes.** Use `codex/review-room-dev` on 8766 for normal
