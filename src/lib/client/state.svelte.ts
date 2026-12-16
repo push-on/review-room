@@ -39,6 +39,8 @@ export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
 	labToolKeys: false,
+	labSmoothZoom: true,
+	labFlickPan: true,
 	// These two shipped in development. Existing Lab preferences still take precedence.
 	labContext: true,
 	labGroups: true,

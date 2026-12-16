@@ -106,7 +106,7 @@
 		return () => tiles.dispose();
 	});
 	$effect(() => {
-		renderer?.update(view);
+		renderer?.update(view, r.moving);
 	});
 	function canvas(el: HTMLCanvasElement) {
 		const { dpr, width, height } = view;
@@ -184,6 +184,7 @@
 		void m.selected;
 		void m.selectedShapes;
 		void drafting;
+		if (r.moving) return untrack(draw);
 		const id = requestAnimationFrame(draw);
 		return () => cancelAnimationFrame(id);
 	});
@@ -195,7 +196,7 @@
 		if (!el) return;
 		const show = m.show && drafting,
 			guide = r.reference && r.display === 'split' && pos;
-		const id = requestAnimationFrame(() => {
+		const paint = () => {
 			const ctx = canvas(el);
 			if (show && preview) drawShapes(ctx, [preview], W, H);
 			if (guide) {
@@ -210,7 +211,9 @@
 				ctx.strokeStyle = 'white';
 				ctx.stroke();
 			}
-		});
+		};
+		if (r.moving) return untrack(paint);
+		const id = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(id);
 	});
 	function coords(e: PointerEvent | WheelEvent | MouseEvent): Point {
@@ -232,6 +235,7 @@
 		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note };
 	}
 	function pressed(e: PointerEvent) {
+		r.motion.stop();
 		const intent = pointerIntent(e.button, mode);
 		if (e.button === 1) e.preventDefault();
 		if (!canDraw || menuOpen) return;
@@ -319,7 +323,7 @@
 	}
 	function release(e: PointerEvent, cancel = false) {
 		if (!fingers.delete(e.pointerId)) return;
-		if (r.navigation.end(i, e.pointerId)) return;
+		if (r.navigation.end(i, e.pointerId, cancel ? undefined : e)) return;
 		if (pinch) {
 			if (fingers.size < 2) {
 				pinch = null;
@@ -369,7 +373,7 @@
 		if (menuOpen || !e.deltaY) return;
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
-		r.zoom(wheelFactor(e.deltaY), i, pos);
+		r.zoom(wheelFactor(e.deltaY, e.deltaMode), i, pos);
 	}
 </script>
 
@@ -389,7 +393,7 @@
 			onauxclick={(e) => { if (e.button === 1) e.preventDefault(); }}
 			onpointerleave={() => {
 				r.cursor = null;
-				if (r.navigation.zoomSlot === i) r.navigation.clear(i);
+				r.navigation.hideZoom(i);
 				if (badge) badge.hidden = true;
 			}}
 			oncontextmenu={(e) => {
@@ -403,8 +407,7 @@
 			{:else}
 				<div
 					class="video"
-					style:left={x0 + 'px'}
-					style:top={y0 + 'px'}
+					style:transform={'translate3d(' + x0 + 'px,' + y0 + 'px,0)'}
 					style:width={W + 'px'}
 					style:height={H + 'px'}
 				>
@@ -516,6 +519,9 @@
 	}
 	.video {
 		position: absolute;
+		top: 0;
+		left: 0;
+		contain: layout;
 	}
 	.gap {
 		display: flex;

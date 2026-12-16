@@ -9,6 +9,22 @@ learn whether a workflow is worth keeping. A reviewer can use the working board 
 | Exploring an idea | `codex/review-room-experimental` | [Lab](http://127.0.0.1:8767/) | Experimental worktree only |
 | Actual reviews | `main` and the published `release` package | [Working board](http://127.0.0.1:8765/) | Working library only |
 
+## Smooth zoom and flick panning
+
+Open **Settings → Lab** to try the two motion switches separately. Both start on in Lab.
+Turning off app motion or enabling reduced motion in your system keeps zoom immediate and stops panning on release.
+
+| Try it on a still, video or reference | Expected result |
+| --- | --- |
+| Scroll over a small detail, then reverse direction | The detail stays under the pointer and the zoom eases to a stop. |
+| Press **+** or **−** | Zoom from the centre. **0** fits and **1** shows actual pixels immediately. |
+| Drag with the middle button and release quickly | The hand becomes Select immediately and the picture coasts a short distance. |
+| Pause before release, click, or press **Esc** | Motion stops for precise placement. A left drag in Select never moves the picture. |
+| Compare two versions, then turn off linked pan and zoom | The two panes move together while linked and independently when unlocked. |
+
+The goal is to inspect details with fewer mouse movements while keeping precise placement predictable.
+No momentum is added to audio, playback, drawing, or the timeline.
+
 ## A one-minute tour
 
 Press **?** for the same five short videos as development, or open [Help](http://127.0.0.1:8767/whats-new).

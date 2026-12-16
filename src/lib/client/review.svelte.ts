@@ -26,6 +26,8 @@ import { bounds } from '#lib/marks.js';
 import { api, byTime, errorText, within, STATUS, typing } from './util.js';
 import { Markup } from './markup.svelte.js';
 import { CanvasNavigation, type NavigationCue } from './navigation.js';
+import { CanvasMotion } from './canvas-motion.js';
+import { lab } from './channel.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -148,7 +150,17 @@ export class Review {
 	stripOpen = $state(false);
 	gesturing = $state(false);
 	navigationCue = $state.raw<NavigationCue | null>(null);
-	navigation = new CanvasNavigation((cue) => (this.navigationCue = cue));
+	moving = $state(false);
+	reducedMotion = false;
+	motion = new CanvasMotion(
+		(slot) => this.getView(slot),
+		(slot, camera) => this.pan(slot, camera.x, camera.y, camera.scale),
+		(kind) => lab && prefs.motion && !this.reducedMotion && !this.audio && !this.closed && !this.unavailable &&
+			!this.mark.active && !this.gesturing && !app.dialog &&
+			(kind === 'zoom' ? prefs.labSmoothZoom : prefs.labFlickPan),
+		(active) => (this.moving = active)
+	);
+	navigation = new CanvasNavigation((cue) => (this.navigationCue = cue), this.motion);
 	revealNote = $state(true);
 	layout = $derived(prefs.layout[app.device]);
 	private timer?: ReturnType<typeof setTimeout>;
@@ -260,6 +272,13 @@ export class Review {
 		if (query.has('end')) this.player.range(this.player.clock, Number(query.get('end')) || 0);
 	}
 	connect() {
+		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const syncMotion = () => {
+			this.reducedMotion = preference.matches;
+			if (preference.matches) this.motion.stop();
+		};
+		syncMotion();
+		preference.addEventListener('change', syncMotion);
 		const stop = watchProject(
 			this.pid,
 			this.aid,
@@ -322,6 +341,7 @@ export class Review {
 			window.removeEventListener('resize', resize);
 			window.removeEventListener('pagehide', save);
 			document.removeEventListener('visibilitychange', hide);
+			preference.removeEventListener('change', syncMotion);
 			document.removeEventListener('fullscreenchange', resize);
 			clearTimeout(this.timer);
 			for (const t of Object.values(this.leaving)) clearTimeout(t);
@@ -363,6 +383,7 @@ export class Review {
 		return (
 			!!this.mark.inline ||
 			this.mark.active ||
+			this.moving ||
 			!!this.navigationCue ||
 			this.gesturing ||
 			this.mark.writing ||
@@ -484,6 +505,7 @@ export class Review {
 	}
 	setReference(source?: ReferenceSource, remember = true) {
 		if (this.audio || this.comparing || this.mark.saving || this.mark.active || this.unavailable) return;
+		this.navigation.clear();
 		this.pendingReference = undefined;
 		if (remember) this.awaitingSource = undefined;
 		if (remember && source?.version) {
@@ -572,30 +594,24 @@ export class Review {
 		};
 	}
 	zoom(factor: number, which: Slot = this.slot, at?: Point) {
-		if (this.navigation.drag || factor === 1) return;
+		if (this.navigation.drag || this.gesturing || this.mark.active || factor === 1) return;
 		this.navigation.zoom(which, factor);
-		const v = this.getView(which);
-		const s = within(v.scale * factor, Math.min(v.width / v.w, v.height / v.h) * 0.5, 16 / this.dpr);
-		const x = at?.[0] ?? v.width / 2,
-			y = at?.[1] ?? v.height / 2;
-		this.pan(
-			which,
-			v.x + (x - v.width / 2) * (1 / v.scale - 1 / s),
-			v.y + (y - v.height / 2) * (1 / v.scale - 1 / s),
-			s
-		);
+		this.motion.zoom(which, factor, at);
 	}
 	native() {
+		this.navigation.clear();
 		for (const i of (this.lock ? [0] : [0, 1]) as Slot[]) {
 			const v = this.getView(i);
 			this.pan(i, v.x, v.y, 1 / this.dpr);
 		}
 	}
 	fit(index = -1) {
+		this.navigation.clear();
 		this.cameras = [null, null];
 		this.detail = index;
 	}
 	center(c: Comment, pin?: number) {
+		this.motion.stop();
 		const pins = pinsOf(c);
 		const pts: Point[] =
 			pin != null && pins[pin]
@@ -666,6 +682,7 @@ export class Review {
 		const from = this.left,
 			to = this.asset.versions.find((v) => v.n === n);
 		if (!to || from.n === n || this.mark.saving || this.mark.active || this.player.dragging) return;
+		this.navigation.clear();
 
 		// Keep the workspace mounted. Only the media, timeline and per-version feedback change.
 		const old = this.player;
@@ -963,7 +980,7 @@ export class Review {
 		}
 		if ((e.target as HTMLElement)?.closest('button,a,summary') && (k === 'enter' || k === ' ')) return;
 		if (k === 'escape') {
-			if (this.navigation.drag) {
+			if (this.navigation.drag || this.moving) {
 				this.navigation.clear();
 				return;
 			}

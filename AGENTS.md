@@ -31,6 +31,10 @@ chooses to keep an idea, bring only that change to development, remove lab contr
 Keep the lab branch for future ideas. Never merge the whole lab into development, main or release.
 An approval to keep an experiment is separate from an instruction to update the working app.
 
+The smooth zoom and flick panning trial runs only in experimental mode. Keep separate switches
+in Settings → Lab. Honour app and OS reduced motion. Only a quick middle-button release may
+start momentum, and a new press must stop it before hit testing. Keep 0 and 1 exact and immediate.
+
 - Port 8765 serves the working library. Keep the running process, its checkout, build, dependencies,
   data and production MCP configuration untouched during development. Never refresh an active review
   tab to test a change. Schedule deployment separately with the reviewer.

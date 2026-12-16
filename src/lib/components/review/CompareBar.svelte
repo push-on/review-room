@@ -65,6 +65,7 @@
 					aria-label="Link pan and zoom"
 					aria-pressed={r.lock}
 					onclick={() => {
+						r.navigation.clear();
 						if (r.lock) r.cameras[1] = r.cameras[0];
 						else r.cameras[0] = r.cameras[r.slot];
 						r.lock = !r.lock;

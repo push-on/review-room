@@ -51,7 +51,7 @@
 		tiles = layer;
 		return () => layer.dispose();
 	});
-	$effect(() => tiles?.update(view));
+	$effect(() => tiles?.update(view, r.moving));
 	function dimensions(w: number, h: number) {
 		if (!source.version && w && h) {
 			r.referenceSize = { w, h };
@@ -100,6 +100,7 @@
 		r.zoom(factor, 1, [e.clientX - rect.left, e.clientY - rect.top]);
 	}
 	function down(e: PointerEvent) {
+		r.motion.stop();
 		if (e.button === 1) e.preventDefault();
 		if (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform)) return;
 		const intent = pointerIntent(e.button, r.mark.tool);
@@ -113,11 +114,11 @@
 		if (camera) r.pan(1, camera.x, camera.y, camera.scale);
 	}
 	function end(e: PointerEvent) {
-		r.navigation.end(1, e.pointerId);
+		r.navigation.end(1, e.pointerId, e);
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();
-		zoom(e, wheelFactor(e.deltaY));
+		zoom(e, wheelFactor(e.deltaY, e.deltaMode));
 	}
 </script>
 
@@ -138,7 +139,7 @@
 			onpointerup={end}
 			onpointercancel={end}
 			onlostpointercapture={end}
-			onpointerleave={() => { if (r.navigation.zoomSlot === 1) r.navigation.clear(1); }}
+			onpointerleave={() => r.navigation.hideZoom(1)}
 			onauxclick={(e) => { if (e.button === 1) e.preventDefault(); }}
 			onwheel={wheel}
 		>
@@ -149,8 +150,7 @@
 					class="picture"
 					style:width={view.w * view.scale + 'px'}
 					style:height={view.h * view.scale + 'px'}
-					style:left={view.width / 2 - view.x * view.scale + 'px'}
-					style:top={view.height / 2 - view.y * view.scale + 'px'}
+					style:transform={'translate3d(' + (view.width / 2 - view.x * view.scale) + 'px,' + (view.height / 2 - view.y * view.scale) + 'px,0)'}
 				>
 					{#if source.video}
 						<video
@@ -225,6 +225,9 @@
 	}
 	.picture {
 		position: absolute;
+		top: 0;
+		left: 0;
+		contain: layout;
 		pointer-events: none;
 	}
 	img,

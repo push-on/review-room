@@ -9,6 +9,8 @@
 	import Keyboard from '@lucide/svelte/icons/keyboard';
 	import Mouse from '@lucide/svelte/icons/mouse-pointer-click';
 	import Tools from '@lucide/svelte/icons/shapes';
+	import Zoom from '@lucide/svelte/icons/zoom-in';
+	import Hand from '@lucide/svelte/icons/hand';
 	function tour() {
 		app.dialog = app.destination = null;
 		void goto('/lab?from=' + encodeURIComponent(location.pathname + location.search));
@@ -18,6 +20,20 @@
 <h2>Experiments</h2>
 <Button variant="ghost" size="room" class="btn" onclick={tour}><Play />Show me what's new</Button>
 <p class="fine">Changes here only affect this browser in Lab.</p>
+
+<div class="group-box">
+	<div class="setting">
+		<Label for="lab-smooth"><Zoom size={17} />Smooth zoom</Label>
+		<Switch id="lab-smooth" aria-label="Smooth zoom" aria-describedby="lab-smooth-hint" bind:checked={prefs.labSmoothZoom} />
+	</div>
+	<p class="fine" id="lab-smooth-hint">Scroll over a detail to zoom around it. Use <Kbd>+</Kbd> and <Kbd>−</Kbd> to zoom from the centre.</p>
+	<div class="setting">
+		<Label for="lab-flick"><Hand size={17} />Flick panning</Label>
+		<Switch id="lab-flick" aria-label="Flick panning" aria-describedby="lab-flick-hint" bind:checked={prefs.labFlickPan} />
+	</div>
+	<p class="fine" id="lab-flick-hint">Drag with the middle button and release while moving to glide. Click to stop, or press <Kbd>0</Kbd> to fit.</p>
+	<p class="fine">Both follow your app and system motion settings.</p>
+</div>
 
 <div class="group-box">
 	<div class="setting">

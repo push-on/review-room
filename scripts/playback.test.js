@@ -8,6 +8,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 // Exercise the real reactive playback and layout code without opening a browser.
 // Control media time independently of the refresh clock, as on a busy GPU.
 const fixture = {
+	'$app/env': 'export const dev = false;',
 	'$app/navigation': 'export function goto() { throw Error("Unexpected navigation"); }',
 	'svelte-sonner': 'export const toast = { error(message) { throw Error(message); } };',
 	'media-captions': 'export function parseText() {}'

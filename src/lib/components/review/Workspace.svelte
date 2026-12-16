@@ -111,6 +111,17 @@
 	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
+	// A resize or layout change invalidates an animation's screen coordinates.
+	$effect(() => {
+		void r.paneWidth;
+		void r.paneHeight;
+		void r.dpr;
+		void r.lock;
+		void r.display;
+		void r.mark.tool;
+		void app.dialog;
+		untrack(() => r.motion.stop());
+	});
 	$effect(() => {
 		if (app.ready && r.width > 0 && r.height > 0 && !init) {
 			init = true;

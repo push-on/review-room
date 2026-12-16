@@ -51,8 +51,16 @@ export class ImageTiles {
 			this.draw();
 		});
 	};
-	update(rect: Viewport) {
+	update(rect: Viewport, inFrame = false) {
 		this.viewport = rect;
+		if (inFrame && !this.disposed) {
+			// Camera motion already runs on the display clock. A second RAF puts
+			// the tiles a frame behind the pointer and the annotation canvas.
+			cancelAnimationFrame(this.animation);
+			this.animation = 0;
+			this.draw();
+			return;
+		}
 		this.queue();
 	}
 	private get(level: number, index: number) {
