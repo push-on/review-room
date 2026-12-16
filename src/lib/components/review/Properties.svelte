@@ -296,7 +296,7 @@
 						</div>
 						{#if tool === 'pen' || tool === 'highlight'}
 							{#if m.brushEnabled}
-								<p class="fine"><Kbd>Shift</Kbd> + drag on the picture to resize</p>
+								<p class="fine"><Kbd>{prefs.labSizeKey}</Kbd> + drag on the picture to resize</p>
 							{/if}
 							<div class="setting">
 								Smoothing <Range

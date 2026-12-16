@@ -14,6 +14,7 @@
 	import Brush from '@lucide/svelte/icons/brush';
 	import Grid from '@lucide/svelte/icons/grid-3x3';
 	import Range from './Range.svelte';
+	import Choice from './Choice.svelte';
 	function tour() {
 		app.dialog = app.destination = null;
 		void goto('/lab?from=' + encodeURIComponent(location.pathname + location.search));
@@ -51,8 +52,16 @@
 	</div>
 	<p class="fine" id="lab-brush-hint">
 		Use Pen <Kbd>B</Kbd>, Highlighter <Kbd>U</Kbd> or Stroke eraser <Kbd>X</Kbd>.
-		Hold <Kbd>Shift</Kbd> and drag left to shrink or right to grow. <Kbd>Esc</Kbd> cancels.
+		Drag left to shrink or right to grow. <Kbd>Esc</Kbd> cancels.
 	</p>
+	{#if prefs.labBrush}
+		<div class="setting">
+			<span>Resize brush</span>
+			<Choice label="Resize brush" options={[['Shift', 'Shift + drag'], ['Alt', 'Alt + drag']]}
+				bind:value={prefs.labSizeKey} />
+		</div>
+		<p class="fine"><Kbd>Alt</Kbd> + <Kbd>[</Kbd> or <Kbd>]</Kbd> adjusts one step. Add Shift for five.</p>
+	{/if}
 </div>
 
 <div class="group-box">

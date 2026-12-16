@@ -4,6 +4,7 @@
 	import FrameGuides from '#lib/components/review/FrameGuides.svelte';
 	import { strokeWidth } from '#lib/marks.js';
 	import { adjustedWidth } from '#lib/client/brush-sizing.js';
+	import { prefs } from '#lib/client/state.svelte.js';
 	import Hand from '@lucide/svelte/icons/hand';
 	import Pointer from '@lucide/svelte/icons/mouse-pointer-2';
 	import Ruler from '@lucide/svelte/icons/ruler';
@@ -49,7 +50,7 @@
 			<BrushCursor at={[target, cy]} diameter={strokeWidth(width * 1.8, size, 'pen')}
 				tip="round" color="#16e0fa" {size} paneWidth={width} paneHeight={height} />
 			<span class="cursor" style:left={target + change * width * .28 + 'px'} style:top={cy + 18 + 'px'}><Pen /></span>
-			<div class="hint"><Kbd>Shift</Kbd>{t < .6 ? 'Drag right to grow' : 'Drag left to shrink'}</div>
+			<div class="hint"><Kbd>{prefs.labSizeKey}</Kbd>{t < .6 ? 'Drag right to grow' : 'Drag left to shrink'}</div>
 		{:else if kind === 'guides'}
 			<FrameGuides {view} {guide} />
 			<div class="hint">

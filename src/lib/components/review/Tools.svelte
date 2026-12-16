@@ -82,7 +82,7 @@
 		side={app.device === 'narrow' ? 'top' : 'right'}
 		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
-			lab && prefs.labBrush && hasBrushTip(t) ? toolNames[t] + ' · Shift-drag to resize' :
+			lab && prefs.labBrush && hasBrushTip(t) ? toolNames[t] + ' · ' + prefs.labSizeKey + '-drag to resize' :
 			groupName ? toolNames[t] + ' · Hold for ' + groupName.toLowerCase() : toolNames[t]}
 		shortcut={key}
 		data-tool={t}

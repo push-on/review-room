@@ -314,7 +314,7 @@
 			{/if}
 			<div class="caption" aria-live={playing ? 'off' : 'polite'}>
 				{#if lesson}
-					<Kbd>{lesson.key}</Kbd><Right /><strong>{lesson.action}</strong>
+					<Kbd>{lesson.key}</Kbd><Right /><strong>{lesson.kind === 'size' ? prefs.labSizeKey + ' + drag to resize' : lesson.action}</strong>
 				{:else}
 					<svg aria-hidden="true" viewBox="0 0 20 28" width="20" height="28">
 						<rect x="2" y="1" width="16" height="26" rx="8" stroke="currentColor" fill="none" stroke-width="1.7"/>

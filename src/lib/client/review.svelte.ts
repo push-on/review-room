@@ -1080,7 +1080,14 @@ export class Review {
 			}
 			return;
 		}
-		if (e.altKey) return;
+		if (e.altKey) {
+			if (!ctrl && !this.audio && m.brushEnabled && (e.code === 'BracketLeft' || e.code === 'BracketRight' || k === '[' || k === ']')) {
+				e.preventDefault();
+				m.stepBrush((e.code === 'BracketLeft' || k === '[' ? -1 : 1) * (e.shiftKey ? 5 : 1));
+				this.wake();
+			}
+			return;
+		}
 		if (this.aids && e.shiftKey && (k === 'g' || k === 'd')) {
 			e.preventDefault();
 			if (e.repeat) return;

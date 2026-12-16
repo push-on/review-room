@@ -628,6 +628,8 @@ input[type='range'] {
 .range-control .readout {
 	color: var(--second);
 	font-size: 12px;
+	flex: 0 0 46px;
+	font-variant-numeric: tabular-nums;
 	min-width: 46px;
 	text-align: right;
 	line-height: 1.4;

@@ -35,7 +35,9 @@
 						<circle r={radius} stroke-dasharray={tip === 'dotted' && diameter > 10 ? '3 2' : undefined}
 							fill={color} fill-opacity={size && index && !erase ? .18 : 0} />
 					{/if}
-					{#if diameter < 9}
+					{#if size != null}
+						<path d="M-3 0h6 M0 -3v6" />
+					{:else if diameter < 9}
 						<path d="M-10 0h4 M6 0h4 M0 -10v4 M0 6v4" />
 					{:else if diameter > 19}
 						<path d="M-4 0h8 M0 -4v8" />
@@ -46,7 +48,7 @@
 	</svg>
 	{#if size != null}
 		<span class="readout mono" style:left={left + 'px'} style:top={top + 'px'}>
-			<Horizontal size={15} />{size}{erase ? ' px' : ''}
+			<Horizontal size={15} /><span>{size}{erase ? ' px' : ''}</span>
 		</span>
 	{/if}
 </div>
@@ -68,10 +70,13 @@
 	.tip > svg.small { will-change: transform; }
 	.readout {
 		position: absolute;
-		display: flex;
+		display: grid;
+		grid-template-columns: 16px 44px;
 		align-items: center;
 		justify-content: center;
-		gap: 6px;
+		gap: 3px;
+		contain: layout paint;
+		transition: none;
 		width: 78px;
 		height: 28px;
 		font-size: 12px;
@@ -83,4 +88,5 @@
 		border-radius: 7px;
 	}
 	.readout :global(svg) { color: var(--iris); }
+	.readout span { text-align: right; padding-right: 2px; white-space: nowrap; }
 </style>

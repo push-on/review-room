@@ -7,7 +7,7 @@ import { transformLabel, type LabelAction } from './label-gesture.js';
 import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
 import { lab } from './channel.js';
-import { adjustedWidth, hasBrushTip } from './brush-sizing.js';
+import { adjustedWidth, hasBrushTip, penWidth, eraserWidth } from './brush-sizing.js';
 import { within, COLORS } from './util.js';
 import {
 	uid,
@@ -46,6 +46,14 @@ export class Markup {
 		slot: 0 | 1; id: number; at: Point; left: number; initial: number; value: number;
 	} | null>(null);
 	brushWidth = $derived(this.sizing?.value ?? (this.tool === 'trim' ? this.trimDiameter : this.size));
+	stepBrush(by: number) {
+		if (!this.brushEnabled || this.sizing || this.active || this.saving || this.inline) return;
+		const erasing = this.tool === 'trim';
+		const { min, max, step } = erasing ? eraserWidth : penWidth;
+		const next = within(this.brushWidth + step * by, min, max);
+		if (erasing) this.trimDiameter = next;
+		else this.size = next;
+	}
 	opacity = $state(1);
 	fill = $state(false);
 	head = $state<Shape['head']>('end');

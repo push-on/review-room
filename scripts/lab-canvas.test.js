@@ -8,9 +8,12 @@ import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush
 const { Markup, prefs, guidePath, nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe } =
 	await reviewBundle(true);
 
-test('only an unmodified Shift + primary press on a supported brush can start sizing', () => {
+test('only the chosen modifier and a primary press can start brush sizing', () => {
 	const start = { button: 0, buttons: 1, pointerType: 'mouse', shiftKey: true };
 	assert.ok(sizeGesture(start));
+	assert.equal(sizeGesture(start, 'Alt'), false);
+	assert.ok(sizeGesture({ ...start, shiftKey: false, altKey: true }, 'Alt'));
+	assert.equal(sizeGesture({ ...start, altKey: true }, 'Alt'), false);
 	assert.ok(sizeGesture({ ...start, pointerType: 'pen' }));
 	for (const other of [{ button: 1 }, { button: 2 }, { buttons: 3 }, { pointerType: 'touch' },
 		{ shiftKey: false }, { altKey: true }, { metaKey: true }, { ctrlKey: true }])
@@ -22,6 +25,23 @@ test('only an unmodified Shift + primary press on a supported brush can start si
 	assert.equal(adjustedWidth('pen', 2, 5), 2.5);
 	assert.equal(adjustedWidth('trim', 28, -300), 4);
 	assert.equal(adjustedWidth('trim', 28, 300), 192);
+});
+
+test('keyboard sizing uses separate brush and cut widths without creating edits', () => {
+	const m = new Markup(() => 1);
+	m.choose('pen');
+	m.stepBrush(1);
+	assert.equal(m.size, 2.5);
+	m.stepBrush(-5);
+	assert.equal(m.size, .5);
+	m.choose('trim');
+	m.stepBrush(5);
+	assert.equal(m.trimDiameter, 38);
+	assert.equal(m.size, .5);
+	m.choose('select');
+	m.stepBrush(100);
+	assert.equal(m.size, .5);
+	assert.ok(!m.dirty && !m.canUndo);
 });
 
 test('sizing keeps the draft, selected slot, redo stack and last committed width until release', () => {

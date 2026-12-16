@@ -336,7 +336,7 @@
 			return;
 		}
 		if (!inside) return;
-		if (m.brushEnabled && sizeGesture(e)) {
+		if (m.brushEnabled && sizeGesture(e, prefs.labSizeKey)) {
 			e.preventDefault();
 			r.cursor = null;
 			m.startSizing(i, e.pointerId, pos, e.clientX);

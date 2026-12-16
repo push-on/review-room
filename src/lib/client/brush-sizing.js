@@ -8,11 +8,12 @@ export function hasBrushTip(tool) {
 	return tool === 'pen' || tool === 'highlight' || tool === 'trim';
 }
 
-/** Decide on press. Shift during an ordinary stroke never changes its intent.
- * @param {PointerEvent} event */
-export function sizeGesture(event) {
-	return event.button === 0 && event.buttons === 1 && event.shiftKey && event.pointerType !== 'touch' &&
-		!event.altKey && !event.ctrlKey && !event.metaKey;
+/** Decide on press. Changing modifiers mid-stroke never changes its intent.
+ * @param {PointerEvent} event @param {'Shift' | 'Alt'} [key] */
+export function sizeGesture(event, key = 'Shift') {
+	const held = key === 'Alt' ? event.altKey && !event.shiftKey : event.shiftKey && !event.altKey;
+	return event.button === 0 && event.buttons === 1 && !!held && event.pointerType !== 'touch' &&
+		!event.ctrlKey && !event.metaKey;
 }
 
 /** Drag distance stays predictable at every zoom. Always work from the

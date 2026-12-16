@@ -43,6 +43,7 @@ export const prefs = $state({
 	labFlickPan: true,
 	labGlide: 100,
 	labBrush: true,
+	labSizeKey: 'Shift' as 'Shift' | 'Alt',
 	labAids: true,
 	// These two shipped in development. Existing Lab preferences still take precedence.
 	labContext: true,
@@ -117,6 +118,7 @@ export function usePreferences(library: string, owner: boolean) {
 	function resize() {
 		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
 	}
+	if (prefs.labSizeKey !== 'Alt') prefs.labSizeKey = 'Shift';
 	resize();
 	window.addEventListener('resize', resize);
 	prefs.favorites = Array.isArray(prefs.favorites)
