@@ -15,6 +15,8 @@
 		...rest
 	}: {
 		onclick?: (event: MouseEvent) => void;
+		onpointerenter?: (event: PointerEvent) => void;
+		onfocus?: (event: FocusEvent) => void;
 		disabled?: boolean;
 		'aria-pressed'?: boolean;
 		'aria-description'?: string;

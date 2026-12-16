@@ -33,6 +33,7 @@
 	import { kindOptions, statusOptions } from '#lib/client/options.js';
 	import { goto, invalidateAll, onNavigate } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
+	import { prepareSettings } from '#lib/client/settings-panel.js';
 	import { app, prefs, protect, settings, toggleLibraryFavorite } from '#lib/client/state.svelte.js';
 	import { STATUS, ago, api, bytes, clock, errorText, media, typing } from '#lib/client/util.js';
 	import {
@@ -462,7 +463,7 @@
 						</ToolButton>
 					{/if}
 					{#if settingsInRail}
-						<ToolButton label="Settings" side="right" onclick={() => settings()}>
+						<ToolButton label="Settings" side="right" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}>
 							<Gear />
 						</ToolButton>
 					{/if}
@@ -538,7 +539,7 @@
 					<Help />
 				</Button>
 				{#if !settingsInRail}
-					<ToolButton label="Settings" side="bottom" onclick={() => settings()}><Gear /></ToolButton>
+					<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
 				{/if}
 			</header>
 			<section class="content">

@@ -32,6 +32,7 @@
 	import Gear from '@lucide/svelte/icons/settings';
 	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import { settings } from '#lib/client/state.svelte.js';
+	import { prepareSettings } from '#lib/client/settings-panel.js';
 	let { r }: { r: Review } = $props();
 	const rejected = $derived(r.version.status === 'rejected');
 	const total = $derived(r.project.assets.length);
@@ -264,6 +265,8 @@
 		class="icon gear"
 		title="Settings"
 		aria-label="Settings"
+		onpointerenter={prepareSettings}
+		onfocus={prepareSettings}
 		onclick={() => settings()}
 	>
 		<Gear />

@@ -11,6 +11,7 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { app, prefs, settings, usePreferences } from '#lib/client/state.svelte.js';
+	import { settingsPanel } from '#lib/client/settings-panel.js';
 	import { typing } from '#lib/client/util.js';
 	import Prompts from '#lib/components/app/Prompts.svelte';
 	import { toast } from 'svelte-sonner';
@@ -66,7 +67,7 @@
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
 	{#if app.dialog}
-		{#await import('#lib/components/app/Settings.svelte') then { default: Settings }}
+		{#await settingsPanel() then { default: Settings }}
 			<Settings owner={data.role === 'owner'} version={data.version} />
 		{:catch}
 			<span hidden use:unavailable></span>
