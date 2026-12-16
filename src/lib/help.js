@@ -55,7 +55,7 @@ const entries = [
 	["Markup", "brush", "Brush", "Select the pen and right-click the picture to change the tip. Tap once for a dot.", "dotted smooth stroke drawing pen pressure", false],
 	["Markup", "text", "Text", "Choose Label from the text menu, type directly on the picture and press Enter.", "write inline text type lettering style font", false],
 	["Markup", "line", "Lines", "Right-click with the arrow tool to switch to a dashed line.", "arrow shape dashed line style", false],
-	["Markup", "erase", "Erase and undo", "Use the stroke eraser to remove part of a line. Ctrl + Z restores the last change.", "eraser redo undo trim cut remove", false],
+	["Markup", "erase", "Erase and undo", "Use the stroke eraser to trim a line. Ctrl + Z restores the last change, including a discarded draft.", "eraser redo undo trim cut remove delete recover note comment", false],
 	["Feedback", "pins", "Pins and notes", "Place a pin on the picture. Press C, add the instruction and post the note.", "pin comment annotate feedback write send", false],
 	["Feedback", "file-path", "Link a local file", "Drop a file into a note or reply. Check the path before posting. The file stays where it is.", "attachment drag drop image sound audio video reference path paste local", true],
 	["Feedback", "older", "Earlier feedback", "In Notes, open filters and turn on All versions to find comments from an earlier cut.", "previous old version history comment filter", false],

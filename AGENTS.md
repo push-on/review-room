@@ -399,6 +399,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   images, pairs, video and audio. Follow project order. Keep version and note navigation separate.
 - Type directly on a paused frame or image with `T`. `Enter` commits, `Shift+Enter` inserts a line and
   `Escape` cancels. Allow existing text to be edited in place. Keep local drafts, undo and redo intact.
+- Discard an unsent note immediately with a single Undo action and Ctrl or Cmd + Z. Restore its
+  text, marks, pins, links and time range together. Keep history local to the current review target
+  and clear it on post. Keep permanent deletion confirmations separate.
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,
   status, filename, summary and individual changes. Preserve the open-comments filter and nearby/latest
   navigation. Brackets change versions, or navigate notes in a review queue. Shift+brackets navigate notes.

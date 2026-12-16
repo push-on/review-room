@@ -200,7 +200,14 @@ export class Review {
 	fps = $derived(this.audio ? 100 : this.version?.fps || this.asset?.fps || 30);
 	unavailable = $derived(!this.left || (this.comparing && !this.right));
 	closed = $state(false);
-	mark = new Markup((): number => (this.version?.w || 1920) / (this.version?.h || 1080));
+	mark = new Markup(
+		(): number => (this.version?.w || 1920) / (this.version?.h || 1080),
+		() => {
+			this.focus = false;
+			this.comment = '';
+			this.restoreTime();
+		}
+	);
 	player = $state.raw<Playback>(null!);
 	notes = $derived(this.project.comments.filter((c) => c.asset === this.aid).sort(byTime));
 	comment = $state('');
