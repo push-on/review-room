@@ -5,7 +5,7 @@
 	import { symbols } from '#lib/client/tool-icons.js';
 	import type { Point } from '#lib/types.js';
 	import { tick } from 'svelte';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import Write from '@lucide/svelte/icons/message-square-plus';
 	import Text from '@lucide/svelte/icons/type';
 	import PictureViewMenu from './PictureViewMenu.svelte';

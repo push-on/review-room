@@ -6,6 +6,7 @@
 	import VersionPicker from './VersionPicker.svelte';
 	import VersionResults from './VersionResults.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
+	import NoticeIndicator from '../app/NoticeIndicator.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
 	import Exit from '@lucide/svelte/icons/panel-left-close';
 	import * as Dropdown from '#lib/components/ui/dropdown-menu/index.js';
@@ -31,7 +32,7 @@
 	import Notes from '@lucide/svelte/icons/message-square';
 	import Gear from '@lucide/svelte/icons/settings';
 	import Help from '@lucide/svelte/icons/circle-question-mark';
-	import { settings } from '#lib/client/state.svelte.js';
+	import { app, settings } from '#lib/client/state.svelte.js';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	let { r }: { r: Review } = $props();
 	const rejected = $derived(r.version.status === 'rejected');
@@ -78,7 +79,12 @@
 			<Next />
 		</ToolButton>
 	</nav>
-	<MediaIcon kind={kindOf(r.version)} filename={r.version.name} tile />
+	{#snippet fileType()}<MediaIcon kind={kindOf(r.version)} filename={r.version.name} tile />{/snippet}
+	{#if app.device !== 'wide'}
+		<NoticeIndicator>{@render fileType()}</NoticeIndicator>
+	{:else}
+		{@render fileType()}
+	{/if}
 	<div class="title">
 		<a class="cut project" href={'/p/' + r.pid}>{r.project.title}</a>
 		<Dropdown.Root>
@@ -130,6 +136,7 @@
 		{#if rejected}<Restore />{:else}<Reject />{/if}
 	</ToolButton>
 	<span class="spacer"></span>
+	{#if app.device === 'wide'}<NoticeIndicator />{/if}
 	{#if r.queue}
 		<div class="queue">
 			<Button
@@ -382,6 +389,11 @@
 		font-size: 10px;
 		font-variant-numeric: tabular-nums;
 	}
+	@media (max-width: 1340px) {
+		header:has(.queue) .status :global(.pick .current) {
+			display: none;
+		}
+	}
 	@media (max-width: 1250px) {
 		header :global(.gear) {
 			display: none;
@@ -405,6 +417,19 @@
 		.pin {
 			display: none;
 		}
+	}
+	@media (max-width: 1140px) {
+		header:has(.queue) {
+			padding-inline: 5px;
+			gap: 3px;
+		}
+	}
+	@media (min-width: 768px) and (max-width: 1000px) {
+		.versions :global(button.btn) {
+			padding-inline: 4px;
+			gap: 3px;
+		}
+		.versions :global(button.btn > svg:last-child) { display: none; }
 	}
 	@media (max-width: 870px) {
 		header {

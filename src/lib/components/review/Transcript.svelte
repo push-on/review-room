@@ -5,7 +5,7 @@
 
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';

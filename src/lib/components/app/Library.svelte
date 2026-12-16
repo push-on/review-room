@@ -31,7 +31,8 @@
 	import Choice from '../app/Choice.svelte';
 	import { kindOptions, statusOptions } from '#lib/client/options.js';
 	import { goto, invalidateAll, onNavigate } from '$app/navigation';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
+	import NoticeIndicator from './NoticeIndicator.svelte';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	import { app, prefs, protect, settings, toggleLibraryFavorite } from '#lib/client/state.svelte.js';
 	import { STATUS, ago, api, bytes, clock, errorText, media, typing } from '#lib/client/util.js';
@@ -510,6 +511,7 @@
 						bind:value={query}
 					/>{#if !query}<Kbd>/</Kbd>{/if}
 				</Label>
+				<NoticeIndicator />
 				{#if owner}<Button
 						size="room"
 						variant="ghost"

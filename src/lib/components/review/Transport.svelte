@@ -4,7 +4,7 @@
 	import TransportMenu from './TransportMenu.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
 	import Palette from '@lucide/svelte/icons/palette';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import Disclosure from '../app/Disclosure.svelte';
 	import Timer from '@lucide/svelte/icons/timer';
 	import ReviewTools from '@lucide/svelte/icons/pencil-ruler';

@@ -3,7 +3,7 @@
 	import type { Version } from '#lib/types.js';
 	import { kindOf } from '#lib/types.js';
 	import { api, clock, errorText } from '#lib/client/util.js';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import Folder from '@lucide/svelte/icons/folder-search';
 	import Copy from '@lucide/svelte/icons/copy';
 	import File from '@lucide/svelte/icons/file';

@@ -17,7 +17,8 @@
 	import Range from '../app/Range.svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { setMode, userPrefersMode } from 'mode-watcher';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
+	import NoticeIndicator from './NoticeIndicator.svelte';
 	import { app, prefs, panels, panelNames, resetLayout, type SettingsTab } from '#lib/client/state.svelte.js';
 	import X from '@lucide/svelte/icons/x';
 	import Palette from '@lucide/svelte/icons/palette';
@@ -70,7 +71,10 @@
 		</Dialog.Description>
 		<div class="settings-frame">
 			<header>
-				<Dialog.Title class="settings-title">Settings</Dialog.Title><Button
+				<Dialog.Title class="settings-title">Settings</Dialog.Title>
+				<span class="spacer"></span>
+				<NoticeIndicator settings />
+				<Button
 					size="room"
 					variant="ghost"
 					class="icon"

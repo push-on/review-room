@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import { localDrop } from '#lib/client/path-drops.js';
 	import { arrive } from '#lib/client/ui-motion.js';

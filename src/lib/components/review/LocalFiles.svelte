@@ -3,7 +3,7 @@
 	import Copy from '@lucide/svelte/icons/copy';
 	import Close from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import { pathName } from '#lib/local-paths.js';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import type { Kind } from '#lib/types.js';

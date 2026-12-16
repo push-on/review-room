@@ -8,13 +8,12 @@
 	import './room.css';
 	import { onMount } from 'svelte';
 	import { ModeWatcher } from 'mode-watcher';
-	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { app, prefs, settings, usePreferences } from '#lib/client/state.svelte.js';
 	import { settingsPanel } from '#lib/client/settings-panel.js';
 	import { typing } from '#lib/client/util.js';
 	import Prompts from '#lib/components/app/Prompts.svelte';
-	import { toast } from 'svelte-sonner';
+	import { notice, toast } from '#lib/client/notices.js';
 	function unavailable(_node: HTMLElement) {
 		app.localRequest = null;
 		app.dialog = null;
@@ -59,7 +58,9 @@
 </svelte:head>
 
 <ModeWatcher defaultMode="dark" />
-<Toaster position="bottom-center" richColors />
+<span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+	{#if $notice}{$notice.message} {$notice.description || ''} {$notice.action?.label || ''}{/if}
+</span>
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
 	{#if app.dialog}

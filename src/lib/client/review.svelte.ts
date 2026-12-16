@@ -12,7 +12,7 @@ import type { FileDrop } from './path-drops.js';
 import { goto } from '$app/navigation';
 import { tick } from 'svelte';
 import { confirmAction, askText } from './prompts.svelte.js';
-import { toast } from 'svelte-sonner';
+import { toast } from '#lib/client/notices.js';
 import {
 	still,
 	pinsOf,
@@ -965,13 +965,16 @@ export class Review {
 				v: n,
 				expected
 			});
+			if (this.closed) return;
+			const id = 'status:' + this.pid + ':' + this.aid + ':' + n;
 			const message = 'v' + n + ' · ' + STATUS[status];
 			if (status === 'rejected')
 				toast(message, {
+					id,
 					duration: 6500,
 					action: { label: 'Undo', onClick: () => void this.status(expected, n, 'rejected') }
 				});
-			else toast.success(message);
+			else toast.success(message, { id });
 		} catch (e) {
 			toast.error(errorText(e));
 		} finally {

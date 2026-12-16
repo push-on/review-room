@@ -29,7 +29,7 @@
 	import { statusOptions } from '#lib/client/options.js';
 	import { confirmAction } from '#lib/client/prompts.svelte.js';
 	import { tick, untrack } from 'svelte';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
 	import { app, prefs, protect, settings } from '#lib/client/state.svelte.js';

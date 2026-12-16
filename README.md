@@ -106,7 +106,9 @@ Press **?** or open **Settings → Help** to search the [video guide](docs/help-
 
 **Notes** · Press **C** to write a note. On the host, drop a local file into a note or reply to link its path. If the browser cannot identify it, paste **Copy as path** into the draft. Local agents can read these paths. Shared guests cannot. Moving a linked file can break the link.
 
-**Discard draft** clears the unsent note immediately. Click **Undo** or press **Ctrl + Z** (**⌘ + Z** on Mac) outside a text field to restore its text, marks, pins, file links and time range. Undo stays available after the message disappears. Posting, reloading or switching the review target clears that history.
+**Notifications** appear as a small icon in the top bar. On smaller screens the icon briefly takes the place of the file type. A check confirms success. Hover, focus or tap the check or alert for details. A curved arrow runs **Undo** with one click. Hidden controls stay hidden during playback.
+
+**Discard draft** clears the unsent note immediately. Click the **Undo** arrow or press **Ctrl + Z** (**⌘ + Z** on Mac) outside a text field to restore its text, marks, pins, file links and time range. Keyboard Undo stays available after the arrow disappears. Posting, reloading or switching the review target clears that history.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 

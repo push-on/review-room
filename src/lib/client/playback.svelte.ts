@@ -1,5 +1,5 @@
 import type { ParsedCaptionsResult } from 'media-captions';
-import { toast } from 'svelte-sonner';
+import { toast } from '#lib/client/notices.js';
 import { alignedTime, cutMap } from '#lib/history.js';
 import type { Version } from '#lib/types.js';
 import { prefs } from './state.svelte.js';
