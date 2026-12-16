@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
 	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
 	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
@@ -445,9 +446,9 @@
 					</div>
 				</div>
 			{:else if r.still ? status === 'loading' : track.waiting}
-				<span class="loading" role="status">
-					{r.still ? 'Loading detail…' : r.proxy ? 'Preparing proxy…' : 'Loading…'}
-				</span>
+				<div class="loading">
+					<TaskProgress label={r.still ? 'Loading detail' : 'Loading video'} delay={250} />
+				</div>
 			{/if}
 		</div>
 	</ContextMenu.Trigger>
@@ -532,6 +533,7 @@
 	}
 	.loading {
 		position: absolute;
+		min-width: min(162px, 70%);
 		bottom: 12px;
 		left: 12px;
 		background: #14131ad9;
@@ -540,4 +542,5 @@
 		padding: 5px 9px;
 		font-size: 12px;
 	}
+	.loading:empty { display: none; }
 </style>

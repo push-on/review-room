@@ -51,6 +51,8 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 		assert.ok(names.includes(name), name);
 	for (const name of [
 		'add_video',
+		'get_transcript',
+		'generate_transcript',
 		'list_favorites',
 		'set_favorite',
 		'add_image',
@@ -151,6 +153,9 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	assert.equal((await guest('/api/info')).body.updates, undefined);
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
+	const transcript = '/api/projects/example/assets/absent/transcript';
+	assert.equal((await guest(transcript + '?v=1')).status, 403);
+	assert.equal((await guest(transcript, { action: 'generate', v: 1, consent: true })).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
 	assert.equal((await guest('/api/storage', {
 		action: 'remove', scope: 'project', items: [{ pid: id, rev: store.require(id).rev }],
@@ -440,7 +445,7 @@ test(
 		for (const r of [image, video, audio, note, list]) assert.ok(!r.isError, r.content[0].text);
 		assert.equal(JSON.parse(list.content[0].text)[0].end, 1.1);
 
-		const { get, post, parse, logs } = await serveFixture(t, fixture);
+		const { base, get, post, parse, logs } = await serveFixture(t, fixture);
 		const pathTo = '/api/projects/studio';
 		await t.test('project navigation stays in the header across media and visual reviews start on Select', async () => {
 			const { assets } = await parse(await get(pathTo));
@@ -532,6 +537,18 @@ test(
 		);
 		const peaks = await parse(await get('/media/studio/tone/v1.peaks.json'));
 		assert.ok(peaks.bands[0].length > 100);
+		const speech = '/api/projects/studio/assets/tone/transcript';
+		const state = await get(speech + '?v=1');
+		assert.equal(state.status, 200);
+		assert.match(state.headers.get('cache-control'), /no-store/);
+		assert.equal((await state.json()).transcript, null);
+		assert.equal((await get(speech)).status, 400);
+		assert.equal((await post(speech, { action: 'generate', v: 1 })).status, 403);
+		assert.equal((await get(speech, {
+			method: 'POST', headers: { origin: base, 'content-type': 'application/json' },
+			body: JSON.stringify({ action: 'generate', v: 1, consent: false })
+		})).status, 400);
+		assert.equal((await get('/media/studio/tone/v1.transcript.json')).status, 404);
 		const proxy = await get('/media/studio/clip/v1.proxy.mp4', { headers: { range: 'bytes=0-20' } });
 		assert.equal(proxy.status, 206, proxy.ok ? '' : await proxy.text());
 		assert.equal((await proxy.arrayBuffer()).byteLength, 21);

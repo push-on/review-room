@@ -13,6 +13,7 @@
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
 	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
+	import TaskProgress from './TaskProgress.svelte';
 	import { prompts } from '#lib/client/prompts.svelte.js';
 	import SelectAll from '@lucide/svelte/icons/square-dashed-mouse-pointer';
 	import Shredder from '@lucide/svelte/icons/shredder';
@@ -453,6 +454,9 @@
 			</aside>
 		</Collapsible.Content>
 		<main use:marquee class:selectable={owner} class:dragging={box !== null}>
+			{#if app.libraryTasks.length}
+				<div class="library-progress"><TaskProgress label={app.libraryTasks[0].label} delay={240} /></div>
+			{/if}
 			<header>
 				<Collapsible.Trigger
 					bind:ref={trigger}
@@ -836,6 +840,21 @@
 {/if}
 
 <style>
+	.library-progress {
+		position: fixed;
+		z-index: 60;
+		top: 12px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(280px, 88vw);
+		pointer-events: none;
+	}
+	.library-progress :global(.task) {
+		background: var(--lift);
+		box-shadow: var(--fade);
+		padding: 10px 14px;
+		border-radius: 10px;
+	}
 	:global(.library-trigger) {
 		display: contents;
 	}

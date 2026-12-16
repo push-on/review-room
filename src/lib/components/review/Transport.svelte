@@ -15,6 +15,7 @@
 	import WatchControls from './WatchControls.svelte';
 	import Settings from '@lucide/svelte/icons/settings';
 	import Captions from '@lucide/svelte/icons/captions';
+	import Speech from '@lucide/svelte/icons/file-text';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -149,6 +150,11 @@
 				<Label class="menu-item">
 					<Timer />Speed <Choice label="Speed" bind:value={prefs.rate} options={speedOptions} />
 				</Label>
+				{#if r.owner}
+					<Button size="room" variant="ghost" class="menu-item" onclick={() => { close(); r.open('transcript'); }}>
+						<Speech />Transcript<span class="spacer"></span><span class="fine">Scribe</span>
+					</Button>
+				{/if}
 				{#if !r.audio}
 					<Label class="menu-item">
 						<Screen />Quality <Choice

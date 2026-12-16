@@ -26,6 +26,7 @@ export const layouts = (device: Device) =>
 	}) as Record<Panel, Position> & { width: number };
 export const REVIEWER = 'Reviewer';
 export const app = $state({
+	libraryTasks: [] as { label: string }[],
 	crumbs: [] as { label: string; href?: string }[],
 	dialog: null as SettingsTab | null,
 	destination: null as Target | null,

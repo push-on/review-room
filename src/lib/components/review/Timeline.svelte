@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TaskProgress from '../app/TaskProgress.svelte';
 	import * as Menu from '#lib/components/ui/context-menu/index.js';
 	import FileActions from '../app/FileActions.svelte';
 	import Note from '@lucide/svelte/icons/message-square-plus';
@@ -291,7 +292,11 @@
 						<span class="tick" style:left={pct(t) + '%'}>{clock(t, p.span < 4)}</span>
 					{/each}
 					{#if track.peaks?.bands.length === 2}<b class="channel l">L</b><b class="channel r">R</b>{/if}
-					{#if !track.peaks}<span class="state">{track.peakError || 'Building waveform…'}</span>{/if}
+					{#if !track.peaks}
+						<div class="state">
+							{#if track.peakError}{track.peakError}{:else}<TaskProgress label="Building waveform" delay={220} />{/if}
+						</div>
+					{/if}
 				{/if}
 				{#if end != null && end < p.origin + p.span - 0.001}
 					<div class="after" style:left={Math.max(0, pct(end)) + '%'}>

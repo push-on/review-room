@@ -16,7 +16,16 @@ export type LibraryCard = {
 };
 
 const amount = (n: number, noun: string) => n + ' ' + noun + (n === 1 ? '' : 's');
-const send = <T>(action: string, params: object) => api<T>('POST', '/api/storage', { action, ...params });
+async function send<T>(action: string, params: { permanent?: boolean; items: unknown[]; [key: string]: unknown }) {
+	const label = action === 'restore' ? 'Restoring from Trash' : params.permanent ? 'Deleting permanently' : 'Moving to Trash';
+	app.libraryTasks.push({ label });
+	const task = app.libraryTasks.at(-1);
+	try {
+		return await api<T>('POST', '/api/storage', { action, ...params });
+	} finally {
+		app.libraryTasks = app.libraryTasks.filter((entry) => entry !== task);
+	}
+}
 
 async function refresh() {
 	app.generation++;

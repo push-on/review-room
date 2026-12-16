@@ -3,6 +3,7 @@
 	import type { Kind } from '#lib/types.js';
 	import { reclaimable } from '#lib/reclaim.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
+	import TaskProgress from './TaskProgress.svelte';
 	import Disclosure from '../app/Disclosure.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -298,6 +299,11 @@
 </script>
 
 <div bind:this={body} class="storage">
+	{#if busy && data}
+		<div class="storage-progress">
+			<TaskProgress label={confirm ? actionTitle[confirm] : 'Updating storage'} delay={240} />
+		</div>
+	{/if}
 	{#if message}<div role="status" class="notice"><Check />{message}</div>{/if}
 	{#if error}<div role="alert" class="notice danger">
 			{error}<Button size="room" variant="secondary" class="btn mini" onclick={() => run(() => refresh())}>
@@ -305,7 +311,7 @@
 			</Button>
 		</div>{/if}
 	{#if !data || !config}
-		{#if !error}<p class="muted" role="status">Measuring library…</p>{/if}
+		{#if !error}<TaskProgress label="Measuring library" delay={180} />{/if}
 	{:else if confirm}
 		<div class="confirmation">
 			<h2>{actionTitle[confirm]}?</h2>
@@ -845,6 +851,19 @@
 </div>
 
 <style>
+	.storage-progress {
+		position: sticky;
+		top: 0;
+		height: 0;
+		z-index: 4;
+		pointer-events: none;
+	}
+	.storage-progress :global(.task) {
+		padding: 8px 10px;
+		border-radius: 8px;
+		background: var(--lift);
+		box-shadow: var(--fade);
+	}
 	.reclaim {
 		text-align: right;
 	}

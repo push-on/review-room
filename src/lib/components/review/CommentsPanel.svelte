@@ -4,6 +4,8 @@
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import Details from '@lucide/svelte/icons/info';
 	import History from '@lucide/svelte/icons/history';
+	import Speech from '@lucide/svelte/icons/file-text';
+	import Transcript from './Transcript.svelte';
 	import Message from '@lucide/svelte/icons/message-square';
 	import Search from '@lucide/svelte/icons/search';
 	import OpenItem from '@lucide/svelte/icons/arrow-up-right';
@@ -59,8 +61,10 @@
 	const target = $derived({ pid: r.pid, aid: r.aid, v: v.n });
 	const size = $derived(v.w ? v.w + ' × ' + v.h : '');
 	const canEdit = (c: Comment) => r.owner || c.author === (prefs.reviewer.trim() || 'Reviewer');
-	const tabs = ['notes', 'changes', 'details'] as const;
-	const tabIcon = { notes: Message, changes: History, details: Details };
+	const speech = $derived(r.owner && !r.still);
+	const tabs = $derived(speech ? ['notes', 'changes', 'transcript', 'details'] as const : ['notes', 'changes', 'details'] as const);
+	const tabIcon = { notes: Message, changes: History, transcript: Speech, details: Details };
+	const tabLabel = { notes: 'Notes', changes: 'Change history', transcript: 'Transcript · Scribe', details: 'Details' };
 	let historyQuery = $state(''),
 		onlyOpen = $state(false);
 	const historyResults = $derived(
@@ -136,7 +140,7 @@
 
 <div class="notes-panel">
 	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
-		<div class="tabs">
+		<div class="tabs" class:speech>
 			<Tabs.List variant="line" aria-label="Review panel">
 				{#each tabs as tab}
 					{@const Icon = tabIcon[tab]}
@@ -144,7 +148,7 @@
 						class="tab"
 						value={tab}
 						aria-label={tab}
-						title={tab === 'changes' ? 'Change history' : tab === 'notes' ? 'Notes' : 'Details'}
+						title={tabLabel[tab]}
 					>
 						<Icon />{#if tab === r.tab}<span>{tab}</span>{/if}
 					</Tabs.Trigger>
@@ -484,6 +488,15 @@
 				{:else}<p class="fine">No matching versions</p>{/each}
 			</div>
 		</Tabs.Content>
+		{#if speech}
+			<Tabs.Content class="review-tab" value="transcript">
+				{#if r.tab === 'transcript'}
+					{#key r.pid + '/' + r.aid + '/' + v.n}
+						<Transcript {r} />
+					{/key}
+				{/if}
+			</Tabs.Content>
+		{/if}
 		<Tabs.Content class="review-tab" value="details">
 			<div class="scroll detail">
 				<span class="kicker">
@@ -597,6 +610,7 @@
 		gap: 6px;
 	}
 	.notes-panel {
+		container-type: inline-size;
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -622,6 +636,10 @@
 	}
 	.tabs :global(.tab:after) {
 		display: none;
+	}
+	@container (max-width: 322px) {
+		.tabs.speech :global(.tab span) { display: none; }
+		.tabs.speech :global(.tab) { min-width: 34px; }
 	}
 	.tabs,
 	.filters,
