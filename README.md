@@ -104,6 +104,8 @@ Press **?** or open **Settings → Help** to search the [video guide](docs/help-
 
 **Notes** · Press **C** to write a note. On the host, drop a local file into a note or reply to link its path. If the browser cannot identify it, paste **Copy as path** into the draft. Local agents can read these paths. Shared guests cannot. Moving a linked file can break the link.
 
+**Discard draft** clears the unsent note immediately. Click **Undo** or press **Ctrl + Z** (**⌘ + Z** on Mac) outside a text field to restore its text, marks, pins, file links and time range. Undo stays available after the message disappears. Posting, reloading or switching the review target clears that history.
+
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
 Click the red **Reject** icon in the top bar to mark just the current version **Rejected**. Use **Undo** in the notification or the return arrow in its place to restore the previous status. Rejection keeps the file and its notes. Filter the project by **Rejected** to find those reviews.

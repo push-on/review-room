@@ -373,8 +373,8 @@ var lessons = [
 		"Markup",
 		"erase",
 		"Erase and undo",
-		"Use the stroke eraser to remove part of a line. Ctrl + Z restores the last change.",
-		"eraser redo undo trim cut remove",
+		"Use the stroke eraser to trim a line. Ctrl + Z restores the last change, including a discarded draft.",
+		"eraser redo undo trim cut remove delete recover note comment",
 		false
 	],
 	[

@@ -2795,8 +2795,10 @@ var fresh = () => ({
 });
 var Markup = class {
 	aspect;
-	constructor(aspect) {
+	onRestore;
+	constructor(aspect, onRestore) {
 		this.aspect = aspect;
+		this.onRestore = onRestore;
 	}
 	tool = "select";
 	color = COLORS[0];
@@ -2891,6 +2893,14 @@ var Markup = class {
 	}
 	undoSteps = [];
 	redoSteps = [];
+	replacement = null;
+	#undoTarget = derived(() => this.replacement === this.data && !this.active && !this.inline && !this.sizing && !this.saving && !this.polygon.length ? this.replacement : null);
+	get undoTarget() {
+		return this.#undoTarget();
+	}
+	set undoTarget($$value) {
+		return this.#undoTarget($$value);
+	}
 	#canUndo = derived(() => !!this.undoSteps.length || !!this.polygon.length);
 	get canUndo() {
 		return this.#canUndo();
@@ -2952,22 +2962,41 @@ var Markup = class {
 			}
 		} catch {}
 	}
-	resetHistory() {
+	resetComposer() {
 		this.draftSession++;
+		this.replacement = null;
 		this.inline = null;
 		this.beforeProperty = void 0;
 		this.selected = [];
-		this.undoSteps = [];
-		this.redoSteps = [];
 		this.writing = false;
 		this.polygon = [];
 		this.preview = null;
 	}
-	async discard() {
-		const key = this.key;
-		if (this.dirty && !await confirmAction("Discard draft?", "Your unsent text, drawings, pins and file links will be removed.", "Discard")) return false;
-		if (key !== this.key || this.saving) return false;
-		return this.clear();
+	resetHistory() {
+		this.resetComposer();
+		this.undoSteps = [];
+		this.redoSteps = [];
+	}
+	replaceDraft(next) {
+		if (this.saving) return false;
+		this.finishText();
+		this.cancel();
+		const from = this.data, writing = this.writing, dirty = this.dirty;
+		this.resetComposer();
+		this.data = next;
+		this.writing = !!next.edit;
+		if (dirty || next.edit && this.canUndo) {
+			this.record(from, writing);
+			if (dirty) this.replacement = next;
+		} else if (next.edit) this.redoSteps = [];
+		this.flush();
+		return true;
+	}
+	discard() {
+		return this.replaceDraft(fresh());
+	}
+	dismissUndo(target) {
+		if (this.replacement === target) this.replacement = null;
 	}
 	clear() {
 		this.cancel();
@@ -2976,13 +3005,13 @@ var Markup = class {
 		this.flush();
 		return true;
 	}
-	async edit(c) {
+	edit(c) {
+		if (this.saving) return false;
 		if (this.data.edit === c.id) {
 			this.writing = true;
 			return true;
 		}
-		if (!await this.discard()) return false;
-		this.data = {
+		this.replaceDraft({
 			edit: c.id,
 			text: c.text,
 			localPaths: c.localPaths?.slice(),
@@ -2997,10 +3026,8 @@ var Markup = class {
 			start: c.t,
 			end: c.end,
 			revision: c.edited || c.created
-		};
-		this.writing = true;
+		});
 		this.choose("select");
-		this.flush();
 		return true;
 	}
 	choose(mode) {
@@ -3019,19 +3046,28 @@ var Markup = class {
 		};
 	}
 	change(patch) {
+		const from = this.data;
 		this.data = {
-			...this.data,
+			...from,
 			...patch
 		};
+		if ("text" in patch || "pins" in patch) {
+			if (this.undoSteps.at(-1)?.writing !== void 0) return this.record(from);
+			if (this.canRedo) this.redoSteps = [];
+		}
 		this.storeLater();
 	}
 	setPaths(localPaths) {
 		if (!this.saving) this.apply({ localPaths });
 	}
-	record(from) {
+	record(from, writing) {
 		if (from === this.data) return;
-		this.undoSteps = [...this.undoSteps.slice(-59), from];
+		this.undoSteps = [...this.undoSteps.slice(-59), {
+			data: from,
+			writing
+		}];
 		this.redoSteps = [];
+		this.replacement = null;
 		this.storeLater();
 	}
 	apply(patch) {
@@ -3042,7 +3078,23 @@ var Markup = class {
 		};
 		this.record(from);
 	}
+	restore(item) {
+		const inverse = {
+			data: this.data,
+			writing: item.writing === void 0 ? void 0 : this.writing
+		};
+		this.selected = [];
+		this.data = item.data;
+		if (item.writing !== void 0) {
+			this.resetComposer();
+			this.writing = item.writing;
+			this.flush();
+			if (this.dirty) this.onRestore?.();
+		} else this.storeLater();
+		return inverse;
+	}
 	undo() {
+		if (this.saving || this.active || this.inline || this.sizing) return;
 		if (this.polygon.length) {
 			this.polygon = this.polygon.slice(0, -1);
 			this.preview = this.polygon.length ? this.shape("polygon", this.polygon) : null;
@@ -3050,21 +3102,16 @@ var Markup = class {
 		}
 		const item = this.undoSteps.at(-1);
 		if (item) {
-			this.redoSteps = [...this.redoSteps, this.data];
+			this.redoSteps = [...this.redoSteps, this.restore(item)];
 			this.undoSteps = this.undoSteps.slice(0, -1);
-			this.data = item;
-			this.selected = [];
-			this.storeLater();
 		}
 	}
 	redo() {
+		if (this.saving || this.active || this.inline || this.sizing) return;
 		const item = this.redoSteps.at(-1);
 		if (item) {
-			this.undoSteps = [...this.undoSteps, this.data];
+			this.undoSteps = [...this.undoSteps, this.restore(item)];
 			this.redoSteps = this.redoSteps.slice(0, -1);
-			this.data = item;
-			this.selected = [];
-			this.storeLater();
 		}
 	}
 	styleShape(shape, patch) {
@@ -4727,7 +4774,11 @@ var Review = class {
 		return this.#unavailable($$value);
 	}
 	closed = false;
-	mark = new Markup(() => (this.version?.w || 1920) / (this.version?.h || 1080));
+	mark = new Markup(() => (this.version?.w || 1920) / (this.version?.h || 1080), () => {
+		this.focus = false;
+		this.comment = "";
+		this.restoreTime();
+	});
 	player = null;
 	#notes = derived(() => this.project.comments.filter((c) => c.asset === this.aid).sort(byTime));
 	get notes() {
@@ -15995,13 +16046,13 @@ function CommentsPanel($$renderer, $$props) {
 		let onlyOpen = false;
 		const historyResults = derived(() => versions().filter((ver) => (!onlyOpen || r.openByVersion.has(ver.n)) && matchesVersion(ver, STATUS[ver.status], historyQuery, stamp(Date.parse(ver.created)))));
 		let cap = 60;
-		async function edit(c) {
+		function edit(c) {
 			if (c.v !== r.left.n && c.v !== r.right?.n || r.comparing && c.side === "reference") {
 				r.select(c);
 				return;
 			}
 			r.select(c);
-			if (await r.mark.edit(c)) compose();
+			if (r.mark.edit(c)) compose();
 		}
 		function compose() {
 			if (r.layout.notes !== "pinned" || app.device === "narrow") r.toggle("notes", false);
@@ -17731,7 +17782,7 @@ function Transport($$renderer, $$props) {
 		const view = derived(() => r.getView(r.slot));
 		const percent = derived(() => Math.round(view().dpr * view().scale * 1e3) / 10);
 		const captionTrack = derived(() => p().tracks[r.slot]);
-		const directTranscript = derived(() => r.owner && !r.still && r.width >= (r.audio ? 940 : 880));
+		const directTranscript = derived(() => r.owner && !r.still && (r.audio ? false : r.width >= 880));
 		const transcriptOpen = derived(() => r.visible("notes") && r.tab === "transcript");
 		let captionInput = null;
 		const step = (n) => p().step(n, r.fps);
