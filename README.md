@@ -37,9 +37,9 @@ reviewroom add artwork.webp mix.wav --project "Launch" --copy
 reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Trimmed the intro"
 ```
 
-- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Use the quality menu for an on-demand proxy up to 720p.
-- **Images** accept PNG, JPEG and WebP. Inspect at 100%, zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
-- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Review a waveform, set a range, loop it and switch between mixes. Stereo tracks can be checked one channel at a time.
+- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Playback, comparisons and hover previews read the original file. Use **Link in place** on stable exports to avoid a library copy at import.
+- **Images** accept PNG, JPEG and WebP. Click the zoom percentage or press **1** for actual pixels. Zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
+- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. For A/B, use the headphone buttons to switch mixes. Tracks with different timings show individual clocks. Stereo tracks can be checked one channel at a time.
 
 For an aligned image reference, use two PNGs with matching dimensions. The reference stays distinct from revision history.
 
@@ -72,22 +72,37 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 ## Review
 
+**Transcript** · Open an audio or video version and choose the document icon on the player or in the review panel. On compact players, use **Playback options → Transcript**. All services need FFmpeg.
+
+- **Scribe · Offline** uses [push-on/Scribe 2](https://github.com/push-on/scribe) on Windows. Parakeet detects the language. Canary accepts English, German, Spanish or French. If no local model is available, **Install Scribe…** offers an optional Windows x64 setup. Confirm once to download about 165 MB, verify the files and transcribe this version on the PC. Opening the panel never installs software.
+- **Scribe · Deepgram** and **Scribe · Gemini** use the app's **Manage keys** window. Try **bn** with Deepgram for Bangla mixed with English. Each cloud job sends the extracted audio to the named provider and may use paid credits.
+- **ElevenLabs API** keeps the existing [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) integration, speaker labels and optional language code. Use a tab-only key or set `ELEVENLABS_API_KEY` on the server.
+
+See [Scribe setup](docs/scribe.md) for storage, detection, privacy and troubleshooting.
+
+You can close the panel and return while Scribe works. Cancel stops local processing, though a submitted request may still cost credits. Search the saved text, click a line to seek, or use **Now** to find the current passage. Download TXT, SRT or WebVTT, copy the text or show it as captions on video. Each transcript stays with its version, including in Trash. Guests cannot open transcripts.
+
 The video player shows one progress bar with comment markers above the playback controls. Open **Changes** to search the edit history and jump to a specific revision or time.
 
-Hover the timeline for a thumbnail. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
+Hover the timeline for a thumbnail. Recent frames stay briefly in memory for quick repeat previews. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** for five short videos. Jump to a chapter or drag the progress bar.
-Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
+Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 53 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
-**Tools** · Click a corner triangle, hold a tool or right-click it to choose another brush, line, shape or eraser. Each group remembers its last tool. Turn on **Settings → Review → Drawing tool shortcuts** to show keys beside the icons.
+**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
 
-**Styles** · With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
+**Framing** · Click **Safe zones** for Social - Vertical posts. Hover to choose Social ads or another preset. Click **Rulers** to reveal the bars outside the picture. Drag a guide from the top or left. **Q** toggles smart snapping. Hold **Alt** during a drag for free placement. See [review tools](docs/review-tools.md).
+
+**Navigation** · Scroll over a detail to zoom. Middle-drag to pan. A quick release glides, and a click stops the movement. Adjust the glide, brush shortcut and paused controls in **Settings → Review**.
+
+**Styles** · Tap once for a dot. Brush width, opacity, smoothing and pressure live in the sliders menu. Recent custom colours are inside the colour picker. With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
 
 **Files** · Right-click a project file, filmstrip thumbnail, picture or waveform to find the reviewed version in File Explorer or Finder. Linked files open at the original location. Managed files open at the review copy. Only the local owner can reveal a file or copy its path. Browser-only references have no stored path.
 
-**Text** · Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
+**Text** · Press **T** and click the picture to type. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. In Select, click a draft label and use its handles to move, resize or turn it. Double-click or press **Enter** to edit it.
+
+**Notes** · Press **C** to write a note. On the host, drop a local file into a note or reply to link its path. If the browser cannot identify it, paste **Copy as path** into the draft. Local agents can read these paths. Shared guests cannot. Moving a linked file can break the link.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
@@ -119,6 +134,10 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | I then O, or Shift + drag on the timeline | Set a review range |
 | Shift + T, F, Backslash | Theater mode, fullscreen, focus mode |
 | Shift + M, M | Mute playback, show or hide marks |
+| Q, Alt while dragging | Toggle smart snapping, temporarily bypass snapping |
+| Shift + G, Shift + D | Cycle grids, toggle grayscale |
+| Alt + click or Alt + drag in Select | Sample colour or measure distance and angle |
+| Shift + drag with a brush, Alt + [ or ] | Resize the brush or step its size |
 | C, P, B, A, V | Write a note, pin, pen, arrow, select |
 | H, Z, − / + | Pan, zoom tool, zoom out / in |
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
@@ -138,6 +157,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 | Mouse input in Select | Result |
 | --- | --- |
 | Left-click | Select a draft mark or an existing note. Click empty space to clear the draft selection. |
+| Left-drag a selected mark | Move the selection. Hold Alt during the drag to bypass snapping. Esc cancels. To adjust a posted drawing, edit its note first. |
 | Shift + left-click | Add or remove a draft mark from the selection. |
 | Hold the middle button and drag | Pan the picture. The arrow becomes a hand until you release. |
 | Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |
@@ -145,7 +165,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 
 Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
-**Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
+**Library sidebar** uses icons on the Projects page and inside each project. Hover or focus an icon for its name, count or storage details. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin at the bottom for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 
 ## Select and delete
 

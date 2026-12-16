@@ -1,4 +1,4 @@
-import { M as SAFE, S as holdReview, d as store, i as bus, l as sessions, o as libraryChange } from "../../../../chunks/app.js";
+import { O as holdReview, R as SAFE, T as sharedProject, d as store, i as bus, l as sessions, o as libraryChange } from "../../../../chunks/app.js";
 // src/routes/api/events/+server.ts
 var streams = /* @__PURE__ */ new Map();
 var MAX_STREAMS = 3;
@@ -34,13 +34,15 @@ var GET = ({ url, request, getClientAddress, locals }) => {
 	const pid = url.searchParams.get("project"), aid = url.searchParams.get("asset");
 	if (pid && !SAFE.test(pid)) return new Response("Invalid project", { status: 400 });
 	const compact = aid !== null;
+	const owner = locals.role === "owner";
 	const snapshot = () => {
 		const p = pid && store.snapshot(pid);
-		return p && compact ? store.view(p, aid) : p || null;
+		if (!p) return null;
+		return compact ? store.view(p, aid, owner) : owner ? p : sharedProject(p);
 	};
 	const client = getClientAddress();
 	const count = streams.get(client) ?? 0;
-	const project = pid ? store.snapshot(pid) : null;
+	const project = snapshot();
 	const token = (p) => pid ? String(p?.rev ?? "missing") : libraryChange.token;
 	const encode = (ev, data, id) => `id: ${id}\nevent: ${ev}\ndata: ${JSON.stringify(data)}\n\n`;
 	const last = request.headers.get("last-event-id");
@@ -54,7 +56,7 @@ var GET = ({ url, request, getClientAddress, locals }) => {
 		if (pid && aid && project && !request.signal.aborted) renewReview(pid);
 		return new Response("retry: 1800\n" + welcome, { headers });
 	}
-	let previous = project && compact ? store.view(project, aid) : project;
+	let previous = project;
 	const enc = new TextEncoder();
 	let stop = () => {};
 	const stream = new ReadableStream({

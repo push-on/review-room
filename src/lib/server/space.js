@@ -75,6 +75,7 @@ export function validate(old, next) {
 
 /** Regenerable files only. No source files, even when an image is a PNG. */
 export const TILE_FILE = /^(render|reference)\.(\d+)\.(\d+)\.png$/;
+// Old releases cached playback copies. Keep them eligible for cache cleanup and Trash.
 export const EXTRA_FILE = /^v\d+\.(peaks\.json|proxy\.mp4)$/;
 const POSTER = /^(v\d+\.jpg|poster\.jpg)$/;
 
@@ -273,16 +274,25 @@ export function ensureCapacity(root, extra, cacheBytes = 0) {
 	return !cfg.cacheGB || !cacheBytes || info.cacheUsed + cacheBytes <= cfg.cacheGB * GB;
 }
 
-/** @param {string} root @param {string} project @param {number} size */
-export function reserve(root, project, size) {
+/** @param {string} root @param {string} project @param {number} size @param {string} [exclusive] */
+export function reserve(root, project, size, exclusive) {
 	return withLock(path.join(root, '.lock'), () => {
+		if (exclusive) {
+			reapJobs(root);
+			for (const entry of entries(managed(root, '.jobs'))) {
+				if (!entry.isDirectory() || !/^[0-9a-f]{20}$/.test(entry.name)) continue;
+				const other = readJSON(managed(root, '.jobs', entry.name, 'reserve.json'));
+				if (other?.exclusive === exclusive)
+					throw new HttpError(409, 'A transcript is already in progress for this version.');
+			}
+		}
 		const id = newId() + newId(),
 			dir = managed(root, '.jobs', id);
 		const total = size + 1024;
 		ensureCapacity(root, total);
 		fs.mkdirSync(dir, { recursive: true });
 		try {
-			writeJSON(path.join(dir, 'reserve.json'), { project, process: process.pid, total });
+			writeJSON(path.join(dir, 'reserve.json'), { project, process: process.pid, total, exclusive });
 		} catch (e) {
 			discard(root, '.jobs', id);
 			throw e;

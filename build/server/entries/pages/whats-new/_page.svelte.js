@@ -1,4 +1,5 @@
 import { Ut as escape_html, l as head } from "../../../chunks/server2.js";
+import { tt as titlePrefix } from "../../../chunks/search.js";
 import { n as Brand, t as Arrow_left } from "../../../chunks/arrow-left.js";
 import { t as HelpCenter } from "../../../chunks/HelpCenter.js";
 import { t as Button } from "../../../chunks/button.js";
@@ -8,7 +9,7 @@ function _page($$renderer, $$props) {
 		let { data } = $$props;
 		head("16x2oej", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>${escape_html("")}What’s new · Review Room</title>`);
+				$$renderer.push(`<title>${escape_html(titlePrefix)}Video guide · Review Room</title>`);
 			});
 		});
 		$$renderer.push(`<main class="svelte-16x2oej"><header class="svelte-16x2oej">`);

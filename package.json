@@ -1,6 +1,6 @@
 {
 	"name": "review-room",
-	"version": "3.0.10",
+	"version": "3.1.1",
 	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
@@ -19,6 +19,7 @@
 		"CLAUDE.md",
 		"src/lib/server/*.js",
 		"src/lib/marks.js",
+		"src/lib/local-paths.js",
 		"src/lib/history.js",
 		"docs"
 	],

@@ -1,14 +1,28 @@
-import { Nt as attr, f as spread_props, t as attr_class } from "./server2.js";
-import { j as Icon } from "./button.js";
+import { f as spread_props, r as attributes } from "./server2.js";
+import { i as Control_hint, lt as Icon } from "./button.js";
 // src/lib/components/app/Brand.svelte
 function Brand($$renderer, $$props) {
 	let { compact = false } = $$props;
-	$$renderer.push(`<a${attr_class("wordmark svelte-g5i90d", void 0, { "compact": compact })} href="/" aria-label="Review Room library"${attr("title", "Review Room")}><img src="/icon.svg" alt="" width="30" height="30" class="svelte-g5i90d"/> `);
-	$$renderer.push("<!--[-1-->");
-	$$renderer.push(`<!--]--> `);
-	if (!compact) $$renderer.push(`<!--[0--><span>Review Room</span>`);
-	else $$renderer.push("<!--[-1-->");
-	$$renderer.push(`<!--]--></a>`);
+	{
+		function render($$renderer, attributes$1) {
+			$$renderer.push(`<a${attributes({
+				class: "wordmark",
+				href: "/",
+				...attributes$1,
+				"aria-label": "Review Room library"
+			}, "svelte-g5i90d", { compact })}><img src="/icon.svg" alt="" width="30" height="30" class="svelte-g5i90d"/> `);
+			$$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (!compact) $$renderer.push(`<!--[0--><span>Review Room</span>`);
+			else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--></a>`);
+		}
+		Control_hint($$renderer, {
+			attributes: { title: "Review Room library" },
+			render,
+			$$slots: { render: true }
+		});
+	}
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-left.svelte
 var __iconData = {

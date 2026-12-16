@@ -1,6 +1,6 @@
 import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id } from "./server2.js";
-import { A as cn, j as Icon } from "./button.js";
-import { D as ARROW_UP, E as ARROW_RIGHT, J as watch, L as boolToEmptyStrOrUndef, M as HOME, Q as DOMContext, R as boolToStr, T as ARROW_LEFT, V as createBitsAttrs, X as attachRef, Y as Context, _ as isElementOrSVGElement, a as isValidIndex, at as mergeProps, c as resolveDirProp, d as createId, f as noop, ft as boxWith, nt as getWindow, p as registerBitAgent, u as getBitsConfig, w as ARROW_DOWN } from "./folder-search.js";
+import { B as resolveDirProp, D as isValidIndex, G as ARROW_LEFT, H as noop, K as ARROW_RIGHT, U as registerBitAgent, V as getBitsConfig, W as ARROW_DOWN, Y as HOME, q as ARROW_UP } from "./search.js";
+import { B as Context, H as DOMContext, K as getWindow, M as createBitsAttrs, O as boolToEmptyStrOrUndef, S as isElementOrSVGElement, V as attachRef, X as mergeProps, _ as createId, k as boolToStr, lt as Icon, rt as boxWith, s as cn, z as watch } from "./button.js";
 // node_modules/bits-ui/dist/internal/svelte-resize-observer.svelte.js
 var pools = /* @__PURE__ */ new WeakMap();
 function getPool(targetWindow) {
@@ -1227,43 +1227,6 @@ function Range($$renderer, $$props) {
 		bind_props($$props, { value });
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/pencil.svelte
-var __iconData$6 = {
-	"name": "pencil",
-	"size": 24,
-	"node": [["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }], ["path", { "d": "m15 5 4 4" }]]
-};
-__iconData$6.node;
-function Pencil($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/type.svelte
-var __iconData$5 = {
-	"name": "type",
-	"size": 24,
-	"node": [
-		["path", { "d": "M12 4v16" }],
-		["path", { "d": "M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" }],
-		["path", { "d": "M9 20h6" }]
-	]
-};
-__iconData$5.node;
-function Type($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/move-up-right.svelte
-var __iconData$4 = {
-	"name": "move-up-right",
-	"size": 24,
-	"node": [["path", { "d": "M13 5h6v6" }], ["path", { "d": "M19 5 5 19" }]]
-};
-__iconData$4.node;
-function Move_up_right($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
-}
 // node_modules/@lucide/svelte/dist/icons/play.svelte
 var __iconData$3 = {
 	"name": "play",
@@ -1325,5 +1288,5 @@ function Maximize($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { Move_up_right as a, Range as c, Play as i, Slider as l, Rotate_ccw as n, Type as o, Pause as r, Pencil as s, Maximize as t };
+export { Range as a, Play as i, Rotate_ccw as n, Slider as o, Pause as r, Maximize as t };
 

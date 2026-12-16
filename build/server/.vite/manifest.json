@@ -8,9 +8,9 @@
       "_config.js"
     ]
   },
-  "_HelpCenter.WXoJcFi8.css": {
-    "file": "_app/immutable/assets/HelpCenter.WXoJcFi8.css",
-    "src": "_HelpCenter.WXoJcFi8.css"
+  "_HelpCenter.DyjJAmzO.css": {
+    "file": "_app/immutable/assets/HelpCenter.DyjJAmzO.css",
+    "src": "_HelpCenter.DyjJAmzO.css"
   },
   "_HelpCenter.js": {
     "file": "chunks/HelpCenter.js",
@@ -18,48 +18,49 @@
     "imports": [
       "_server2.js",
       "_button.js",
-      "_folder-search.js",
+      "_search.js",
       "_maximize.js"
     ],
     "css": [
-      "_app/immutable/assets/HelpCenter.WXoJcFi8.css"
+      "_app/immutable/assets/HelpCenter.DyjJAmzO.css"
     ]
   },
-  "_Library.C-cmKkHf.css": {
-    "file": "_app/immutable/assets/Library.C-cmKkHf.css",
-    "src": "_Library.C-cmKkHf.css"
+  "_Library.IWvb2psZ.css": {
+    "file": "_app/immutable/assets/Library.IWvb2psZ.css",
+    "src": "_Library.IWvb2psZ.css"
   },
   "_Library.js": {
     "file": "chunks/Library.js",
     "name": "Library",
     "imports": [
       "_server2.js",
-      "_button.js",
       "_search.js",
+      "_button.js",
+      "_shield-check.js",
       "_ellipsis.js",
-      "_clock-3.js",
       "_navigation.js",
+      "_clock-3.js",
       "_arrow-left.js",
       "_trash.js"
     ],
     "css": [
-      "_app/immutable/assets/Library.C-cmKkHf.css"
+      "_app/immutable/assets/Library.IWvb2psZ.css"
     ]
   },
-  "_Workspace.CnY9zni7.css": {
-    "file": "_app/immutable/assets/Workspace.CnY9zni7.css",
-    "src": "_Workspace.CnY9zni7.css"
+  "_Workspace.DVHmTnav.css": {
+    "file": "_app/immutable/assets/Workspace.DVHmTnav.css",
+    "src": "_Workspace.DVHmTnav.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
     "name": "Workspace",
     "imports": [
-      "_history.js",
+      "_local-paths.js",
       "_server2.js",
-      "_button.js",
-      "_folder-search.js",
-      "_sliders-horizontal.js",
       "_search.js",
+      "_button.js",
+      "_monitor.js",
+      "_shield-check.js",
       "_ellipsis.js",
       "_maximize.js",
       "_navigation.js",
@@ -72,7 +73,7 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.CnY9zni7.css"
+      "_app/immutable/assets/Workspace.DVHmTnav.css"
     ]
   },
   "__page.server.js": {
@@ -101,7 +102,7 @@
     "name": "app",
     "imports": [
       "_exports.js",
-      "_history.js",
+      "_local-paths.js",
       "_server.js"
     ]
   },
@@ -132,8 +133,7 @@
     "name": "clock-3",
     "imports": [
       "_server2.js",
-      "_button.js",
-      "_folder-search.js"
+      "_button.js"
     ]
   },
   "_config.js": {
@@ -149,9 +149,9 @@
     "name": "ellipsis",
     "imports": [
       "_server2.js",
+      "_search.js",
       "_button.js",
-      "_folder-search.js",
-      "_search.js"
+      "_shield-check.js"
     ],
     "css": [
       "_app/immutable/assets/ellipsis.BeFatHgM.css"
@@ -173,24 +173,12 @@
       "_button.js"
     ]
   },
-  "_folder-search.js": {
-    "file": "chunks/folder-search.js",
-    "name": "folder-search",
-    "imports": [
-      "_server2.js",
-      "_button.js"
-    ]
-  },
   "_functions.js": {
     "file": "chunks/functions.js",
     "name": "functions",
     "imports": [
       "_server-errors.js"
     ]
-  },
-  "_history.js": {
-    "file": "chunks/history.js",
-    "name": "history"
   },
   "_internal.js": {
     "file": "chunks/internal.js",
@@ -206,13 +194,34 @@
       "src/hooks.server.ts"
     ]
   },
+  "_local-paths.js": {
+    "file": "chunks/local-paths.js",
+    "name": "local-paths"
+  },
   "_maximize.js": {
     "file": "chunks/maximize.js",
     "name": "maximize",
     "imports": [
       "_server2.js",
+      "_search.js",
+      "_button.js"
+    ]
+  },
+  "_monitor.-nckwvkP.css": {
+    "file": "_app/immutable/assets/monitor.-nckwvkP.css",
+    "src": "_monitor.-nckwvkP.css"
+  },
+  "_monitor.js": {
+    "file": "chunks/monitor.js",
+    "name": "monitor",
+    "imports": [
+      "_server2.js",
+      "_search.js",
       "_button.js",
-      "_folder-search.js"
+      "_shield-check.js"
+    ],
+    "css": [
+      "_app/immutable/assets/monitor.-nckwvkP.css"
     ]
   },
   "_navigation.js": {
@@ -231,8 +240,10 @@
     "name": "search",
     "imports": [
       "_server2.js",
-      "_button.js",
-      "_folder-search.js"
+      "_button.js"
+    ],
+    "dynamicImports": [
+      "node_modules/gsap/index.js"
     ],
     "css": [
       "_app/immutable/assets/search.Cr_XEt3h.css"
@@ -270,21 +281,20 @@
     "file": "chunks/shared.js",
     "name": "shared"
   },
-  "_sliders-horizontal.DtybyYjK.css": {
-    "file": "_app/immutable/assets/sliders-horizontal.DtybyYjK.css",
-    "src": "_sliders-horizontal.DtybyYjK.css"
+  "_shield-check.CxdHVqDL.css": {
+    "file": "_app/immutable/assets/shield-check.CxdHVqDL.css",
+    "src": "_shield-check.CxdHVqDL.css"
   },
-  "_sliders-horizontal.js": {
-    "file": "chunks/sliders-horizontal.js",
-    "name": "sliders-horizontal",
+  "_shield-check.js": {
+    "file": "chunks/shield-check.js",
+    "name": "shield-check",
     "imports": [
       "_server2.js",
-      "_button.js",
-      "_folder-search.js",
-      "_search.js"
+      "_search.js",
+      "_button.js"
     ],
     "css": [
-      "_app/immutable/assets/sliders-horizontal.DtybyYjK.css"
+      "_app/immutable/assets/shield-check.CxdHVqDL.css"
     ]
   },
   "_state.js": {
@@ -408,6 +418,12 @@
       "_navigation.js"
     ]
   },
+  "node_modules/gsap/index.js": {
+    "file": "chunks/gsap.js",
+    "name": "gsap",
+    "src": "node_modules/gsap/index.js",
+    "isDynamicEntry": true
+  },
   "node_modules/media-captions/dist/server.js": {
     "file": "chunks/server4.js",
     "name": "server",
@@ -501,19 +517,19 @@
     "isEntry": true,
     "imports": [
       "_server2.js",
-      "_button.js",
-      "_folder-search.js",
-      "_clock-3.js",
-      "_sliders-horizontal.js",
       "_search.js",
+      "_button.js",
+      "_clock-3.js",
+      "_monitor.js",
+      "_shield-check.js",
       "_navigation.js",
-      "_HelpCenter.js",
       "_maximize.js",
+      "_HelpCenter.js",
       "_state.js",
       "_trash.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.CSyjycG-.css"
+      "_app/immutable/assets/_layout.DDOnN3U8.css"
     ],
     "assets": [
       "_app/immutable/assets/inter-cyrillic-ext-wght-normal.BOeWTOD4.woff2",
@@ -575,6 +591,17 @@
       "_app.js"
     ]
   },
+  "src/routes/api/local-paths/+server.ts": {
+    "file": "entries/endpoints/api/local-paths/_server.ts.js",
+    "name": "entries/endpoints/api/local-paths/_server.ts",
+    "src": "src/routes/api/local-paths/+server.ts",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_app.js",
+      "_local-paths.js"
+    ]
+  },
   "src/routes/api/projects/+server.ts": {
     "file": "entries/endpoints/api/projects/_server.ts.js",
     "name": "entries/endpoints/api/projects/_server.ts",
@@ -619,6 +646,16 @@
     "file": "entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts.js",
     "name": "entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts",
     "src": "src/routes/api/projects/[pid]/assets/[aid]/references/+server.ts",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_app.js"
+    ]
+  },
+  "src/routes/api/projects/[pid]/assets/[aid]/transcript/+server.ts": {
+    "file": "entries/endpoints/api/projects/_pid_/assets/_aid_/transcript/_server.ts.js",
+    "name": "entries/endpoints/api/projects/_pid_/assets/_aid_/transcript/_server.ts",
+    "src": "src/routes/api/projects/[pid]/assets/[aid]/transcript/+server.ts",
     "isEntry": true,
     "imports": [
       "_exports.js",
@@ -752,6 +789,7 @@
     "isEntry": true,
     "imports": [
       "_server2.js",
+      "_search.js",
       "_arrow-left.js",
       "_HelpCenter.js",
       "_button.js"

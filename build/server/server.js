@@ -8,9 +8,9 @@ function __memo(fn) {
 return {
 	app_dir: "_app",
 	app_path: "_app",
-	assets: new Set(["help/brush.webm","help/find-file.webm","help/line.webm","help/text.webm","help/tool-groups.webm","icon.svg","manifest.webmanifest","robots.txt"]),
+	assets: new Set(["help/add-note.webm","help/api.webm","help/audio.webm","help/browse.webm","help/brush-size.webm","help/brush.webm","help/bulk.webm","help/captions.webm","help/copy-link.webm","help/custom-margins.webm","help/decision.webm","help/dock.webm","help/erase.webm","help/file-path.webm","help/find-file.webm","help/focus.webm","help/glide.webm","help/guides.webm","help/inspect.webm","help/instagram.webm","help/layout.webm","help/line.webm","help/loop.webm","help/move-guides.webm","help/move-shapes.webm","help/navigation.webm","help/older.webm","help/pause-hide.webm","help/pen-tools.webm","help/pins.webm","help/protect.webm","help/queue.webm","help/reference.webm","help/reply.webm","help/restore.webm","help/ruler-grids.webm","help/rulers.webm","help/scribe.webm","help/seek.webm","help/smart-snap.webm","help/snap-shapes.webm","help/snap-spacing.webm","help/snap-text.webm","help/social-ads.webm","help/speed.webm","help/stars.webm","help/storage.webm","help/straight-pen.webm","help/text-move.webm","help/text.webm","help/tool-groups.webm","help/versions.webm","help/wipe.webm","icon.svg","manifest.webmanifest","robots.txt"]),
 	mime_types: {".webm":"video/webm",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".txt":"text/plain"},
-	client: {start:"_app/immutable/entry/start.B2E1MZGK.js",app:"_app/immutable/entry/app.DLnwLvsO.js",imports:["_app/immutable/entry/start.B2E1MZGK.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/DUTjbZNf.js","_app/immutable/chunks/BscQMTTZ.js","_app/immutable/chunks/D1HB-CGU.js","_app/immutable/chunks/KzkoCXgH.js","_app/immutable/chunks/B-YY2s7F.js","_app/immutable/entry/app.DLnwLvsO.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+	client: {start:"_app/immutable/entry/start.BGFMoISt.js",app:"_app/immutable/entry/app.COQ76J09.js",imports:["_app/immutable/entry/start.BGFMoISt.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/DUTjbZNf.js","_app/immutable/chunks/mY1XP7od.js","_app/immutable/chunks/BDNeaKu_.js","_app/immutable/chunks/BgnYAQTN.js","_app/immutable/chunks/zkE9C6I-.js","_app/immutable/entry/app.COQ76J09.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 	
 	nodes: [
 		__memo(() => import('./nodes/0.js')),
@@ -54,6 +54,13 @@ return {
 			endpoint: __memo(() => import('./entries/endpoints/api/info/_server.ts.js'))
 		},
 		{
+			id: "/api/local-paths",
+			pattern: /^\/api\/local-paths\/?$/,
+			params: [],
+			page: null,
+			endpoint: __memo(() => import('./entries/endpoints/api/local-paths/_server.ts.js'))
+		},
+		{
 			id: "/api/projects",
 			pattern: /^\/api\/projects\/?$/,
 			params: [],
@@ -87,6 +94,13 @@ return {
 			params: [{"name":"pid","optional":false,"rest":false,"chained":false},{"name":"aid","optional":false,"rest":false,"chained":false}],
 			page: null,
 			endpoint: __memo(() => import('./entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts.js'))
+		},
+		{
+			id: "/api/projects/[pid]/assets/[aid]/transcript",
+			pattern: /^\/api\/projects\/([^/]+?)\/assets\/([^/]+?)\/transcript\/?$/,
+			params: [{"name":"pid","optional":false,"rest":false,"chained":false},{"name":"aid","optional":false,"rest":false,"chained":false}],
+			page: null,
+			endpoint: __memo(() => import('./entries/endpoints/api/projects/_pid_/assets/_aid_/transcript/_server.ts.js'))
 		},
 		{
 			id: "/api/projects/[pid]/comments",

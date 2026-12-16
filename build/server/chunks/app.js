@@ -1,12 +1,15 @@
 import { r as json } from "./exports.js";
 import fs, { watchFile } from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
-import { spawnSync } from "node:child_process";
+import crypto, { createHash } from "node:crypto";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { a as bounds, c as paintPin, i as TOOLS, n as cleanChanges, o as drawShapes, s as markStyle } from "./history.js";
+import { c as TOOLS, f as markStyle, l as bounds, o as cleanChanges, p as paintPin, r as localPaths, u as drawShapes } from "./local-paths.js";
 import { EventEmitter } from "node:events";
 import { Worker } from "node:worker_threads";
+import { promisify } from "node:util";
+import { pipeline } from "node:stream/promises";
+import { gunzipSync } from "node:zlib";
 import { t as building } from "./server.js";
 // src/lib/server/files.js
 var SAFE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -74,7 +77,18 @@ function writeJSON(file, value) {
 			mode: 384,
 			flag: "wx"
 		});
-		fs.renameSync(tmp, file);
+		for (let delay = 8;; delay *= 2) try {
+			fs.renameSync(tmp, file);
+			break;
+		} catch (error) {
+			const code = error.code || "";
+			if (process.platform !== "win32" || delay > 128 || ![
+				"EPERM",
+				"EACCES",
+				"EBUSY"
+			].includes(code)) throw error;
+			Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delay);
+		}
 	} finally {
 		fs.rmSync(tmp, { force: true });
 	}
@@ -401,9 +415,16 @@ function ensureCapacity(root, extra, cacheBytes = 0) {
 	if (left < 0) throw new HttpError(507, `Need ${Math.ceil(-left / 1e6)} MB more space. Link the source, empty Trash or adjust the storage limit.`);
 	return !cfg.cacheGB || !cacheBytes || info.cacheUsed + cacheBytes <= cfg.cacheGB * 1e9;
 }
-/** @param {string} root @param {string} project @param {number} size */
-function reserve(root, project, size) {
+/** @param {string} root @param {string} project @param {number} size @param {string} [exclusive] */
+function reserve(root, project, size, exclusive) {
 	return withLock(path.join(root, ".lock"), () => {
+		if (exclusive) {
+			reapJobs(root);
+			for (const entry of entries(managed(root, ".jobs"))) {
+				if (!entry.isDirectory() || !/^[0-9a-f]{20}$/.test(entry.name)) continue;
+				if (readJSON(managed(root, ".jobs", entry.name, "reserve.json"))?.exclusive === exclusive) throw new HttpError(409, "A transcript is already in progress for this version.");
+			}
+		}
 		const id = newId() + newId(), dir = managed(root, ".jobs", id);
 		const total = size + 1024;
 		ensureCapacity(root, total);
@@ -412,7 +433,8 @@ function reserve(root, project, size) {
 			writeJSON(path.join(dir, "reserve.json"), {
 				project,
 				process: process.pid,
-				total
+				total,
+				exclusive
 			});
 		} catch (e) {
 			discard(root, ".jobs", id);
@@ -425,6 +447,16 @@ function reserve(root, project, size) {
 function release(root, dir) {
 	if (path.dirname(dir) !== path.join(root, ".jobs")) throw new HttpError(400, "Invalid upload directory");
 	discard(root, ".jobs", path.basename(dir));
+}
+/** Remove abandoned staging files after a crash without touching active workers.
+* @param {string} root */
+function reapJobs(root) {
+	for (const d of entries(path.join(root, ".jobs"))) {
+		if (!d.isDirectory() || !/^[0-9a-f]{20}$/.test(d.name)) continue;
+		const dir = managed(root, ".jobs", d.name);
+		const job = readJSON(path.join(dir, "reserve.json"));
+		if (job && !alive(job.process)) release(root, dir);
+	}
 }
 // src/lib/server/media.js
 /** @typedef {import('./core.js').Store} Store */
@@ -948,7 +980,7 @@ function ingest(store, pid, source, name, opt = {}) {
 /** Resolve a public media name only if the version still exists and every link
 * needed by this representation is valid. Caller may request lazy generation.
 * @param {Store} store @param {string} pid @param {string} aid @param {string} name @param {any} [project] */
-function locate(store, pid, aid, name, project) {
+function locate$1(store, pid, aid, name, project) {
 	const match = /^v([1-9]\d*)\.(.+)$/.exec(name);
 	const v = (project || store.require(pid)).assets.find((x) => x.id === aid)?.versions.find((x) => x.n === Number(match?.[1]));
 	if (!match || !v) throw new HttpError(404, "Unknown media version");
@@ -968,9 +1000,6 @@ function locate(store, pid, aid, name, project) {
 	} else if (name === v.peaks || !still && sub === "peaks.json" && v.channels !== 0) {
 		file = managed(folder(store, pid, aid, v), name);
 		generate = "peaks";
-	} else if (!still && v.kind !== "audio" && sub === "proxy.mp4") {
-		file = managed(folder(store, pid, aid, v), name);
-		generate = "proxy";
 	} else throw new HttpError(404, "Unknown media file");
 	return {
 		v,
@@ -1192,18 +1221,18 @@ function trashPath(store, id) {
 }
 /** Only known files belonging to the requested version ever enter a removal manifest.
 * @param {any} v */
-function files(v) {
+function files$1(v) {
 	const names = v.linked && !v.pair && v.kind !== "image" ? [] : [v.pair ? `v${v.n}.pair` : v.kind === "image" ? `v${v.n}.image` : v.file];
 	if (v.poster && !v.pair && v.kind !== "image") names.push(v.poster);
 	if (v.linked) names.push(`v${v.n}.link.json`);
-	names.push(`v${v.n}.peaks.json`, `v${v.n}.proxy.mp4`);
+	names.push(`v${v.n}.peaks.json`, `v${v.n}.proxy.mp4`, `v${v.n}.transcript.json`);
 	return names;
 }
 /** @param {Store} store @param {any} m @param {boolean} restore */
 function transfer(store, m, restore) {
 	const dir = trashPath(store, m.id);
 	for (const { aid, name } of m.files) {
-		if (!SAFE.test(aid) || !/^v\d+\.(?:pair|image|link\.json|peaks\.json|proxy\.mp4|mp4|mov|m4v|webm|jpg|mp3|wav|m4a)$/.test(name)) throw new HttpError(409, "Invalid file in Trash");
+		if (!SAFE.test(aid) || !/^v\d+\.(?:pair|image|link\.json|peaks\.json|transcript\.json|proxy\.mp4|mp4|mov|m4v|webm|jpg|mp3|wav|m4a)$/.test(name)) throw new HttpError(409, "Invalid file in Trash");
 		const from = managed(store.root, "projects", m.pid, "media", aid, name);
 		const to = managed(dir, "files", aid, name);
 		const [src, dst] = restore ? [to, from] : [from, to];
@@ -1270,7 +1299,7 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 				...a,
 				versions
 			});
-			for (const x of versions) for (const name of files(x)) {
+			for (const x of versions) for (const name of files$1(x)) {
 				const file = managed(store.root, "projects", pid, "media", a.id, name);
 				const stat = fs.lstatSync(file, { throwIfNoEntry: false });
 				if (stat && (/\.(image|pair)$/.test(name) ? !stat.isDirectory() : !stat.isFile())) throw new HttpError(409, "Unexpected media entry. Inspect this version before removing it.");
@@ -1332,7 +1361,38 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.10";
+var VERSION = "3.1.1";
+/** @param {unknown} input */
+function fileLinks(input) {
+	const paths = localPaths(input === void 0 ? [] : input);
+	if (!paths) throw new HttpError(400, "Use up to 20 absolute local file paths.");
+	return paths;
+}
+/** @param {any} item */
+function withoutPaths(item) {
+	if (!item.localPaths) return item;
+	const { localPaths: hidden, ...result } = item;
+	if (!result.text && !result.draw?.length && !result.pins?.length) result.text = "Local file reference";
+	return result;
+}
+/** Paths are private to the local owner, including historical versions of a note.
+* @param {any} note */
+function sharedNote(note) {
+	const clean = withoutPaths(note);
+	if (!note.replies?.some((r) => r.localPaths) && !note.history?.some((h) => h.localPaths)) return clean;
+	return {
+		...clean,
+		replies: note.replies?.map(withoutPaths),
+		history: note.history?.map(withoutPaths)
+	};
+}
+/** @param {any} p */
+function sharedProject(p) {
+	return {
+		...p,
+		comments: p.comments.map(sharedNote)
+	};
+}
 var STATUSES = [
 	"needs-review",
 	"in-progress",
@@ -1341,7 +1401,7 @@ var STATUSES = [
 	"rejected"
 ];
 /** @param {string} s @param {Iterable<string>} [taken] */
-function slug(s, taken = []) {
+function slug$1(s, taken = []) {
 	const set = new Set(taken);
 	const base = String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48).replace(/-+$/, "") || "item";
 	let out = base, i = 2;
@@ -1474,7 +1534,7 @@ var Store = class Store {
 		if (!title) throw new HttpError(400, "title required");
 		return withLock(path.join(this.root, ".lock"), () => {
 			const p = {
-				id: slug(title, this.allIds()),
+				id: slug$1(title, this.allIds()),
 				title,
 				created: now(),
 				assets: [],
@@ -1486,7 +1546,7 @@ var Store = class Store {
 	}
 	/** @param {any} p @param {string} title */
 	assetId(p, title) {
-		return slug(title, [...p.reserved || [], ...p.assets.map((a) => a.id)]);
+		return slug$1(title, [...p.reserved || [], ...p.assets.map((a) => a.id)]);
 	}
 	/** Caller holds the project lock. Keep reference history independent of revision numbers.
 	* @param {any} p @param {string} target @param {string} source @param {number} [version] */
@@ -1625,6 +1685,7 @@ var Store = class Store {
 				const x = num(q[0], 0, 1), y = num(q[1], 0, 1);
 				if (x !== null && y !== null) pts.push([Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6]);
 			}
+			if (pts.length === 1 && (s.tool === "pen" || s.tool === "highlight")) pts.push(pts[0]);
 			if (pts.length < 2) continue;
 			const c = typeof s.c === "string" && /^#[0-9a-fA-F]{3,8}$/.test(s.c) ? s.c : "#ff3b30";
 			const multi = [
@@ -1685,7 +1746,8 @@ var Store = class Store {
 		}]);
 		const text = String(d.text || "").trim().slice(0, 5e3);
 		const draw = Store.cleanDraw(d.draw);
-		if (!text && !draw.length && !pins.length) throw new HttpError(400, "Add a note or mark");
+		const paths = fileLinks(d.localPaths);
+		if (!text && !draw.length && !pins.length && !paths.length) throw new HttpError(400, "Add a note or mark");
 		return this.edit(pid, (p) => {
 			const a = Store.asset(p, d.asset), v = Store.version(a, d.v);
 			if (v.kind === "audio" && (pins.length || draw.length)) throw new HttpError(400, "Audio notes use a time or range");
@@ -1707,6 +1769,7 @@ var Store = class Store {
 				pins,
 				draw,
 				text,
+				...paths.length ? { localPaths: paths } : {},
 				author: String(d.author || "Reviewer").trim().slice(0, 40) || "Reviewer",
 				status: "open",
 				created: now(),
@@ -1718,6 +1781,8 @@ var Store = class Store {
 	}
 	/** @param {string} pid @param {string} cid @param {any} d @param {boolean} [canEditAny] */
 	patchComment(pid, cid, d, canEditAny = true) {
+		if (!canEditAny && ("localPaths" in d || "replyPaths" in d)) throw new HttpError(403, "File references are local to the owner.");
+		const replyPaths = fileLinks(d.replyPaths);
 		return this.edit(pid, (p) => {
 			const c = p.comments.find((c) => c.id === cid);
 			if (!c) throw new HttpError(404, `no comment '${cid}'`);
@@ -1729,31 +1794,38 @@ var Store = class Store {
 				c.status_at = now();
 				c.status_by = by || null;
 			}
-			if ("text" in d || "pins" in d || "draw" in d) {
+			if ("text" in d || "pins" in d || "draw" in d || "localPaths" in d) {
 				if (d.revision && d.revision !== (c.edited || c.created)) throw new HttpError(409, "This note was edited while you were working. Your draft has been kept.");
 				if (!canEditAny && by !== c.author) throw new HttpError(403, "only the author can edit this comment");
 				(c.history ||= []).push({
 					text: c.text,
 					edited: c.edited || c.created,
+					...c.localPaths ? { localPaths: c.localPaths } : {},
 					draw: c.draw,
 					pins: c.pins
 				});
 				if ("text" in d) c.text = String(d.text || "").trim().slice(0, 5e3);
+				if ("localPaths" in d) {
+					const paths = fileLinks(d.localPaths);
+					if (paths.length) c.localPaths = paths;
+					else delete c.localPaths;
+				}
 				if ("draw" in d) c.draw = Store.cleanDraw(d.draw);
 				if ("pins" in d) {
 					c.pins = Store.cleanPins(d.pins);
 					c.x = c.pins[0]?.x ?? null;
 					c.y = c.pins[0]?.y ?? null;
 				}
-				if (!c.text && !c.draw.length && !c.pins?.length) throw new HttpError(400, "Add a note or mark");
+				if (!c.text && !c.draw.length && !c.pins?.length && !c.localPaths?.length) throw new HttpError(400, "Add a note or mark");
 				if (v.kind === "audio" && (c.draw.length || c.pins?.length)) throw new HttpError(400, "Audio notes use a time or range");
 				const previous = Date.parse((c.edited || c.created || "").replace(" ", "T")) || 0;
 				c.edited = new Date(Math.max(Date.now(), previous + 1)).toISOString();
 			}
-			if (d.reply) (c.replies ||= []).push({
+			if (d.reply || replyPaths.length) (c.replies ||= []).push({
 				id: newId(),
 				author: by || "Guest",
-				text: String(d.reply).trim().slice(0, 5e3),
+				text: String(d.reply || "").trim().slice(0, 5e3),
+				...replyPaths.length ? { localPaths: replyPaths } : {},
 				created: now()
 			});
 			return c;
@@ -1770,8 +1842,8 @@ var Store = class Store {
 		});
 	}
 	/** Send only the requested asset's threads. Always include a lightweight project queue.
-	* @param {any} p @param {string|null} [aid] */
-	view(p, aid = null) {
+	* @param {any} p @param {string|null} [aid] @param {boolean} [owner] */
+	view(p, aid = null, owner = false) {
 		const counts = /* @__PURE__ */ new Map(), unanswered = /* @__PURE__ */ new Map();
 		for (const c of p.comments) {
 			counts.set(c.asset, (counts.get(c.asset) || 0) + 1);
@@ -1808,11 +1880,12 @@ var Store = class Store {
 				notes: counts.get(a.id) || 0
 			};
 		});
+		const comments = aid === null ? p.comments : p.comments.filter((c) => c.asset === aid);
 		return {
 			...p,
 			assets,
 			queue,
-			comments: aid === null ? p.comments : p.comments.filter((c) => c.asset === aid)
+			comments: owner ? comments : comments.map(sharedNote)
 		};
 	}
 	/** @param {any} p */
@@ -1905,10 +1978,850 @@ function watch(store) {
 	return bus;
 }
 var defaultRoot = () => process.env.REVIEWROOM_DATA || path.resolve(process.cwd(), "data");
+// src/lib/server/scribe.js
+/** @param {any} payload @param {number} duration @param {boolean} speakers */
+function phrases(payload, duration, speakers) {
+	/** @type {{start:number,end:number,text:string,speaker?:string}[]} */
+	const lines = [];
+	const names = /* @__PURE__ */ new Map();
+	let spacing = "";
+	for (const token of Array.isArray(payload?.words) ? payload.words : []) {
+		if (typeof token?.text !== "string") continue;
+		if (token.type === "spacing" || !token.text.trim()) {
+			spacing = " ";
+			continue;
+		}
+		if (token.type !== "word" || !Number.isFinite(token.start) || !Number.isFinite(token.end)) continue;
+		const prev = lines.at(-1);
+		const start = Math.max(0, token.start, prev?.start ?? 0);
+		if (start >= duration || token.end < token.start) continue;
+		const end = Math.min(duration, Math.max(start + .001, token.end));
+		const word = token.text.replace(/\s+/g, " ").trim();
+		if (speakers && token.speaker_id && !names.has(token.speaker_id)) names.set(token.speaker_id, "Speaker " + (names.size + 1));
+		const speaker = names.get(token.speaker_id);
+		if (!prev || prev.speaker !== speaker || start - prev.end > .75 || end - prev.start > 6 || prev.text.length + word.length > 86 || /[.!?。！？।]["'’”)]?$/.test(prev.text)) {
+			if (prev && start > prev.start) prev.end = Math.min(prev.end, start);
+			lines.push({
+				start,
+				end,
+				text: word,
+				...speaker ? { speaker } : {}
+			});
+		} else {
+			prev.text += spacing + word;
+			prev.end = Math.max(prev.end, end);
+		}
+		spacing = "";
+	}
+	if (!lines.length) throw new HttpError(422, "Scribe found no timed speech in this version.");
+	return lines;
+}
+/** @param {string} input @param {string} output @param {number} duration @param {number} limit
+* @param {AbortSignal} signal @param {(percent:number)=>void} progress */
+function extractAudio(input, output, duration, limit, signal, progress) {
+	const codec = output.endsWith(".pcm") ? [
+		"-c:a",
+		"pcm_s16le",
+		"-f",
+		"s16le"
+	] : output.endsWith(".wav") ? [
+		"-c:a",
+		"pcm_s16le",
+		"-f",
+		"wav"
+	] : [
+		"-c:a",
+		"libmp3lame",
+		"-b:a",
+		"64k"
+	];
+	return new Promise((resolve, reject) => {
+		const child = spawn("ffmpeg", [
+			"-nostdin",
+			"-v",
+			"error",
+			"-threads",
+			"2",
+			"-protocol_whitelist",
+			"file,pipe",
+			"-i",
+			input,
+			"-map",
+			"0:a:0",
+			"-vn",
+			"-sn",
+			"-dn",
+			"-map_metadata",
+			"-1",
+			"-map_chapters",
+			"-1",
+			"-ac",
+			"1",
+			"-ar",
+			"16000",
+			...codec,
+			"-fs",
+			String(limit),
+			"-nostats",
+			"-progress",
+			"pipe:1",
+			output
+		], {
+			windowsHide: true,
+			signal,
+			stdio: [
+				"ignore",
+				"pipe",
+				"ignore"
+			]
+		});
+		let pending = "", failed = false;
+		child.stdout.setEncoding("utf8");
+		child.stdout.on("data", (chunk) => {
+			const rows = (pending + chunk).split("\n");
+			pending = rows.pop() || "";
+			for (const row of rows) {
+				const time = /^out_time_us=(\d+)/.exec(row);
+				if (time) progress(Math.min(99, Math.floor(Number(time[1]) / 1e4 / duration)));
+			}
+		});
+		child.on("error", () => {
+			failed = true;
+		});
+		child.once("close", (code) => {
+			if (signal.aborted) return reject(signal.reason);
+			if (failed) return reject(new HttpError(503, "Install FFmpeg to prepare audio for Scribe."));
+			if (code !== 0) return reject(new HttpError(422, "No readable audio track. Check the source and FFmpeg."));
+			const bytes = fs.statSync(output, { throwIfNoEntry: false })?.size;
+			if (!bytes || bytes >= limit - 4096) return reject(new HttpError(422, "Audio length did not match this version. Check the source."));
+			progress(100);
+			resolve(void 0);
+		});
+	});
+}
+/** @param {string} filename @param {{key:string, model:string, language:string, speakers:boolean}} options
+* @param {AbortSignal} signal @param {typeof fetch} request */
+async function scribe(filename, options, signal, request) {
+	const data = new FormData();
+	data.set("model_id", options.model);
+	data.set("timestamps_granularity", "word");
+	data.set("diarize", String(options.speakers));
+	data.set("tag_audio_events", "false");
+	if (options.language) data.set("language_code", options.language);
+	data.set("file", await fs.openAsBlob(filename, { type: "audio/mpeg" }), "audio.mp3");
+	const response = await request("https://api.elevenlabs.io/v1/speech-to-text", {
+		method: "POST",
+		body: data,
+		headers: { "xi-api-key": options.key },
+		redirect: "error",
+		signal
+	});
+	if (!response.ok) {
+		await response.body?.cancel();
+		const code = response.status;
+		throw new HttpError(code, code === 401 || code === 403 ? "Check your ElevenLabs key, speech-to-text access and available credits." : code === 402 ? "Check your ElevenLabs credit balance." : code === 429 ? "ElevenLabs is busy or your limit was reached. Try again later." : code === 400 || code === 422 ? "Scribe could not process this audio. Check the language and model." : "ElevenLabs could not complete the transcript. Try again later.");
+	}
+	return response.json();
+}
+// src/lib/server/scribe-install.js
+var runFile = promisify(execFile);
+var slug = "sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8";
+var files = [
+	[
+		"scribe.exe",
+		2620928,
+		"4a63f4af0afcae81e85909bb058c1b5446d2743de80030aa6e3b3c88381eb64f"
+	],
+	[
+		"scribe-local.exe",
+		18944,
+		"acb69ec7a4917b641978ed52fb3e5fe36db90cc6341336dc90bfc24395c53849"
+	],
+	[
+		"NOTICES.txt",
+		211693,
+		"129c802e84ef45c3dba833b8db1c8756fda86667f129132b5711bfff0830254c"
+	],
+	[
+		"onnxruntime_providers_shared.dll",
+		104960,
+		"551d0e1fe4c227d8542314ba718d52f4379e0c7bfe729a37c59833a884e27b4d"
+	],
+	[
+		"onnxruntime.dll",
+		17799168,
+		"7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25"
+	],
+	[
+		"sherpa-onnx-c-api.dll",
+		5864960,
+		"a04ecaa783110bb823e712e0b15f9c38382d793e40410ba9350929b6716c07ec"
+	],
+	[
+		"decoder.int8.onnx",
+		74437848,
+		"e41a2ab9c0c2fe81a1e8ade5a45fb02a74bc4db7d1f91b89a54a25e2cf79cba2"
+	],
+	[
+		"encoder.int8.onnx",
+		0x7e883f3,
+		"7a75b4e2a5857a6dcc0819503bbe3fad66943db4a3ccf21d3f27c633667d303f"
+	],
+	[
+		"tokens.txt",
+		53555,
+		"2dae6fc7815f9640645e0c765522b278ee0cef49b482d91f6913e334628d3e77"
+	]
+].map(([name, size, hash]) => ({
+	name: String(name),
+	size: Number(size),
+	hash: String(hash)
+}));
+var packages = [
+	{
+		url: "https://raw.githubusercontent.com/push-on/review-room/5ed645ed642fee078967fae6c6fba20789469d3f/scripts/scribe/windows-x64.gz",
+		hash: "96941fc3fd6b515ebd9162d86d1a9d5d0b040838c1cbbd1a376d08c02697bd7d",
+		size: 1707351,
+		names: files.slice(0, 3),
+		folder: ""
+	},
+	{
+		url: "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.4.tgz",
+		hash: "c06fd841b2b3c62b2c4f31b47a5262c4924d30872c2f4b6ba415f8cc40e44cee",
+		size: 9321134,
+		names: files.slice(3, 6),
+		folder: "package"
+	},
+	{
+		url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/" + slug + ".tar.bz2",
+		hash: "7a38ed8b13f014ad632b09ff8d22e0c6f1359dd046af9235d281dfae841b9ab9",
+		size: 0x92928a8,
+		names: files.slice(6),
+		folder: slug
+	}
+];
+var downloadBytes = packages.reduce((n, p) => n + p.size, 0);
+var installedBytes = files.reduce((n, p) => n + p.size, 0);
+var edition = "2.2.1-canary-1";
+var badDownload = () => new HttpError(502, "The Scribe download failed verification. No files were installed.");
+var damaged = () => new HttpError(409, "The Review Room Scribe add-on is incomplete or changed. Check the installation.");
+var archiver = () => path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe");
+function installBase() {
+	return process.env.REVIEWROOM_SCRIBE_HOME || path.join(process.env.LOCALAPPDATA || "", "ReviewRoom", "Scribe");
+}
+function canInstall() {
+	return process.platform === "win32" && process.arch === "x64" && path.isAbsolute(installBase()) && fs.existsSync(archiver());
+}
+function installedFolder(base = installBase()) {
+	return path.join(base, edition);
+}
+function hasManagedFiles(dir = installedFolder()) {
+	try {
+		return files.every(({ name, size }) => {
+			const entry = fs.lstatSync(path.join(dir, name), { throwIfNoEntry: false });
+			return entry?.isFile() && entry.size === size;
+		});
+	} catch {
+		return false;
+	}
+}
+/** @param {string} dir @param {AbortSignal} signal */
+async function checkInstallation(dir, signal) {
+	if (!hasManagedFiles(dir)) throw damaged();
+	for (const { name, hash } of files) {
+		signal.throwIfAborted();
+		const digest = createHash("sha256");
+		for await (const part of fs.createReadStream(path.join(dir, name), { signal })) digest.update(part);
+		if (digest.digest("hex") !== hash) throw damaged();
+	}
+}
+/** @param {string} url @param {AbortSignal} signal @param {typeof fetch} request */
+async function response(url, signal, request) {
+	for (let count = 0; count < 4; count++) {
+		const res = await request(url, {
+			redirect: "manual",
+			credentials: "omit",
+			signal
+		});
+		if (res.status === 200 && res.body) return res;
+		await res.body?.cancel();
+		const next = res.headers.get("location");
+		if (!next || res.status < 300 || res.status > 399) break;
+		const dest = new URL(next, url);
+		if (dest.protocol !== "https:" || dest.username || dest.password || !["release-assets.githubusercontent.com", "objects.githubusercontent.com"].includes(dest.host)) break;
+		url = dest.href;
+	}
+	throw new HttpError(502, "Could not download Scribe. Check access to GitHub and npm, then try again.");
+}
+/** @param {typeof packages[number]} pkg @param {string} archive @param {AbortSignal} signal
+* @param {typeof fetch} request @param {(bytes:number)=>void} progress */
+async function download(pkg, archive, signal, request, progress) {
+	const res = await response(pkg.url, signal, request);
+	if (!res.body) throw badDownload();
+	const reader = res.body.getReader();
+	const digest = createHash("sha256");
+	let received = 0;
+	async function* chunks() {
+		try {
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				received += value.byteLength;
+				if (received > pkg.size) throw badDownload();
+				digest.update(value);
+				progress(received);
+				yield value;
+			}
+		} finally {
+			await reader.cancel().catch(() => {});
+		}
+	}
+	await pipeline(chunks(), fs.createWriteStream(archive, { flags: "wx" }), { signal });
+	if (received !== pkg.size || digest.digest("hex") !== pkg.hash) throw badDownload();
+}
+var pending$1 = /* @__PURE__ */ new Set();
+/** The caller has already validated owner, local-only provider and explicit installation consent.
+* @param {AbortSignal} signal @param {(stage:string,percent:number|null)=>void} progress
+* @param {typeof fetch} [request] @param {string} [base] */
+async function installScribe(signal, progress, request = fetch, base = installBase()) {
+	signal.throwIfAborted();
+	if (!canInstall()) throw new HttpError(400, "Automatic Scribe setup requires Windows x64 with Windows tar.");
+	if (pending$1.has(base)) throw new HttpError(409, "Scribe is already installing. Wait for setup to finish.");
+	const target = installedFolder(base);
+	if (fs.existsSync(target)) {
+		await checkInstallation(target, signal);
+		return target;
+	}
+	pending$1.add(base);
+	let stage;
+	try {
+		fs.mkdirSync(base, { recursive: true });
+		const { bavail, bsize } = fs.statfsSync(base);
+		if (bavail * bsize < installedBytes + downloadBytes + 32e6) throw new HttpError(507, "Free at least 435 MB on the Scribe drive for setup.");
+		stage = fs.mkdtempSync(path.join(base, ".install-"));
+		const archive = path.join(stage, "download");
+		let loaded = 0;
+		for (const pkg of packages) {
+			signal.throwIfAborted();
+			await download(pkg, archive, signal, request, (n) => progress("downloading", Math.floor((loaded + n) * 100 / downloadBytes)));
+			loaded += pkg.size;
+			progress("installing", null);
+			if (pkg.folder) {
+				const entries = pkg.names.map(({ name }) => pkg.folder + "/" + name);
+				await runFile(archiver(), [
+					"-xf",
+					"download",
+					"--strip-components=1",
+					...entries
+				], {
+					cwd: stage,
+					signal,
+					windowsHide: true,
+					timeout: 12e4
+				});
+			} else {
+				const data = JSON.parse(gunzipSync(fs.readFileSync(archive), { maxOutputLength: 5e6 }).toString());
+				for (const { name } of pkg.names) fs.writeFileSync(path.join(stage, name), Buffer.from(data[name], "base64"), { flag: "wx" });
+			}
+			fs.unlinkSync(archive);
+		}
+		progress("verifying", null);
+		await checkInstallation(stage, signal);
+		signal.throwIfAborted();
+		fs.renameSync(stage, target);
+		stage = void 0;
+		return target;
+	} catch (err) {
+		signal.throwIfAborted();
+		if (err instanceof HttpError) throw err;
+		throw new HttpError(503, "Could not install Scribe. Check your network, storage and Windows permissions.");
+	} finally {
+		pending$1.delete(base);
+		if (stage && path.dirname(stage) === path.resolve(base) && /^\.install-[\w-]+$/.test(path.basename(stage))) fs.rmSync(stage, {
+			recursive: true,
+			force: true,
+			maxRetries: 3
+		});
+	}
+}
+// src/lib/server/scribe-app.js
+var execute = promisify(execFile);
+var missing = () => new HttpError(409, "Scribe 2 was not found. Open Transcript to set it up.");
+/** @typedef {{exe:string, models:string, managed:boolean, accurate:boolean, fast:boolean}} ScribeApp */
+/** @param {string} filename */
+function isFile(filename) {
+	try {
+		return !!fs.statSync(filename, { throwIfNoEntry: false })?.isFile();
+	} catch {
+		return false;
+	}
+}
+/** @param {string} folder @param {string} [override] @returns {ScribeApp|undefined} */
+function existing(folder, override) {
+	if (!path.isAbsolute(folder) || folder.startsWith("\\\\")) return;
+	const exe = path.join(folder, "scribe.exe");
+	if (!isFile(exe)) return;
+	const models = override || path.dirname(folder);
+	const offline = isFile(path.join(folder, "scribe-local.exe"));
+	const accurate = offline && [
+		"encoder-model.int8.onnx",
+		"decoder_joint-model.int8.onnx",
+		"nemo128.onnx",
+		"vocab.txt"
+	].every((name) => isFile(path.join(models, "orukeet", name)));
+	let fast = false;
+	if (offline) {
+		const dir = path.join(models, "canary 180m", "snapshots");
+		try {
+			fast = fs.readdirSync(dir).some((id) => isFile(path.join(dir, id, "canary-180m-flash-Q8_0.gguf")));
+		} catch {}
+	}
+	return {
+		exe,
+		models,
+		managed: false,
+		accurate,
+		fast
+	};
+}
+/** @param {NodeJS.ProcessEnv} [env] */
+function findScribe(env = process.env) {
+	if (process.platform !== "win32") return {};
+	const override = env.REVIEWROOM_SCRIBE;
+	const root = env.SCRIBE_MODELS;
+	const locations = override ? [path.dirname(override)] : [
+		...root ? [path.join(root, "bin")] : [],
+		...env.LOCALAPPDATA ? [path.join(env.LOCALAPPDATA, "Programs", "Scribe", "bin"), path.join(env.LOCALAPPDATA, "Scribe", "bin")] : [],
+		...(env.PATH || "").split(path.delimiter).map((p) => p.replace(/^"|"$/g, "")),
+		"D:\\Code\\Voice Models\\bin"
+	];
+	/** @type {ScribeApp|undefined} */
+	let app;
+	for (const dir of new Set(locations)) {
+		const candidate = existing(dir, root);
+		if (!candidate) continue;
+		app ??= candidate;
+		if (candidate.accurate || candidate.fast) return {
+			app: candidate,
+			offline: candidate
+		};
+	}
+	const dir = installedFolder();
+	if (path.isAbsolute(dir) && hasManagedFiles(dir)) {
+		const addon = {
+			exe: path.join(dir, "scribe.exe"),
+			managed: true,
+			models: installBase(),
+			accurate: false,
+			fast: true
+		};
+		return {
+			app: app || addon,
+			offline: addon
+		};
+	}
+	return { app };
+}
+function appStatus() {
+	const { app, offline } = findScribe();
+	return {
+		installed: !!app,
+		accurate: !!offline?.accurate,
+		fast: !!offline?.fast,
+		installable: !offline && canInstall(),
+		downloadBytes,
+		installedBytes
+	};
+}
+/** @param {ScribeApp} app @param {AbortSignal} signal */
+async function verifyApp(app, signal) {
+	if (app.managed) await checkInstallation(path.dirname(app.exe), signal);
+	try {
+		const { stdout } = await execute(app.exe, ["--version"], {
+			windowsHide: true,
+			timeout: 6e3,
+			maxBuffer: 4096,
+			cwd: path.dirname(app.exe),
+			signal
+		});
+		if (/^scribe 2\.\d+\.\d+\s*$/.test(stdout)) return;
+	} catch {
+		signal.throwIfAborted();
+	}
+	throw new HttpError(409, "This installation could not run Scribe 2. Check the app or REVIEWROOM_SCRIBE.");
+}
+/** Explicit owner click only. The key editor belongs to Scribe. Neither the
+* editor address nor any provider credentials pass through Review Room. */
+async function openScribeKeys() {
+	const { app } = findScribe();
+	if (!app) throw missing();
+	await verifyApp(app, AbortSignal.timeout(15e3));
+	await new Promise((resolve, reject) => {
+		const proc = spawn(app.exe, [
+			"keys",
+			"--models",
+			app.models
+		], {
+			windowsHide: true,
+			cwd: path.dirname(app.exe),
+			stdio: "ignore"
+		});
+		proc.once("error", () => reject(new HttpError(503, "Could not open the Scribe key manager.")));
+		proc.once("spawn", () => {
+			proc.unref();
+			resolve(void 0);
+		});
+	});
+}
+/** @param {any} payload @param {number} duration */
+function scribeLines(payload, duration) {
+	if (payload?.errors > 0) throw new HttpError(422, "Scribe reported incomplete audio. Check this version and retry.");
+	/** @type {{start:number,end:number,text:string}[]} */
+	const lines = [];
+	for (const token of Array.isArray(payload?.segments) ? payload.segments : []) {
+		if (typeof token?.text !== "string" || !Number.isFinite(token.start) || !Number.isFinite(token.end)) continue;
+		const text = token.text.replace(/\s+/gu, " ").trim();
+		const start = Math.max(0, token.start), end = Math.min(duration, token.end);
+		if (!text || end <= start) continue;
+		const prev = lines.at(-1);
+		if (prev && start < prev.start) continue;
+		if (prev && start === prev.start) {
+			prev.text += " " + text;
+			prev.end = Math.max(prev.end, end);
+			continue;
+		}
+		if (prev && prev.end > start) prev.end = start;
+		lines.push({
+			start,
+			end,
+			text
+		});
+	}
+	if (!lines.length) throw new HttpError(422, "Scribe found no timed speech in this version.");
+	return lines;
+}
+/** @param {string} provider @param {string} model @param {string} language
+* @param {string} input @param {string} folder */
+function scribeArgs(provider, model, language, input, folder) {
+	const args = [
+		"--engine",
+		provider,
+		"--models",
+		folder,
+		"--out",
+		".",
+		"--print",
+		"json",
+		"--force"
+	];
+	if (provider === "local") {
+		args.push("--mode", model);
+		if (model === "accurate") args.push("--words");
+	}
+	if (language) args.push("--lang", language);
+	return [...args, input];
+}
+/** @param {string} executable @param {string[]} args @param {string} dir @param {AbortSignal} signal
+* @param {(n:number)=>void} progress @param {boolean} offline */
+function invoke(executable, args, dir, signal, progress, offline) {
+	signal.throwIfAborted();
+	return new Promise((resolve, reject) => {
+		/** @type {NodeJS.ProcessEnv} */
+		const env = {
+			TMP: dir,
+			TEMP: dir,
+			TMPDIR: dir
+		};
+		for (const name of [
+			"PATH",
+			"SystemRoot",
+			"WINDIR",
+			"USERPROFILE",
+			"APPDATA",
+			"LOCALAPPDATA",
+			"PROGRAMDATA"
+		]) if (process.env[name]) env[name] = process.env[name];
+		const child = spawn(executable, args, {
+			cwd: dir,
+			windowsHide: true,
+			stdio: [
+				"ignore",
+				"pipe",
+				"pipe"
+			],
+			env
+		});
+		let bytes = 0, failed = false, rest = "";
+		/** @type {Buffer[]} */
+		const data = [];
+		const stop = () => {
+			if (!child.pid || child.exitCode != null || child.signalCode != null) return;
+			const kill = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "taskkill.exe");
+			execFile(kill, [
+				"/PID",
+				String(child.pid),
+				"/T",
+				"/F"
+			], {
+				windowsHide: true,
+				timeout: 5e3
+			}, (error) => {
+				if (error && child.exitCode == null) child.kill();
+			});
+		};
+		signal.addEventListener("abort", stop, { once: true });
+		child.once("error", () => {
+			failed = true;
+		});
+		child.stdout.on("data", (part) => {
+			bytes += part.length;
+			if (bytes <= 33554432) data.push(part);
+			else if (!failed) {
+				failed = true;
+				stop();
+			}
+		});
+		child.stderr.setEncoding("utf8");
+		child.stderr.on("data", (chunk) => {
+			const rows = (rest + chunk).split("\n");
+			rest = (rows.pop() || "").slice(-80);
+			for (const row of rows) {
+				const match = /^rr-progress (\d{1,3})\s*$/.exec(row);
+				if (match) progress(Math.min(100, Number(match[1])));
+			}
+		});
+		child.once("close", (code) => {
+			signal.removeEventListener("abort", stop);
+			if (signal.aborted) return reject(signal.reason);
+			if (failed || code !== 0) return reject(new HttpError(422, offline ? "Scribe could not read the audio or load this model. Check the installation or try another model." : "Scribe could not complete this request. Check Scribe keys, provider credits and connectivity."));
+			try {
+				resolve(JSON.parse(Buffer.concat(data).toString("utf8").replace(/^\uFEFF/, "")));
+			} catch {
+				reject(new HttpError(422, "Scribe returned an unreadable transcript."));
+			}
+		});
+	});
+}
+/** @param {ScribeApp} app @param {string} audio @param {string} provider @param {string} model
+* @param {string} language @param {AbortSignal} signal @param {(n:number)=>void} progress */
+async function transcribeApp(app, audio, provider, model, language, signal, progress) {
+	const dir = path.dirname(audio);
+	const offline = provider === "local";
+	const support = path.join(dir, "support");
+	fs.mkdirSync(support);
+	const resource = offline ? model === "accurate" ? "orukeet" : "canary 180m" : "keys";
+	const link = path.join(support, resource);
+	const requiresLink = !offline || !app.managed;
+	if (requiresLink) try {
+		const folder = path.join(app.models, resource);
+		if (!fs.statSync(folder).isDirectory()) throw Error();
+		fs.symlinkSync(folder, link, "junction");
+	} catch {
+		throw new HttpError(409, offline ? "Scribe cannot access this model. Check the installation and library drive." : "Open Scribe keys and add a key for this provider.");
+	}
+	try {
+		const args = scribeArgs(provider, model, language, path.basename(audio), support);
+		return await invoke(app.exe, args, dir, signal, progress, offline);
+	} finally {
+		if (requiresLink) fs.unlinkSync(link);
+	}
+}
+// src/lib/server/transcript.js
+/** @typedef {{pid:string, aid:string, v:number}} Target */
+/** @typedef {{id:string, started:number, stage:string, provider:string, percent:number|null, error?:string}} State */
+/** @typedef {{state:State, controller:AbortController, done:Promise<void>}} Task */
+var host = globalThis;
+var tasks = host.__rrScribe ??= /* @__PURE__ */ new Map();
+var transcribing = () => [...tasks.values()].some(({ state }) => state.stage !== "failed");
+/** @param {Store} store @param {Target} target */
+function locate(store, { pid, aid, v }) {
+	if (!Number.isSafeInteger(v) || v < 1) throw new HttpError(400, "Choose an explicit version.");
+	const project = store.snapshot(pid);
+	if (!project) throw new HttpError(404, "Project not found");
+	const version = Store.version(Store.asset(project, aid), v);
+	if (version.pair || version.image || version.kind && !["audio", "video"].includes(version.kind)) throw new HttpError(400, "Transcripts require audio or video.");
+	return {
+		file: managed(store.root, "projects", pid, "media", aid, "v" + v + ".transcript.json"),
+		version
+	};
+}
+/** @param {Store} store @param {Target} target */
+function transcriptStatus(store, target) {
+	const { file } = locate(store, target);
+	const task = tasks.get(file)?.state;
+	return {
+		configured: !!process.env.ELEVENLABS_API_KEY?.trim(),
+		app: appStatus(),
+		task: task ? { ...task } : null,
+		transcript: task && task.stage !== "failed" ? null : readJSON(file)
+	};
+}
+/** @param {Store} store @param {Target} target @param {unknown} id */
+function cancelTranscript(store, target, id) {
+	const { file } = locate(store, target);
+	const task = tasks.get(file);
+	if (!task || task.state.id !== id) throw new HttpError(409, "This task has already finished.");
+	task.controller.abort();
+	return task.done;
+}
+/** @param {Store} store @param {Target} target @param {Record<string,unknown>} input
+* @param {typeof fetch} [request] */
+function startTranscript(store, target, input, request = fetch) {
+	const { file, version } = locate(store, target);
+	const provider = input.provider ?? "elevenlabs";
+	if (provider !== "elevenlabs" && provider !== "local" && provider !== "deepgram" && provider !== "gemini") throw new HttpError(400, "Unknown transcript provider.");
+	const api = provider === "elevenlabs", offline = provider === "local";
+	if (input.consent !== true) throw new HttpError(400, offline ? "Confirm local transcription first." : "Confirm sending audio to the selected provider first.");
+	const install = input.install === true;
+	if (install && (!offline || !canInstall())) throw new HttpError(400, "Setup is only available for local Scribe on Windows x64.");
+	const code = input.language ?? "";
+	if (typeof code !== "string" || code && !/^[a-z]{2,3}$/.test(code)) throw new HttpError(400, "Use a two or three letter language code or leave it empty.");
+	let language = code;
+	const key = api ? typeof input.apiKey === "string" && input.apiKey.trim() || process.env.ELEVENLABS_API_KEY?.trim() : void 0;
+	const apps = api ? {} : findScribe();
+	let app = offline ? apps.offline : apps.app;
+	const model = input.model ?? (api ? "scribe_v2" : offline ? app?.accurate ? "accurate" : "fast" : provider);
+	if (api) {
+		if (!key || !/^[\x21-\x7e]{1,512}$/.test(key)) throw new HttpError(400, "Enter your ElevenLabs API key.");
+		if (model !== "scribe_v2" && model !== "scribe_v3") throw new HttpError(400, "Unknown Scribe model.");
+	} else {
+		if (input.apiKey != null || input.speakers === true) throw new HttpError(400, "API key and speaker fields are only supported by ElevenLabs.");
+		if (offline) {
+			if (model !== "accurate" && model !== "fast") throw new HttpError(400, "Unknown offline Scribe model.");
+			if (!app?.[model] && !(install && !app && model === "fast")) throw new HttpError(409, "This offline model is not installed. Open Transcript to set up Scribe.");
+			if (model === "fast") {
+				language ||= "en";
+				if (![
+					"en",
+					"de",
+					"es",
+					"fr"
+				].includes(language)) throw new HttpError(400, "Canary supports en, de, es and fr.");
+			} else if (language) throw new HttpError(400, "Parakeet detects the language automatically.");
+		} else if (!app || model !== provider) throw new HttpError(409, "Choose an available Scribe provider.");
+	}
+	const speakers = input.speakers === true;
+	const duration = version.dur;
+	if (!Number.isFinite(duration) || duration < .1 || version.channels === 0) throw new HttpError(422, "Choose a version with a playable audio track and known duration.");
+	const limit = Math.ceil(duration * (api ? 8e3 : 32e3)) + 131072;
+	if (limit > (api ? 5e9 : 4e9)) throw new HttpError(413, "This audio exceeds the Scribe file limit.");
+	const current = tasks.get(file);
+	if (current && current.state.stage !== "failed") throw new HttpError(409, "Already transcribing this version.");
+	if ([...tasks.values()].filter((job) => job.state.stage !== "failed").length >= 2) throw new HttpError(429, "Two transcripts are running. Wait for one to finish.");
+	if (fs.existsSync(file) && input.replace !== true) throw new HttpError(409, "This version already has a transcript.");
+	const source = () => {
+		const { version: v } = locate(store, target);
+		const name = sourceOf(store, target.pid, target.aid, v);
+		const stat = fs.statSync(name, { throwIfNoEntry: false });
+		if (!stat?.isFile()) throw new HttpError(409, "Reconnect the original file to transcribe it.");
+		return {
+			name,
+			stamp: [
+				v.created,
+				stat.dev,
+				stat.ino,
+				stat.size,
+				stat.mtimeMs
+			].join("/")
+		};
+	};
+	const original = source();
+	const dir = reserve(store.root, target.pid, limit * (!api && !offline ? 2 : 1), file);
+	const controller = new AbortController();
+	const signal = controller.signal;
+	const timeout = setTimeout(() => controller.abort("timeout"), 36e5);
+	timeout.unref();
+	/** @type {State} */
+	const state = {
+		id: newId(),
+		started: Date.now(),
+		provider,
+		stage: install && !app ? "downloading" : "preparing",
+		percent: 0
+	};
+	function verify() {
+		signal.throwIfAborted();
+		if (source().stamp !== original.stamp) throw new HttpError(409, "The reviewed file changed. Open this version again.");
+	}
+	async function run() {
+		try {
+			if (!api) {
+				if (install && !app) {
+					await installScribe(signal, (stage, percent) => {
+						state.stage = stage;
+						state.percent = percent;
+					}, request);
+					app = findScribe().offline;
+				}
+				if (!app) throw new HttpError(409, "Open Transcript to set up Scribe.");
+				await verifyApp(app, signal);
+				verify();
+			}
+			state.stage = "preparing";
+			state.percent = 0;
+			const audio = path.join(dir, api ? "audio.mp3" : offline && app?.managed ? "audio.pcm" : "audio.wav");
+			await extractAudio(original.name, audio, duration, limit, signal, (n) => {
+				state.percent = n;
+			});
+			verify();
+			state.stage = "transcribing";
+			state.percent = null;
+			const result = api ? await scribe(audio, {
+				key,
+				model: String(model),
+				language: String(language),
+				speakers
+			}, signal, request) : await transcribeApp(app, audio, String(provider), String(model), String(language), signal, (n) => {
+				state.percent = n;
+			});
+			verify();
+			state.stage = "saving";
+			const transcript = {
+				version: target.v,
+				model,
+				provider,
+				created: (/* @__PURE__ */ new Date()).toISOString(),
+				language: api ? typeof result?.language_code === "string" ? result.language_code.slice(0, 12) : language : typeof result?.lang === "string" && /^[a-z-]{2,12}$/i.test(result.lang) ? result.lang : language,
+				lines: api ? phrases(result, duration, speakers) : scribeLines(result, duration)
+			};
+			withLock(path.join(store.root, ".lock"), () => {
+				verify();
+				ensureCapacity(store.root, Buffer.byteLength(JSON.stringify(transcript, null, 1)));
+				writeJSON(file, transcript);
+			});
+			state.stage = "done";
+			state.percent = 100;
+		} catch (error) {
+			if (signal.aborted && signal.reason !== "timeout") state.stage = "cancelled";
+			else {
+				state.stage = "failed";
+				state.percent = null;
+				state.error = signal.aborted ? offline ? "Scribe timed out. Try a shorter recording." : "Scribe timed out. Check your account before retrying." : error instanceof HttpError ? error.message : "Could not complete transcription. Check the connection and free disk space.";
+			}
+		} finally {
+			clearTimeout(timeout);
+			try {
+				release(store.root, dir);
+			} catch {}
+			const forget = () => {
+				if (tasks.get(file)?.state === state) tasks.delete(file);
+			};
+			if (state.stage === "failed") setTimeout(forget, 9e5).unref();
+			else forget();
+		}
+	}
+	const task = {
+		state,
+		controller,
+		done: Promise.resolve().then(run)
+	};
+	tasks.set(file, task);
+	return task;
+}
 // src/lib/server/jobs.ts
 var slots = /* @__PURE__ */ new Set();
 var pending = [];
-globalThis.__rrJobsBusy = () => pending.length > 0 || [...slots].some((slot) => !!slot.current);
+globalThis.__rrJobsBusy = () => transcribing() || pending.length > 0 || [...slots].some((slot) => !!slot.current);
 var rendering = /* @__PURE__ */ new Map();
 function start() {
 	const worker = new Worker(path.join(process.env.REVIEWROOM_APP || process.cwd(), "src/lib/server/worker.js"), { workerData: { root: defaultRoot() } });
@@ -1969,7 +2882,7 @@ function job(payload, signal) {
 		pump();
 	});
 }
-/** One in-flight render per tile, waveform or proxy, including concurrent range requests. */
+/** One in-flight render per tile or waveform, including concurrent range requests. */
 async function representation(pid, aid, name, signal) {
 	const key = pid + "/" + aid + "/" + name;
 	let entry = rendering.get(key);
@@ -2260,5 +3173,5 @@ async function body(e) {
 	if (!d || typeof d !== "object" || Array.isArray(d)) throw new HttpError(400, "body must be a JSON object");
 	return d;
 }
-export { validate as A, MIME as C, sourceOf as D, locate as E, SAFE as M, newId as N, release as O, holdReview as S, ff as T, STATUSES as _, guardWrite as a, protect as b, route as c, store as d, favoriteState as f, representation as g, job as h, bus as i, HttpError as j, settings as k, sessions as l, updateFavorites as m, active as n, libraryChange as o, listFavorites as p, body as r, needOwner as s, SHARE as t, startLibrary as u, Store as v, detect as w, saveSettings as x, VERSION as y };
+export { detect as A, VERSION as C, saveSettings as D, protect as E, settings as F, validate as I, HttpError as L, locate$1 as M, sourceOf as N, holdReview as O, release as P, SAFE as R, Store as S, sharedProject as T, cancelTranscript as _, guardWrite as a, openScribeKeys as b, route as c, store as d, favoriteState as f, representation as g, job as h, bus as i, ff as j, MIME as k, sessions as l, updateFavorites as m, active as n, libraryChange as o, listFavorites as p, body as r, needOwner as s, SHARE as t, startLibrary as u, startTranscript as v, sharedNote as w, STATUSES as x, transcriptStatus as y, newId as z };
 

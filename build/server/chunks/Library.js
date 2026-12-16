@@ -1,13 +1,14 @@
-import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, l as head, o as derived, t as attr_class } from "./server2.js";
-import { C as errorText, L as onDestroy, N as toast, R as tick, S as clock, _ as STATUS, c as protect, f as toggleLibraryFavorite, i as app, j as Icon, s as prefs, t as Button, u as settings, v as ago, w as media, x as bytes, y as api } from "./button.js";
-import { C as MediaIcon, D as Film, E as Audio_lines, G as X, H as confirmAction, M as still, N as Segments, O as kindOf, P as Toggle_group_item, R as Label, T as Image, W as Input, a as Chevron_right, b as Check, c as Collapsible_content, k as kinds, l as kindOptions, m as statusOptions, n as Shield_check, o as Collapsible, r as Checkbox, s as Collapsible_trigger, t as Search, v as Choice, w as Images, z as Circle_question_mark } from "./search.js";
-import { C as Pin_off, E as Kbd, S as Panel_left_close, T as ToolButton, a as Menu, b as Context_menu_item, d as Context_menu_trigger, g as Context_menu_separator, h as Context_menu_shortcut, i as Settings, n as Message_square, o as FileActions, r as Star, t as Ellipsis, u as Context_menu, w as Pin, x as Context_menu_content } from "./ellipsis.js";
-import { a as Loader_circle, i as Triangle_exclamation_point, n as Hard_drive, t as Clock_3 } from "./clock-3.js";
+import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, l as head, o as derived, r as attributes, t as attr_class } from "./server2.js";
+import { _ as Input, c as Images, d as Film, f as kindOf, g as still, i as Check, l as Image, n as Choice, p as kinds, s as MediaIcon, t as Search, tt as titlePrefix, u as Audio_lines, v as X } from "./search.js";
+import { $t as bytes, Ct as toggleLibraryFavorite, Gt as onDestroy, Kt as tick, Vt as toast, Xt as ago, Yt as STATUS, Zt as api, en as clock, ht as app, i as Control_hint, lt as Icon, nn as media, t as Button, tn as errorText, vt as prefs, xt as settings, yt as protect } from "./button.js";
+import { O as confirmAction, T as Label, a as Collapsible, b as Toggle_group_item, c as TaskProgress, h as statusOptions, i as Chevron_right, j as Kbd, n as Checkbox, o as Collapsible_trigger, s as Collapsible_content, t as Shield_check, u as kindOptions, w as Circle_question_mark, y as Segments } from "./shield-check.js";
+import { C as Panel_left_close, E as ToolButton, S as Context_menu_content, T as Pin, _ as Context_menu_separator, a as Menu, d as Context_menu, f as Context_menu_trigger, g as Context_menu_shortcut, i as Settings, n as Message_square, o as FileActions, r as Star, t as Ellipsis, w as Pin_off, x as Context_menu_item } from "./ellipsis.js";
 import { i as invalidateAll, r as goto } from "./navigation.js";
+import { i as Loader_circle, n as Hard_drive, r as Triangle_exclamation_point, t as Clock_3 } from "./clock-3.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Trash } from "./trash.js";
 // node_modules/@lucide/svelte/dist/icons/panel-left-open.svelte
-var __iconData$8 = {
+var __iconData$7 = {
 	"name": "panel-left-open",
 	"size": 24,
 	"node": [
@@ -23,10 +24,10 @@ var __iconData$8 = {
 	],
 	"aliases": ["sidebar-open"]
 };
-__iconData$8.node;
+__iconData$7.node;
 function Panel_left_open($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // src/lib/client/library-selection.js
 /** @typedef {{left:number, top:number, width:number, height:number}} Box */
@@ -48,10 +49,19 @@ function pick(order, current, anchor, key, range, additive) {
 }
 // src/lib/client/library-removal.ts
 var amount = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
-var send = (action, params) => api("POST", "/api/storage", {
-	action,
-	...params
-});
+async function send(action, params) {
+	const label = action === "restore" ? "Restoring from Trash" : params.permanent ? "Deleting permanently" : "Moving to Trash";
+	app.libraryTasks.push({ label });
+	const task = app.libraryTasks.at(-1);
+	try {
+		return await api("POST", "/api/storage", {
+			action,
+			...params
+		});
+	} finally {
+		app.libraryTasks = app.libraryTasks.filter((entry) => entry !== task);
+	}
+}
 async function refresh() {
 	app.generation++;
 	await invalidateAll();
@@ -120,7 +130,7 @@ async function removeCards(project, cards, permanent) {
 	}
 }
 // node_modules/@lucide/svelte/dist/icons/square-dashed-mouse-pointer.svelte
-var __iconData$7 = {
+var __iconData$6 = {
 	"name": "square-dashed-mouse-pointer",
 	"size": 24,
 	"node": [
@@ -137,26 +147,8 @@ var __iconData$7 = {
 	],
 	"aliases": ["mouse-pointer-square-dashed"]
 };
-__iconData$7.node;
-function Square_dashed_mouse_pointer($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/square-check.svelte
-var __iconData$6 = {
-	"name": "square-check",
-	"size": 24,
-	"node": [["rect", {
-		"width": "18",
-		"height": "18",
-		"x": "3",
-		"y": "3",
-		"rx": "2"
-	}], ["path", { "d": "m16 9-5.5 5.5L8 12" }]],
-	"aliases": ["check-square-2"]
-};
 __iconData$6.node;
-function Square_check($$renderer, $$props) {
+function Square_dashed_mouse_pointer($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
@@ -377,7 +369,9 @@ function Library($$renderer, $$props) {
 		const filter = (item, g) => g === 0 || g === 1 && !!item.needs || g === 2 && !!item.open || g === 3 && prefs.favorites.includes(item.favorite);
 		const shown = derived(() => all().filter((item) => filter(item, group) && item.label.toLowerCase().includes(query.trim().toLowerCase()) && (!type || item.kind === type || type === "image" && item.kind === "pair") && (!status || item.status === status)).sort((a, b) => sort === "Name" ? a.label.localeCompare(b.label) : sort === "Size" ? b.size - a.size : sort === "Open notes" ? b.open - a.open : b.updated.localeCompare(a.updated)));
 		const openCount = derived(() => all().reduce((n, item) => n + item.open, 0));
-		derived(() => 0);
+		const nearLimit = derived(() => false);
+		const space = derived(() => "");
+		const trashSize = derived(() => "");
 		const queue = derived(() => project?.queue?.[0]);
 		let selection = /* @__PURE__ */ new Set();
 		let anchor = "";
@@ -413,6 +407,7 @@ function Library($$renderer, $$props) {
 		let timeout;
 		const narrow = derived(() => app.device === "narrow");
 		const auto = derived(() => !narrow() && prefs.librarySidebar === "auto");
+		const settingsInRail = derived(() => !narrow() && prefs.librarySidebar === "pinned");
 		const sidebarOpen = derived(() => narrow() || prefs.librarySidebar === "pinned" || auto() && peek);
 		const toggleLabel = derived(() => sidebarOpen() ? "Collapse library sidebar" : "Open library sidebar");
 		onDestroy(() => clearTimeout(timeout));
@@ -450,7 +445,7 @@ function Library($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("1e7uaob", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>${escape_html("")}${escape_html(title())} · Review Room</title>`);
+					$$renderer.push(`<title>${escape_html(titlePrefix)}${escape_html(title())} · Review Room</title>`);
 				});
 			});
 			if (Collapsible) {
@@ -474,12 +469,116 @@ function Library($$renderer, $$props) {
 								inert: !sidebarOpen(),
 								children: ($$renderer) => {
 									$$renderer.push(`<aside aria-label="Library navigation" class="svelte-1e7uaob"><div class="sidebar-head svelte-1e7uaob">`);
-									Brand($$renderer, { compact: auto() });
-									$$renderer.push(`<!----> <div class="sidebar-actions desktop-only svelte-1e7uaob">`);
+									Brand($$renderer, { compact: !narrow() });
+									$$renderer.push(`<!----></div> <div class="navset svelte-1e7uaob" role="group"${attr("aria-label", project ? "Asset filters" : "Project filters")}><!--[-->`);
+									const each_array = ensure_array_like(buckets);
+									for (let i = 0, $$length = each_array.length; i < $$length; i++) {
+										let bucket = each_array[i];
+										const label = i === 0 && project ? "All assets" : bucket.name;
+										const count = i === 2 ? openCount() : all().filter((row) => filter(row, i)).length;
+										ToolButton($$renderer, {
+											class: "library-filter",
+											label,
+											hint: label + " · " + count,
+											"aria-description": String(count),
+											"aria-pressed": i === group,
+											side: narrow() ? "bottom" : "right",
+											onclick: () => {
+												clear();
+												group = i;
+											},
+											children: ($$renderer) => {
+												if (bucket.icon) {
+													$$renderer.push("<!--[-->");
+													bucket.icon($$renderer, { class: "tone-" + i });
+													$$renderer.push("<!--]-->");
+												} else {
+													$$renderer.push("<!--[!-->");
+													$$renderer.push("<!--]-->");
+												}
+											},
+											$$slots: { default: true }
+										});
+									}
+									$$renderer.push(`<!--]--></div> `);
+									if (project) {
+										$$renderer.push(`<!--[0--><div class="navset desktop-only svelte-1e7uaob" role="group" aria-label="Media filters"><!--[-->`);
+										const each_array_1 = ensure_array_like([
+											"video",
+											"image",
+											"audio"
+										]);
+										for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+											let k = each_array_1[$$index_1];
+											const Icon = icons[k];
+											ToolButton($$renderer, {
+												class: "type-filter",
+												"data-media": k,
+												label: kinds[k],
+												"aria-pressed": type === k,
+												side: "right",
+												onclick: () => type = type === k ? "" : k,
+												children: ($$renderer) => {
+													if (Icon) {
+														$$renderer.push("<!--[-->");
+														Icon($$renderer, {});
+														$$renderer.push("<!--]-->");
+													} else {
+														$$renderer.push("<!--[!-->");
+														$$renderer.push("<!--]-->");
+													}
+												},
+												$$slots: { default: true }
+											});
+										}
+										$$renderer.push(`<!--]--></div>`);
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--> <div class="spacer desktop-only"></div> <div class="navset desktop-only svelte-1e7uaob" role="group" aria-label="Library controls">`);
+									if (owner) {
+										$$renderer.push("<!--[0-->");
+										ToolButton($$renderer, {
+											class: nearLimit() ? "quota warn" : "quota",
+											label: "Storage",
+											hint: space() ? "Storage · " + space() : "Storage",
+											"aria-description": space() || void 0,
+											side: "right",
+											onclick: () => settings("storage"),
+											children: ($$renderer) => {
+												Hard_drive($$renderer, {});
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----> `);
+										ToolButton($$renderer, {
+											label: "Trash",
+											hint: trashSize() ? "Trash · " + trashSize() : "Trash",
+											"aria-description": trashSize() || void 0,
+											side: "right",
+											onclick: () => settings("trash"),
+											children: ($$renderer) => {
+												Trash($$renderer, {});
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!---->`);
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--> `);
+									if (settingsInRail()) {
+										$$renderer.push("<!--[0-->");
+										ToolButton($$renderer, {
+											label: "Settings",
+											side: "right",
+											onclick: () => settings(),
+											children: ($$renderer) => {
+												Settings($$renderer, {});
+											},
+											$$slots: { default: true }
+										});
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--></div> <div class="navset desktop-only svelte-1e7uaob" role="group" aria-label="Sidebar controls">`);
 									ToolButton($$renderer, {
-										class: "small",
 										label: auto() ? "Pin library sidebar" : "Auto-hide library sidebar",
-										side: "bottom",
+										side: "right",
 										onclick: togglePin,
 										children: ($$renderer) => {
 											if (auto()) {
@@ -497,9 +596,9 @@ function Library($$renderer, $$props) {
 									if (auto()) {
 										$$renderer.push("<!--[0-->");
 										ToolButton($$renderer, {
-											class: "small",
 											label: "Close library sidebar",
-											side: "bottom",
+											shortcut: "Esc",
+											side: "right",
 											onclick: () => showSidebar(false),
 											children: ($$renderer) => {
 												X($$renderer, {});
@@ -507,81 +606,7 @@ function Library($$renderer, $$props) {
 											$$slots: { default: true }
 										});
 									} else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--></div></div> <div class="navset svelte-1e7uaob"><span class="kicker svelte-1e7uaob">${escape_html(project ? "Project" : "Library")}</span> <!--[-->`);
-									const each_array = ensure_array_like(buckets);
-									for (let i = 0, $$length = each_array.length; i < $$length; i++) {
-										let bucket = each_array[i];
-										Button($$renderer, {
-											size: "room",
-											variant: "ghost",
-											class: "menu-item" + (i === group ? " chosen" : ""),
-											"aria-pressed": i === group,
-											onclick: () => {
-												clear();
-												group = i;
-											},
-											children: ($$renderer) => {
-												if (bucket.icon) {
-													$$renderer.push("<!--[-->");
-													bucket.icon($$renderer, { class: "library-icon tone-" + i });
-													$$renderer.push("<!--]-->");
-												} else {
-													$$renderer.push("<!--[!-->");
-													$$renderer.push("<!--]-->");
-												}
-												$$renderer.push(`${escape_html(i === 0 && project ? "All assets" : bucket.name)} <span class="count svelte-1e7uaob">${escape_html(i === 2 ? openCount() : all().filter((row) => filter(row, i)).length)}</span>`);
-											},
-											$$slots: { default: true }
-										});
-									}
-									$$renderer.push(`<!--]--></div> `);
-									if (project) {
-										$$renderer.push(`<!--[0--><div class="navset desktop-only svelte-1e7uaob"><span class="kicker svelte-1e7uaob">Media</span> <!--[-->`);
-										const each_array_1 = ensure_array_like([
-											"video",
-											"image",
-											"audio"
-										]);
-										for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
-											let k = each_array_1[$$index_1];
-											const Icon = icons[k];
-											Button($$renderer, {
-												"data-media": k,
-												size: "room",
-												variant: "ghost",
-												class: "menu-item" + (type === k ? " chosen" : ""),
-												onclick: () => type = type === k ? "" : k,
-												children: ($$renderer) => {
-													if (Icon) {
-														$$renderer.push("<!--[-->");
-														Icon($$renderer, {});
-														$$renderer.push("<!--]-->");
-													} else {
-														$$renderer.push("<!--[!-->");
-														$$renderer.push("<!--]-->");
-													}
-													$$renderer.push(`${escape_html(kinds[k])}`);
-												},
-												$$slots: { default: true }
-											});
-										}
-										$$renderer.push(`<!--]--></div>`);
-									} else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--> <div class="spacer"></div> `);
-									$$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--> `);
-									Button($$renderer, {
-										size: "room",
-										variant: "ghost",
-										class: "menu-item desktop-only",
-										onclick: () => settings(),
-										children: ($$renderer) => {
-											Settings($$renderer, {});
-											$$renderer.push(`<!---->Settings`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push(`<!----></aside>`);
+									$$renderer.push(`<!--]--></div></aside>`);
 								},
 								$$slots: { default: true }
 							});
@@ -593,7 +618,16 @@ function Library($$renderer, $$props) {
 						$$renderer.push(` <main${attr_class("svelte-1e7uaob", void 0, {
 							"selectable": owner,
 							"dragging": false
-						})}><header class="svelte-1e7uaob">`);
+						})}>`);
+						if (app.libraryTasks.length) {
+							$$renderer.push(`<!--[0--><div class="library-progress svelte-1e7uaob">`);
+							TaskProgress($$renderer, {
+								label: app.libraryTasks[0].label,
+								delay: 240
+							});
+							$$renderer.push(`<!----></div>`);
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--> <header class="svelte-1e7uaob">`);
 						if (Collapsible_trigger) {
 							$$renderer.push("<!--[-->");
 							Collapsible_trigger($$renderer, {
@@ -625,13 +659,11 @@ function Library($$renderer, $$props) {
 							$$renderer.push("<!--[!-->");
 							$$renderer.push("<!--]-->");
 						}
-						$$renderer.push(` <a href="/" class="crumb svelte-1e7uaob" aria-label="Project library">`);
-						Arrow_left($$renderer, {});
-						$$renderer.push(`<!---->${escape_html(project ? "Projects" : "Library")}</a> `);
+						$$renderer.push(` `);
 						if (project) {
-							$$renderer.push("<!--[0-->");
-							Chevron_right($$renderer, { class: "sep" });
-							$$renderer.push(`<!----><span class="cut svelte-1e7uaob">${escape_html(project.title)}</span>`);
+							$$renderer.push(`<!--[0--><a href="/" class="crumb svelte-1e7uaob" aria-label="Project library">`);
+							Arrow_left($$renderer, {});
+							$$renderer.push(`<!---->Projects</a>`);
 						} else $$renderer.push("<!--[-1-->");
 						$$renderer.push(`<!--]--> <div class="spacer svelte-1e7uaob"></div> `);
 						Label($$renderer, {
@@ -703,19 +735,19 @@ function Library($$renderer, $$props) {
 							$$slots: { default: true }
 						});
 						$$renderer.push(`<!----> `);
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "icon",
-							title: "Settings",
-							"aria-label": "Settings",
-							onclick: () => settings(),
-							children: ($$renderer) => {
-								Settings($$renderer, {});
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----></header> <section class="content svelte-1e7uaob"><div class="topline svelte-1e7uaob"><div class="heading svelte-1e7uaob">`);
+						if (!settingsInRail()) {
+							$$renderer.push("<!--[0-->");
+							ToolButton($$renderer, {
+								label: "Settings",
+								side: "bottom",
+								onclick: () => settings(),
+								children: ($$renderer) => {
+									Settings($$renderer, {});
+								},
+								$$slots: { default: true }
+							});
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--></header> <section class="content svelte-1e7uaob"><div class="topline svelte-1e7uaob"><div class="heading svelte-1e7uaob">`);
 						if (project) {
 							$$renderer.push("<!--[0-->");
 							Button($$renderer, {
@@ -797,7 +829,7 @@ function Library($$renderer, $$props) {
 						$$renderer.push(`<!--]--> <div class="spacer svelte-1e7uaob"></div> `);
 						if (owner && shown().length) {
 							$$renderer.push(`<!--[0--><div class="bulk svelte-1e7uaob" role="group" aria-label="Selection"${attr("aria-busy", removing)}><span class="sr-only" role="status">${escape_html(chosen().length)} selected</span> `);
-							if (chosen().length) {
+							if (chosen().length && !full()) {
 								$$renderer.push("<!--[0-->");
 								Button($$renderer, {
 									variant: "ghost",
@@ -818,7 +850,8 @@ function Library($$renderer, $$props) {
 							} else $$renderer.push("<!--[-1-->");
 							$$renderer.push(`<!--]--> `);
 							ToolButton($$renderer, {
-								label: full() ? "Deselect all" : "Select all visible " + (project ? "assets" : "projects"),
+								class: full() ? "clear-picks" : "",
+								label: full() ? "Clear selection" : "Select all visible " + (project ? "assets" : "projects"),
 								hint: full() ? "Deselect all" : "Select all visible · drag to select a group",
 								shortcut: full() ? "Esc" : "Ctrl / ⌘ A",
 								"aria-pressed": full(),
@@ -830,8 +863,9 @@ function Library($$renderer, $$props) {
 										$$renderer.push("<!--[0-->");
 										Loader_circle($$renderer, { class: "working" });
 									} else if (full()) {
-										$$renderer.push("<!--[1-->");
-										Square_check($$renderer, {});
+										$$renderer.push(`<!--[1-->${escape_html(chosen().length)}<span>selected</span>`);
+										X($$renderer, {});
+										$$renderer.push(`<!---->`);
 									} else {
 										$$renderer.push("<!--[-1-->");
 										Square_dashed_mouse_pointer($$renderer, {});
@@ -874,7 +908,7 @@ function Library($$renderer, $$props) {
 								$$renderer.push(`<!----><span>${escape_html(sort)}</span>`);
 							}
 							function children($$renderer, close) {
-								$$renderer.push(`<span class="kicker svelte-1e7uaob">Sort by</span> <!--[-->`);
+								$$renderer.push(`<span class="kicker">Sort by</span> <!--[-->`);
 								const each_array_2 = ensure_array_like([
 									"Recent",
 									"Name",
@@ -1051,9 +1085,24 @@ function Library($$renderer, $$props) {
 														} else $$renderer.push("<!--[-1-->");
 														$$renderer.push(`<!--]--> `);
 														if (item.open) {
-															$$renderer.push(`<!--[0--><a class="open-count svelte-1e7uaob"${attr("href", item.first || item.href)} title="Jump to open notes"${attr("aria-label", item.open + (item.open === 1 ? " open note in " : " open notes in ") + item.label)}>`);
-															Message_square($$renderer, {});
-															$$renderer.push(`<!---->${escape_html(item.open)}</a>`);
+															$$renderer.push("<!--[0-->");
+															{
+																function render($$renderer, attributes$1) {
+																	$$renderer.push(`<a${attributes({
+																		class: "open-count",
+																		href: item.first || item.href,
+																		...attributes$1,
+																		"aria-label": item.open + (item.open === 1 ? " open note in " : " open notes in ") + item.label
+																	}, "svelte-1e7uaob")}>`);
+																	Message_square($$renderer, {});
+																	$$renderer.push(`<!---->${escape_html(item.open)}</a>`);
+																}
+																Control_hint($$renderer, {
+																	attributes: { title: "Jump to open notes" },
+																	render,
+																	$$slots: { render: true }
+																});
+															}
 														} else $$renderer.push("<!--[-1-->");
 														$$renderer.push(`<!--]--> <div class="actions svelte-1e7uaob">`);
 														Button($$renderer, {

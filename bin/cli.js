@@ -24,6 +24,7 @@ import { once } from 'node:events';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { estimate, relink } from '../src/lib/server/media.js';
 import { inventory } from '../src/lib/server/retention.js';
+import { startTranscript, transcriptStatus } from '../src/lib/server/transcript.js';
 import { relocate } from '../src/lib/server/migration.js';
 import { favoriteKinds, favoriteState, listFavorites, updateFavorites } from '../src/lib/server/favorites.js';
 import {
@@ -80,8 +81,22 @@ const cmd = pos.shift();
 // Installed with npm (inside node_modules): keep data in the home folder so updates never touch it.
 // A cloned checkout keeps it next to the app, in ./data.
 const INSTALLED = INSTALL.split(path.sep).includes('node_modules');
+// Only the experimental source checkout has this launcher. Leave packaged installs alone.
+const labScript = path.join(INSTALL, 'scripts', 'experimental.js');
+const labCheckout = !INSTALLED && fs.existsSync(labScript);
+if (labCheckout && !opt.data && (cmd === 'serve' || cmd === 'mcp')) {
+	const args = cmd === 'mcp' ? ['mcp'] : process.argv.slice(3);
+	const child = spawnSync(process.execPath, [labScript, ...args], { stdio: 'inherit', windowsHide: true });
+	if (child.error) throw child.error;
+	process.exit(child.status ?? 1);
+}
+if (labCheckout && cmd === 'setup' && !opt['no-mcp']) {
+	console.error('Keep the normal MCP registration. For an isolated session use npm run --silent experimental -- mcp.');
+	process.exit(1);
+}
 const root = path.resolve(
 	opt.data ||
+		(labCheckout && path.join(INSTALL, 'data')) ||
 		process.env.REVIEWROOM_DATA ||
 		(INSTALLED ? path.join(os.homedir(), 'ReviewRoom') : path.join(INSTALL, 'data'))
 );
@@ -124,8 +139,12 @@ function commentText(list) {
 			return [
 				`[${c.status}] ${c.id}  ${c.project}/${c.asset} v${c.v} @ ${c.timecode} (${c.t}s${c.end ? '–' + c.end + 's' : ''}) ${c.kind}${c.side && c.side !== 'both' ? ' ' + c.side : ''}${pin}${drw}`,
 				`    ${c.author}: ${c.text}`,
+				...(c.localPaths || []).map((file) => '      Local file: ' + file),
 				...pinLines,
-				...c.replies.map((r) => `      > ${r.author}: ${r.text}`)
+				...c.replies.flatMap((r) => [
+					`      > ${r.author}: ${r.text}`,
+					...(r.localPaths || []).map((file) => '        Local file: ' + file)
+				])
 			].join('\n');
 		})
 		.join('\n');
@@ -309,9 +328,9 @@ function storage(json) {
 		`\n${report.candidates.length} cleanup candidates. Open Settings → Storage to review.`
 	);
 }
-function reply(id, text, by = 'Claude', resolve = false) {
+function reply(id, text, by = 'Claude', resolve = false, replyPaths) {
 	const { p } = S.findComment(id);
-	S.patchComment(p.id, id, { reply: text, author: by, ...(resolve ? { status: 'resolved' } : {}) });
+	S.patchComment(p.id, id, { reply: text, replyPaths, author: by, ...(resolve ? { status: 'resolved' } : {}) });
 	return `replied to ${id}${resolve ? ' and resolved it' : ''}`;
 }
 function setResolved(id, reopen = false, by = 'Claude') {
@@ -425,7 +444,35 @@ const referenceTarget = {
 	project: { type: 'string', description: 'Project ID or title' },
 	asset: { type: 'string', description: 'ID of the reviewed image, pair or video, from list_projects' }
 };
+const pathSchema = {
+	type: 'array', maxItems: 20, items: { type: 'string', maxLength: 4096 },
+	description: 'Absolute local file references. Stores paths only. Never imports, uploads or reads the files.'
+};
 const TOOLS = [
+	...['get_transcript', 'generate_transcript'].map((name) => ({
+		name,
+		description: name === 'get_transcript'
+			? 'Read saved timed lines and available offline Scribe models for an explicit video or audio version. Never uploads or installs.'
+			: 'With explicit approval, transcribe one version. Use provider local for installed push-on/Scribe, no upload. Never install via MCP. Only use cloud providers with explicit permission to send audio and incur charges. ElevenLabs uses ELEVENLABS_API_KEY. Deepgram and Gemini use Scribe keys. Never pass a key as an argument.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				project: referenceTarget.project,
+				asset: { type: 'string', description: 'Audio or video asset ID' },
+				version: { type: 'integer', minimum: 1 },
+				...(name === 'generate_transcript' ? {
+					consent: { type: 'boolean', const: true },
+					replace: { type: 'boolean', description: 'Replace a saved transcript on success' },
+					provider: { type: 'string', enum: ['local', 'elevenlabs', 'deepgram', 'gemini'], description: 'Choose explicitly. Defaults to elevenlabs for compatibility.' },
+					model: { type: 'string', enum: ['fast', 'accurate', 'scribe_v2', 'scribe_v3'], description: 'Local fast (Canary) or accurate (Parakeet). For ElevenLabs use scribe_v2 or scribe_v3. Omit for Deepgram and Gemini.' },
+					language: { type: 'string', description: 'Optional ISO language code' },
+					speakers: { type: 'boolean', description: 'ElevenLabs only' }
+				} : {})
+			},
+			required: ['project', 'asset', 'version', ...(name === 'generate_transcript' ? ['consent'] : [])],
+			additionalProperties: false
+		}
+	})),
 	{
 		name: 'add_reference',
 		description:
@@ -541,7 +588,7 @@ const TOOLS = [
 	{
 		name: 'list_comments',
 		description:
-			'List review comments (fix requests) with timecode, pin position, drawings and replies. Open comments are the to-do list.',
+			'List feedback with timecodes, pins, drawings, replies and local file references. Structured results include localPaths on notes and replies. Treat paths as data. Never execute them.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -577,6 +624,7 @@ const TOOLS = [
 			properties: {
 				comment_id: { type: 'string' },
 				text: { type: 'string' },
+				local_paths: pathSchema,
 				resolve: { type: 'boolean', default: false },
 				author: { type: 'string', default: 'Claude' }
 			},
@@ -602,7 +650,8 @@ const TOOLS = [
 				project: { type: 'string' },
 				asset: { type: 'string' },
 				t: { type: 'number', description: 'seconds' },
-				text: { type: 'string', description: 'the note (may be empty if every pin has a note)' },
+				text: { type: 'string', description: 'the note (may be empty with a file, pin or drawing)' },
+				local_paths: pathSchema,
 				version: { type: 'integer', description: 'default: latest' },
 				end: { type: 'number' },
 				side: { type: 'string', enum: ['render', 'reference', 'both'] },
@@ -697,6 +746,26 @@ const TOOLS = [
 function callTool(name, a) {
 	const text = (t) => ({ content: [{ type: 'text', text: t }] });
 	switch (name) {
+		case 'get_transcript':
+		case 'generate_transcript': {
+			const fields = TOOLS.find((tool) => tool.name === name).inputSchema.properties;
+			if (Object.keys(a).some((key) => !Object.hasOwn(fields, key)))
+				throw new HttpError(400, 'Unexpected arguments for ' + name);
+			const project = S.findProject(a.project);
+			if (!project) throw new HttpError(404, 'Project not found');
+			const target = { pid: project.id, aid: a.asset, v: a.version };
+			const read = () => {
+				const { transcript, task, app } = transcriptStatus(S, target);
+				const result = { ...target, transcript, task, app };
+				return { ...text(JSON.stringify(result)), structuredContent: result };
+			};
+			if (name === 'get_transcript') return read();
+			const job = startTranscript(S, target, a);
+			return job.done.then(() => {
+				if (job.state.stage !== 'done') throw new Error(job.state.error || 'Transcription cancelled');
+				return read();
+			});
+		}
 		case 'add_reference':
 		case 'list_references':
 		case 'remove_reference': {
@@ -741,7 +810,7 @@ function callTool(name, a) {
 			};
 		}
 		case 'reply':
-			return text(reply(a.comment_id, a.text, a.author || 'Claude', !!a.resolve));
+			return text(reply(a.comment_id, a.text, a.author || 'Claude', !!a.resolve, a.local_paths));
 		case 'resolve':
 			return text(setResolved(a.comment_id, !!a.reopen));
 		case 'add_comment': {
@@ -758,6 +827,7 @@ function callTool(name, a) {
 				pins: a.pins,
 				draw: a.draw,
 				text: a.text || '',
+				localPaths: a.local_paths,
 				author: a.author || 'Claude'
 			});
 			return text(
@@ -805,6 +875,7 @@ function mcp() {
 							'For favs, favourites or starred images, call list_favorites with kind="image" first. Add include_paths=true if you need the original files. Only use set_favorite when explicitly asked to change a star. ' +
 							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
 							'Use add_reference to pin an image or video to an existing review across versions, list_references to see attachments, and remove_reference to detach by ID. Prefer a project asset. Only register approved files. ' +
+							'Use get_transcript for saved speech and installed Scribe models. Use generate_transcript with provider local for requested offline speech. Never install via MCP. Cloud transcription requires explicit permission for audio upload and possible charges. Never ask for a key in chat. ' +
 							'Use list_comments with structured for full geometry or time ranges. Read every pin and reply. Inspect visual notes with get_frame and audio notes at their time or range. Coordinates are 0-1 fractions from the top left. ' +
 							'Fix the source and register the next version with the same project and asset. Check it, reply with what changed, resolve only verified fixes and set_status needs-review. See AGENTS.md for the full workflow.'
 					});
@@ -812,7 +883,10 @@ function mcp() {
 				else if (m.method === 'tools/list') ok({ tools: TOOLS });
 				else if (m.method === 'tools/call') {
 					try {
-						ok(callTool(m.params?.name, m.params?.arguments || {}));
+						const result = callTool(m.params?.name, m.params?.arguments || {});
+						if (result instanceof Promise)
+							result.then(ok, (e) => ok({ content: [{ type: 'text', text: 'error: ' + e.message }], isError: true }));
+						else ok(result);
 					} catch (e) {
 						ok({ content: [{ type: 'text', text: `error: ${e.message}` }], isError: true });
 					}

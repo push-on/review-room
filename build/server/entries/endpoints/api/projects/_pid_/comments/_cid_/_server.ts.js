@@ -1,9 +1,11 @@
 import { r as json } from "../../../../../../../chunks/exports.js";
-import { a as guardWrite, c as route, d as store, r as body, s as needOwner } from "../../../../../../../chunks/app.js";
+import { a as guardWrite, c as route, d as store, r as body, s as needOwner, w as sharedNote } from "../../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/comments/[cid]/+server.ts
 var PATCH = route(async (e) => {
 	guardWrite(e);
-	return json(store.patchComment(e.params.pid, e.params.cid, await body(e), e.locals.role === "owner"));
+	const owner = e.locals.role === "owner";
+	const note = store.patchComment(e.params.pid, e.params.cid, await body(e), owner);
+	return json(owner ? note : sharedNote(note));
 });
 var DELETE = route((e) => {
 	needOwner(e);

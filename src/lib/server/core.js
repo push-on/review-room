@@ -7,12 +7,42 @@ export { SAFE, now, newId, HttpError };
 import { detect, frame, ingest, sourceOf } from './media.js';
 import { moveToTrash } from './retention.js';
 import { TOOLS, markStyle } from '../marks.js';
+import { localPaths, pathLimit } from '../local-paths.js';
 export { detect, MIME, VIDEO_EXT, AUDIO_EXT, IMAGE_EXT, ff, probe } from './media.js';
 export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.10';
+export const VERSION = '3.1.1';
+
+/** @param {unknown} input */
+function fileLinks(input) {
+	const paths = localPaths(input === undefined ? [] : input);
+	if (!paths) throw new HttpError(400, 'Use up to ' + pathLimit + ' absolute local file paths.');
+	return paths;
+}
+
+/** @param {any} item */
+function withoutPaths(item) {
+	if (!item.localPaths) return item;
+	const { localPaths: hidden, ...result } = item;
+	if (!result.text && !result.draw?.length && !result.pins?.length) result.text = 'Local file reference';
+	return result;
+}
+
+/** Paths are private to the local owner, including historical versions of a note.
+ * @param {any} note */
+export function sharedNote(note) {
+	const clean = withoutPaths(note);
+	if (!note.replies?.some((/** @type {any} */ r) => r.localPaths) &&
+		!note.history?.some((/** @type {any} */ h) => h.localPaths)) return clean;
+	return { ...clean, replies: note.replies?.map(withoutPaths), history: note.history?.map(withoutPaths) };
+}
+
+/** @param {any} p */
+export function sharedProject(p) {
+	return { ...p, comments: p.comments.map(sharedNote) };
+}
 export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved', 'rejected'];
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {
@@ -334,6 +364,7 @@ export class Store {
 					y = num(q[1], 0, 1);
 				if (x !== null && y !== null) pts.push([Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6]);
 			}
+			if (pts.length === 1 && (s.tool === 'pen' || s.tool === 'highlight')) pts.push(pts[0]);
 			if (pts.length < 2) continue;
 			const c = typeof s.c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(s.c) ? s.c : '#ff3b30';
 			const multi = ['pen', 'polygon', 'highlight'].includes(s.tool);
@@ -393,7 +424,8 @@ export class Store {
 			.trim()
 			.slice(0, 5000);
 		const draw = Store.cleanDraw(d.draw);
-		if (!text && !draw.length && !pins.length) throw new HttpError(400, 'Add a note or mark');
+		const paths = fileLinks(d.localPaths);
+		if (!text && !draw.length && !pins.length && !paths.length) throw new HttpError(400, 'Add a note or mark');
 		return this.edit(pid, (p) => {
 			const a = Store.asset(p, d.asset),
 				v = Store.version(a, d.v);
@@ -417,6 +449,7 @@ export class Store {
 				pins,
 				draw,
 				text,
+				...(paths.length ? { localPaths: paths } : {}),
 				author:
 					String(d.author || 'Reviewer')
 						.trim()
@@ -431,6 +464,9 @@ export class Store {
 	}
 	/** @param {string} pid @param {string} cid @param {any} d @param {boolean} [canEditAny] */
 	patchComment(pid, cid, d, canEditAny = true) {
+		if (!canEditAny && ('localPaths' in d || 'replyPaths' in d))
+			throw new HttpError(403, 'File references are local to the owner.');
+		const replyPaths = fileLinks(d.replyPaths);
 		return this.edit(pid, (p) => {
 			const c = p.comments.find((/** @type {any} */ c) => c.id === cid);
 			if (!c) throw new HttpError(404, `no comment '${cid}'`);
@@ -444,7 +480,7 @@ export class Store {
 				c.status_at = now();
 				c.status_by = by || null;
 			}
-			if ('text' in d || 'pins' in d || 'draw' in d) {
+			if ('text' in d || 'pins' in d || 'draw' in d || 'localPaths' in d) {
 				if (d.revision && d.revision !== (c.edited || c.created))
 					throw new HttpError(
 						409,
@@ -455,6 +491,7 @@ export class Store {
 				(c.history ||= []).push({
 					text: c.text,
 					edited: c.edited || c.created,
+					...(c.localPaths ? { localPaths: c.localPaths } : {}),
 					draw: c.draw,
 					pins: c.pins
 				});
@@ -462,24 +499,31 @@ export class Store {
 					c.text = String(d.text || '')
 						.trim()
 						.slice(0, 5000);
+				if ('localPaths' in d) {
+					const paths = fileLinks(d.localPaths);
+					if (paths.length) c.localPaths = paths;
+					else delete c.localPaths;
+				}
 				if ('draw' in d) c.draw = Store.cleanDraw(d.draw);
 				if ('pins' in d) {
 					c.pins = Store.cleanPins(d.pins);
 					c.x = c.pins[0]?.x ?? null;
 					c.y = c.pins[0]?.y ?? null;
 				}
-				if (!c.text && !c.draw.length && !c.pins?.length) throw new HttpError(400, 'Add a note or mark');
+				if (!c.text && !c.draw.length && !c.pins?.length && !c.localPaths?.length)
+					throw new HttpError(400, 'Add a note or mark');
 				if (v.kind === 'audio' && (c.draw.length || c.pins?.length))
 					throw new HttpError(400, 'Audio notes use a time or range');
 				// A second edit can arrive in the same millisecond.
 				const previous = Date.parse((c.edited || c.created || '').replace(' ', 'T')) || 0;
 				c.edited = new Date(Math.max(Date.now(), previous + 1)).toISOString();
 			}
-			if (d.reply)
+			if (d.reply || replyPaths.length)
 				(c.replies ||= []).push({
 					id: newId(),
 					author: by || 'Guest',
-					text: String(d.reply).trim().slice(0, 5000),
+					text: String(d.reply || '').trim().slice(0, 5000),
+					...(replyPaths.length ? { localPaths: replyPaths } : {}),
 					created: now()
 				});
 			return c;
@@ -496,8 +540,8 @@ export class Store {
 		});
 	}
 	/** Send only the requested asset's threads. Always include a lightweight project queue.
-	 * @param {any} p @param {string|null} [aid] */
-	view(p, aid = null) {
+	 * @param {any} p @param {string|null} [aid] @param {boolean} [owner] */
+	view(p, aid = null, owner = false) {
 		const counts = new Map(),
 			unanswered = new Map();
 		for (const c of p.comments) {
@@ -529,11 +573,12 @@ export class Store {
 			});
 			return { ...a, versions, open: unanswered.get(a.id) || 0, notes: counts.get(a.id) || 0 };
 		});
+		const comments = aid === null ? p.comments : p.comments.filter((/** @type {any} */ c) => c.asset === aid);
 		return {
 			...p,
 			assets,
 			queue,
-			comments: aid === null ? p.comments : p.comments.filter((/** @type {any} */ c) => c.asset === aid)
+			comments: owner ? comments : comments.map(sharedNote)
 		};
 	}
 	/** @param {any} p */

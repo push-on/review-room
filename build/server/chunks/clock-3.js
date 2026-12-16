@@ -1,6 +1,5 @@
-import { a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, p as stringify, r as attributes, u as props_id } from "./server2.js";
-import { A as cn, j as Icon } from "./button.js";
-import { V as createBitsAttrs, X as attachRef, at as mergeProps, d as createId, ft as boxWith } from "./folder-search.js";
+import { f as spread_props } from "./server2.js";
+import { lt as Icon } from "./button.js";
 // node_modules/@lucide/svelte/dist/icons/loader-circle.svelte
 var __iconData$3 = {
 	"name": "loader-circle",
@@ -28,130 +27,6 @@ __iconData$2.node;
 function Triangle_exclamation_point($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
-}
-// node_modules/bits-ui/dist/bits/progress/progress.svelte.js
-var progressAttrs = createBitsAttrs({
-	component: "progress",
-	parts: ["root"]
-});
-var ProgressRootState = class ProgressRootState {
-	static create(opts) {
-		return new ProgressRootState(opts);
-	}
-	opts;
-	attachment;
-	constructor(opts) {
-		this.opts = opts;
-		this.attachment = attachRef(this.opts.ref);
-	}
-	#props = derived(() => ({
-		role: "progressbar",
-		value: this.opts.value.current,
-		"aria-valuemin": this.opts.min.current,
-		"aria-valuemax": this.opts.max.current,
-		"aria-valuenow": this.opts.value.current === null ? void 0 : this.opts.value.current,
-		"data-value": this.opts.value.current === null ? void 0 : this.opts.value.current,
-		"data-state": getProgressDataState(this.opts.value.current, this.opts.max.current),
-		"data-max": this.opts.max.current,
-		"data-min": this.opts.min.current,
-		"data-indeterminate": this.opts.value.current === null ? "" : void 0,
-		[progressAttrs.root]: "",
-		...this.attachment
-	}));
-	get props() {
-		return this.#props();
-	}
-	set props($$value) {
-		return this.#props($$value);
-	}
-};
-function getProgressDataState(value, max) {
-	if (value === null) return "indeterminate";
-	return value === max ? "loaded" : "loading";
-}
-// node_modules/bits-ui/dist/bits/progress/components/progress.svelte
-function Progress$1($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const uid = props_id($$renderer);
-		let { child, children, value = 0, max = 100, min = 0, id = createId(uid), ref = null, $$slots, $$events, ...restProps } = $$props;
-		const rootState = ProgressRootState.create({
-			value: boxWith(() => value),
-			max: boxWith(() => max),
-			min: boxWith(() => min),
-			id: boxWith(() => id),
-			ref: boxWith(() => ref, (v) => ref = v)
-		});
-		const mergedProps = derived(() => mergeProps(restProps, rootState.props));
-		if (child) {
-			$$renderer.push("<!--[0-->");
-			child($$renderer, { props: mergedProps() });
-			$$renderer.push(`<!---->`);
-		} else {
-			$$renderer.push(`<!--[-1--><div${attributes({ ...mergedProps() })}>`);
-			children?.($$renderer);
-			$$renderer.push(`<!----></div>`);
-		}
-		$$renderer.push(`<!--]-->`);
-		bind_props($$props, { ref });
-	});
-}
-// src/lib/components/ui/progress/progress.svelte
-function Progress($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, max = 100, segments, value, $$slots, $$events, ...restProps } = $$props;
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			if (Progress$1) {
-				$$renderer.push("<!--[-->");
-				Progress$1($$renderer, spread_props([
-					{
-						"data-slot": "progress",
-						class: cn("bg-muted h-1.5 rounded-full relative flex w-full items-center overflow-x-hidden", className),
-						value,
-						max
-					},
-					restProps,
-					{
-						get ref() {
-							return ref;
-						},
-						set ref($$value) {
-							ref = $$value;
-							$$settled = false;
-						},
-						children: ($$renderer) => {
-							if (segments) {
-								$$renderer.push(`<!--[0--><!--[-->`);
-								const each_array = ensure_array_like(segments);
-								for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-									let segment = each_array[$$index];
-									$$renderer.push(`<span data-slot="progress-segment"${attr_style("", {
-										background: segment.color,
-										width: 100 * segment.value / (max || 1) + "%"
-									})}></span>`);
-								}
-								$$renderer.push(`<!--]-->`);
-							} else $$renderer.push(`<!--[-1--><div data-slot="progress-indicator" class="bg-primary size-full flex-1 transition-all"${attr_style(`transform: translateX(-${stringify(100 - 100 * (value ?? 0) / (max ?? 1))}%)`)}></div>`);
-							$$renderer.push(`<!--]-->`);
-						},
-						$$slots: { default: true }
-					}
-				]));
-				$$renderer.push("<!--]-->");
-			} else {
-				$$renderer.push("<!--[!-->");
-				$$renderer.push("<!--]-->");
-			}
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-		bind_props($$props, { ref });
-	});
 }
 // node_modules/@lucide/svelte/dist/icons/hard-drive.svelte
 var __iconData$1 = {
@@ -184,5 +59,5 @@ function Clock_3($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { Loader_circle as a, Triangle_exclamation_point as i, Hard_drive as n, Progress as r, Clock_3 as t };
+export { Loader_circle as i, Hard_drive as n, Triangle_exclamation_point as r, Clock_3 as t };
 

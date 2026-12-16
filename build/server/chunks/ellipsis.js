@@ -1,7 +1,7 @@
 import { Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, f as spread_props, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { A as cn, C as errorText, N as toast, S as clock, j as Icon, t as Button, y as api } from "./button.js";
-import { A as ENTER, D as ARROW_UP, E as ARROW_RIGHT, F as PAGE_UP, G as getDataTransitionAttrs, H as getAriaChecked, J as watch, L as boolToEmptyStrOrUndef, M as HOME, P as PAGE_DOWN, Q as DOMContext, R as boolToStr, S as isSelectableInput, T as ARROW_LEFT, V as createBitsAttrs, W as getDataOpenClosed, X as attachRef, Y as Context, _ as isElementOrSVGElement, at as mergeProps, c as resolveDirProp, d as createId, f as noop, ft as boxWith, g as isElement, gt as simpleBox, h as isDisabledElement, nt as getWindow, p as registerBitAgent, t as Folder_search, tt as getDocument, w as ARROW_DOWN, y as isHTMLElement } from "./folder-search.js";
-import { $ as DOMTypeahead, C as MediaIcon, F as Popover, I as Popover_trigger, K as Tooltip, L as Popover_content, O as kindOf, Q as Floating_layer_anchor, X as Popper_layer_force_mount, Y as Tooltip_content, Z as Popper_layer, _t as Portal, a as Chevron_right, b as Check, ct as isTabbable, et as getFloatingContentCSSVars, ft as CONTEXT_MENU_TRIGGER_ATTR, gt as isEventTargetWithin, ht as getEventTargetClosest, lt as tabbable, mt as CustomEventDispatcher, ot as focusable, q as Tooltip_trigger, st as isFocusable, tt as Floating_layer, vt as PresenceManager, xt as afterTick, yt as RovingFocusGroup } from "./search.js";
+import { B as resolveDirProp, C as DOMTypeahead, G as ARROW_LEFT, H as noop, J as ENTER, K as ARROW_RIGHT, L as CONTEXT_MENU_TRIGGER_ATTR, M as isFocusable, N as isTabbable, P as tabbable, S as Floating_layer_anchor, T as Floating_layer, U as registerBitAgent, W as ARROW_DOWN, X as PAGE_DOWN, Y as HOME, Z as PAGE_UP, b as Popper_layer, f as kindOf, i as Check, j as focusable, q as ARROW_UP, s as MediaIcon, w as getFloatingContentCSSVars, y as Popper_layer_force_mount, z as Portal } from "./search.js";
+import { B as Context, C as isHTMLElement, E as isSelectableInput, F as getDataOpenClosed, G as getDocument, H as DOMContext, I as getDataTransitionAttrs, K as getWindow, M as createBitsAttrs, N as getAriaChecked, O as boolToEmptyStrOrUndef, S as isElementOrSVGElement, V as attachRef, Vt as toast, X as mergeProps, Zt as api, _ as createId, a as Tooltip_trigger, b as isDisabledElement, en as clock, f as CustomEventDispatcher, g as isEventTargetWithin, h as getEventTargetClosest, k as boolToStr, lt as Icon, q as afterTick, rt as boxWith, s as cn, st as simpleBox, t as Button, tn as errorText, v as PresenceManager, x as isElement, z as watch } from "./button.js";
+import { C as Popover_content, M as Tooltip, N as Tooltip_content, P as RovingFocusGroup, S as Popover_trigger, i as Chevron_right, j as Kbd, x as Popover } from "./shield-check.js";
 // node_modules/bits-ui/dist/bits/menu/utils.js
 var SELECTION_KEYS = [ENTER, " "];
 var FIRST_KEYS = [
@@ -1902,31 +1902,22 @@ function Menu_sub_trigger($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-// src/lib/components/ui/kbd/kbd.svelte
-function Kbd($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, children, $$slots, $$events, ...restProps } = $$props;
-		$$renderer.push(`<kbd${attributes({
-			"data-slot": "kbd",
-			class: clsx(cn("bg-muted text-muted-foreground in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 h-5 w-fit min-w-5 gap-1 rounded-sm px-1 font-sans text-xs font-medium [&_svg:not([class*='size-'])]:size-3 pointer-events-none inline-flex items-center justify-center select-none", className)),
-			...restProps
-		})}>`);
-		children?.($$renderer);
-		$$renderer.push(`<!----></kbd>`);
-		bind_props($$props, { ref });
-	});
-}
 // src/lib/components/app/ToolButton.svelte
 function ToolButton($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { label, shortcut, hint, side = "top", class: className = "", children, $$slots, $$events, ...rest } = $$props;
+		let { label, shortcut, hint, flyoutOnHover = false, side = "top", class: className = "", children, $$slots, $$events, ...rest } = $$props;
+		function hintTrigger(props) {
+			if (!flyoutOnHover) return props;
+			const { onpointerenter, onpointermove, ...focusProps } = props;
+			return focusProps;
+		}
 		if (Tooltip) {
 			$$renderer.push("<!--[-->");
 			Tooltip($$renderer, {
 				children: ($$renderer) => {
 					{
 						function child($$renderer, { props }) {
-							Button($$renderer, spread_props([mergeProps(props, rest), {
+							Button($$renderer, spread_props([mergeProps(hintTrigger(props), rest), {
 								variant: "ghost",
 								size: "room",
 								class: "icon " + className,
@@ -1989,18 +1980,18 @@ function ToolButton($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/pin.svelte
-var __iconData$11 = {
+var __iconData$12 = {
 	"name": "pin",
 	"size": 24,
 	"node": [["path", { "d": "M12 17v5" }], ["path", { "d": "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" }]]
 };
-__iconData$11.node;
+__iconData$12.node;
 function Pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pin-off.svelte
-var __iconData$10 = {
+var __iconData$11 = {
 	"name": "pin-off",
 	"size": 24,
 	"node": [
@@ -2010,13 +2001,13 @@ var __iconData$10 = {
 		["path", { "d": "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" }]
 	]
 };
-__iconData$10.node;
+__iconData$11.node;
 function Pin_off($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
-var __iconData$9 = {
+var __iconData$10 = {
 	"name": "panel-left-close",
 	"size": 24,
 	"node": [
@@ -2032,10 +2023,10 @@ var __iconData$9 = {
 	],
 	"aliases": ["sidebar-close"]
 };
-__iconData$9.node;
+__iconData$10.node;
 function Panel_left_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
 // src/lib/components/ui/context-menu/context-menu-portal.svelte
 function Context_menu_portal($$renderer, $$props) {
@@ -2509,6 +2500,25 @@ function Context_menu($$renderer, $$props) {
 		bind_props($$props, { open });
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/folder-search.svelte
+var __iconData$9 = {
+	"name": "folder-search",
+	"size": 24,
+	"node": [
+		["path", { "d": "M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1" }],
+		["path", { "d": "m21 21-1.9-1.9" }],
+		["circle", {
+			"cx": "17",
+			"cy": "17",
+			"r": "3"
+		}]
+	]
+};
+__iconData$9.node;
+function Folder_search($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+}
 // node_modules/@lucide/svelte/dist/icons/copy.svelte
 var __iconData$8 = {
 	"name": "copy",
@@ -2973,5 +2983,5 @@ function Ellipsis($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { MenuMenuState as A, Pin_off as C, Menu_item as D, Kbd as E, DropdownMenuTriggerState as O, Panel_left_close as S, ToolButton as T, Context_menu_radio_item as _, Menu as a, Context_menu_item as b, Timer as c, Context_menu_trigger as d, Context_menu_sub as f, Context_menu_separator as g, Context_menu_shortcut as h, Settings as i, MenuRootState as j, MenuContentState as k, Copy as l, Context_menu_sub_content as m, Message_square as n, FileActions as o, Context_menu_sub_trigger as p, Star as r, Link_horizontal as s, Ellipsis as t, Context_menu as u, Context_menu_radio_group as v, Pin as w, Context_menu_content as x, Context_menu_label as y };
+export { MenuMenuState as A, Panel_left_close as C, Menu_item as D, ToolButton as E, DropdownMenuTriggerState as O, Context_menu_content as S, Pin as T, Context_menu_separator as _, Menu as a, Context_menu_label as b, Timer as c, Context_menu as d, Context_menu_trigger as f, Context_menu_shortcut as g, Context_menu_sub_content as h, Settings as i, MenuRootState as j, MenuContentState as k, File as l, Context_menu_sub_trigger as m, Message_square as n, FileActions as o, Context_menu_sub as p, Star as r, Link_horizontal as s, Ellipsis as t, Copy as u, Context_menu_radio_item as v, Pin_off as w, Context_menu_item as x, Context_menu_radio_group as y };
 

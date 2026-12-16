@@ -1,4 +1,87 @@
-import { Bt as run, Lt as fallback, Pt as clsx, Vt as to_array, a as bind_props, b as lifecycle_function_unavailable, c as ensure_array_like, g as getContext, o as derived, r as attributes, s as element, y as ssr_context } from "./server2.js";
+import { At as EFFECT_TRANSPARENT, Bt as run, C as active_reaction, D as without_reactive_context, E as set_active_reaction, Ht as clsx, It as define_property, L as add_event_listener, Lt as fallback, Pt as clsx$1, S as active_effect, T as set_active_effect, Vt as to_array, Wt as ATTACHMENT_KEY, X as remove_event_listener, _ as hasContext, a as bind_props, b as lifecycle_function_unavailable, c as ensure_array_like, f as spread_props, g as getContext, kt as EFFECT_PRESERVED, o as derived, r as attributes, rt as current_renderer, s as element, u as props_id, v as setContext, y as ssr_context } from "./server2.js";
+// src/lib/client/util.ts
+var STATUS = {
+	"": "No status",
+	"needs-review": "Needs review",
+	"in-progress": "In progress",
+	changes: "Changes requested",
+	approved: "Approved",
+	rejected: "Rejected"
+};
+var COLORS = [
+	"#22d3ee",
+	"#ff3b30",
+	"#ffd60a",
+	"#34c759",
+	"#0a84ff",
+	"#ffffff",
+	"#19191c"
+];
+var tcode = (t, fps) => {
+	const r = Math.max(1, Math.round(fps || 30)), f = Math.round((t || 0) * r), s = Math.floor(f / r);
+	return [
+		Math.floor(s / 3600),
+		Math.floor(s / 60) % 60,
+		s % 60,
+		f % r
+	].map((n) => String(n).padStart(2, "0")).join(":");
+};
+function ago(s) {
+	if (!s) return "";
+	const d = (Date.now() - new Date(s.replace(" ", "T")).getTime()) / 1e3;
+	if (isNaN(d)) return s;
+	if (d < 60) return "just now";
+	if (d < 3600) return Math.floor(d / 60) + "m ago";
+	if (d < 86400) return Math.floor(d / 3600) + "h ago";
+	if (d < 604800) return Math.floor(d / 86400) + "d ago";
+	return s.slice(0, 10);
+}
+var hue = (s) => {
+	let h = 7;
+	for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+	return h;
+};
+var userColor = (s) => `hsl(${hue(s)} 70% 66%)`;
+var media = (pid, aid, f) => `/media/${pid}/${aid}/${f}`;
+var projectWrites = new EventTarget();
+async function api(method, url, body) {
+	const r = await fetch(url, {
+		method,
+		headers: body !== void 0 ? { "content-type": "application/json" } : {},
+		body: body !== void 0 ? JSON.stringify(body) : void 0
+	});
+	const j = await r.json().catch(() => ({}));
+	if (!r.ok) throw new Error(j.error || `request failed (${r.status})`);
+	const pid = method !== "GET" && url.match(/^\/api\/projects\/([a-z0-9-]+)(?:[/?]|$)/)?.[1];
+	if (pid) projectWrites.dispatchEvent(new Event(pid));
+	return j;
+}
+function bytes(n) {
+	if (!Number.isFinite(n) || n <= 0) return "0 B";
+	const i = Math.max(0, Math.min(4, Math.floor(Math.log10(n) / 3)));
+	return (n / 1e3 ** i).toLocaleString("en-US", { maximumFractionDigits: i > 1 ? 2 : 0 }) + " " + [
+		"B",
+		"KB",
+		"MB",
+		"GB",
+		"TB"
+	][i];
+}
+function clock(seconds, precise = false) {
+	const ms = Math.max(0, Number.isFinite(seconds) ? Math.round(seconds * 1e3) : 0), s = ms / 1e3;
+	const parts = [Math.floor(s / 60) % 60, Math.floor(s % 60)];
+	if (s >= 3600) parts.unshift(Math.floor(s / 3600));
+	return parts.map((n) => String(n).padStart(2, "0")).join(":") + (precise ? "." + String(ms % 1e3).padStart(3, "0") : "");
+}
+var stamp = (time) => time ? new Date(time).toLocaleDateString(void 0, {
+	day: "numeric",
+	month: "short",
+	year: "numeric"
+}) : "—";
+var errorText = (e) => e instanceof Error ? e.message : "Something went wrong";
+var typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+var byTime = (a, b) => a.t - b.t || a.created.localeCompare(b.created);
+var within = (x, min, max) => Math.max(min, Math.min(x, max));
 // node_modules/svelte/src/index-server.js
 /** @import { SSRContext } from '#server' */
 /** @import { Renderer } from './internal/server/renderer.js' */
@@ -6,10 +89,10 @@ import { Bt as run, Lt as fallback, Pt as clsx, Vt as to_array, a as bind_props,
 function onDestroy(fn) {
 	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
 }
-function mount() {
+function mount$1() {
 	lifecycle_function_unavailable("mount");
 }
-function unmount() {
+function unmount$1() {
 	lifecycle_function_unavailable("unmount");
 }
 async function tick() {}
@@ -17,7 +100,7 @@ async function tick() {}
 function cn$1(...classes) {
 	return classes.filter(Boolean).join(" ");
 }
-var isBrowser = typeof document !== "undefined";
+var isBrowser$1 = typeof document !== "undefined";
 // node_modules/svelte-sonner/dist/toast-state.svelte.js
 var toastsCounter = 0;
 function getToastId(data) {
@@ -34,7 +117,7 @@ var ToastState = class {
 	};
 	#findHeightIdx = (toastId) => this.heights.findIndex((height) => height.toastId === toastId);
 	addToast = (data) => {
-		if (!isBrowser) return;
+		if (!isBrowser$1) return;
 		this.toasts.unshift(data);
 	};
 	updateToast = ({ id, data, type, message }) => {
@@ -292,6 +375,948 @@ var toast = Object.assign(toastFunction, {
 		return toastState.toasts.filter((toast) => !toast.dismiss);
 	}
 });
+// node_modules/svelte/src/internal/client/dom/elements/events.js
+/**
+* Used on elements, as a map of event type -> event handler,
+* and on events themselves to track which element handled an event
+*/
+var event_symbol = Symbol("events");
+var propagation_stopped_at = Symbol("propagation stopped at");
+/**
+* @param {string} event_name
+* @param {EventTarget} dom
+* @param {EventListener} [handler]
+* @param {AddEventListenerOptions} [options]
+*/
+function create_event(event_name, dom, handler, options = {}) {
+	var is_custom_renderer = current_renderer != null;
+	/**
+	* @this {EventTarget}
+	* @param  {...any} args
+	*/
+	function target_handler(...args) {
+		if (is_custom_renderer) return without_reactive_context(() => {
+			return handler?.apply(this, args);
+		});
+		var event = args[0];
+		if (!options.capture) handle_event_propagation.call(dom, event);
+		if (options.capture || event[propagation_stopped_at] !== dom) return without_reactive_context(() => {
+			return handler?.call(this, event);
+		});
+	}
+	add_event_listener(dom, event_name, target_handler, options);
+	return target_handler;
+}
+/**
+* Attaches an event handler to an element and returns a function that removes the handler. Using this
+* rather than `addEventListener` will preserve the correct order relative to handlers added declaratively
+* (with attributes like `onclick`), which use event delegation for performance reasons
+*
+* @param {EventTarget} element
+* @param {string} type
+* @param {EventListener} handler
+* @param {AddEventListenerOptions} [options]
+*/
+function on(element, type, handler, options = {}) {
+	var target_handler = create_event(type, element, handler, options);
+	return () => {
+		remove_event_listener(element, type, target_handler, options);
+	};
+}
+var last_propagated_event = null;
+var last_propagated_event_clear_scheduled = false;
+/**
+* @this {EventTarget}
+* @param {Event} event
+* @returns {void}
+*/
+function handle_event_propagation(event) {
+	var handler_element = this;
+	var was_stopped = event.cancelBubble;
+	if (was_stopped && event[propagation_stopped_at] === handler_element) return;
+	if (!was_stopped) delete event[propagation_stopped_at];
+	var owner_document = handler_element.ownerDocument;
+	var event_name = event.type;
+	var path = event.composedPath?.() || [];
+	var current_target = path[0] || event.target;
+	last_propagated_event = event;
+	if (!last_propagated_event_clear_scheduled) {
+		last_propagated_event_clear_scheduled = true;
+		setTimeout(() => {
+			last_propagated_event_clear_scheduled = false;
+			last_propagated_event = null;
+		});
+	}
+	var path_idx = 0;
+	var handled_at = last_propagated_event === event && event[event_symbol];
+	if (handled_at) {
+		var at_idx = path.indexOf(handled_at);
+		if (at_idx !== -1 && (handler_element === document || handler_element === window)) {
+			event[event_symbol] = handler_element;
+			return;
+		}
+		var handler_idx = path.indexOf(handler_element);
+		if (handler_idx === -1) return;
+		if (at_idx <= handler_idx) path_idx = at_idx;
+	}
+	current_target = path[path_idx] || event.target;
+	if (current_target === handler_element) return;
+	define_property(event, "currentTarget", {
+		configurable: true,
+		get() {
+			return current_target || owner_document;
+		}
+	});
+	var previous_reaction = active_reaction;
+	var previous_effect = active_effect;
+	set_active_reaction(null);
+	set_active_effect(null);
+	try {
+		/**
+		* @type {unknown}
+		*/
+		var throw_error;
+		/**
+		* @type {unknown[]}
+		*/
+		var other_errors = [];
+		while (current_target !== null) {
+			if (current_target === handler_element) break;
+			try {
+				var delegated = current_target[event_symbol]?.[event_name];
+				if (delegated != null && (!current_target.disabled || event.target === current_target)) delegated.call(current_target, event);
+			} catch (error) {
+				if (throw_error) other_errors.push(error);
+				else throw_error = error;
+			}
+			if (event.cancelBubble) {
+				if (!was_stopped) event[propagation_stopped_at] = handler_element;
+				break;
+			}
+			path_idx++;
+			current_target = path_idx < path.length ? path[path_idx] : null;
+		}
+		if (throw_error) {
+			for (let error of other_errors) queueMicrotask(() => {
+				throw error;
+			});
+			throw throw_error;
+		}
+	} finally {
+		current_target = null;
+		event[event_symbol] = handler_element;
+		delete event.currentTarget;
+		set_active_reaction(previous_reaction);
+		set_active_effect(previous_effect);
+	}
+}
+// src/lib/client/favorites.ts
+function connectFavorites(library, initial, render) {
+	const marker = "rr:favorites:" + library;
+	const pending = [];
+	let saved = {
+		revision: -1,
+		keys: initial
+	};
+	let legacy = initial;
+	let closed = false;
+	try {
+		if (localStorage.getItem(marker) !== null) legacy = [];
+	} catch {}
+	function show() {
+		if (closed) return;
+		const keys = new Set(saved.keys);
+		for (const change of pending) if (change.favorite) keys.add(change.key);
+		else keys.delete(change.key);
+		render([...keys]);
+	}
+	function accept(state) {
+		if (state.revision <= saved.revision) return;
+		saved = state;
+		try {
+			localStorage.setItem(marker, String(state.revision));
+		} catch {}
+	}
+	let updating;
+	function refresh() {
+		if (closed || updating) return;
+		updating = (async () => {
+			try {
+				const data = legacy.length ? await api("POST", "/api/favorites", { import: legacy }) : await api("GET", "/api/favorites?state=1");
+				legacy = [];
+				accept(data);
+				show();
+			} catch {
+				if (legacy.length && !closed) toast.error("Could not sync favourites. Your stars are still in this browser.");
+			} finally {
+				updating = void 0;
+			}
+		})();
+	}
+	async function changed(revision) {
+		await updating;
+		if (revision > saved.revision) refresh();
+	}
+	function storage(e) {
+		if (e.key === marker) changed(Number(e.newValue));
+	}
+	refresh();
+	window.addEventListener("focus", refresh);
+	window.addEventListener("online", refresh);
+	window.addEventListener("storage", storage);
+	let queue = Promise.resolve();
+	return {
+		changed,
+		toggle(key, favorite) {
+			const change = {
+				key,
+				favorite
+			};
+			pending.push(change);
+			show();
+			queue = queue.then(async () => {
+				await updating;
+				try {
+					if (legacy.length) throw new Error("Sync pending");
+					accept(await api("POST", "/api/favorites", change));
+				} catch {
+					if (!closed) toast.error("Could not save this favourite. Try again.");
+				} finally {
+					pending.shift();
+					show();
+				}
+			});
+		},
+		dispose() {
+			closed = true;
+			window.removeEventListener("focus", refresh);
+			window.removeEventListener("online", refresh);
+			window.removeEventListener("storage", storage);
+		}
+	};
+}
+// src/lib/client/review-aids.ts
+var guides = [
+	"off",
+	"thirds",
+	"centre",
+	"margins"
+];
+var nextGuide = (guide) => guides[(guides.indexOf(guide) + 1) % guides.length];
+var presets = [
+	"narratives",
+	"instagram",
+	"both",
+	"action",
+	"title",
+	"custom"
+];
+var crops = [
+	"original",
+	"9:16",
+	"4:5",
+	"1:1",
+	"16:9"
+];
+var sides = [
+	"top",
+	"right",
+	"bottom",
+	"left"
+];
+function uniform(value) {
+	return {
+		top: value,
+		right: value,
+		bottom: value,
+		left: value
+	};
+}
+function guideSettings(saved) {
+	const percent = (n, fallback, max) => typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : fallback;
+	const custom = uniform(10);
+	for (const side of sides) custom[side] = percent(saved?.custom?.[side], 10, 49);
+	return {
+		layout: 2,
+		preset: saved?.preset && presets.includes(saved.preset) ? saved.preset : "narratives",
+		custom,
+		crop: saved?.crop && crops.includes(saved.crop) ? saved.crop : "original",
+		dim: percent(saved?.dim, 28, 80),
+		units: saved?.units === "%" ? "%" : "px",
+		snap: saved?.snap !== false,
+		linked: saved?.linked === true && sides.every((side) => custom[side] === custom.top)
+	};
+}
+function setMargin(options, side, value) {
+	const pct = Math.max(0, Math.min(49, Math.round(value)));
+	if (!Number.isFinite(pct)) return;
+	if (options.linked) options.custom = uniform(pct);
+	else options.custom[side] = pct;
+}
+var instagram = {
+	top: 14,
+	right: 6,
+	bottom: 35,
+	left: 6
+};
+var verticalPreset = (preset) => preset === "narratives" || preset === "instagram";
+function safeInsets({ preset, custom }) {
+	if (preset === "instagram") return [instagram];
+	if (preset === "custom") return [custom];
+	if (preset === "both") return [uniform(5), uniform(10)];
+	return [uniform(preset === "action" ? 5 : 10)];
+}
+function frame(view) {
+	return {
+		x: view.width / 2 - view.x * view.scale,
+		y: view.height / 2 - view.y * view.scale,
+		w: view.w * view.scale,
+		h: view.h * view.scale
+	};
+}
+function cropArea(source, crop) {
+	if (crop === "original") return source;
+	const [a, b] = crop.split(":").map(Number);
+	const w = Math.min(source.w, source.h * a / b), h = Math.min(source.h, source.w * b / a);
+	return {
+		x: source.x + (source.w - w) / 2,
+		y: source.y + (source.h - h) / 2,
+		w,
+		h
+	};
+}
+function inset(box, pads) {
+	return {
+		x: box.x + box.w * pads.left / 100,
+		y: box.y + box.h * pads.top / 100,
+		w: box.w * (100 - pads.left - pads.right) / 100,
+		h: box.h * (100 - pads.top - pads.bottom) / 100
+	};
+}
+var rect = ({ x, y, w, h }) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+function shortForm(box) {
+	const sx = box.w / 1080, sy = box.h / 1920;
+	const x = (px) => box.x + sx * px, y = (px) => box.y + sy * px;
+	return {
+		path: `M${x(68)} ${y(243)}H${x(986)}V${y(859)}A${97 * sx} ${97 * sy} 0 0 0 ${x(889)} ${y(956)}V${y(1533)}H${x(68)}Z`,
+		cutout: x(889),
+		bounds: {
+			x: x(68),
+			y: y(243),
+			w: 918 * sx,
+			h: 1290 * sy
+		}
+	};
+}
+function guideGeometry(view, grid, margins, settings) {
+	const source = frame(view);
+	const box = margins ? cropArea(source, verticalPreset(settings.preset) ? "9:16" : settings.crop) : source;
+	const template = margins && settings.preset === "narratives" ? shortForm(box) : null;
+	const safe = template ? [template.bounds] : margins ? safeInsets(settings).map((pads) => inset(box, pads)) : [];
+	const positions = grid === "off" ? [] : grid === "centre" ? [.5] : [1 / 3, 2 / 3];
+	const { x, y, w, h } = box;
+	return {
+		box,
+		safe,
+		positions,
+		cutout: template?.cutout,
+		cropPath: box.w < source.w || box.h < source.h ? rect(box) : "",
+		shadePath: margins ? rect(source) + " " + (template?.path ?? rect(safe[0])) : "",
+		marginPath: template?.path ?? safe.map(rect).join(" "),
+		gridPath: positions.map((p) => `M${x + p * w} ${y}v${h}M${x} ${y + p * h}h${w}`).join(" ")
+	};
+}
+function guideAxis(v, axis) {
+	const pixels = axis === "x" ? v.w : v.h;
+	const viewport = axis === "x" ? v.width : v.height;
+	const origin = viewport / 2 - v[axis] * v.scale;
+	const length = pixels * v.scale;
+	const from = Math.max(0, origin);
+	const to = Math.min(viewport, origin + length);
+	return {
+		pixels,
+		origin,
+		length,
+		from,
+		to,
+		span: Math.max(0, to - from)
+	};
+}
+function rulerTicks(view, units) {
+	const axis = (name) => {
+		const scale = guideAxis(view, name);
+		const { from, to, pixels, origin, length: extent } = scale;
+		const ticks = [];
+		if (!(to > from && pixels > 0 && extent > 0 && Number.isFinite(extent))) return {
+			...scale,
+			ticks
+		};
+		const span = units === "px" ? pixels : 100;
+		const min = Math.max(68 * span / extent, units === "px" ? 1 : .01);
+		const base = 10 ** Math.floor(Math.log10(min));
+		const major = ([
+			1,
+			2,
+			5,
+			10
+		].find((step) => step * base >= min) ?? 10) * base;
+		const count = units === "px" && major < 5 ? major : 5;
+		const interval = major / count;
+		const spacing = extent * interval / span;
+		const start = Math.max(0, Math.ceil((from - origin) / spacing));
+		const end = Math.min(Math.floor((to - origin) / spacing), start + Math.ceil(scale.span / 10) + 2);
+		for (let i = start; i <= end; i++) {
+			const at = origin + i * spacing;
+			const label = i % count === 0 ? String(Math.round(i * interval * 100) / 100) + (units === "%" ? "%" : "") : "";
+			ticks.push({
+				at,
+				label
+			});
+		}
+		return {
+			...scale,
+			ticks
+		};
+	};
+	return {
+		x: axis("x"),
+		y: axis("y")
+	};
+}
+function toSource([x, y], v) {
+	return [v.x + (x - v.width / 2) / v.scale, v.y + (y - v.height / 2) / v.scale];
+}
+function toScreen([x, y], v) {
+	return [v.width / 2 + (x - v.x) * v.scale, v.height / 2 + (y - v.y) * v.scale];
+}
+function measurement(a, b) {
+	const dx = b[0] - a[0], dy = b[1] - a[1];
+	const length = Math.hypot(dx, dy);
+	const angle = length ? Math.atan2(-dy, dx) * 180 / Math.PI : 0;
+	const round = (v) => Math.round(v * 10) / 10;
+	return {
+		width: round(Math.abs(dx)),
+		height: round(Math.abs(dy)),
+		length: round(length),
+		angle: round(angle)
+	};
+}
+function sampleColor(parent, x, y) {
+	const source = parent.querySelector("[data-probe-source]");
+	if (!source) return;
+	const rect = source.getBoundingClientRect();
+	if (!rect.width || !rect.height) return;
+	const u = (x - rect.left) / rect.width, v = (y - rect.top) / rect.height;
+	if (u < 0 || u >= 1 || v < 0 || v >= 1) return;
+	try {
+		let pixel;
+		if (source instanceof HTMLCanvasElement) pixel = source.getContext("2d")?.getImageData(Math.floor(u * source.width), Math.floor(v * source.height), 1, 1);
+		else {
+			const video = source instanceof HTMLVideoElement;
+			if (video && (source.readyState < 2 || source.seeking)) return;
+			const w = video ? source.videoWidth : source.naturalWidth;
+			const h = video ? source.videoHeight : source.naturalHeight;
+			if (!w || !h) return;
+			const canvas = document.createElement("canvas");
+			canvas.width = canvas.height = 1;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) return;
+			ctx.imageSmoothingEnabled = false;
+			ctx.drawImage(source, Math.floor(u * w), Math.floor(v * h), 1, 1, 0, 0, 1, 1);
+			pixel = ctx.getImageData(0, 0, 1, 1);
+		}
+		if (!pixel) return;
+		const parts = Array.from(pixel.data);
+		if (parts[3] === 255) parts.pop();
+		return "#" + parts.map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+	} catch {
+		return;
+	}
+}
+// src/lib/client/state.svelte.ts
+var panelNames = {
+	header: "Header",
+	tools: "Tools",
+	notes: "Notes",
+	transport: "Playback controls",
+	filmstrip: "Filmstrip"
+};
+var panels = Object.keys(panelNames);
+var layouts = (device) => ({
+	header: "auto",
+	tools: device === "narrow" ? "auto" : "pinned",
+	notes: "auto",
+	transport: "auto",
+	filmstrip: "auto",
+	width: 344
+});
+var app = {
+	libraryTasks: [],
+	crumbs: [],
+	dialog: null,
+	destination: null,
+	device: "wide",
+	ready: false,
+	library: "",
+	generation: 0
+};
+var prefs = {
+	favorites: [],
+	favoritesTools: [],
+	showToolKeys: false,
+	smoothZoom: true,
+	flickPan: true,
+	glide: 100,
+	brushPreview: true,
+	brushSizeKey: "Shift",
+	toolDock: "left",
+	toolX: .25,
+	toolY: .4,
+	toolRow: false,
+	hidePaused: true,
+	reviewAids: true,
+	guides: guideSettings(),
+	toolMembers: {},
+	markStyles: {},
+	layout: {
+		wide: layouts("wide"),
+		medium: layouts("medium"),
+		narrow: layouts("narrow")
+	},
+	autoHide: true,
+	motion: true,
+	volume: 80,
+	rate: 1,
+	muted: false,
+	wave: false,
+	preview: true,
+	frameClock: false,
+	accent: "cyan",
+	videoTrack: "accent",
+	background: "#262629",
+	grid: true,
+	librarySidebar: "pinned",
+	reviewer: "Reviewer",
+	pressure: true,
+	smooth: .65,
+	recent: [],
+	stamps: [
+		"Align",
+		"Remove",
+		"Move up"
+	],
+	presets: [],
+	fit: "fit"
+};
+function settings(tab = "appearance", target = null) {
+	app.destination = target;
+	app.dialog = tab;
+}
+function resetLayout() {
+	prefs.layout = {
+		wide: layouts("wide"),
+		medium: layouts("medium"),
+		narrow: layouts("narrow")
+	};
+	prefs.librarySidebar = "pinned";
+	prefs.favoritesTools = [];
+	prefs.toolMembers = {};
+	prefs.toolDock = "left";
+	prefs.toolX = .25;
+	prefs.toolY = .4;
+	prefs.toolRow = false;
+	prefs.guides = guideSettings();
+	prefs.autoHide = true;
+}
+function switchFavorite(list, id) {
+	const i = list.indexOf(id);
+	if (i < 0) list.push(id);
+	else list.splice(i, 1);
+}
+function togglePin(panel) {
+	const config = prefs.layout[app.device];
+	config[panel] = config[panel] === "pinned" ? "auto" : "pinned";
+}
+var libraryStars;
+function toggleLibraryFavorite(key) {
+	if (libraryStars) libraryStars.toggle(key, !prefs.favorites.includes(key));
+	else switchFavorite(prefs.favorites, key);
+}
+function usePreferences(library, owner) {
+	const key = "rr:preferences:" + library;
+	app.library = library;
+	try {
+		const saved = JSON.parse(localStorage.getItem(key) || "{}");
+		if (!("videoTrack" in saved)) {
+			if (saved.accent === "blue") delete saved.accent;
+			if (saved.background === "#e6e5e3") delete saved.background;
+		}
+		for (const prop of Object.keys(prefs)) if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null) Object.assign(prefs, { [prop]: saved[prop] });
+	} catch {}
+	function resize() {
+		app.device = window.innerWidth < 768 ? "narrow" : window.innerWidth < 1200 ? "medium" : "wide";
+	}
+	if (prefs.brushSizeKey !== "Alt") prefs.brushSizeKey = "Shift";
+	const previous = prefs.guides;
+	prefs.guides = guideSettings(previous.layout !== 2 && previous.preset === "both" ? {
+		...previous,
+		preset: "narratives"
+	} : previous);
+	if (![
+		"left",
+		"top",
+		"float"
+	].includes(prefs.toolDock)) prefs.toolDock = "left";
+	resize();
+	window.addEventListener("resize", resize);
+	prefs.favorites = Array.isArray(prefs.favorites) ? prefs.favorites.filter((key) => typeof key === "string" && /^[a-z0-9][a-z0-9-]{0,63}(\/[a-z0-9][a-z0-9-]{0,63})?$/.test(key)) : [];
+	if (owner) libraryStars = connectFavorites(library, [...prefs.favorites], (keys) => {
+		prefs.favorites = keys;
+	});
+	app.ready = true;
+	return () => {
+		window.removeEventListener("resize", resize);
+		libraryStars?.dispose();
+		libraryStars = void 0;
+	};
+}
+function merge(source, diff) {
+	if (!diff.changed.length && !diff.removed.length) return source;
+	const next = new Map(source.map((x) => [x.id, x]));
+	for (const id of diff.removed) next.delete(id);
+	for (const change of diff.changed) next.set(change.id, change);
+	return [...next.values()];
+}
+/** Recover missing revisions on initial connection, reconnect and invalidation. */
+function watchProject(pid, aid, get, onChange) {
+	const es = new EventSource(`/api/events?project=${pid}&asset=${aid}`);
+	const abort = new AbortController();
+	es.addEventListener("favorites", (e) => libraryStars?.changed(Number(e.data)));
+	let tick;
+	async function sync() {
+		try {
+			const response = await fetch(`/api/projects/${pid}?asset=${aid}&rev=${get().rev}`, { signal: abort.signal });
+			if (response.status === 404) return onChange(null);
+			if (!response.ok) throw Error("offline");
+			const data = await response.json();
+			if (!data.same && data.rev >= get().rev) onChange(data);
+		} catch {
+			if (!abort.signal.aborted) tick = setTimeout(sync, 2500);
+		}
+	}
+	es.addEventListener("hello", (e) => {
+		if (JSON.parse(e.data).rev !== get().rev) sync();
+	});
+	projectWrites.addEventListener(pid, () => {
+		if (es.readyState !== EventSource.OPEN) sync();
+	}, { signal: abort.signal });
+	es.addEventListener("change", (e) => onChange(JSON.parse(e.data)));
+	es.addEventListener("patch", (e) => {
+		const { base, assets, comments, ...fields } = JSON.parse(e.data);
+		const current = get();
+		if (current.rev !== base) {
+			sync();
+			return;
+		}
+		onChange({
+			...current,
+			...fields,
+			assets: merge(current.assets, assets),
+			comments: merge(current.comments, comments)
+		});
+	});
+	return () => {
+		es.close();
+		clearTimeout(tick);
+		abort.abort();
+	};
+}
+async function protect(target, enabled) {
+	await api("POST", "/api/storage", {
+		action: "protect",
+		target,
+		enabled
+	});
+	app.generation++;
+}
+globalThis.Date;
+globalThis.Set;
+var SvelteMap = globalThis.Map;
+globalThis.URL;
+globalThis.URLSearchParams;
+var MediaQuery = class {
+	current;
+	/**
+	* @param {string} query
+	* @param {boolean} [matches]
+	*/
+	constructor(query, matches = false) {
+		this.current = matches;
+	}
+};
+/**
+* @param {any} _
+*/
+function createSubscriber(_) {
+	return () => {};
+}
+globalThis?.window?.trustedTypes;
+EFFECT_TRANSPARENT | EFFECT_PRESERVED;
+// node_modules/svelte/src/attachments/index.js
+/**
+* Creates an object key that will be recognised as an attachment when the object is spread onto an element,
+* as a programmatic alternative to using `{@attach ...}`. This can be useful for library authors, though
+* is generally not needed when building an app.
+*
+* ```svelte
+* <script>
+* 	import { createAttachmentKey } from 'svelte/attachments';
+*
+* 	const props = {
+* 		class: 'cool',
+* 		onclick: () => alert('clicked'),
+* 		[createAttachmentKey()]: (node) => {
+* 			node.textContent = 'attached!';
+* 		}
+* 	};
+* <\/script>
+*
+* <button {...props}>click me</button>
+* ```
+* @since 5.29
+*/
+function createAttachmentKey() {
+	return Symbol(ATTACHMENT_KEY);
+}
+if (typeof HTMLElement === "function");
+// node_modules/inline-style-parser/esm/index.mjs
+var COMMENT_REGEX = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
+var NEWLINE_REGEX = /\n/g;
+var WHITESPACE_REGEX = /^\s*/;
+var PROPERTY_REGEX = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/;
+var COLON_REGEX = /^:\s*/;
+var VALUE_REGEX = /^((?:'(?:\\'|.)*?'|"(?:\\"|.)*?"|\([^)]*?\)|[^};])+)/;
+var SEMICOLON_REGEX = /^[;\s]*/;
+var TRIM_REGEX = /^\s+|\s+$/g;
+var NEWLINE = "\n";
+var FORWARD_SLASH = "/";
+var ASTERISK = "*";
+var EMPTY_STRING = "";
+var TYPE_COMMENT = "comment";
+var TYPE_DECLARATION = "declaration";
+/**
+* @param {String} style
+* @param {Object} [options]
+* @return {Object[]}
+* @throws {TypeError}
+* @throws {Error}
+*/
+function index(style, options) {
+	if (typeof style !== "string") throw new TypeError("First argument must be a string");
+	if (!style) return [];
+	options = options || {};
+	/**
+	* Positional.
+	*/
+	var lineno = 1;
+	var column = 1;
+	/**
+	* Update lineno and column based on `str`.
+	*
+	* @param {String} str
+	*/
+	function updatePosition(str) {
+		var lines = str.match(NEWLINE_REGEX);
+		if (lines) lineno += lines.length;
+		var i = str.lastIndexOf(NEWLINE);
+		column = ~i ? str.length - i : column + str.length;
+	}
+	/**
+	* Mark position and patch `node.position`.
+	*
+	* @return {Function}
+	*/
+	function position() {
+		var start = {
+			line: lineno,
+			column
+		};
+		return function(node) {
+			node.position = new Position(start);
+			whitespace();
+			return node;
+		};
+	}
+	/**
+	* Store position information for a node.
+	*
+	* @constructor
+	* @property {Object} start
+	* @property {Object} end
+	* @property {undefined|String} source
+	*/
+	function Position(start) {
+		this.start = start;
+		this.end = {
+			line: lineno,
+			column
+		};
+		this.source = options.source;
+	}
+	/**
+	* Non-enumerable source string.
+	*/
+	Position.prototype.content = style;
+	/**
+	* Error `msg`.
+	*
+	* @param {String} msg
+	* @throws {Error}
+	*/
+	function error(msg) {
+		var err = /* @__PURE__ */ new Error(options.source + ":" + lineno + ":" + column + ": " + msg);
+		err.reason = msg;
+		err.filename = options.source;
+		err.line = lineno;
+		err.column = column;
+		err.source = style;
+		if (options.silent);
+		else throw err;
+	}
+	/**
+	* Match `re` and return captures.
+	*
+	* @param {RegExp} re
+	* @return {undefined|Array}
+	*/
+	function match(re) {
+		var m = re.exec(style);
+		if (!m) return;
+		var str = m[0];
+		updatePosition(str);
+		style = style.slice(str.length);
+		return m;
+	}
+	/**
+	* Parse whitespace.
+	*/
+	function whitespace() {
+		match(WHITESPACE_REGEX);
+	}
+	/**
+	* Parse comments.
+	*
+	* @param {Object[]} [rules]
+	* @return {Object[]}
+	*/
+	function comments(rules) {
+		var c;
+		rules = rules || [];
+		while (c = comment()) if (c !== false) rules.push(c);
+		return rules;
+	}
+	/**
+	* Parse comment.
+	*
+	* @return {Object}
+	* @throws {Error}
+	*/
+	function comment() {
+		var pos = position();
+		if (FORWARD_SLASH != style.charAt(0) || ASTERISK != style.charAt(1)) return;
+		var i = 2;
+		while (EMPTY_STRING != style.charAt(i) && (ASTERISK != style.charAt(i) || FORWARD_SLASH != style.charAt(i + 1))) ++i;
+		i += 2;
+		if (EMPTY_STRING === style.charAt(i - 1)) return error("End of comment missing");
+		var str = style.slice(2, i - 2);
+		column += 2;
+		updatePosition(str);
+		style = style.slice(i);
+		column += 2;
+		return pos({
+			type: TYPE_COMMENT,
+			comment: str
+		});
+	}
+	/**
+	* Parse declaration.
+	*
+	* @return {Object}
+	* @throws {Error}
+	*/
+	function declaration() {
+		var pos = position();
+		var prop = match(PROPERTY_REGEX);
+		if (!prop) return;
+		comment();
+		if (!match(COLON_REGEX)) return error("property missing ':'");
+		var val = match(VALUE_REGEX);
+		var ret = pos({
+			type: TYPE_DECLARATION,
+			property: trim(prop[0].replace(COMMENT_REGEX, EMPTY_STRING)),
+			value: val ? trim(val[0].replace(COMMENT_REGEX, EMPTY_STRING)) : EMPTY_STRING
+		});
+		match(SEMICOLON_REGEX);
+		return ret;
+	}
+	/**
+	* Parse declarations.
+	*
+	* @return {Object[]}
+	*/
+	function declarations() {
+		var decls = [];
+		comments(decls);
+		var decl;
+		while (decl = declaration()) if (decl !== false) {
+			decls.push(decl);
+			comments(decls);
+		}
+		return decls;
+	}
+	whitespace();
+	return declarations();
+}
+/**
+* Trim `str`.
+*
+* @param {String} str
+* @return {String}
+*/
+function trim(str) {
+	return str ? str.replace(TRIM_REGEX, EMPTY_STRING) : EMPTY_STRING;
+}
+// node_modules/style-to-object/esm/index.mjs
+/**
+* Parses inline style to object.
+*
+* @param style - Inline style.
+* @param iterator - Iterator.
+* @returns - Style object or null.
+*
+* @example Parsing inline style to object:
+*
+* ```js
+* import parse from 'style-to-object';
+* parse('line-height: 42;'); // { 'line-height': '42' }
+* ```
+*/
+function StyleToObject(style, iterator) {
+	let styleObject = null;
+	if (!style || typeof style !== "string") return styleObject;
+	const declarations = index(style);
+	const hasIterator = typeof iterator === "function";
+	declarations.forEach((declaration) => {
+		if (declaration.type !== "declaration") return;
+		const { property, value } = declaration;
+		if (hasIterator) iterator(property, value, declaration);
+		else if (value) {
+			styleObject = styleObject || {};
+			styleObject[property] = value;
+		}
+	});
+	return styleObject;
+}
 // node_modules/@lucide/svelte/dist/utils/defaultAttributes.js
 /**
 * @file
@@ -463,6 +1488,2227 @@ function Icon($$renderer, $$props) {
 		$$renderer.push(`<!--]-->`);
 		children?.($$renderer);
 		$$renderer.push(`<!----></svg>`);
+	});
+}
+// node_modules/svelte-toolbelt/dist/utils/is.js
+function isFunction$1(value) {
+	return typeof value === "function";
+}
+function isObject(value) {
+	return value !== null && typeof value === "object";
+}
+var CLASS_VALUE_PRIMITIVE_TYPES = [
+	"string",
+	"number",
+	"bigint",
+	"boolean"
+];
+function isClassValue(value) {
+	if (value === null || value === void 0) return true;
+	if (CLASS_VALUE_PRIMITIVE_TYPES.includes(typeof value)) return true;
+	if (Array.isArray(value)) return value.every((item) => isClassValue(item));
+	if (typeof value === "object") {
+		if (Object.getPrototypeOf(value) !== Object.prototype) return false;
+		return true;
+	}
+	return false;
+}
+// node_modules/svelte-toolbelt/dist/box/box-extras.svelte.js
+var BoxSymbol = Symbol("box");
+var isWritableSymbol = Symbol("is-writable");
+function boxWith(getter, setter) {
+	const derived$1 = derived(getter);
+	if (setter) return {
+		[BoxSymbol]: true,
+		[isWritableSymbol]: true,
+		get current() {
+			return derived$1();
+		},
+		set current(v) {
+			setter(v);
+		}
+	};
+	return {
+		[BoxSymbol]: true,
+		get current() {
+			return getter();
+		}
+	};
+}
+/**
+* @returns Whether the value is a Box
+*
+* @see {@link https://runed.dev/docs/functions/box}
+*/
+function isBox(value) {
+	return isObject(value) && BoxSymbol in value;
+}
+/**
+* @returns Whether the value is a WritableBox
+*
+* @see {@link https://runed.dev/docs/functions/box}
+*/
+function isWritableBox(value) {
+	return isBox(value) && isWritableSymbol in value;
+}
+function boxFrom(value) {
+	if (isBox(value)) return value;
+	if (isFunction$1(value)) return boxWith(value);
+	return simpleBox(value);
+}
+/**
+* Function that gets an object of boxes, and returns an object of reactive values
+*
+* @example
+* const count = box(0)
+* const flat = box.flatten({ count, double: box.with(() => count.current) })
+* // type of flat is { count: number, readonly double: number }
+*
+* @see {@link https://runed.dev/docs/functions/box}
+*/
+function boxFlatten(boxes) {
+	return Object.entries(boxes).reduce((acc, [key, b]) => {
+		if (!isBox(b)) return Object.assign(acc, { [key]: b });
+		if (isWritableBox(b)) Object.defineProperty(acc, key, {
+			get() {
+				return b.current;
+			},
+			set(v) {
+				b.current = v;
+			}
+		});
+		else Object.defineProperty(acc, key, { get() {
+			return b.current;
+		} });
+		return acc;
+	}, {});
+}
+/**
+* Function that converts a box to a readonly box.
+*
+* @example
+* const count = box(0) // WritableBox<number>
+* const countReadonly = box.readonly(count) // ReadableBox<number>
+*
+* @see {@link https://runed.dev/docs/functions/box}
+*/
+function toReadonlyBox(b) {
+	if (!isWritableBox(b)) return b;
+	return {
+		[BoxSymbol]: true,
+		get current() {
+			return b.current;
+		}
+	};
+}
+function simpleBox(initialValue) {
+	let current = initialValue;
+	return {
+		[BoxSymbol]: true,
+		[isWritableSymbol]: true,
+		get current() {
+			return current;
+		},
+		set current(v) {
+			current = v;
+		}
+	};
+}
+// node_modules/svelte-toolbelt/dist/utils/compose-handlers.js
+/**
+* Composes event handlers into a single function that can be called with an event.
+* If the previous handler cancels the event using `event.preventDefault()`, the handlers
+* that follow will not be called.
+*/
+function composeHandlers(...handlers) {
+	return function(e) {
+		for (const handler of handlers) {
+			if (!handler) continue;
+			if (e.defaultPrevented) return;
+			if (typeof handler === "function") handler.call(this, e);
+			else handler.current?.call(this, e);
+		}
+	};
+}
+// node_modules/svelte-toolbelt/dist/utils/strings.js
+var NUMBER_CHAR_RE = /\d/;
+var STR_SPLITTERS = [
+	"-",
+	"_",
+	"/",
+	"."
+];
+function isUppercase(char = "") {
+	if (NUMBER_CHAR_RE.test(char)) return void 0;
+	return char !== char.toLowerCase();
+}
+function splitByCase(str) {
+	const parts = [];
+	let buff = "";
+	let previousUpper;
+	let previousSplitter;
+	for (const char of str) {
+		const isSplitter = STR_SPLITTERS.includes(char);
+		if (isSplitter === true) {
+			parts.push(buff);
+			buff = "";
+			previousUpper = void 0;
+			continue;
+		}
+		const isUpper = isUppercase(char);
+		if (previousSplitter === false) {
+			if (previousUpper === false && isUpper === true) {
+				parts.push(buff);
+				buff = char;
+				previousUpper = isUpper;
+				continue;
+			}
+			if (previousUpper === true && isUpper === false && buff.length > 1) {
+				const lastChar = buff.at(-1);
+				parts.push(buff.slice(0, Math.max(0, buff.length - 1)));
+				buff = lastChar + char;
+				previousUpper = isUpper;
+				continue;
+			}
+		}
+		buff += char;
+		previousUpper = isUpper;
+		previousSplitter = isSplitter;
+	}
+	parts.push(buff);
+	return parts;
+}
+function pascalCase(str) {
+	if (!str) return "";
+	return splitByCase(str).map((p) => upperFirst(p)).join("");
+}
+function camelCase(str) {
+	return lowerFirst(pascalCase(str || ""));
+}
+function upperFirst(str) {
+	return str ? str[0].toUpperCase() + str.slice(1) : "";
+}
+function lowerFirst(str) {
+	return str ? str[0].toLowerCase() + str.slice(1) : "";
+}
+// node_modules/svelte-toolbelt/dist/utils/css-to-style-obj.js
+var CACHE_LIMIT = 1e3;
+var styleKeyCache = /* @__PURE__ */ new Map();
+function toStyleKey(name) {
+	let key = styleKeyCache.get(name);
+	if (key !== void 0) return key;
+	if (name.startsWith("-moz-") || name.startsWith("-webkit-") || name.startsWith("-ms-") || name.startsWith("-o-")) key = pascalCase(name);
+	else if (name.startsWith("--")) key = name;
+	else key = camelCase(name);
+	if (styleKeyCache.size >= CACHE_LIMIT) styleKeyCache.clear();
+	styleKeyCache.set(name, key);
+	return key;
+}
+var NEEDS_FULL_PARSER = /["'\\{}]|\/\*/;
+var SIMPLE_PROPERTY = /^[-\w]+$/;
+/**
+* Splits simple inline styles (`a: b; c: d(e, f)`) into a flat `[name, value, ...]` list.
+* Returns `null` for anything where the result could differ from `style-to-object`, so the caller
+* can fall back to it.
+*/
+function scanSimpleStyle(css) {
+	if (NEEDS_FULL_PARSER.test(css)) return null;
+	const out = [];
+	let depth = 0;
+	let start = 0;
+	let colon = -1;
+	for (let i = 0; i <= css.length; i++) {
+		const c = i < css.length ? css.charCodeAt(i) : 59;
+		if (c === 40) depth++;
+		else if (c === 41) {
+			if (--depth < 0) return null;
+		} else if (c === 58) {
+			if (colon < 0) colon = i;
+		} else if (c === 59) {
+			if (depth !== 0) return null;
+			const segment = css.slice(start, i);
+			if (colon < 0) {
+				if (segment.trim() || out.length === 0) return null;
+			} else {
+				const name = css.slice(start, colon).trim();
+				const value = css.slice(colon + 1, i).trim();
+				if (!SIMPLE_PROPERTY.test(name) || !value) return null;
+				out.push(name, value);
+			}
+			start = i + 1;
+			colon = -1;
+		}
+	}
+	return out;
+}
+/**
+* Parses an inline style string into `target`, using the same keys as `cssToStyleObj`.
+* Later declarations overwrite earlier ones, keeping the first one's position.
+*/
+function parseStyleInto(target, css) {
+	const pairs = scanSimpleStyle(css);
+	if (pairs) {
+		for (let i = 0; i < pairs.length; i += 2) target[toStyleKey(pairs[i])] = pairs[i + 1];
+		return;
+	}
+	StyleToObject(css, (name, value) => {
+		target[toStyleKey(name)] = value;
+	});
+}
+function cssToStyleObj(css) {
+	if (!css) return {};
+	const styleObj = {};
+	parseStyleInto(styleObj, css);
+	return styleObj;
+}
+// node_modules/svelte-toolbelt/dist/utils/execute-callbacks.js
+/**
+* Executes an array of callback functions with the same arguments.
+* @template T The types of the arguments that the callback functions take.
+* @param callbacks array of callback functions to execute.
+* @returns A new function that executes all of the original callback functions with the same arguments.
+*/
+function executeCallbacks(...callbacks) {
+	return (...args) => {
+		for (const callback of callbacks) if (typeof callback === "function") callback(...args);
+	};
+}
+// node_modules/svelte-toolbelt/dist/utils/style-to-css.js
+function createParser(matcher, replacer) {
+	const regex = RegExp(matcher, "g");
+	return (str) => {
+		if (typeof str !== "string") throw new TypeError(`expected an argument of type string, but got ${typeof str}`);
+		if (!str.match(regex)) return str;
+		return str.replace(regex, replacer);
+	};
+}
+var camelToKebabUncached = createParser(/[A-Z]/, (match) => `-${match.toLowerCase()}`);
+var kebabCache = /* @__PURE__ */ new Map();
+function camelToKebab(property) {
+	let kebab = kebabCache.get(property);
+	if (kebab === void 0) {
+		kebab = camelToKebabUncached(property);
+		if (kebabCache.size >= 1e3) kebabCache.clear();
+		kebabCache.set(property, kebab);
+	}
+	return kebab;
+}
+function styleToCSS(styleObj) {
+	if (!styleObj || typeof styleObj !== "object" || Array.isArray(styleObj)) throw new TypeError(`expected an argument of type object, but got ${typeof styleObj}`);
+	let css = "";
+	for (const property of Object.keys(styleObj)) {
+		const value = styleObj[property];
+		if (value === void 0 || value === null || value === "") continue;
+		css += `${css ? "\n" : ""}${camelToKebab(property)}: ${value};`;
+	}
+	return css;
+}
+// node_modules/svelte-toolbelt/dist/utils/style.js
+function styleToString(style = {}) {
+	return styleToCSS(style).replace("\n", " ");
+}
+var EVENT_LIST_SET = /* @__PURE__ */ new Set([
+	"onabort",
+	"onanimationcancel",
+	"onanimationend",
+	"onanimationiteration",
+	"onanimationstart",
+	"onauxclick",
+	"onbeforeinput",
+	"onbeforetoggle",
+	"onblur",
+	"oncancel",
+	"oncanplay",
+	"oncanplaythrough",
+	"onchange",
+	"onclick",
+	"onclose",
+	"oncompositionend",
+	"oncompositionstart",
+	"oncompositionupdate",
+	"oncontextlost",
+	"oncontextmenu",
+	"oncontextrestored",
+	"oncopy",
+	"oncuechange",
+	"oncut",
+	"ondblclick",
+	"ondrag",
+	"ondragend",
+	"ondragenter",
+	"ondragleave",
+	"ondragover",
+	"ondragstart",
+	"ondrop",
+	"ondurationchange",
+	"onemptied",
+	"onended",
+	"onerror",
+	"onfocus",
+	"onfocusin",
+	"onfocusout",
+	"onformdata",
+	"ongotpointercapture",
+	"oninput",
+	"oninvalid",
+	"onkeydown",
+	"onkeypress",
+	"onkeyup",
+	"onload",
+	"onloadeddata",
+	"onloadedmetadata",
+	"onloadstart",
+	"onlostpointercapture",
+	"onmousedown",
+	"onmouseenter",
+	"onmouseleave",
+	"onmousemove",
+	"onmouseout",
+	"onmouseover",
+	"onmouseup",
+	"onpaste",
+	"onpause",
+	"onplay",
+	"onplaying",
+	"onpointercancel",
+	"onpointerdown",
+	"onpointerenter",
+	"onpointerleave",
+	"onpointermove",
+	"onpointerout",
+	"onpointerover",
+	"onpointerup",
+	"onprogress",
+	"onratechange",
+	"onreset",
+	"onresize",
+	"onscroll",
+	"onscrollend",
+	"onsecuritypolicyviolation",
+	"onseeked",
+	"onseeking",
+	"onselect",
+	"onselectionchange",
+	"onselectstart",
+	"onslotchange",
+	"onstalled",
+	"onsubmit",
+	"onsuspend",
+	"ontimeupdate",
+	"ontoggle",
+	"ontouchcancel",
+	"ontouchend",
+	"ontouchmove",
+	"ontouchstart",
+	"ontransitioncancel",
+	"ontransitionend",
+	"ontransitionrun",
+	"ontransitionstart",
+	"onvolumechange",
+	"onwaiting",
+	"onwebkitanimationend",
+	"onwebkitanimationiteration",
+	"onwebkitanimationstart",
+	"onwebkittransitionend",
+	"onwheel"
+]);
+// node_modules/svelte-toolbelt/dist/utils/merge-props.js
+/**
+* Modified from https://github.com/adobe/react-spectrum/blob/main/packages/%40react-aria/utils/src/mergeProps.ts (see NOTICE.txt for source)
+*/
+function isEventHandler(key) {
+	return EVENT_LIST_SET.has(key);
+}
+/**
+* Given a list of prop objects, merges them into a single object.
+* - Automatically composes event handlers (e.g. `onclick`, `oninput`, etc.)
+* - Chains regular functions with the same name so they are called in order
+* - Merges class strings with `clsx`
+* - Merges style objects and converts them to strings
+* - Handles a bug with Svelte where setting the `hidden` attribute to `false` doesn't remove it
+* - Overrides other values with the last one
+*/
+function mergeProps(...args) {
+	const result = { ...args[0] };
+	for (let i = 1; i < args.length; i++) {
+		const props = args[i];
+		if (!props) continue;
+		for (const key of Object.keys(props)) {
+			const a = result[key];
+			const b = props[key];
+			const aIsFunction = typeof a === "function";
+			const bIsFunction = typeof b === "function";
+			if (aIsFunction && bIsFunction && isEventHandler(key)) result[key] = composeHandlers(a, b);
+			else if (aIsFunction && bIsFunction) result[key] = executeCallbacks(a, b);
+			else if (key === "class") {
+				const aIsClassValue = isClassValue(a);
+				const bIsClassValue = isClassValue(b);
+				if (aIsClassValue && bIsClassValue) result[key] = clsx(a, b);
+				else if (aIsClassValue) result[key] = clsx(a);
+				else if (bIsClassValue) result[key] = clsx(b);
+			} else if (key === "style") {
+				const aIsObject = typeof a === "object";
+				const bIsObject = typeof b === "object";
+				const aIsString = typeof a === "string";
+				const bIsString = typeof b === "string";
+				if (aIsObject && bIsObject) result[key] = {
+					...a,
+					...b
+				};
+				else if (aIsObject && bIsString) {
+					const parsedStyle = cssToStyleObj(b);
+					result[key] = {
+						...a,
+						...parsedStyle
+					};
+				} else if (aIsString && bIsObject) result[key] = {
+					...cssToStyleObj(a),
+					...b
+				};
+				else if (aIsString && bIsString) {
+					const parsedStyleA = cssToStyleObj(a);
+					const parsedStyleB = cssToStyleObj(b);
+					result[key] = {
+						...parsedStyleA,
+						...parsedStyleB
+					};
+				} else if (aIsObject) result[key] = a;
+				else if (bIsObject) result[key] = b;
+				else if (aIsString) result[key] = a;
+				else if (bIsString) result[key] = b;
+			} else result[key] = b !== void 0 ? b : a;
+		}
+		for (const key of Object.getOwnPropertySymbols(props)) {
+			const a = result[key];
+			const b = props[key];
+			result[key] = b !== void 0 ? b : a;
+		}
+	}
+	if (typeof result.style === "object") result.style = styleToString(result.style).replaceAll("\n", " ");
+	if (result.hidden === false) {
+		result.hidden = void 0;
+		delete result.hidden;
+	}
+	if (result.disabled === false) {
+		result.disabled = void 0;
+		delete result.disabled;
+	}
+	return result;
+}
+// node_modules/svelte-toolbelt/dist/utils/on-destroy-effect.svelte.js
+function onDestroyEffect(fn) {}
+// node_modules/svelte-toolbelt/dist/utils/on-mount-effect.svelte.js
+function onMountEffect(fn) {}
+// node_modules/svelte-toolbelt/dist/utils/after-tick.js
+function afterTick(fn) {
+	(/* @__PURE__ */ tick()).then(fn);
+}
+// node_modules/svelte-toolbelt/dist/utils/dom.js
+var ELEMENT_NODE = 1;
+var DOCUMENT_NODE = 9;
+var DOCUMENT_FRAGMENT_NODE = 11;
+function isHTMLElement$1(node) {
+	return isObject(node) && node.nodeType === ELEMENT_NODE && typeof node.nodeName === "string";
+}
+function isDocument(node) {
+	return isObject(node) && node.nodeType === DOCUMENT_NODE;
+}
+function isWindow(node) {
+	return isObject(node) && node.constructor?.name === "VisualViewport";
+}
+function isNode(node) {
+	return isObject(node) && node.nodeType !== void 0;
+}
+function isShadowRoot(node) {
+	return isNode(node) && node.nodeType === DOCUMENT_FRAGMENT_NODE && "host" in node;
+}
+function contains(parent, child) {
+	if (!parent || !child) return false;
+	if (!isHTMLElement$1(parent) || !isHTMLElement$1(child)) return false;
+	const rootNode = child.getRootNode?.();
+	if (parent === child) return true;
+	if (parent.contains(child)) return true;
+	if (rootNode && isShadowRoot(rootNode)) {
+		let next = child;
+		while (next) {
+			if (parent === next) return true;
+			next = next.parentNode || next.host;
+		}
+	}
+	return false;
+}
+function getDocument(node) {
+	if (isDocument(node)) return node;
+	if (isWindow(node)) return node.document;
+	return node?.ownerDocument ?? document;
+}
+function getWindow(node) {
+	if (isShadowRoot(node)) return getWindow(node.host);
+	if (isDocument(node)) return node.defaultView ?? window;
+	if (isHTMLElement$1(node)) return node.ownerDocument?.defaultView ?? window;
+	return window;
+}
+function getActiveElement$1(rootNode) {
+	let activeElement = rootNode.activeElement;
+	while (activeElement?.shadowRoot) {
+		const el = activeElement.shadowRoot.activeElement;
+		if (el === activeElement) break;
+		else activeElement = el;
+	}
+	return activeElement;
+}
+// node_modules/svelte-toolbelt/dist/utils/dom-context.svelte.js
+var DOMContext = class {
+	element;
+	#root = derived(() => {
+		if (!this.element.current) return document;
+		return this.element.current.getRootNode() ?? document;
+	});
+	get root() {
+		return this.#root();
+	}
+	set root($$value) {
+		return this.#root($$value);
+	}
+	constructor(element) {
+		if (typeof element === "function") this.element = boxWith(element);
+		else this.element = element;
+	}
+	getDocument = () => {
+		return getDocument(this.root);
+	};
+	getWindow = () => {
+		return this.getDocument().defaultView ?? window;
+	};
+	getActiveElement = () => {
+		return getActiveElement$1(this.root);
+	};
+	isActiveElement = (node) => {
+		return node === this.getActiveElement();
+	};
+	getElementById(id) {
+		return this.root.getElementById(id);
+	}
+	querySelector = (selector) => {
+		if (!this.root) return null;
+		return this.root.querySelector(selector);
+	};
+	querySelectorAll = (selector) => {
+		if (!this.root) return [];
+		return this.root.querySelectorAll(selector);
+	};
+	setTimeout = (callback, delay) => {
+		return this.getWindow().setTimeout(callback, delay);
+	};
+	clearTimeout = (timeoutId) => {
+		return this.getWindow().clearTimeout(timeoutId);
+	};
+};
+// node_modules/svelte-toolbelt/dist/utils/attach-ref.js
+/**
+* Creates a Svelte Attachment that attaches a DOM element to a ref.
+* The ref can be either a WritableBox or a callback function.
+*
+* @param ref - Either a WritableBox to store the element in, or a callback function that receives the element
+* @param onChange - Optional callback that fires when the ref changes
+* @returns An object with a spreadable attachment key that should be spread onto the element
+*
+* @example
+* // Using with WritableBox
+* const ref = box<HTMLDivElement | null>(null);
+* <div {...attachRef(ref)}>Content</div>
+*
+* @example
+* // Using with callback
+* <div {...attachRef((node) => myNode = node)}>Content</div>
+*
+* @example
+* // Using with onChange
+* <div {...attachRef(ref, (node) => console.log(node))}>Content</div>
+*/
+function attachRef(ref, onChange) {
+	return { [createAttachmentKey()]: (node) => {
+		if (isBox(ref)) {
+			ref.current = node;
+			run(() => onChange?.(node));
+			return () => {
+				if ("isConnected" in node && node.isConnected) return;
+				ref.current = null;
+				onChange?.(null);
+			};
+		}
+		ref(node);
+		run(() => onChange?.(node));
+		return () => {
+			if ("isConnected" in node && node.isConnected) return;
+			ref(null);
+			onChange?.(null);
+		};
+	} };
+}
+// node_modules/bits-ui/node_modules/runed/dist/internal/configurable-globals.js
+var defaultWindow = void 0;
+// node_modules/bits-ui/node_modules/runed/dist/internal/utils/dom.js
+/**
+* Handles getting the active element in a document or shadow root.
+* If the active element is within a shadow root, it will traverse the shadow root
+* to find the active element.
+* If not, it will return the active element in the document.
+*
+* @param document A document or shadow root to get the active element from.
+* @returns The active element in the document or shadow root.
+*/
+function getActiveElement(document) {
+	let activeElement = document.activeElement;
+	while (activeElement?.shadowRoot) {
+		const node = activeElement.shadowRoot.activeElement;
+		if (node === activeElement) break;
+		else activeElement = node;
+	}
+	return activeElement;
+}
+// node_modules/bits-ui/node_modules/runed/dist/utilities/active-element/active-element.svelte.js
+var ActiveElement = class {
+	#document;
+	#subscribe;
+	constructor(options = {}) {
+		const { window = defaultWindow, document = window?.document } = options;
+		if (window === void 0) return;
+		this.#document = document;
+		this.#subscribe = createSubscriber((update) => {
+			const cleanupFocusIn = on(window, "focusin", update);
+			const cleanupFocusOut = on(window, "focusout", update);
+			return () => {
+				cleanupFocusIn();
+				cleanupFocusOut();
+			};
+		});
+	}
+	get current() {
+		this.#subscribe?.();
+		if (!this.#document) return null;
+		return getActiveElement(this.#document);
+	}
+};
+new ActiveElement();
+// node_modules/bits-ui/node_modules/runed/dist/internal/utils/is.js
+function isFunction(value) {
+	return typeof value === "function";
+}
+// node_modules/bits-ui/node_modules/runed/dist/utilities/context/context.js
+var Context = class {
+	#name;
+	#key;
+	/**
+	* @param name The name of the context.
+	* This is used for generating the context key and error messages.
+	*/
+	constructor(name) {
+		this.#name = name;
+		this.#key = Symbol(name);
+	}
+	/**
+	* The key used to get and set the context.
+	*
+	* It is not recommended to use this value directly.
+	* Instead, use the methods provided by this class.
+	*/
+	get key() {
+		return this.#key;
+	}
+	/**
+	* Checks whether this has been set in the context of a parent component.
+	*
+	* Must be called during component initialisation.
+	*/
+	exists() {
+		return hasContext(this.#key);
+	}
+	/**
+	* Retrieves the context that belongs to the closest parent component.
+	*
+	* Must be called during component initialisation.
+	*
+	* @throws An error if the context does not exist.
+	*/
+	get() {
+		const context = getContext(this.#key);
+		if (context === void 0) throw new Error(`Context "${this.#name}" not found`);
+		return context;
+	}
+	/**
+	* Retrieves the context that belongs to the closest parent component,
+	* or the given fallback value if the context does not exist.
+	*
+	* Must be called during component initialisation.
+	*/
+	getOr(fallback) {
+		const context = getContext(this.#key);
+		if (context === void 0) return fallback;
+		return context;
+	}
+	/**
+	* Associates the given value with the current component and returns it.
+	*
+	* Must be called during component initialisation.
+	*/
+	set(context) {
+		return setContext(this.#key, context);
+	}
+};
+// node_modules/bits-ui/node_modules/runed/dist/utilities/watch/watch.svelte.js
+function runWatcher(sources, flush, effect, options = {}) {
+	const { lazy = false } = options;
+}
+function watch(sources, effect, options) {
+	runWatcher(sources, "post", effect, options);
+}
+function watchPre(sources, effect, options) {
+	runWatcher(sources, "pre", effect, options);
+}
+watch.pre = watchPre;
+function watchOnce(source, effect) {}
+function watchOncePre(source, effect) {}
+watchOnce.pre = watchOncePre;
+// node_modules/bits-ui/node_modules/runed/dist/internal/utils/get.js
+function get(value) {
+	if (isFunction(value)) return value();
+	return value;
+}
+// node_modules/bits-ui/node_modules/runed/dist/utilities/element-size/element-size.svelte.js
+var ElementSize = class {
+	#size = {
+		width: 0,
+		height: 0
+	};
+	#observed = false;
+	#options;
+	#node;
+	#window;
+	#width = derived(() => {
+		this.#subscribe()?.();
+		return this.getSize().width;
+	});
+	#height = derived(() => {
+		this.#subscribe()?.();
+		return this.getSize().height;
+	});
+	#subscribe = derived(() => {
+		const node$ = get(this.#node);
+		if (!node$) return;
+		return createSubscriber((update) => {
+			if (!this.#window) return;
+			const observer = new this.#window.ResizeObserver((entries) => {
+				this.#observed = true;
+				for (const entry of entries) {
+					const boxSize = this.#options.box === "content-box" ? entry.contentBoxSize : entry.borderBoxSize;
+					const boxSizeArr = Array.isArray(boxSize) ? boxSize : [boxSize];
+					this.#size.width = boxSizeArr.reduce((acc, size) => Math.max(acc, size.inlineSize), 0);
+					this.#size.height = boxSizeArr.reduce((acc, size) => Math.max(acc, size.blockSize), 0);
+				}
+				update();
+			});
+			observer.observe(node$);
+			return () => {
+				this.#observed = false;
+				observer.disconnect();
+			};
+		});
+	});
+	constructor(node, options = { box: "border-box" }) {
+		this.#window = options.window ?? defaultWindow;
+		this.#options = options;
+		this.#node = node;
+		this.#size = {
+			width: 0,
+			height: 0
+		};
+	}
+	calculateSize() {
+		const element = get(this.#node);
+		if (!element || !this.#window) return;
+		const offsetWidth = element.offsetWidth;
+		const offsetHeight = element.offsetHeight;
+		if (this.#options.box === "border-box") return {
+			width: offsetWidth,
+			height: offsetHeight
+		};
+		const style = this.#window.getComputedStyle(element);
+		const paddingWidth = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+		const paddingHeight = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+		const borderWidth = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+		const borderHeight = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+		return {
+			width: offsetWidth - paddingWidth - borderWidth,
+			height: offsetHeight - paddingHeight - borderHeight
+		};
+	}
+	getSize() {
+		return this.#observed ? this.#size : this.calculateSize() ?? this.#size;
+	}
+	get current() {
+		this.#subscribe()?.();
+		return this.getSize();
+	}
+	get width() {
+		return this.#width();
+	}
+	get height() {
+		return this.#height();
+	}
+};
+// node_modules/bits-ui/node_modules/runed/dist/utilities/previous/previous.svelte.js
+var Previous = class {
+	#previousCallback = () => void 0;
+	#previous = derived(() => this.#previousCallback());
+	constructor(getter, initialValue) {
+		let actualPrevious = void 0;
+		if (initialValue !== void 0) actualPrevious = initialValue;
+		this.#previousCallback = () => {
+			try {
+				return actualPrevious;
+			} finally {
+				actualPrevious = getter();
+			}
+		};
+	}
+	get current() {
+		return this.#previous();
+	}
+};
+// node_modules/bits-ui/node_modules/runed/dist/utilities/resource/resource.svelte.js
+function debounce(fn, delay) {
+	let timeoutId;
+	let lastResolve = null;
+	return (...args) => {
+		return new Promise((resolve) => {
+			if (lastResolve) lastResolve(void 0);
+			lastResolve = resolve;
+			clearTimeout(timeoutId);
+			timeoutId = setTimeout(async () => {
+				const result = await fn(...args);
+				if (lastResolve) {
+					lastResolve(result);
+					lastResolve = null;
+				}
+			}, delay);
+		});
+	};
+}
+function throttle(fn, delay) {
+	let lastRun = 0;
+	let lastPromise = null;
+	return (...args) => {
+		const now = Date.now();
+		if (lastRun && now - lastRun < delay) return lastPromise ?? Promise.resolve(void 0);
+		lastRun = now;
+		lastPromise = fn(...args);
+		return lastPromise;
+	};
+}
+function runResource(source, fetcher, options = {}, effectFn) {
+	const { lazy = false, once = false, initialValue, debounce: debounceTime, throttle: throttleTime } = options;
+	let current = initialValue;
+	let loading = false;
+	let error = void 0;
+	let cleanupFns = [];
+	const runCleanup = () => {
+		cleanupFns.forEach((fn) => fn());
+		cleanupFns = [];
+	};
+	const onCleanup = (fn) => {
+		cleanupFns = [...cleanupFns, fn];
+	};
+	const baseFetcher = async (value, previousValue, refetching = false) => {
+		try {
+			loading = true;
+			error = void 0;
+			runCleanup();
+			const controller = new AbortController();
+			onCleanup(() => controller.abort());
+			const result = await fetcher(value, previousValue, {
+				data: current,
+				refetching,
+				onCleanup,
+				signal: controller.signal
+			});
+			current = result;
+			return result;
+		} catch (e) {
+			if (!(e instanceof DOMException && e.name === "AbortError")) error = e;
+			return;
+		} finally {
+			loading = false;
+		}
+	};
+	const runFetcher = debounceTime ? debounce(baseFetcher, debounceTime) : throttleTime ? throttle(baseFetcher, throttleTime) : baseFetcher;
+	const sources = Array.isArray(source) ? source : [source];
+	let prevValues;
+	effectFn((values, previousValues) => {
+		if (once && prevValues) return;
+		prevValues = values;
+		runFetcher(Array.isArray(source) ? values : values[0], Array.isArray(source) ? previousValues : previousValues?.[0]);
+	}, { lazy });
+	return {
+		get current() {
+			return current;
+		},
+		get loading() {
+			return loading;
+		},
+		get error() {
+			return error;
+		},
+		mutate: (value) => {
+			current = value;
+		},
+		refetch: (info) => {
+			const values = sources.map((s) => s());
+			return runFetcher(Array.isArray(source) ? values : values[0], Array.isArray(source) ? values : values[0], info ?? true);
+		}
+	};
+}
+function resource(source, fetcher, options) {
+	return runResource(source, fetcher, options, (fn, options) => {
+		const sources = Array.isArray(source) ? source : [source];
+		const getters = () => sources.map((s) => s());
+		watch(getters, (values, previousValues) => {
+			fn(values, previousValues ?? []);
+		}, options);
+	});
+}
+function resourcePre(source, fetcher, options) {
+	return runResource(source, fetcher, options, (fn, options) => {
+		const sources = Array.isArray(source) ? source : [source];
+		const getter = () => sources.map((s) => s());
+		watch.pre(getter, (values, previousValues) => {
+			fn(values, previousValues ?? []);
+		}, options);
+	});
+}
+resource.pre = resourcePre;
+// node_modules/bits-ui/dist/internal/attrs.js
+function boolToStr(condition) {
+	return condition ? "true" : "false";
+}
+function boolToStrTrueOrUndef(condition) {
+	return condition ? "true" : void 0;
+}
+function boolToEmptyStrOrUndef(condition) {
+	return condition ? "" : void 0;
+}
+function boolToTrueOrUndef(condition) {
+	return condition ? true : void 0;
+}
+function getDataOpenClosed(condition) {
+	return condition ? "open" : "closed";
+}
+function getDataChecked(condition) {
+	return condition ? "checked" : "unchecked";
+}
+function getDataTransitionAttrs(state) {
+	if (state === "starting") return { "data-starting-style": "" };
+	if (state === "ending") return { "data-ending-style": "" };
+	return {};
+}
+function getAriaChecked(checked, indeterminate) {
+	if (indeterminate) return "mixed";
+	return checked ? "true" : "false";
+}
+var BitsAttrs = class {
+	#variant;
+	#prefix;
+	attrs;
+	constructor(config) {
+		this.#variant = config.getVariant ? config.getVariant() : null;
+		this.#prefix = this.#variant ? `data-${this.#variant}-` : `data-${config.component}-`;
+		this.getAttr = this.getAttr.bind(this);
+		this.selector = this.selector.bind(this);
+		this.attrs = Object.fromEntries(config.parts.map((part) => [part, this.getAttr(part)]));
+	}
+	getAttr(part, variantOverride) {
+		if (variantOverride) return `data-${variantOverride}-${part}`;
+		return `${this.#prefix}${part}`;
+	}
+	selector(part, variantOverride) {
+		return `[${this.getAttr(part, variantOverride)}]`;
+	}
+};
+function createBitsAttrs(config) {
+	const bitsAttrs = new BitsAttrs(config);
+	return {
+		...bitsAttrs.attrs,
+		selector: bitsAttrs.selector,
+		getAttr: bitsAttrs.getAttr
+	};
+}
+// node_modules/bits-ui/dist/internal/is.js
+var isBrowser = typeof document !== "undefined";
+var isIOS = getIsIOS();
+function getIsIOS() {
+	return isBrowser && window?.navigator?.userAgent && (/iP(ad|hone|od)/.test(window.navigator.userAgent) || window?.navigator?.maxTouchPoints > 2 && /iPad|Macintosh/.test(window?.navigator.userAgent));
+}
+function isHTMLElement(element) {
+	return element instanceof HTMLElement;
+}
+function isElement(element) {
+	return element instanceof Element;
+}
+function isElementOrSVGElement(element) {
+	return element instanceof Element || element instanceof SVGElement;
+}
+/**
+* Whether the element is natively disabled, including via an ancestor `<fieldset disabled>`.
+* Browsers still dispatch pointer events to disabled form controls, so handlers that
+* open/toggle on `pointerdown`/`pointerup` need to check this.
+*/
+function isDisabledElement(node) {
+	return node?.matches(":disabled") ?? false;
+}
+function isTouch(e) {
+	return e.pointerType === "touch";
+}
+function isFocusVisible(element) {
+	return element.matches(":focus-visible");
+}
+function isNotNull(value) {
+	return value !== null;
+}
+/**
+* Determines if the provided object is a valid `HTMLInputElement` with
+* a `select` method available.
+*/
+function isSelectableInput(element) {
+	return element instanceof HTMLInputElement && "select" in element;
+}
+// node_modules/bits-ui/dist/internal/animations-complete.js
+var AnimationsComplete = class {
+	#opts;
+	#currentFrame = null;
+	#observer = null;
+	#runId = 0;
+	constructor(opts) {
+		this.#opts = opts;
+	}
+	#cleanup() {
+		if (this.#currentFrame !== null) {
+			window.cancelAnimationFrame(this.#currentFrame);
+			this.#currentFrame = null;
+		}
+		this.#observer?.disconnect();
+		this.#observer = null;
+		this.#runId++;
+	}
+	run(fn) {
+		this.#cleanup();
+		const runId = this.#runId;
+		const executeIfCurrent = () => {
+			if (runId !== this.#runId) return;
+			this.#executeCallback(fn);
+		};
+		const waitForAnimations = () => {
+			if (runId !== this.#runId) return;
+			const node = this.#opts.ref.current;
+			if (!node) return;
+			if (typeof node.getAnimations !== "function") {
+				this.#executeCallback(fn);
+				return;
+			}
+			const animations = node.getAnimations();
+			if (animations.length === 0) {
+				executeIfCurrent();
+				return;
+			}
+			Promise.all(animations.map((animation) => animation.finished)).then(() => {
+				executeIfCurrent();
+			}).catch(() => {
+				if (runId !== this.#runId) return;
+				if (node.getAnimations().some((animation) => animation.pending || animation.playState !== "finished")) {
+					waitForAnimations();
+					return;
+				}
+				executeIfCurrent();
+			});
+		};
+		const requestWaitForAnimations = () => {
+			this.#currentFrame = window.requestAnimationFrame(() => {
+				this.#currentFrame = null;
+				waitForAnimations();
+			});
+		};
+		if (!this.#opts.afterTick.current) {
+			requestWaitForAnimations();
+			return;
+		}
+		this.#currentFrame = window.requestAnimationFrame(() => {
+			this.#currentFrame = null;
+			const startingStyleAttr = "data-starting-style";
+			const node = this.#opts.ref.current;
+			if (!node) return;
+			if (!node.hasAttribute(startingStyleAttr)) {
+				requestWaitForAnimations();
+				return;
+			}
+			this.#observer = new MutationObserver(() => {
+				if (runId !== this.#runId) return;
+				if (node.hasAttribute(startingStyleAttr)) return;
+				this.#observer?.disconnect();
+				this.#observer = null;
+				requestWaitForAnimations();
+			});
+			this.#observer.observe(node, {
+				attributes: true,
+				attributeFilter: [startingStyleAttr]
+			});
+		});
+	}
+	#executeCallback(fn) {
+		const runId = this.#runId;
+		const execute = () => {
+			if (runId !== this.#runId) return;
+			fn();
+		};
+		if (this.#opts.afterTick.current) afterTick(execute);
+		else execute();
+	}
+};
+// node_modules/bits-ui/dist/internal/presence-manager.svelte.js
+var PresenceManager = class {
+	#opts;
+	#enabled;
+	#afterAnimations;
+	#shouldRender = false;
+	#transitionStatus = void 0;
+	#hasMounted = false;
+	#transitionFrame = null;
+	constructor(opts) {
+		this.#opts = opts;
+		this.#shouldRender = opts.open.current;
+		this.#enabled = opts.enabled ?? true;
+		this.#afterAnimations = new AnimationsComplete({
+			ref: this.#opts.ref,
+			afterTick: this.#opts.open
+		});
+		watch(() => this.#opts.open.current, (isOpen) => {
+			if (!this.#hasMounted) {
+				this.#hasMounted = true;
+				if (isOpen === this.#shouldRender) return;
+			}
+			this.#clearTransitionFrame();
+			if (!isOpen && this.#opts.shouldSkipExitAnimation?.()) {
+				this.#shouldRender = false;
+				this.#transitionStatus = void 0;
+				this.#opts.onComplete?.();
+				return;
+			}
+			if (isOpen) this.#shouldRender = true;
+			this.#transitionStatus = isOpen ? "starting" : "ending";
+			if (isOpen) this.#transitionFrame = window.requestAnimationFrame(() => {
+				this.#transitionFrame = null;
+				if (this.#opts.open.current) this.#transitionStatus = void 0;
+			});
+			if (!this.#enabled) {
+				if (!isOpen) this.#shouldRender = false;
+				this.#transitionStatus = void 0;
+				this.#opts.onComplete?.();
+				return;
+			}
+			this.#afterAnimations.run(() => {
+				if (isOpen === this.#opts.open.current) {
+					if (!this.#opts.open.current) this.#shouldRender = false;
+					this.#transitionStatus = void 0;
+					this.#opts.onComplete?.();
+				}
+			});
+		});
+	}
+	get shouldRender() {
+		return this.#shouldRender;
+	}
+	get transitionStatus() {
+		return this.#transitionStatus;
+	}
+	#clearTransitionFrame() {
+		if (this.#transitionFrame === null) return;
+		window.cancelAnimationFrame(this.#transitionFrame);
+		this.#transitionFrame = null;
+	}
+};
+// node_modules/bits-ui/dist/internal/create-id.js
+function createId(prefixOrUid, uid) {
+	if (uid === void 0) return `bits-${prefixOrUid}`;
+	return `bits-${prefixOrUid}-${uid}`;
+}
+// node_modules/bits-ui/dist/internal/events.js
+/**
+* Creates a typed event dispatcher and listener pair for custom events
+* @template T - The type of data that will be passed in the event detail
+* @param eventName - The name of the custom event
+* @param options - CustomEvent options (bubbles, cancelable, etc.)
+*/
+var CustomEventDispatcher = class {
+	eventName;
+	options;
+	constructor(eventName, options = {
+		bubbles: true,
+		cancelable: true
+	}) {
+		this.eventName = eventName;
+		this.options = options;
+	}
+	createEvent(detail) {
+		return new CustomEvent(this.eventName, {
+			...this.options,
+			detail
+		});
+	}
+	dispatch(element, detail) {
+		const event = this.createEvent(detail);
+		element.dispatchEvent(event);
+		return event;
+	}
+	listen(element, callback, options) {
+		const handler = (event) => {
+			callback(event);
+		};
+		return on(element, this.eventName, handler, options);
+	}
+};
+var capturedEventPaths = /* @__PURE__ */ new WeakMap();
+function captureEventPath(event, path = event.composedPath()) {
+	capturedEventPaths.set(event, path);
+}
+function getEventPath(event) {
+	return capturedEventPaths.get(event) ?? event.composedPath();
+}
+function isEventTargetWithin(event, node) {
+	if (!node) return false;
+	return isElementOrSVGElement(event.target) && node.contains(event.target) || getEventPath(event).includes(node);
+}
+function getEventTargetClosest(event, selector) {
+	for (const target of getEventPath(event)) if (isElementOrSVGElement(target) && target.matches(selector)) return target;
+	return isElementOrSVGElement(event.target) ? event.target.closest(selector) : null;
+}
+function copyEventPath(from, to) {
+	captureEventPath(to, getEventPath(from));
+}
+// node_modules/bits-ui/dist/internal/safe-polygon.svelte.js
+function isPointInPolygon(point, polygon) {
+	const [x, y] = point;
+	let isInside = false;
+	const length = polygon.length;
+	for (let i = 0, j = length - 1; i < length; j = i++) {
+		const [xi, yi] = polygon[i] ?? [0, 0];
+		const [xj, yj] = polygon[j] ?? [0, 0];
+		if (yi >= y !== yj >= y && x <= (xj - xi) * (y - yi) / (yj - yi) + xi) isInside = !isInside;
+	}
+	return isInside;
+}
+function isInsideRect(point, rect) {
+	return point[0] >= rect.left && point[0] <= rect.right && point[1] >= rect.top && point[1] <= rect.bottom;
+}
+function getSide(triggerRect, contentRect) {
+	const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+	const triggerCenterY = triggerRect.top + triggerRect.height / 2;
+	const contentCenterX = contentRect.left + contentRect.width / 2;
+	const contentCenterY = contentRect.top + contentRect.height / 2;
+	const deltaX = contentCenterX - triggerCenterX;
+	const deltaY = contentCenterY - triggerCenterY;
+	if (Math.abs(deltaX) > Math.abs(deltaY)) return deltaX > 0 ? "right" : "left";
+	return deltaY > 0 ? "bottom" : "top";
+}
+/**
+* Creates a safe polygon area that allows users to move their cursor between
+* the trigger and floating content without closing it.
+*/
+var SafePolygon = class {
+	#opts;
+	#buffer;
+	#transitIntentTimeout;
+	#exitPoint = null;
+	#exitTarget = null;
+	#transitTargets = [];
+	#trackedTriggerNode = null;
+	#leaveFallbackRafId = null;
+	#transitIntentTimeoutId = null;
+	#cancelLeaveFallback() {
+		if (this.#leaveFallbackRafId !== null) {
+			cancelAnimationFrame(this.#leaveFallbackRafId);
+			this.#leaveFallbackRafId = null;
+		}
+	}
+	#scheduleLeaveFallback() {
+		this.#cancelLeaveFallback();
+		this.#leaveFallbackRafId = requestAnimationFrame(() => {
+			this.#leaveFallbackRafId = null;
+			if (!this.#exitPoint || !this.#exitTarget) return;
+			this.#clearTracking();
+			this.#opts.onPointerExit();
+		});
+	}
+	#cancelTransitIntentTimeout() {
+		if (this.#transitIntentTimeoutId !== null) {
+			clearTimeout(this.#transitIntentTimeoutId);
+			this.#transitIntentTimeoutId = null;
+		}
+	}
+	#scheduleTransitIntentTimeout() {
+		if (this.#transitIntentTimeout === null) return;
+		this.#cancelTransitIntentTimeout();
+		this.#transitIntentTimeoutId = window.setTimeout(() => {
+			this.#transitIntentTimeoutId = null;
+			if (!this.#exitPoint || !this.#exitTarget) return;
+			this.#clearTracking();
+			this.#opts.onPointerExit();
+		}, this.#transitIntentTimeout);
+	}
+	constructor(opts) {
+		this.#opts = opts;
+		this.#buffer = opts.buffer ?? 1;
+		const transitIntentTimeout = opts.transitIntentTimeout;
+		this.#transitIntentTimeout = typeof transitIntentTimeout === "number" && transitIntentTimeout > 0 ? transitIntentTimeout : null;
+		watch([
+			opts.triggerNode,
+			opts.contentNode,
+			opts.enabled
+		], ([triggerNode, contentNode, enabled]) => {
+			if (!triggerNode || !contentNode || !enabled) {
+				this.#trackedTriggerNode = null;
+				this.#clearTracking();
+				return;
+			}
+			if (this.#trackedTriggerNode && this.#trackedTriggerNode !== triggerNode) this.#clearTracking();
+			this.#trackedTriggerNode = triggerNode;
+			const doc = getDocument(triggerNode);
+			const handlePointerMove = (e) => {
+				this.#onPointerMove([e.clientX, e.clientY], triggerNode, contentNode);
+			};
+			const handleTriggerLeave = (e) => {
+				const target = e.relatedTarget;
+				if (isElement(target) && contentNode.contains(target)) return;
+				const ignoredTargets = this.#opts.ignoredTargets?.() ?? [];
+				if (isElement(target) && ignoredTargets.some((n) => n === target || n.contains(target))) return;
+				this.#transitTargets = isElement(target) && ignoredTargets.length > 0 ? ignoredTargets.filter((n) => target.contains(n)) : [];
+				this.#exitPoint = [e.clientX, e.clientY];
+				this.#exitTarget = "content";
+				this.#scheduleLeaveFallback();
+			};
+			const handleTriggerEnter = () => {
+				this.#clearTracking();
+			};
+			const handleContentEnter = () => {
+				this.#clearTracking();
+			};
+			const handleContentLeave = (e) => {
+				const target = e.relatedTarget;
+				if (isElement(target) && triggerNode.contains(target)) return;
+				this.#exitPoint = [e.clientX, e.clientY];
+				this.#exitTarget = "trigger";
+				this.#scheduleLeaveFallback();
+			};
+			return [
+				on(doc, "pointermove", handlePointerMove),
+				on(triggerNode, "pointerleave", handleTriggerLeave),
+				on(triggerNode, "pointerenter", handleTriggerEnter),
+				on(contentNode, "pointerenter", handleContentEnter),
+				on(contentNode, "pointerleave", handleContentLeave)
+			].reduce((acc, cleanup) => () => {
+				acc();
+				cleanup();
+			}, () => {});
+		});
+	}
+	#onPointerMove(clientPoint, triggerNode, contentNode) {
+		if (!this.#exitPoint || !this.#exitTarget) return;
+		this.#cancelLeaveFallback();
+		this.#scheduleTransitIntentTimeout();
+		const triggerRect = triggerNode.getBoundingClientRect();
+		const contentRect = contentNode.getBoundingClientRect();
+		if (this.#exitTarget === "content" && isInsideRect(clientPoint, contentRect)) {
+			this.#clearTracking();
+			return;
+		}
+		if (this.#exitTarget === "trigger" && isInsideRect(clientPoint, triggerRect)) {
+			this.#clearTracking();
+			return;
+		}
+		if (this.#exitTarget === "content" && this.#transitTargets.length > 0) for (const transitTarget of this.#transitTargets) {
+			const transitRect = transitTarget.getBoundingClientRect();
+			if (isInsideRect(clientPoint, transitRect)) return;
+			const transitSide = getSide(triggerRect, transitRect);
+			const transitCorridor = this.#getCorridorPolygon(triggerRect, transitRect, transitSide);
+			if (transitCorridor && isPointInPolygon(clientPoint, transitCorridor)) return;
+		}
+		const side = getSide(triggerRect, contentRect);
+		const corridorPoly = this.#getCorridorPolygon(triggerRect, contentRect, side);
+		if (corridorPoly && isPointInPolygon(clientPoint, corridorPoly)) return;
+		const targetRect = this.#exitTarget === "content" ? contentRect : triggerRect;
+		if (isPointInPolygon(clientPoint, this.#getSafePolygon(this.#exitPoint, targetRect, side, this.#exitTarget))) return;
+		this.#clearTracking();
+		this.#opts.onPointerExit();
+	}
+	#clearTracking() {
+		this.#exitPoint = null;
+		this.#exitTarget = null;
+		this.#transitTargets = [];
+		this.#cancelLeaveFallback();
+		this.#cancelTransitIntentTimeout();
+	}
+	/**
+	* Creates a rectangular corridor between trigger and content
+	* This prevents closing when cursor is in the gap between them
+	*/
+	#getCorridorPolygon(triggerRect, contentRect, side) {
+		const buffer = this.#buffer;
+		switch (side) {
+			case "top": return [
+				[Math.min(triggerRect.left, contentRect.left) - buffer, triggerRect.top],
+				[Math.min(triggerRect.left, contentRect.left) - buffer, contentRect.bottom],
+				[Math.max(triggerRect.right, contentRect.right) + buffer, contentRect.bottom],
+				[Math.max(triggerRect.right, contentRect.right) + buffer, triggerRect.top]
+			];
+			case "bottom": return [
+				[Math.min(triggerRect.left, contentRect.left) - buffer, triggerRect.bottom],
+				[Math.min(triggerRect.left, contentRect.left) - buffer, contentRect.top],
+				[Math.max(triggerRect.right, contentRect.right) + buffer, contentRect.top],
+				[Math.max(triggerRect.right, contentRect.right) + buffer, triggerRect.bottom]
+			];
+			case "left": return [
+				[triggerRect.left, Math.min(triggerRect.top, contentRect.top) - buffer],
+				[contentRect.right, Math.min(triggerRect.top, contentRect.top) - buffer],
+				[contentRect.right, Math.max(triggerRect.bottom, contentRect.bottom) + buffer],
+				[triggerRect.left, Math.max(triggerRect.bottom, contentRect.bottom) + buffer]
+			];
+			case "right": return [
+				[triggerRect.right, Math.min(triggerRect.top, contentRect.top) - buffer],
+				[contentRect.left, Math.min(triggerRect.top, contentRect.top) - buffer],
+				[contentRect.left, Math.max(triggerRect.bottom, contentRect.bottom) + buffer],
+				[triggerRect.right, Math.max(triggerRect.bottom, contentRect.bottom) + buffer]
+			];
+		}
+	}
+	/**
+	* Creates a triangular/trapezoidal safe zone from the exit point to the target
+	*/
+	#getSafePolygon(exitPoint, targetRect, side, exitTarget) {
+		const buffer = this.#buffer * 4;
+		const [x, y] = exitPoint;
+		switch (exitTarget === "trigger" ? this.#flipSide(side) : side) {
+			case "top": return [
+				[x - buffer, y + buffer],
+				[x + buffer, y + buffer],
+				[targetRect.right + buffer, targetRect.bottom],
+				[targetRect.right + buffer, targetRect.top],
+				[targetRect.left - buffer, targetRect.top],
+				[targetRect.left - buffer, targetRect.bottom]
+			];
+			case "bottom": return [
+				[x - buffer, y - buffer],
+				[x + buffer, y - buffer],
+				[targetRect.right + buffer, targetRect.top],
+				[targetRect.right + buffer, targetRect.bottom],
+				[targetRect.left - buffer, targetRect.bottom],
+				[targetRect.left - buffer, targetRect.top]
+			];
+			case "left": return [
+				[x + buffer, y - buffer],
+				[x + buffer, y + buffer],
+				[targetRect.right, targetRect.bottom + buffer],
+				[targetRect.left, targetRect.bottom + buffer],
+				[targetRect.left, targetRect.top - buffer],
+				[targetRect.right, targetRect.top - buffer]
+			];
+			case "right": return [
+				[x - buffer, y - buffer],
+				[x - buffer, y + buffer],
+				[targetRect.left, targetRect.bottom + buffer],
+				[targetRect.right, targetRect.bottom + buffer],
+				[targetRect.right, targetRect.top - buffer],
+				[targetRect.left, targetRect.top - buffer]
+			];
+		}
+	}
+	#flipSide(side) {
+		switch (side) {
+			case "top": return "bottom";
+			case "bottom": return "top";
+			case "left": return "right";
+			case "right": return "left";
+		}
+	}
+};
+// node_modules/bits-ui/dist/internal/timeout-fn.js
+var TimeoutFn = class {
+	#interval;
+	#cb;
+	#timer = null;
+	constructor(cb, interval) {
+		this.#cb = cb;
+		this.#interval = interval;
+		this.stop = this.stop.bind(this);
+		this.start = this.start.bind(this);
+		this.stop;
+	}
+	#clear() {
+		if (this.#timer !== null) {
+			window.clearTimeout(this.#timer);
+			this.#timer = null;
+		}
+	}
+	stop() {
+		this.#clear();
+	}
+	start(...args) {
+		this.#clear();
+		this.#timer = window.setTimeout(() => {
+			this.#timer = null;
+			this.#cb(...args);
+		}, this.#interval);
+	}
+};
+// node_modules/bits-ui/dist/bits/tooltip/tooltip.svelte.js
+var tooltipAttrs = createBitsAttrs({
+	component: "tooltip",
+	parts: ["content", "trigger"]
+});
+var TooltipProviderContext = new Context("Tooltip.Provider");
+var TooltipRootContext = new Context("Tooltip.Root");
+var TooltipTriggerRegistryState = class {
+	triggers = /* @__PURE__ */ new Map();
+	#activeRecordVersion = 0;
+	activeTriggerId = null;
+	#activeTriggerNode = derived(() => {
+		this.#activeRecordVersion;
+		const activeTriggerId = this.activeTriggerId;
+		if (activeTriggerId === null) return null;
+		return this.triggers.get(activeTriggerId)?.node ?? null;
+	});
+	get activeTriggerNode() {
+		return this.#activeTriggerNode();
+	}
+	set activeTriggerNode($$value) {
+		return this.#activeTriggerNode($$value);
+	}
+	#activePayload = derived(() => {
+		this.#activeRecordVersion;
+		const activeTriggerId = this.activeTriggerId;
+		if (activeTriggerId === null) return null;
+		return this.triggers.get(activeTriggerId)?.payload ?? null;
+	});
+	get activePayload() {
+		return this.#activePayload();
+	}
+	set activePayload($$value) {
+		return this.#activePayload($$value);
+	}
+	register = (record) => {
+		this.triggers.set(record.id, record);
+		if (record.id === this.activeTriggerId) this.#activeRecordVersion++;
+	};
+	update = this.register;
+	unregister = (id) => {
+		if (!this.triggers.delete(id)) return;
+		if (this.activeTriggerId === id) this.activeTriggerId = null;
+	};
+	setActiveTrigger = (id) => {
+		if (id === null) {
+			this.activeTriggerId = null;
+			return;
+		}
+		if (!this.triggers.has(id)) {
+			this.activeTriggerId = null;
+			return;
+		}
+		this.activeTriggerId = id;
+	};
+	get = (id) => {
+		return this.triggers.get(id);
+	};
+	has = (id) => {
+		return this.triggers.has(id);
+	};
+	getFirstTriggerId = () => {
+		const firstEntry = this.triggers.entries().next();
+		if (firstEntry.done) return null;
+		return firstEntry.value[0];
+	};
+};
+var TooltipTetherState = class {
+	registry = new TooltipTriggerRegistryState();
+	root = null;
+};
+var TooltipTether = class {
+	#state = new TooltipTetherState();
+	get state() {
+		return this.#state;
+	}
+	open(triggerId) {
+		if (!this.#state.registry.has(triggerId)) return;
+		this.#state.registry.setActiveTrigger(triggerId);
+		this.#state.root?.setActiveTrigger(triggerId);
+		this.#state.root?.handleOpen();
+	}
+	close() {
+		this.#state.root?.handleClose();
+	}
+	get isOpen() {
+		return this.#state.root?.opts.open.current ?? false;
+	}
+};
+function createTooltipTether() {
+	return new TooltipTether();
+}
+var TooltipProviderState = class TooltipProviderState {
+	static create(opts) {
+		return TooltipProviderContext.set(new TooltipProviderState(opts));
+	}
+	opts;
+	isOpenDelayed = true;
+	isPointerInTransit = simpleBox(false);
+	#timerFn;
+	#openTooltip = null;
+	#isFocusScrollPending = false;
+	constructor(opts) {
+		this.opts = opts;
+		this.#timerFn = new TimeoutFn(() => {
+			this.isOpenDelayed = true;
+		}, this.opts.skipDelayDuration.current);
+	}
+	/**
+	* Ignores the scroll the browser makes to reveal a newly focused trigger. That scroll's
+	* event fires in the next frame, before its animation frame callbacks.
+	*
+	* Known limit: a smooth `scroll-behavior` spans several frames, so that scroll still
+	* closes the tooltip. Track `scrollend` if that matters.
+	*/
+	ignoreFocusScroll = () => {
+		this.#isFocusScrollPending = true;
+		requestAnimationFrame(() => {
+			this.#isFocusScrollPending = false;
+		});
+	};
+	#startTimer = () => {
+		if (this.opts.skipDelayDuration.current === 0) {
+			this.isOpenDelayed = true;
+			return;
+		} else this.#timerFn.start();
+	};
+	#clearTimer = () => {
+		this.#timerFn.stop();
+	};
+	onOpen = (tooltip) => {
+		if (this.#openTooltip && this.#openTooltip !== tooltip) this.#openTooltip.handleClose();
+		this.#clearTimer();
+		this.isOpenDelayed = false;
+		this.#openTooltip = tooltip;
+	};
+	onClose = (tooltip) => {
+		if (this.#openTooltip === tooltip) {
+			this.#openTooltip = null;
+			this.#startTimer();
+		}
+	};
+	isTooltipOpen = (tooltip) => {
+		return this.#openTooltip === tooltip;
+	};
+};
+var TooltipRootState = class TooltipRootState {
+	static create(opts) {
+		return TooltipRootContext.set(new TooltipRootState(opts, TooltipProviderContext.get()));
+	}
+	opts;
+	provider;
+	#delayDuration = derived(() => this.opts.delayDuration.current ?? this.provider.opts.delayDuration.current);
+	get delayDuration() {
+		return this.#delayDuration();
+	}
+	set delayDuration($$value) {
+		return this.#delayDuration($$value);
+	}
+	#disableHoverableContent = derived(() => this.opts.disableHoverableContent.current ?? this.provider.opts.disableHoverableContent.current);
+	get disableHoverableContent() {
+		return this.#disableHoverableContent();
+	}
+	set disableHoverableContent($$value) {
+		return this.#disableHoverableContent($$value);
+	}
+	#disableCloseOnTriggerClick = derived(() => this.opts.disableCloseOnTriggerClick.current ?? this.provider.opts.disableCloseOnTriggerClick.current);
+	get disableCloseOnTriggerClick() {
+		return this.#disableCloseOnTriggerClick();
+	}
+	set disableCloseOnTriggerClick($$value) {
+		return this.#disableCloseOnTriggerClick($$value);
+	}
+	#disabled = derived(() => this.opts.disabled.current ?? this.provider.opts.disabled.current);
+	get disabled() {
+		return this.#disabled();
+	}
+	set disabled($$value) {
+		return this.#disabled($$value);
+	}
+	#ignoreNonKeyboardFocus = derived(() => this.opts.ignoreNonKeyboardFocus.current ?? this.provider.opts.ignoreNonKeyboardFocus.current);
+	get ignoreNonKeyboardFocus() {
+		return this.#ignoreNonKeyboardFocus();
+	}
+	set ignoreNonKeyboardFocus($$value) {
+		return this.#ignoreNonKeyboardFocus($$value);
+	}
+	registry;
+	tether;
+	contentNode = null;
+	contentPresence;
+	#wasOpenDelayed = false;
+	openedViaFocus = false;
+	#timerFn;
+	#stateAttr = derived(() => {
+		if (!this.opts.open.current) return "closed";
+		return this.#wasOpenDelayed ? "delayed-open" : "instant-open";
+	});
+	get stateAttr() {
+		return this.#stateAttr();
+	}
+	set stateAttr($$value) {
+		return this.#stateAttr($$value);
+	}
+	constructor(opts, provider) {
+		this.opts = opts;
+		this.provider = provider;
+		this.tether = opts.tether.current?.state ?? null;
+		this.registry = this.tether?.registry ?? new TooltipTriggerRegistryState();
+		this.#timerFn = new TimeoutFn(() => {
+			this.#wasOpenDelayed = true;
+			this.opts.open.current = true;
+		}, this.delayDuration ?? 0);
+		if (this.tether) this.tether.root = this;
+		this.contentPresence = new PresenceManager({
+			open: this.opts.open,
+			ref: boxWith(() => this.contentNode),
+			onComplete: () => {
+				this.opts.onOpenChangeComplete.current(this.opts.open.current);
+			}
+		});
+		watch(() => this.delayDuration, () => {
+			if (this.delayDuration === void 0) return;
+			this.#timerFn = new TimeoutFn(() => {
+				this.#wasOpenDelayed = true;
+				this.opts.open.current = true;
+			}, this.delayDuration);
+		});
+		watch(() => this.opts.open.current, (isOpen) => {
+			if (isOpen) {
+				this.ensureActiveTrigger();
+				this.provider.onOpen(this);
+			} else {
+				this.openedViaFocus = false;
+				this.provider.onClose(this);
+			}
+		}, { lazy: true });
+		watch(() => this.disabled, (disabled) => {
+			if (disabled && this.opts.open.current) this.handleClose();
+		}, { lazy: true });
+		watch(() => this.opts.triggerId.current, (triggerId) => {
+			if (triggerId === this.registry.activeTriggerId) return;
+			this.registry.setActiveTrigger(triggerId);
+		});
+		watch(() => this.registry.activeTriggerId, (activeTriggerId) => {
+			if (this.opts.triggerId.current === activeTriggerId) return;
+			this.opts.triggerId.current = activeTriggerId;
+		});
+	}
+	handleOpen = () => {
+		this.#timerFn.stop();
+		this.#wasOpenDelayed = false;
+		this.ensureActiveTrigger();
+		this.opts.open.current = true;
+	};
+	handleClose = () => {
+		this.#timerFn.stop();
+		this.opts.open.current = false;
+	};
+	/** Stops a pending delayed open without touching the open state. */
+	cancelPendingOpen = () => {
+		this.#timerFn.stop();
+	};
+	#handleDelayedOpen = () => {
+		this.#timerFn.stop();
+		const shouldSkipDelay = !this.provider.isOpenDelayed;
+		const delayDuration = this.delayDuration ?? 0;
+		if (shouldSkipDelay || delayDuration === 0) {
+			this.#wasOpenDelayed = false;
+			this.opts.open.current = true;
+		} else this.#timerFn.start();
+	};
+	onTriggerEnter = (triggerId) => {
+		if (this.opts.open.current && this.isActiveTrigger(triggerId)) return;
+		if (!this.isActiveTrigger(triggerId)) this.openedViaFocus = false;
+		this.setActiveTrigger(triggerId);
+		this.#handleDelayedOpen();
+	};
+	onTriggerLeave = () => {
+		if (this.disableHoverableContent && !this.openedViaFocus) this.handleClose();
+		else this.#timerFn.stop();
+	};
+	ensureActiveTrigger = () => {
+		if (this.registry.activeTriggerId !== null && this.registry.has(this.registry.activeTriggerId)) return;
+		if (this.opts.triggerId.current !== null && this.registry.has(this.opts.triggerId.current)) {
+			this.registry.setActiveTrigger(this.opts.triggerId.current);
+			return;
+		}
+		const firstTriggerId = this.registry.getFirstTriggerId();
+		this.registry.setActiveTrigger(firstTriggerId);
+	};
+	setActiveTrigger = (triggerId) => {
+		this.registry.setActiveTrigger(triggerId);
+	};
+	registerTrigger = (trigger) => {
+		this.registry.register(trigger);
+		if (trigger.disabled && this.registry.activeTriggerId === trigger.id && this.opts.open.current) this.handleClose();
+	};
+	updateTrigger = (trigger) => {
+		this.registry.update(trigger);
+		if (trigger.disabled && this.registry.activeTriggerId === trigger.id && this.opts.open.current) this.handleClose();
+	};
+	unregisterTrigger = (id) => {
+		const isActive = this.registry.activeTriggerId === id;
+		this.registry.unregister(id);
+		if (isActive && this.opts.open.current) this.handleClose();
+	};
+	isActiveTrigger = (triggerId) => {
+		return this.registry.activeTriggerId === triggerId;
+	};
+	get triggerNode() {
+		return this.registry.activeTriggerNode;
+	}
+	get activePayload() {
+		return this.registry.activePayload;
+	}
+	get activeTriggerId() {
+		return this.registry.activeTriggerId;
+	}
+};
+var TooltipTriggerState = class TooltipTriggerState {
+	static create(opts) {
+		if (opts.tether.current) return new TooltipTriggerState(opts, null, opts.tether.current.state);
+		return new TooltipTriggerState(opts, TooltipRootContext.get(), null);
+	}
+	opts;
+	root;
+	tether;
+	attachment;
+	#isPointerDown = simpleBox(false);
+	#lastPointerType = null;
+	#hasPointerMoveOpened = false;
+	domContext;
+	#transitCheckTimeout = null;
+	#mounted = false;
+	#lastRecord = null;
+	constructor(opts, root, tether) {
+		this.opts = opts;
+		this.root = root;
+		this.tether = tether;
+		this.domContext = new DOMContext(opts.ref);
+		this.attachment = attachRef(this.opts.ref, (v) => v ? this.#register(v) : this.#detach());
+		watch(() => this.opts.id.current, () => {
+			this.#register(this.opts.ref.current);
+		});
+		watch(() => this.opts.payload.current, () => {
+			this.#register(this.opts.ref.current);
+		});
+		watch(() => this.opts.disabled.current, () => {
+			this.#register(this.opts.ref.current);
+		});
+	}
+	#getRoot = () => {
+		return this.tether?.root ?? this.root;
+	};
+	#isDisabled = () => {
+		const root = this.#getRoot();
+		return this.opts.disabled.current || Boolean(root?.disabled);
+	};
+	#register = (node) => {
+		if (!this.#mounted) return;
+		this.#write({
+			id: this.opts.id.current,
+			node,
+			payload: this.opts.payload.current,
+			disabled: this.opts.disabled.current
+		});
+	};
+	/**
+	* The ref detached. Reuse the last record rather than reading props, which may run
+	* consumer getters against torn-down state when the trigger itself is unmounting.
+	*/
+	#detach = () => {
+		if (!this.#mounted || !this.#lastRecord) return;
+		this.#write({
+			...this.#lastRecord,
+			node: null
+		});
+	};
+	#write = (triggerRecord) => {
+		const { id, disabled } = triggerRecord;
+		const lastId = this.#lastRecord?.id;
+		if (lastId && lastId !== id) {
+			const root = this.#getRoot();
+			if (this.tether) this.tether.registry.unregister(lastId);
+			else root?.unregisterTrigger(lastId);
+		}
+		const root = this.#getRoot();
+		if (this.tether) {
+			if (this.tether.registry.has(id)) this.tether.registry.update(triggerRecord);
+			else this.tether.registry.register(triggerRecord);
+			if (disabled && this.tether.registry.activeTriggerId === id && root?.opts.open.current) root.handleClose();
+		} else if (root?.registry.has(id)) root.updateTrigger(triggerRecord);
+		else root?.registerTrigger(triggerRecord);
+		this.#lastRecord = triggerRecord;
+	};
+	#clearTransitCheck = () => {
+		if (this.#transitCheckTimeout !== null) {
+			clearTimeout(this.#transitCheckTimeout);
+			this.#transitCheckTimeout = null;
+		}
+	};
+	handlePointerUp = () => {
+		this.#isPointerDown.current = false;
+	};
+	#onpointerup = () => {
+		if (this.#isDisabled()) return;
+		this.#isPointerDown.current = false;
+	};
+	#onpointerdown = (e) => {
+		if (this.#isDisabled()) return;
+		this.#lastPointerType = e.pointerType;
+		const root = this.#getRoot();
+		if (root && !root.disableCloseOnTriggerClick) {
+			if (root.opts.open.current) root.handleClose();
+			else root.cancelPendingOpen();
+		}
+		this.#isPointerDown.current = true;
+		this.domContext.getDocument().addEventListener("pointerup", () => {
+			this.handlePointerUp();
+		}, { once: true });
+	};
+	#onpointerenter = (e) => {
+		const root = this.#getRoot();
+		if (!root) return;
+		if (this.#isDisabled()) {
+			if (root.opts.open.current) root.handleClose();
+			return;
+		}
+		if (e.pointerType === "touch") return;
+		if (root.provider.isPointerInTransit.current) {
+			this.#clearTransitCheck();
+			this.#transitCheckTimeout = window.setTimeout(() => {
+				if (root.provider.isPointerInTransit.current) {
+					root.provider.isPointerInTransit.current = false;
+					root.onTriggerEnter(this.opts.id.current);
+					this.#hasPointerMoveOpened = true;
+				}
+			}, 250);
+			return;
+		}
+		root.onTriggerEnter(this.opts.id.current);
+		this.#hasPointerMoveOpened = true;
+	};
+	#onpointermove = (e) => {
+		const root = this.#getRoot();
+		if (!root) return;
+		if (this.#isDisabled()) {
+			if (root.opts.open.current) root.handleClose();
+			return;
+		}
+		if (e.pointerType === "touch") return;
+		if (this.#hasPointerMoveOpened) return;
+		this.#clearTransitCheck();
+		root.provider.isPointerInTransit.current = false;
+		root.onTriggerEnter(this.opts.id.current);
+		this.#hasPointerMoveOpened = true;
+	};
+	#onpointerleave = (e) => {
+		const root = this.#getRoot();
+		if (!root) return;
+		if (this.#isDisabled()) return;
+		this.#clearTransitCheck();
+		if (!root.isActiveTrigger(this.opts.id.current)) {
+			this.#hasPointerMoveOpened = false;
+			return;
+		}
+		const relatedTarget = e.relatedTarget;
+		if (isElement(relatedTarget)) for (const record of root.registry.triggers.values()) {
+			if (record.node !== relatedTarget) continue;
+			if (root.provider.opts.skipDelayDuration.current > 0) {
+				this.#hasPointerMoveOpened = false;
+				return;
+			}
+			root.handleClose();
+			this.#hasPointerMoveOpened = false;
+			return;
+		}
+		root.onTriggerLeave();
+		this.#hasPointerMoveOpened = false;
+	};
+	#onfocus = (e) => {
+		const root = this.#getRoot();
+		if (!root) return;
+		if (this.#isPointerDown.current) return;
+		if (this.#lastPointerType === "touch") return;
+		if (this.#isDisabled()) {
+			if (root.opts.open.current) root.handleClose();
+			return;
+		}
+		if (root.ignoreNonKeyboardFocus && !isFocusVisible(e.currentTarget)) return;
+		root.setActiveTrigger(this.opts.id.current);
+		root.openedViaFocus = true;
+		root.handleOpen();
+		root.provider.ignoreFocusScroll();
+	};
+	#onblur = () => {
+		this.#lastPointerType = null;
+		const root = this.#getRoot();
+		if (!root || this.#isDisabled()) return;
+		root.handleClose();
+	};
+	#onclick = () => {
+		const root = this.#getRoot();
+		if (!root || root.disableCloseOnTriggerClick || this.#isDisabled()) return;
+		root.handleClose();
+	};
+	#props = derived(() => {
+		const root = this.#getRoot();
+		const isOpenForTrigger = Boolean(root?.opts.open.current && root.isActiveTrigger(this.opts.id.current));
+		const isDisabled = this.#isDisabled();
+		return {
+			id: this.opts.id.current,
+			"aria-describedby": isOpenForTrigger ? root?.contentNode?.id : void 0,
+			"data-state": isOpenForTrigger ? root?.stateAttr : "closed",
+			"data-disabled": boolToEmptyStrOrUndef(isDisabled),
+			"data-delay-duration": `${root?.delayDuration ?? 0}`,
+			[tooltipAttrs.trigger]: "",
+			tabindex: isDisabled ? void 0 : this.opts.tabindex.current,
+			disabled: this.opts.disabled.current,
+			onpointerup: this.#onpointerup,
+			onpointerdown: this.#onpointerdown,
+			onpointerenter: this.#onpointerenter,
+			onpointermove: this.#onpointermove,
+			onpointerleave: this.#onpointerleave,
+			onfocus: this.#onfocus,
+			onblur: this.#onblur,
+			onclick: this.#onclick,
+			...this.attachment
+		};
+	});
+	get props() {
+		return this.#props();
+	}
+	set props($$value) {
+		return this.#props($$value);
+	}
+};
+var TooltipContentState = class TooltipContentState {
+	static create(opts) {
+		return new TooltipContentState(opts, TooltipRootContext.get());
+	}
+	opts;
+	root;
+	attachment;
+	constructor(opts, root) {
+		this.opts = opts;
+		this.root = root;
+		this.attachment = attachRef(this.opts.ref, (v) => this.root.contentNode = v);
+		new SafePolygon({
+			triggerNode: () => this.root.triggerNode,
+			contentNode: () => this.root.contentNode,
+			enabled: () => this.root.opts.open.current && !this.root.disableHoverableContent && !this.root.openedViaFocus,
+			transitIntentTimeout: 180,
+			ignoredTargets: () => {
+				if (this.root.provider.opts.skipDelayDuration.current === 0) return [];
+				const nodes = [];
+				const activeTriggerNode = this.root.triggerNode;
+				for (const record of this.root.registry.triggers.values()) if (record.node && record.node !== activeTriggerNode) nodes.push(record.node);
+				return nodes;
+			},
+			onPointerExit: () => {
+				if (this.root.provider.isTooltipOpen(this.root)) this.root.handleClose();
+			}
+		});
+	}
+	onInteractOutside = (e) => {
+		if (isEventTargetWithin(e, this.root.triggerNode) && this.root.disableCloseOnTriggerClick) {
+			e.preventDefault();
+			return;
+		}
+		this.opts.onInteractOutside.current(e);
+		if (e.defaultPrevented) return;
+		this.root.handleClose();
+	};
+	onEscapeKeydown = (e) => {
+		this.opts.onEscapeKeydown.current?.(e);
+		if (e.defaultPrevented) return;
+		this.root.handleClose();
+	};
+	onOpenAutoFocus = (e) => {
+		e.preventDefault();
+	};
+	onCloseAutoFocus = (e) => {
+		e.preventDefault();
+	};
+	get shouldRender() {
+		return this.root.contentPresence.shouldRender;
+	}
+	#snippetProps = derived(() => ({ open: this.root.opts.open.current }));
+	get snippetProps() {
+		return this.#snippetProps();
+	}
+	set snippetProps($$value) {
+		return this.#snippetProps($$value);
+	}
+	#props = derived(() => ({
+		id: this.opts.id.current,
+		"data-state": this.root.stateAttr,
+		"data-disabled": boolToEmptyStrOrUndef(this.root.disabled),
+		...getDataTransitionAttrs(this.root.contentPresence.transitionStatus),
+		style: { outline: "none" },
+		[tooltipAttrs.content]: "",
+		...this.attachment
+	}));
+	get props() {
+		return this.#props();
+	}
+	set props($$value) {
+		return this.#props($$value);
+	}
+	popperProps = {
+		onInteractOutside: this.onInteractOutside,
+		onEscapeKeydown: this.onEscapeKeydown,
+		onOpenAutoFocus: this.onOpenAutoFocus,
+		onCloseAutoFocus: this.onCloseAutoFocus
+	};
+};
+// node_modules/bits-ui/dist/bits/tooltip/components/tooltip-trigger.svelte
+function Tooltip_trigger$1($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const uid = props_id($$renderer);
+		let { children, child, id = createId(uid), disabled = false, payload, tether, type = "button", tabindex = 0, ref = null, $$slots, $$events, ...restProps } = $$props;
+		const triggerState = TooltipTriggerState.create({
+			id: boxWith(() => id),
+			disabled: boxWith(() => disabled ?? false),
+			tabindex: boxWith(() => tabindex ?? 0),
+			payload: boxWith(() => payload),
+			tether: boxWith(() => tether),
+			ref: boxWith(() => ref, (v) => ref = v)
+		});
+		const mergedProps = derived(() => mergeProps(restProps, triggerState.props, { type }));
+		if (child) {
+			$$renderer.push("<!--[0-->");
+			child($$renderer, { props: mergedProps() });
+			$$renderer.push(`<!---->`);
+		} else {
+			$$renderer.push(`<!--[-1--><button${attributes({ ...mergedProps() })}>`);
+			children?.($$renderer);
+			$$renderer.push(`<!----></button>`);
+		}
+		$$renderer.push(`<!--]-->`);
+		bind_props($$props, { ref });
 	});
 }
 // node_modules/cn/dist/tables.js
@@ -1627,350 +4873,101 @@ var instance = /* @__PURE__ */ createEngine(tables_generated_default);
 */
 var cn = /* @__PURE__ */ wrapClsx(instance.mergeString, instance);
 instance.merge;
-// src/lib/client/util.ts
-var STATUS = {
-	"": "No status",
-	"needs-review": "Needs review",
-	"in-progress": "In progress",
-	changes: "Changes requested",
-	approved: "Approved",
-	rejected: "Rejected"
-};
-var COLORS = [
-	"#22d3ee",
-	"#ff3b30",
-	"#ffd60a",
-	"#34c759",
-	"#0a84ff",
-	"#ffffff"
-];
-var tcode = (t, fps) => {
-	const r = Math.max(1, Math.round(fps || 30)), f = Math.round((t || 0) * r), s = Math.floor(f / r);
-	return [
-		Math.floor(s / 3600),
-		Math.floor(s / 60) % 60,
-		s % 60,
-		f % r
-	].map((n) => String(n).padStart(2, "0")).join(":");
-};
-function ago(s) {
-	if (!s) return "";
-	const d = (Date.now() - new Date(s.replace(" ", "T")).getTime()) / 1e3;
-	if (isNaN(d)) return s;
-	if (d < 60) return "just now";
-	if (d < 3600) return Math.floor(d / 60) + "m ago";
-	if (d < 86400) return Math.floor(d / 3600) + "h ago";
-	if (d < 604800) return Math.floor(d / 86400) + "d ago";
-	return s.slice(0, 10);
+// src/lib/components/ui/tooltip/hints.ts
+var context = Symbol("control hints");
+function provideHints() {
+	return setContext(context, createTooltipTether());
 }
-var hue = (s) => {
-	let h = 7;
-	for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360;
-	return h;
-};
-var userColor = (s) => `hsl(${hue(s)} 70% 66%)`;
-var media = (pid, aid, f) => `/media/${pid}/${aid}/${f}`;
-var projectWrites = new EventTarget();
-async function api(method, url, body) {
-	const r = await fetch(url, {
-		method,
-		headers: body !== void 0 ? { "content-type": "application/json" } : {},
-		body: body !== void 0 ? JSON.stringify(body) : void 0
-	});
-	const j = await r.json().catch(() => ({}));
-	if (!r.ok) throw new Error(j.error || `request failed (${r.status})`);
-	const pid = method !== "GET" && url.match(/^\/api\/projects\/([a-z0-9-]+)(?:[/?]|$)/)?.[1];
-	if (pid) projectWrites.dispatchEvent(new Event(pid));
-	return j;
+function getHints() {
+	return getContext(context);
 }
-function bytes(n) {
-	if (!Number.isFinite(n) || n <= 0) return "0 B";
-	const i = Math.max(0, Math.min(4, Math.floor(Math.log10(n) / 3)));
-	return (n / 1e3 ** i).toLocaleString("en-US", { maximumFractionDigits: i > 1 ? 2 : 0 }) + " " + [
-		"B",
-		"KB",
-		"MB",
-		"GB",
-		"TB"
-	][i];
-}
-function clock(seconds, precise = false) {
-	const ms = Math.max(0, Number.isFinite(seconds) ? Math.round(seconds * 1e3) : 0), s = ms / 1e3;
-	const parts = [Math.floor(s / 60) % 60, Math.floor(s % 60)];
-	if (s >= 3600) parts.unshift(Math.floor(s / 3600));
-	return parts.map((n) => String(n).padStart(2, "0")).join(":") + (precise ? "." + String(ms % 1e3).padStart(3, "0") : "");
-}
-var stamp = (time) => time ? new Date(time).toLocaleDateString(void 0, {
-	day: "numeric",
-	month: "short",
-	year: "numeric"
-}) : "—";
-var errorText = (e) => e instanceof Error ? e.message : "Something went wrong";
-var typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
-var byTime = (a, b) => a.t - b.t || a.created.localeCompare(b.created);
-var within = (x, min, max) => Math.max(min, Math.min(x, max));
-// src/lib/client/favorites.ts
-function connectFavorites(library, initial, render) {
-	const marker = "rr:favorites:" + library;
-	const pending = [];
-	let saved = {
-		revision: -1,
-		keys: initial
+/** Keep shortcuts separate from the instruction, including existing titles. */
+function controlHint(title, label, keys) {
+	const text = (title || label || "").trim();
+	const parts = /^(.*?) (?:\(((?:(?:Ctrl|Shift|Alt) )*(?:Esc|Space|[A-Z0-9+−-]))\)|· (Esc|\?|Ctrl \/ ⌘ B))$/.exec(text);
+	if (parts) return {
+		text: parts[1],
+		key: parts[2] || parts[3]
 	};
-	let legacy = initial;
-	let closed = false;
-	try {
-		if (localStorage.getItem(marker) !== null) legacy = [];
-	} catch {}
-	function show() {
-		if (closed) return;
-		const keys = new Set(saved.keys);
-		for (const change of pending) if (change.favorite) keys.add(change.key);
-		else keys.delete(change.key);
-		render([...keys]);
-	}
-	function accept(state) {
-		if (state.revision <= saved.revision) return;
-		saved = state;
-		try {
-			localStorage.setItem(marker, String(state.revision));
-		} catch {}
-	}
-	let updating;
-	function refresh() {
-		if (closed || updating) return;
-		updating = (async () => {
-			try {
-				const data = legacy.length ? await api("POST", "/api/favorites", { import: legacy }) : await api("GET", "/api/favorites?state=1");
-				legacy = [];
-				accept(data);
-				show();
-			} catch {
-				if (legacy.length && !closed) toast.error("Could not sync favourites. Your stars are still in this browser.");
-			} finally {
-				updating = void 0;
-			}
-		})();
-	}
-	async function changed(revision) {
-		await updating;
-		if (revision > saved.revision) refresh();
-	}
-	function storage(e) {
-		if (e.key === marker) changed(Number(e.newValue));
-	}
-	refresh();
-	window.addEventListener("focus", refresh);
-	window.addEventListener("online", refresh);
-	window.addEventListener("storage", storage);
-	let queue = Promise.resolve();
 	return {
-		changed,
-		toggle(key, favorite) {
-			const change = {
-				key,
-				favorite
-			};
-			pending.push(change);
-			show();
-			queue = queue.then(async () => {
-				await updating;
-				try {
-					if (legacy.length) throw new Error("Sync pending");
-					accept(await api("POST", "/api/favorites", change));
-				} catch {
-					if (!closed) toast.error("Could not save this favourite. Try again.");
-				} finally {
-					pending.shift();
-					show();
-				}
+		text,
+		key: keys?.split(" ")[0].replace("Control+", "Ctrl ").replaceAll("+", " ") || ""
+	};
+}
+// src/lib/components/ui/tooltip/tooltip-trigger.svelte
+function Tooltip_trigger($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			if (Tooltip_trigger$1) {
+				$$renderer.push("<!--[-->");
+				Tooltip_trigger$1($$renderer, spread_props([
+					{ "data-slot": "tooltip-trigger" },
+					restProps,
+					{
+						get ref() {
+							return ref;
+						},
+						set ref($$value) {
+							ref = $$value;
+							$$settled = false;
+						}
+					}
+				]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, { ref });
+	});
+}
+// src/lib/components/ui/tooltip/control-hint.svelte
+function Control_hint($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { attributes, render } = $$props;
+		const tether = getHints();
+		const hint = derived(() => controlHint(attributes.title, attributes["aria-label"], attributes["aria-keyshortcuts"]));
+		function combine(props, attrs) {
+			const { type, tabindex, disabled, "data-slot": slot, "data-state": state, "data-disabled": off, ...tip } = props;
+			const described = [attrs["aria-describedby"], tip["aria-describedby"]].filter(Boolean).join(" ");
+			const { title, ...rest } = attrs;
+			return mergeProps(tip, rest, {
+				"aria-label": attrs["aria-label"] || (!attrs["aria-labelledby"] ? title : void 0),
+				"aria-describedby": described || void 0
 			});
-		},
-		dispose() {
-			closed = true;
-			window.removeEventListener("focus", refresh);
-			window.removeEventListener("online", refresh);
-			window.removeEventListener("storage", storage);
 		}
-	};
-}
-// src/lib/client/state.svelte.ts
-var panelNames = {
-	header: "Header",
-	tools: "Tools",
-	notes: "Notes",
-	transport: "Playback controls",
-	filmstrip: "Filmstrip"
-};
-var panels = Object.keys(panelNames);
-var layouts = (device) => ({
-	header: "auto",
-	tools: device === "narrow" ? "auto" : "pinned",
-	notes: "auto",
-	transport: "auto",
-	filmstrip: "auto",
-	width: 344
-});
-var app = {
-	crumbs: [],
-	dialog: null,
-	destination: null,
-	device: "wide",
-	ready: false,
-	library: "",
-	generation: 0
-};
-var prefs = {
-	favorites: [],
-	favoritesTools: [],
-	showToolKeys: false,
-	toolMembers: {},
-	markStyles: {},
-	layout: {
-		wide: layouts("wide"),
-		medium: layouts("medium"),
-		narrow: layouts("narrow")
-	},
-	autoHide: true,
-	motion: true,
-	volume: 80,
-	rate: 1,
-	muted: false,
-	wave: false,
-	preview: true,
-	frameClock: false,
-	accent: "cyan",
-	videoTrack: "accent",
-	background: "#262629",
-	grid: true,
-	librarySidebar: "pinned",
-	reviewer: "Reviewer",
-	pressure: true,
-	smooth: .65,
-	recent: [],
-	stamps: [
-		"Align",
-		"Remove",
-		"Move up"
-	],
-	presets: [],
-	fit: "fit",
-	playback: "original"
-};
-function settings(tab = "appearance", target = null) {
-	app.destination = target;
-	app.dialog = tab;
-}
-function resetLayout() {
-	prefs.layout = {
-		wide: layouts("wide"),
-		medium: layouts("medium"),
-		narrow: layouts("narrow")
-	};
-	prefs.librarySidebar = "pinned";
-	prefs.favoritesTools = [];
-	prefs.toolMembers = {};
-	prefs.autoHide = true;
-}
-function switchFavorite(list, id) {
-	const i = list.indexOf(id);
-	if (i < 0) list.push(id);
-	else list.splice(i, 1);
-}
-function togglePin(panel) {
-	const config = prefs.layout[app.device];
-	config[panel] = config[panel] === "pinned" ? "auto" : "pinned";
-}
-var libraryStars;
-function toggleLibraryFavorite(key) {
-	if (libraryStars) libraryStars.toggle(key, !prefs.favorites.includes(key));
-	else switchFavorite(prefs.favorites, key);
-}
-function usePreferences(library, owner) {
-	const key = "rr:preferences:" + library;
-	app.library = library;
-	try {
-		const saved = JSON.parse(localStorage.getItem(key) || "{}");
-		if (!("videoTrack" in saved)) {
-			if (saved.accent === "blue") delete saved.accent;
-			if (saved.background === "#e6e5e3") delete saved.background;
+		if (tether && hint().text && !("data-tooltip-trigger" in attributes)) {
+			$$renderer.push("<!--[0-->");
+			{
+				function child($$renderer, { props }) {
+					render($$renderer, combine(props, attributes));
+					$$renderer.push(`<!---->`);
+				}
+				Tooltip_trigger($$renderer, {
+					tether,
+					payload: hint(),
+					id: attributes.id,
+					child,
+					$$slots: { child: true }
+				});
+			}
+		} else {
+			$$renderer.push("<!--[-1-->");
+			render($$renderer, attributes);
+			$$renderer.push(`<!---->`);
 		}
-		for (const prop of Object.keys(prefs)) if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null) Object.assign(prefs, { [prop]: saved[prop] });
-	} catch {}
-	function resize() {
-		app.device = window.innerWidth < 768 ? "narrow" : window.innerWidth < 1200 ? "medium" : "wide";
-	}
-	resize();
-	window.addEventListener("resize", resize);
-	prefs.favorites = Array.isArray(prefs.favorites) ? prefs.favorites.filter((key) => typeof key === "string" && /^[a-z0-9][a-z0-9-]{0,63}(\/[a-z0-9][a-z0-9-]{0,63})?$/.test(key)) : [];
-	if (owner) libraryStars = connectFavorites(library, [...prefs.favorites], (keys) => {
-		prefs.favorites = keys;
+		$$renderer.push(`<!--]-->`);
 	});
-	app.ready = true;
-	return () => {
-		window.removeEventListener("resize", resize);
-		libraryStars?.dispose();
-		libraryStars = void 0;
-	};
-}
-function merge(source, diff) {
-	if (!diff.changed.length && !diff.removed.length) return source;
-	const next = new Map(source.map((x) => [x.id, x]));
-	for (const id of diff.removed) next.delete(id);
-	for (const change of diff.changed) next.set(change.id, change);
-	return [...next.values()];
-}
-/** Recover missing revisions on initial connection, reconnect and invalidation. */
-function watchProject(pid, aid, get, onChange) {
-	const es = new EventSource(`/api/events?project=${pid}&asset=${aid}`);
-	const abort = new AbortController();
-	es.addEventListener("favorites", (e) => libraryStars?.changed(Number(e.data)));
-	let tick;
-	async function sync() {
-		try {
-			const response = await fetch(`/api/projects/${pid}?asset=${aid}&rev=${get().rev}`, { signal: abort.signal });
-			if (response.status === 404) return onChange(null);
-			if (!response.ok) throw Error("offline");
-			const data = await response.json();
-			if (!data.same && data.rev >= get().rev) onChange(data);
-		} catch {
-			if (!abort.signal.aborted) tick = setTimeout(sync, 2500);
-		}
-	}
-	es.addEventListener("hello", (e) => {
-		if (JSON.parse(e.data).rev !== get().rev) sync();
-	});
-	projectWrites.addEventListener(pid, () => {
-		if (es.readyState !== EventSource.OPEN) sync();
-	}, { signal: abort.signal });
-	es.addEventListener("change", (e) => onChange(JSON.parse(e.data)));
-	es.addEventListener("patch", (e) => {
-		const { base, assets, comments, ...fields } = JSON.parse(e.data);
-		const current = get();
-		if (current.rev !== base) {
-			sync();
-			return;
-		}
-		onChange({
-			...current,
-			...fields,
-			assets: merge(current.assets, assets),
-			comments: merge(current.comments, comments)
-		});
-	});
-	return () => {
-		es.close();
-		clearTimeout(tick);
-		abort.abort();
-	};
-}
-async function protect(target, enabled) {
-	await api("POST", "/api/storage", {
-		action: "protect",
-		target,
-		enabled
-	});
-	app.generation++;
 }
 // node_modules/tailwind-variants/dist/chunk-OYFAXDFZ.js
 var isArray = Array.isArray;
@@ -6192,38 +9189,47 @@ var buttonVariants = tv({
 function Button($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { class: className, variant = "default", size = "default", ref = null, href = void 0, type = "button", disabled, children, $$slots, $$events, ...restProps } = $$props;
-		if (href) {
-			$$renderer.push(`<!--[0--><a${attributes({
-				"data-slot": "button",
-				class: clsx(cn(buttonVariants({
-					variant,
-					size
-				}), className)),
-				href: disabled ? void 0 : href,
-				"aria-disabled": disabled,
-				role: disabled ? "link" : void 0,
-				tabindex: disabled ? -1 : void 0,
-				...restProps
-			})}>`);
-			children?.($$renderer);
-			$$renderer.push(`<!----></a>`);
-		} else {
-			$$renderer.push(`<!--[-1--><button${attributes({
-				"data-slot": "button",
-				class: clsx(cn(buttonVariants({
-					variant,
-					size
-				}), className)),
-				type,
-				disabled,
-				...restProps
-			})}>`);
-			children?.($$renderer);
-			$$renderer.push(`<!----></button>`);
+		{
+			function render($$renderer, attributes$1) {
+				if (href) {
+					$$renderer.push(`<!--[0--><a${attributes({
+						"data-slot": "button",
+						class: clsx$1(cn(buttonVariants({
+							variant,
+							size
+						}), className)),
+						href: disabled ? void 0 : href,
+						"aria-disabled": disabled,
+						role: disabled ? "link" : void 0,
+						tabindex: disabled ? -1 : void 0,
+						...attributes$1
+					})}>`);
+					children?.($$renderer);
+					$$renderer.push(`<!----></a>`);
+				} else {
+					$$renderer.push(`<!--[-1--><button${attributes({
+						"data-slot": "button",
+						class: clsx$1(cn(buttonVariants({
+							variant,
+							size
+						}), className)),
+						type,
+						disabled,
+						...attributes$1
+					})}>`);
+					children?.($$renderer);
+					$$renderer.push(`<!----></button>`);
+				}
+				$$renderer.push(`<!--]-->`);
+			}
+			Control_hint($$renderer, {
+				attributes: restProps,
+				render,
+				$$slots: { render: true }
+			});
 		}
-		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { ref });
 	});
 }
-export { cn as A, errorText as C, typing as D, tcode as E, cn$1 as F, mount as I, onDestroy as L, SonnerState as M, toast as N, userColor as O, toastState as P, tick as R, clock as S, stamp as T, STATUS as _, panelNames as a, byTime as b, protect as c, switchFavorite as d, toggleLibraryFavorite as f, COLORS as g, watchProject as h, app as i, Icon as j, within as k, resetLayout as l, usePreferences as m, buttonVariants as n, panels as o, togglePin as p, tv as r, prefs as s, Button as t, settings as u, ago as v, media as w, bytes as x, api as y, unmount as z };
+export { cssToStyleObj as $, bytes as $t, boolToStrTrueOrUndef as A, measurement as At, Context as B, SonnerState as Bt, isHTMLElement as C, toggleLibraryFavorite as Ct, isTouch as D, guideAxis as Dt, isSelectableInput as E, watchProject as Et, getDataOpenClosed as F, sides as Ft, getDocument as G, onDestroy as Gt, DOMContext as H, toastState as Ht, getDataTransitionAttrs as I, toScreen as It, onMountEffect as J, COLORS as Jt, getWindow as K, tick as Kt, Previous as L, toSource as Lt, createBitsAttrs as M, rulerTicks as Mt, getAriaChecked as N, sampleColor as Nt, boolToEmptyStrOrUndef as O, guideGeometry as Ot, getDataChecked as P, setMargin as Pt, executeCallbacks as Q, byTime as Qt, ElementSize as R, verticalPreset as Rt, isElementOrSVGElement as S, switchFavorite as St, isNotNull as T, usePreferences as Tt, contains as U, cn$1 as Ut, attachRef as V, toast as Vt, getActiveElement$1 as W, mount$1 as Wt, mergeProps as X, ago as Xt, onDestroyEffect as Y, STATUS as Yt, styleToString as Z, api as Zt, createId as _, panels as _t, Tooltip_trigger as a, typing as an, isWritableBox as at, isDisabledElement as b, resetLayout as bt, TooltipContentState as c, toReadonlyBox as ct, SafePolygon as d, createAttachmentKey as dt, clock as en, BoxSymbol as et, CustomEventDispatcher as f, MediaQuery as ft, isEventTargetWithin as g, panelNames as gt, getEventTargetClosest as h, app as ht, Control_hint as i, tcode as in, isBox as it, boolToTrueOrUndef as j, nextGuide as jt, boolToStr as k, guideSettings as kt, TooltipProviderState as l, Icon as lt, copyEventPath as m, createSubscriber as mt, buttonVariants as n, media as nn, boxFrom as nt, provideHints as o, userColor as on, isWritableSymbol as ot, captureEventPath as p, SvelteMap as pt, afterTick as q, unmount$1 as qt, tv as r, stamp as rn, boxWith as rt, cn as s, within as sn, simpleBox as st, Button as t, errorText as tn, boxFlatten as tt, TooltipRootState as u, StyleToObject as ut, PresenceManager as v, prefs as vt, isIOS as w, togglePin as wt, isElement as x, settings as xt, isBrowser as y, protect as yt, watch as z, on as zt };
 

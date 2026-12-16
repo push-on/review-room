@@ -1,5 +1,5 @@
 import { r as json } from "../../../../chunks/exports.js";
-import { T as ff, _ as STATUSES, t as SHARE, y as VERSION } from "../../../../chunks/app.js";
+import { C as VERSION, j as ff, t as SHARE, x as STATUSES } from "../../../../chunks/app.js";
 // src/routes/api/info/+server.ts
 var GET = ({ locals }) => json({
 	app: "review-room",

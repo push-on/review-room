@@ -1,14 +1,541 @@
 import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, l as head, m as html, n as attr_style, o as derived, p as stringify, r as attributes, t as attr_class, u as props_id, v as setContext } from "../../chunks/server2.js";
-import { A as cn$1, C as errorText, F as cn, M as SonnerState, N as toast, P as toastState, T as stamp, _ as STATUS, a as panelNames, c as protect, i as app, j as Icon, l as resetLayout, n as buttonVariants, o as panels, s as prefs, t as Button, x as bytes, y as api } from "../../chunks/button.js";
-import { St as on, at as mergeProps, d as createId, f as noop$1, ft as boxWith$1, xt as createSubscriber, yt as MediaQuery } from "../../chunks/folder-search.js";
-import { a as Loader_circle, i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
-import { C as Info, S as afterSleep, _ as Dialog_title, a as Disclosure, b as DialogContentState, c as Textarea, d as Dialog_header, f as Dialog_footer, g as Dialog_overlay, h as Dialog_description, i as Undo_2, l as Dialog, m as Dialog_content, n as Palette, o as Switch, p as Dialog_description$1, r as Settings_2, s as ColorPicker, t as Sliders_horizontal, u as Dialog_title$1, v as AlertDialogCancelState, w as Circle_check, x as DialogRootState, y as DialogActionState } from "../../chunks/sliders-horizontal.js";
-import { B as answer, C as MediaIcon, G as X, J as Tooltip_provider, N as Segments, P as Toggle_group_item, R as Label, U as prompts, W as Input, _t as Portal, at as Focus_scope, b as Check, d as panelOptions, dt as Dismissible_layer, f as percent, h as volumeLabel, it as Text_selection_layer, l as kindOptions, n as Shield_check, p as speedOptions, r as Checkbox, rt as Scroll_lock, t as Search, u as modeOptions, ut as Escape_layer, v as Choice, z as Circle_question_mark } from "../../chunks/search.js";
+import { A as Focus_scope, F as Escape_layer, H as noop$1, I as Dismissible_layer, O as Scroll_lock, _ as Input, i as Check, k as Text_selection_layer, n as Choice, s as MediaIcon, t as Search, tt as titlePrefix, v as X, z as Portal } from "../../chunks/search.js";
+import { $t as bytes, Bt as SonnerState, Ht as toastState, Ut as cn, Vt as toast, X as mergeProps, Yt as STATUS, Zt as api, _ as createId, _t as panels, bt as resetLayout, ft as MediaQuery, gt as panelNames, ht as app, lt as Icon, mt as createSubscriber, n as buttonVariants, rn as stamp, rt as boxWith$1, s as cn$1, t as Button, tn as errorText, vt as prefs, yt as protect, zt as on } from "../../chunks/button.js";
+import { i as Loader_circle, n as Hard_drive, r as Triangle_exclamation_point, t as Clock_3 } from "../../chunks/clock-3.js";
+import { C as AlertDialogCancelState, D as afterSleep, E as DialogRootState, O as Info, S as Dialog_title, T as DialogContentState, _ as Dialog_footer, a as Refresh_cw, b as Dialog_description, c as ColorPicker, d as Zoom_in, f as Switch, g as Dialog_header, h as Dialog_title$1, i as Settings_2, k as Circle_check, l as Grid_3x3, m as Dialog, n as Sliders_horizontal, o as Undo_2, p as Textarea, r as Palette, s as Disclosure, t as Monitor, u as Hand, v as Dialog_description$1, w as DialogActionState, x as Dialog_overlay, y as Dialog_content } from "../../chunks/monitor.js";
+import { A as Tooltip_provider, E as answer, T as Label, b as Toggle_group_item, c as TaskProgress, d as modeOptions, f as panelOptions, g as volumeLabel, j as Kbd, k as prompts, l as Progress, m as speedOptions, n as Checkbox, t as Shield_check, u as kindOptions, w as Circle_question_mark, y as Segments } from "../../chunks/shield-check.js";
 import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
+import { a as Range, i as Play, n as Rotate_ccw } from "../../chunks/maximize.js";
 import { t as HelpCenter } from "../../chunks/HelpCenter.js";
-import { c as Range, i as Play, n as Rotate_ccw } from "../../chunks/maximize.js";
 import { t as page } from "../../chunks/state.js";
 import { t as Trash } from "../../chunks/trash.js";
+// node_modules/svelte-sonner/dist/Loader.svelte
+var bars = Array(12).fill(0);
+function Loader($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { visible, class: className } = $$props;
+		$$renderer.push(`<div${attr_class(clsx(["sonner-loading-wrapper", className].filter(Boolean).join(" ")))}${attr("data-visible", visible)}><div class="sonner-spinner"><!--[-->`);
+		const each_array = ensure_array_like(bars);
+		for (let i = 0, $$length = each_array.length; i < $$length; i++) {
+			each_array[i];
+			$$renderer.push(`<div class="sonner-loading-bar"></div>`);
+		}
+		$$renderer.push(`<!--]--></div></div>`);
+	});
+}
+// node_modules/svelte-sonner/dist/internal/ctx.js
+var Context = class {
+	#name;
+	#key;
+	constructor(name) {
+		this.#name = name;
+		this.#key = Symbol(name);
+	}
+	get() {
+		const context = getContext(this.#key);
+		if (context === void 0) throw new Error(`Context "${this.#name}" not found`);
+		return context;
+	}
+	set(context) {
+		return setContext(this.#key, context);
+	}
+};
+new Context("richColorsContext");
+var sonnerContext = new Context("<Toaster/>");
+// node_modules/svelte-sonner/dist/types.js
+function isAction(action) {
+	return action.label !== void 0;
+}
+// node_modules/svelte-sonner/dist/internal/use-document-hidden.svelte.js
+function useDocumentHidden() {
+	let current = typeof document !== "undefined" ? document.hidden : false;
+	return { get current() {
+		return current;
+	} };
+}
+// node_modules/svelte-sonner/dist/Toast.svelte
+var TOAST_LIFETIME$1 = 4e3;
+var GAP$1 = 14;
+var TIME_BEFORE_UNMOUNT = 200;
+var DEFAULT_TOAST_CLASSES = {
+	toast: "",
+	title: "",
+	description: "",
+	loader: "",
+	closeButton: "",
+	cancelButton: "",
+	actionButton: "",
+	action: "",
+	warning: "",
+	error: "",
+	success: "",
+	default: "",
+	info: "",
+	loading: ""
+};
+function getDefaultSwipeDirections(position) {
+	const [y, x] = position.split("-");
+	const directions = [];
+	if (y) directions.push(y);
+	if (x) directions.push(x);
+	return directions;
+}
+function Toast($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { toast, index, expanded, invert: invertFromToaster, position, visibleToasts, expandByDefault, closeButton: closeButtonFromToaster, interacting, cancelButtonStyle = "", actionButtonStyle = "", duration: durationFromToaster, descriptionClass = "", classes: classesProp, unstyled = false, loadingIcon, successIcon, errorIcon, warningIcon, closeIcon, infoIcon, defaultRichColors = false, gap = GAP$1, swipeDirections: swipeDirectionsProp, closeButtonAriaLabel, pauseWhenPageIsHidden, $$slots, $$events, ...restProps } = $$props;
+		const defaultClasses = { ...DEFAULT_TOAST_CLASSES };
+		let mounted = false;
+		let removed = false;
+		let swiping = false;
+		let swipeOut = false;
+		let isSwiped = false;
+		let offsetBeforeRemove = 0;
+		let initialHeight = 0;
+		toast.duration;
+		let swipeOutDirection = null;
+		const isFront = derived(() => index === 0);
+		const isVisible = derived(() => index + 1 <= visibleToasts);
+		const toastType = derived(() => toast.type);
+		const dismissible = derived(() => toast.dismissible !== void 0 ? toast.dismissible !== false : toast.dismissable !== false);
+		const toastClass = derived(() => toast.class || "");
+		const toastDescriptionClass = derived(() => toast.descriptionClass || "");
+		const relevantHeights = derived(() => toastState.heights.filter((height) => height.toasterId === toast.toasterId && height.position === position));
+		const heightIndex = derived(() => {
+			const idx = relevantHeights().findIndex((height) => height.toastId === toast.id);
+			return idx === -1 ? 0 : idx;
+		});
+		const closeButton = derived(() => toast.closeButton ?? closeButtonFromToaster);
+		const duration = derived(() => toast.duration ?? durationFromToaster ?? TOAST_LIFETIME$1);
+		const coords = derived(() => position.split("-"));
+		derived(() => swipeDirectionsProp ?? getDefaultSwipeDirections(position));
+		const toastsHeightBefore = derived(() => relevantHeights().reduce((prev, curr, reducerIndex) => {
+			if (reducerIndex >= heightIndex()) return prev;
+			return prev + curr.height;
+		}, 0));
+		useDocumentHidden();
+		const invert = derived(() => toast.invert || invertFromToaster);
+		const disabled = derived(() => toastType() === "loading");
+		const classes = derived(() => ({
+			...defaultClasses,
+			...classesProp
+		}));
+		derived(() => toast.title);
+		derived(() => toast.description);
+		const offset = derived(() => Math.round(heightIndex() * gap + toastsHeightBefore()));
+		function deleteToast() {
+			removed = true;
+			offsetBeforeRemove = offset();
+			toastState.removeHeight(toast.id);
+			toastState.markDismissed(toast.id);
+			toastState.scheduleRemoval(toast.id, TIME_BEFORE_UNMOUNT);
+		}
+		derived(() => toast.promise && toastType() === "loading" || duration() === Number.POSITIVE_INFINITY);
+		const icon = derived(() => {
+			if (toast.icon) return toast.icon;
+			if (toastType() === "success") return successIcon;
+			if (toastType() === "error") return errorIcon;
+			if (toastType() === "warning") return warningIcon;
+			if (toastType() === "info") return infoIcon;
+			if (toastType() === "loading") return loadingIcon;
+			return null;
+		});
+		function LoadingIcon($$renderer) {
+			if (loadingIcon) {
+				$$renderer.push(`<!--[0--><div${attr_class(clsx(cn(classes()?.loader, toast?.classes?.loader, "sonner-loader")))}${attr("data-visible", toastType() === "loading")}>`);
+				loadingIcon($$renderer);
+				$$renderer.push(`<!----></div>`);
+			} else {
+				$$renderer.push("<!--[-1-->");
+				Loader($$renderer, {
+					class: cn(classes()?.loader, toast.classes?.loader),
+					visible: toastType() === "loading"
+				});
+			}
+			$$renderer.push(`<!--]-->`);
+		}
+		$$renderer.push(`<li${attr("tabindex", 0)}${attr_class(clsx(cn(restProps.class, toastClass(), classes()?.toast, toast?.classes?.toast, classes()?.[toastType()], toast?.classes?.[toastType()])))}${attr("aria-live", toast.important ? "assertive" : "polite")} aria-atomic="true" data-sonner-toast=""${attr("data-rich-colors", toast.richColors ?? defaultRichColors)}${attr("data-styled", !(toast.component || toast.unstyled || unstyled))}${attr("data-mounted", mounted)}${attr("data-promise", Boolean(toast.promise))}${attr("data-swiped", isSwiped)}${attr("data-removed", removed)}${attr("data-visible", isVisible())}${attr("data-y-position", coords()[0])}${attr("data-x-position", coords()[1])}${attr("data-index", index)}${attr("data-front", isFront())}${attr("data-swiping", swiping)}${attr("data-dismissible", dismissible())}${attr("data-type", toastType())}${attr("data-invert", invert())}${attr("data-swipe-out", swipeOut)}${attr("data-swipe-direction", swipeOutDirection)}${attr("data-expanded", Boolean(expanded || expandByDefault && mounted))}${attr_style(`${restProps.style} ${toast.style}`, {
+			"--index": index,
+			"--toasts-before": index,
+			"--z-index": toastState.toasts.length - index,
+			"--offset": `${removed ? offsetBeforeRemove : offset()}px`,
+			"--initial-height": expandByDefault ? "auto" : `${initialHeight}px`
+		})}>`);
+		if (closeButton() && !toast.component && toastType() !== "loading" && closeIcon !== null) {
+			$$renderer.push(`<!--[0--><button${attr("aria-label", closeButtonAriaLabel)}${attr("data-disabled", disabled())} data-close-button=""${attr_class(clsx(cn(classes()?.closeButton, toast?.classes?.closeButton)))}>`);
+			closeIcon?.($$renderer);
+			$$renderer.push(`<!----></button>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (toast.component) {
+			$$renderer.push("<!--[0-->");
+			const Component = toast.component;
+			if (Component) {
+				$$renderer.push("<!--[-->");
+				Component($$renderer, spread_props([toast.componentProps, { closeToast: deleteToast }]));
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		} else {
+			$$renderer.push("<!--[-1-->");
+			if ((toastType() || toast.icon || toast.promise) && toast.icon !== null && (icon() !== null || toast.icon)) {
+				$$renderer.push(`<!--[0--><div data-icon=""${attr_class(clsx(cn(classes()?.icon, toast?.classes?.icon)))}>`);
+				if (toastType() === "loading") {
+					$$renderer.push("<!--[0-->");
+					if (toast.icon) {
+						$$renderer.push("<!--[0-->");
+						if (toast.icon) {
+							$$renderer.push("<!--[-->");
+							toast.icon($$renderer, {});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					} else {
+						$$renderer.push("<!--[-1-->");
+						LoadingIcon($$renderer);
+					}
+					$$renderer.push(`<!--]-->`);
+				} else if (toast.promise) {
+					$$renderer.push("<!--[1-->");
+					LoadingIcon($$renderer);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
+				if (toastType() !== "loading") {
+					$$renderer.push("<!--[0-->");
+					if (toast.icon) {
+						$$renderer.push("<!--[0-->");
+						if (toast.icon) {
+							$$renderer.push("<!--[-->");
+							toast.icon($$renderer, {});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					} else if (toastType() === "success") {
+						$$renderer.push("<!--[1-->");
+						successIcon?.($$renderer);
+						$$renderer.push(`<!---->`);
+					} else if (toastType() === "error") {
+						$$renderer.push("<!--[2-->");
+						errorIcon?.($$renderer);
+						$$renderer.push(`<!---->`);
+					} else if (toastType() === "warning") {
+						$$renderer.push("<!--[3-->");
+						warningIcon?.($$renderer);
+						$$renderer.push(`<!---->`);
+					} else if (toastType() === "info") {
+						$$renderer.push("<!--[4-->");
+						infoIcon?.($$renderer);
+						$$renderer.push(`<!---->`);
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]-->`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--></div>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> <div data-content=""${attr_class(clsx(cn(classes()?.content, toast?.classes?.content)))}><div data-title=""${attr_class(clsx(cn(classes()?.title, toast?.classes?.title)))}>`);
+			if (toast.title) {
+				$$renderer.push("<!--[0-->");
+				if (typeof toast.title !== "string") {
+					$$renderer.push("<!--[0-->");
+					const Title = toast.title;
+					if (Title) {
+						$$renderer.push("<!--[-->");
+						Title($$renderer, spread_props([toast.componentProps]));
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				} else $$renderer.push(`<!--[-1-->${escape_html(toast.title)}`);
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--></div> `);
+			if (toast.description) {
+				$$renderer.push(`<!--[0--><div data-description=""${attr_class(clsx(cn(descriptionClass, toastDescriptionClass(), classes()?.description, toast.classes?.description)))}>`);
+				if (typeof toast.description !== "string") {
+					$$renderer.push("<!--[0-->");
+					const Description = toast.description;
+					if (Description) {
+						$$renderer.push("<!--[-->");
+						Description($$renderer, spread_props([toast.componentProps]));
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				} else $$renderer.push(`<!--[-1-->${escape_html(toast.description)}`);
+				$$renderer.push(`<!--]--></div>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--></div> `);
+			if (toast.cancel) {
+				$$renderer.push("<!--[0-->");
+				if (typeof toast.cancel === "function") {
+					$$renderer.push("<!--[0-->");
+					if (toast.cancel) {
+						$$renderer.push("<!--[-->");
+						toast.cancel($$renderer, {});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				} else if (isAction(toast.cancel)) $$renderer.push(`<!--[1--><button data-button="" data-cancel=""${attr_style(toast.cancelButtonStyle ?? cancelButtonStyle)}${attr_class(clsx(cn(classes()?.cancelButton, toast?.classes?.cancelButton)))}>${escape_html(toast.cancel.label)}</button>`);
+				else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (toast.action) {
+				$$renderer.push("<!--[0-->");
+				if (typeof toast.action === "function") {
+					$$renderer.push("<!--[0-->");
+					if (toast.action) {
+						$$renderer.push("<!--[-->");
+						toast.action($$renderer, {});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				} else if (isAction(toast.action)) $$renderer.push(`<!--[1--><button data-button=""${attr_style(toast.actionButtonStyle ?? actionButtonStyle)}${attr_class(clsx(cn(classes()?.actionButton, toast?.classes?.actionButton)))}>${escape_html(toast.action.label)}</button>`);
+				else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]-->`);
+		}
+		$$renderer.push(`<!--]--></li>`);
+	});
+}
+// node_modules/svelte-sonner/dist/icons/SuccessIcon.svelte
+function SuccessIcon($$renderer) {
+	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" data-sonner-success-icon=""><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"></path></svg>`);
+}
+// node_modules/svelte-sonner/dist/icons/ErrorIcon.svelte
+function ErrorIcon($$renderer) {
+	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" data-sonner-error-icon=""><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>`);
+}
+// node_modules/svelte-sonner/dist/icons/WarningIcon.svelte
+function WarningIcon($$renderer) {
+	$$renderer.push(`<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor" height="20" width="20" data-sonner-warning-icon="" xmlns="http://www.w3.org/2000/svg"><path d="M32.427,7.987c2.183,0.124 4,1.165 5.096,3.281l17.936,36.208c1.739,3.66 -0.954,8.585 -5.373,8.656l-36.119,0c-4.022,-0.064 -7.322,-4.631 -5.352,-8.696l18.271,-36.207c0.342,-0.65 0.498,-0.838 0.793,-1.179c1.186,-1.375 2.483,-2.111 4.748,-2.063Zm-0.295,3.997c-0.687,0.034 -1.316,0.419 -1.659,1.017c-6.312,11.979 -12.397,24.081 -18.301,36.267c-0.546,1.225 0.391,2.797 1.762,2.863c12.06,0.195 24.125,0.195 36.185,0c1.325,-0.064 2.321,-1.584 1.769,-2.85c-5.793,-12.184 -11.765,-24.286 -17.966,-36.267c-0.366,-0.651 -0.903,-1.042 -1.79,-1.03Z"></path><path d="M33.631,40.581l-3.348,0l-0.368,-16.449l4.1,0l-0.384,16.449Zm-3.828,5.03c0,-0.609 0.197,-1.113 0.592,-1.514c0.396,-0.4 0.935,-0.601 1.618,-0.601c0.684,0 1.223,0.201 1.618,0.601c0.395,0.401 0.593,0.905 0.593,1.514c0,0.587 -0.193,1.078 -0.577,1.473c-0.385,0.395 -0.929,0.593 -1.634,0.593c-0.705,0 -1.249,-0.198 -1.634,-0.593c-0.384,-0.395 -0.576,-0.886 -0.576,-1.473Z"></path></svg>`);
+}
+// node_modules/svelte-sonner/dist/icons/InfoIcon.svelte
+function InfoIcon($$renderer) {
+	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" data-sonner-info-icon=""><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"></path></svg>`);
+}
+// node_modules/svelte-sonner/dist/icons/CloseIcon.svelte
+function CloseIcon($$renderer) {
+	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-sonner-close-icon=""><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`);
+}
+// node_modules/svelte-sonner/dist/Toaster.svelte
+var VISIBLE_TOASTS_AMOUNT = 3;
+var VIEWPORT_OFFSET = "24px";
+var MOBILE_VIEWPORT_OFFSET = "16px";
+var TOAST_LIFETIME = 4e3;
+var TOAST_WIDTH = 356;
+var GAP = 14;
+var DARK = "dark";
+var LIGHT = "light";
+function getOffsetObject(defaultOffset, mobileOffset) {
+	const styles = {};
+	[defaultOffset, mobileOffset].forEach((offset, index) => {
+		const isMobile = index === 1;
+		const prefix = isMobile ? "--mobile-offset" : "--offset";
+		const defaultValue = isMobile ? MOBILE_VIEWPORT_OFFSET : VIEWPORT_OFFSET;
+		function assignAll(offset) {
+			[
+				"top",
+				"right",
+				"bottom",
+				"left"
+			].forEach((key) => {
+				styles[`${prefix}-${key}`] = typeof offset === "number" ? `${offset}px` : offset;
+			});
+		}
+		if (typeof offset === "number" || typeof offset === "string") assignAll(offset);
+		else if (typeof offset === "object") [
+			"top",
+			"right",
+			"bottom",
+			"left"
+		].forEach((key) => {
+			const value = offset[key];
+			if (value === void 0) styles[`${prefix}-${key}`] = defaultValue;
+			else styles[`${prefix}-${key}`] = typeof value === "number" ? `${value}px` : value;
+		});
+		else assignAll(defaultValue);
+	});
+	return styles;
+}
+function Toaster($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		function getInitialTheme(t) {
+			if (t !== "system") return t;
+			if (typeof window !== "undefined") {
+				if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return DARK;
+				return LIGHT;
+			}
+			return LIGHT;
+		}
+		let { id, invert = false, position = "bottom-right", hotkey = ["altKey", "KeyT"], expand = false, closeButton = false, offset = VIEWPORT_OFFSET, mobileOffset = MOBILE_VIEWPORT_OFFSET, theme = "light", richColors = false, duration = TOAST_LIFETIME, visibleToasts = VISIBLE_TOASTS_AMOUNT, toastOptions = {}, dir = "auto", gap = GAP, swipeDirections, pauseWhenPageIsHidden = false, loadingIcon: loadingIconProp, successIcon: successIconProp, errorIcon: errorIconProp, warningIcon: warningIconProp, closeIcon: closeIconProp, infoIcon: infoIconProp, containerAriaLabel = "Notifications", class: className, closeButtonAriaLabel = "Close toast", onblur, onfocus, onmouseenter, onmousemove, onmouseleave, ondragend, onpointerdown, onpointerup, $$slots, $$events, ...restProps } = $$props;
+		function getDocumentDirection() {
+			if (dir !== "auto") return dir;
+			if (typeof window === "undefined") return "ltr";
+			if (typeof document === "undefined") return "ltr";
+			const dirAttribute = document.documentElement.getAttribute("dir");
+			if (dirAttribute === "auto" || !dirAttribute) {
+				run(() => dir = window.getComputedStyle(document.documentElement).direction ?? "ltr");
+				return dir;
+			}
+			run(() => dir = dirAttribute);
+			return dirAttribute;
+		}
+		const filteredToasts = derived(() => id ? toastState.toasts.filter((toast) => toast.toasterId === id) : toastState.toasts.filter((toast) => !toast.toasterId));
+		const possiblePositions = derived(() => Array.from(new Set([position, ...filteredToasts().filter((toast) => toast.position).map((toast) => toast.position)].filter(Boolean))));
+		let expanded = false;
+		let interacting = false;
+		let actualTheme = getInitialTheme(theme);
+		const hotkeyLabel = derived(() => hotkey.join("+").replace(/Key/g, "").replace(/Digit/g, ""));
+		sonnerContext.set(new SonnerState());
+		$$renderer.push(`<section${attr("aria-label", `${stringify(containerAriaLabel)} ${stringify(hotkeyLabel())}`)}${attr("tabindex", -1)} aria-live="polite" aria-relevant="additions text" aria-atomic="false">`);
+		if (filteredToasts().length > 0) {
+			$$renderer.push(`<!--[0--><!--[-->`);
+			const each_array = ensure_array_like(possiblePositions());
+			for (let index = 0, $$length = each_array.length; index < $$length; index++) {
+				let position = each_array[index];
+				const [y, x] = position.split("-");
+				const offsetObject = getOffsetObject(offset, mobileOffset);
+				const frontHeight = toastState.heights.find((height) => height.toasterId === id && height.position === position)?.height ?? 0;
+				$$renderer.push(`<ol${attributes({
+					tabindex: -1,
+					dir: getDocumentDirection(),
+					class: clsx(className),
+					"data-sonner-toaster": true,
+					"data-sonner-theme": actualTheme,
+					"data-y-position": y,
+					"data-x-position": x,
+					style: restProps.style,
+					...restProps
+				}, void 0, void 0, {
+					"--front-toast-height": `${frontHeight}px`,
+					"--width": `${TOAST_WIDTH}px`,
+					"--gap": `${gap}px`,
+					"--offset-top": offsetObject["--offset-top"],
+					"--offset-right": offsetObject["--offset-right"],
+					"--offset-bottom": offsetObject["--offset-bottom"],
+					"--offset-left": offsetObject["--offset-left"],
+					"--mobile-offset-top": offsetObject["--mobile-offset-top"],
+					"--mobile-offset-right": offsetObject["--mobile-offset-right"],
+					"--mobile-offset-bottom": offsetObject["--mobile-offset-bottom"],
+					"--mobile-offset-left": offsetObject["--mobile-offset-left"]
+				})}><!--[-->`);
+				const each_array_1 = ensure_array_like(filteredToasts().filter((toast) => !toast.position && index === 0 || toast.position === position));
+				for (let index = 0, $$length = each_array_1.length; index < $$length; index++) {
+					let toast = each_array_1[index];
+					{
+						function successIcon($$renderer) {
+							if (successIconProp) {
+								$$renderer.push("<!--[0-->");
+								successIconProp?.($$renderer);
+								$$renderer.push(`<!---->`);
+							} else if (successIconProp !== null) {
+								$$renderer.push("<!--[1-->");
+								SuccessIcon($$renderer, {});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						}
+						function errorIcon($$renderer) {
+							if (errorIconProp) {
+								$$renderer.push("<!--[0-->");
+								errorIconProp?.($$renderer);
+								$$renderer.push(`<!---->`);
+							} else if (errorIconProp !== null) {
+								$$renderer.push("<!--[1-->");
+								ErrorIcon($$renderer, {});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						}
+						function warningIcon($$renderer) {
+							if (warningIconProp) {
+								$$renderer.push("<!--[0-->");
+								warningIconProp?.($$renderer);
+								$$renderer.push(`<!---->`);
+							} else if (warningIconProp !== null) {
+								$$renderer.push("<!--[1-->");
+								WarningIcon($$renderer, {});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						}
+						function infoIcon($$renderer) {
+							if (infoIconProp) {
+								$$renderer.push("<!--[0-->");
+								infoIconProp?.($$renderer);
+								$$renderer.push(`<!---->`);
+							} else if (infoIconProp !== null) {
+								$$renderer.push("<!--[1-->");
+								InfoIcon($$renderer, {});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						}
+						function closeIcon($$renderer) {
+							if (closeIconProp) {
+								$$renderer.push("<!--[0-->");
+								closeIconProp?.($$renderer);
+								$$renderer.push(`<!---->`);
+							} else if (closeIconProp !== null) {
+								$$renderer.push("<!--[1-->");
+								CloseIcon($$renderer, {});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						}
+						Toast($$renderer, {
+							index,
+							toast,
+							defaultRichColors: richColors,
+							duration: toastOptions?.duration ?? duration,
+							class: toastOptions?.class ?? "",
+							descriptionClass: toastOptions?.descriptionClass || "",
+							invert,
+							visibleToasts,
+							closeButton: toastOptions?.closeButton ?? closeButton,
+							interacting,
+							position,
+							gap,
+							style: toastOptions?.style ?? "",
+							classes: toastOptions.classes || {},
+							unstyled: toastOptions.unstyled ?? false,
+							cancelButtonStyle: toastOptions?.cancelButtonStyle ?? "",
+							actionButtonStyle: toastOptions?.actionButtonStyle ?? "",
+							closeButtonAriaLabel: toastOptions?.closeButtonAriaLabel ?? closeButtonAriaLabel,
+							expandByDefault: expand,
+							expanded,
+							swipeDirections,
+							pauseWhenPageIsHidden,
+							loadingIcon: loadingIconProp,
+							successIcon,
+							errorIcon,
+							warningIcon,
+							infoIcon,
+							closeIcon,
+							$$slots: {
+								successIcon: true,
+								errorIcon: true,
+								warningIcon: true,
+								infoIcon: true,
+								closeIcon: true
+							}
+						});
+					}
+				}
+				$$renderer.push(`<!--]--></ol>`);
+			}
+			$$renderer.push(`<!--]-->`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--></section>`);
+	});
+}
 // node_modules/runed/dist/internal/configurable-globals.js
 var defaultWindow$1 = void 0;
 // node_modules/runed/dist/internal/utils/dom.js
@@ -788,533 +1315,6 @@ function Mode_watcher($$renderer, $$props) {
 		$$renderer.push(`<!--]-->`);
 	});
 }
-// node_modules/svelte-sonner/dist/Loader.svelte
-var bars = Array(12).fill(0);
-function Loader($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { visible, class: className } = $$props;
-		$$renderer.push(`<div${attr_class(clsx(["sonner-loading-wrapper", className].filter(Boolean).join(" ")))}${attr("data-visible", visible)}><div class="sonner-spinner"><!--[-->`);
-		const each_array = ensure_array_like(bars);
-		for (let i = 0, $$length = each_array.length; i < $$length; i++) {
-			each_array[i];
-			$$renderer.push(`<div class="sonner-loading-bar"></div>`);
-		}
-		$$renderer.push(`<!--]--></div></div>`);
-	});
-}
-// node_modules/svelte-sonner/dist/internal/ctx.js
-var Context = class {
-	#name;
-	#key;
-	constructor(name) {
-		this.#name = name;
-		this.#key = Symbol(name);
-	}
-	get() {
-		const context = getContext(this.#key);
-		if (context === void 0) throw new Error(`Context "${this.#name}" not found`);
-		return context;
-	}
-	set(context) {
-		return setContext(this.#key, context);
-	}
-};
-new Context("richColorsContext");
-var sonnerContext = new Context("<Toaster/>");
-// node_modules/svelte-sonner/dist/types.js
-function isAction(action) {
-	return action.label !== void 0;
-}
-// node_modules/svelte-sonner/dist/internal/use-document-hidden.svelte.js
-function useDocumentHidden() {
-	let current = typeof document !== "undefined" ? document.hidden : false;
-	return { get current() {
-		return current;
-	} };
-}
-// node_modules/svelte-sonner/dist/Toast.svelte
-var TOAST_LIFETIME$1 = 4e3;
-var GAP$1 = 14;
-var TIME_BEFORE_UNMOUNT = 200;
-var DEFAULT_TOAST_CLASSES = {
-	toast: "",
-	title: "",
-	description: "",
-	loader: "",
-	closeButton: "",
-	cancelButton: "",
-	actionButton: "",
-	action: "",
-	warning: "",
-	error: "",
-	success: "",
-	default: "",
-	info: "",
-	loading: ""
-};
-function getDefaultSwipeDirections(position) {
-	const [y, x] = position.split("-");
-	const directions = [];
-	if (y) directions.push(y);
-	if (x) directions.push(x);
-	return directions;
-}
-function Toast($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { toast, index, expanded, invert: invertFromToaster, position, visibleToasts, expandByDefault, closeButton: closeButtonFromToaster, interacting, cancelButtonStyle = "", actionButtonStyle = "", duration: durationFromToaster, descriptionClass = "", classes: classesProp, unstyled = false, loadingIcon, successIcon, errorIcon, warningIcon, closeIcon, infoIcon, defaultRichColors = false, gap = GAP$1, swipeDirections: swipeDirectionsProp, closeButtonAriaLabel, pauseWhenPageIsHidden, $$slots, $$events, ...restProps } = $$props;
-		const defaultClasses = { ...DEFAULT_TOAST_CLASSES };
-		let mounted = false;
-		let removed = false;
-		let swiping = false;
-		let swipeOut = false;
-		let isSwiped = false;
-		let offsetBeforeRemove = 0;
-		let initialHeight = 0;
-		toast.duration;
-		let swipeOutDirection = null;
-		const isFront = derived(() => index === 0);
-		const isVisible = derived(() => index + 1 <= visibleToasts);
-		const toastType = derived(() => toast.type);
-		const dismissible = derived(() => toast.dismissible !== void 0 ? toast.dismissible !== false : toast.dismissable !== false);
-		const toastClass = derived(() => toast.class || "");
-		const toastDescriptionClass = derived(() => toast.descriptionClass || "");
-		const relevantHeights = derived(() => toastState.heights.filter((height) => height.toasterId === toast.toasterId && height.position === position));
-		const heightIndex = derived(() => {
-			const idx = relevantHeights().findIndex((height) => height.toastId === toast.id);
-			return idx === -1 ? 0 : idx;
-		});
-		const closeButton = derived(() => toast.closeButton ?? closeButtonFromToaster);
-		const duration = derived(() => toast.duration ?? durationFromToaster ?? TOAST_LIFETIME$1);
-		const coords = derived(() => position.split("-"));
-		derived(() => swipeDirectionsProp ?? getDefaultSwipeDirections(position));
-		const toastsHeightBefore = derived(() => relevantHeights().reduce((prev, curr, reducerIndex) => {
-			if (reducerIndex >= heightIndex()) return prev;
-			return prev + curr.height;
-		}, 0));
-		useDocumentHidden();
-		const invert = derived(() => toast.invert || invertFromToaster);
-		const disabled = derived(() => toastType() === "loading");
-		const classes = derived(() => ({
-			...defaultClasses,
-			...classesProp
-		}));
-		derived(() => toast.title);
-		derived(() => toast.description);
-		const offset = derived(() => Math.round(heightIndex() * gap + toastsHeightBefore()));
-		function deleteToast() {
-			removed = true;
-			offsetBeforeRemove = offset();
-			toastState.removeHeight(toast.id);
-			toastState.markDismissed(toast.id);
-			toastState.scheduleRemoval(toast.id, TIME_BEFORE_UNMOUNT);
-		}
-		derived(() => toast.promise && toastType() === "loading" || duration() === Number.POSITIVE_INFINITY);
-		const icon = derived(() => {
-			if (toast.icon) return toast.icon;
-			if (toastType() === "success") return successIcon;
-			if (toastType() === "error") return errorIcon;
-			if (toastType() === "warning") return warningIcon;
-			if (toastType() === "info") return infoIcon;
-			if (toastType() === "loading") return loadingIcon;
-			return null;
-		});
-		function LoadingIcon($$renderer) {
-			if (loadingIcon) {
-				$$renderer.push(`<!--[0--><div${attr_class(clsx(cn(classes()?.loader, toast?.classes?.loader, "sonner-loader")))}${attr("data-visible", toastType() === "loading")}>`);
-				loadingIcon($$renderer);
-				$$renderer.push(`<!----></div>`);
-			} else {
-				$$renderer.push("<!--[-1-->");
-				Loader($$renderer, {
-					class: cn(classes()?.loader, toast.classes?.loader),
-					visible: toastType() === "loading"
-				});
-			}
-			$$renderer.push(`<!--]-->`);
-		}
-		$$renderer.push(`<li${attr("tabindex", 0)}${attr_class(clsx(cn(restProps.class, toastClass(), classes()?.toast, toast?.classes?.toast, classes()?.[toastType()], toast?.classes?.[toastType()])))}${attr("aria-live", toast.important ? "assertive" : "polite")} aria-atomic="true" data-sonner-toast=""${attr("data-rich-colors", toast.richColors ?? defaultRichColors)}${attr("data-styled", !(toast.component || toast.unstyled || unstyled))}${attr("data-mounted", mounted)}${attr("data-promise", Boolean(toast.promise))}${attr("data-swiped", isSwiped)}${attr("data-removed", removed)}${attr("data-visible", isVisible())}${attr("data-y-position", coords()[0])}${attr("data-x-position", coords()[1])}${attr("data-index", index)}${attr("data-front", isFront())}${attr("data-swiping", swiping)}${attr("data-dismissible", dismissible())}${attr("data-type", toastType())}${attr("data-invert", invert())}${attr("data-swipe-out", swipeOut)}${attr("data-swipe-direction", swipeOutDirection)}${attr("data-expanded", Boolean(expanded || expandByDefault && mounted))}${attr_style(`${restProps.style} ${toast.style}`, {
-			"--index": index,
-			"--toasts-before": index,
-			"--z-index": toastState.toasts.length - index,
-			"--offset": `${removed ? offsetBeforeRemove : offset()}px`,
-			"--initial-height": expandByDefault ? "auto" : `${initialHeight}px`
-		})}>`);
-		if (closeButton() && !toast.component && toastType() !== "loading" && closeIcon !== null) {
-			$$renderer.push(`<!--[0--><button${attr("aria-label", closeButtonAriaLabel)}${attr("data-disabled", disabled())} data-close-button=""${attr_class(clsx(cn(classes()?.closeButton, toast?.classes?.closeButton)))}>`);
-			closeIcon?.($$renderer);
-			$$renderer.push(`<!----></button>`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> `);
-		if (toast.component) {
-			$$renderer.push("<!--[0-->");
-			const Component = toast.component;
-			if (Component) {
-				$$renderer.push("<!--[-->");
-				Component($$renderer, spread_props([toast.componentProps, { closeToast: deleteToast }]));
-				$$renderer.push("<!--]-->");
-			} else {
-				$$renderer.push("<!--[!-->");
-				$$renderer.push("<!--]-->");
-			}
-		} else {
-			$$renderer.push("<!--[-1-->");
-			if ((toastType() || toast.icon || toast.promise) && toast.icon !== null && (icon() !== null || toast.icon)) {
-				$$renderer.push(`<!--[0--><div data-icon=""${attr_class(clsx(cn(classes()?.icon, toast?.classes?.icon)))}>`);
-				if (toastType() === "loading") {
-					$$renderer.push("<!--[0-->");
-					if (toast.icon) {
-						$$renderer.push("<!--[0-->");
-						if (toast.icon) {
-							$$renderer.push("<!--[-->");
-							toast.icon($$renderer, {});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
-					} else {
-						$$renderer.push("<!--[-1-->");
-						LoadingIcon($$renderer);
-					}
-					$$renderer.push(`<!--]-->`);
-				} else if (toast.promise) {
-					$$renderer.push("<!--[1-->");
-					LoadingIcon($$renderer);
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> `);
-				if (toastType() !== "loading") {
-					$$renderer.push("<!--[0-->");
-					if (toast.icon) {
-						$$renderer.push("<!--[0-->");
-						if (toast.icon) {
-							$$renderer.push("<!--[-->");
-							toast.icon($$renderer, {});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
-					} else if (toastType() === "success") {
-						$$renderer.push("<!--[1-->");
-						successIcon?.($$renderer);
-						$$renderer.push(`<!---->`);
-					} else if (toastType() === "error") {
-						$$renderer.push("<!--[2-->");
-						errorIcon?.($$renderer);
-						$$renderer.push(`<!---->`);
-					} else if (toastType() === "warning") {
-						$$renderer.push("<!--[3-->");
-						warningIcon?.($$renderer);
-						$$renderer.push(`<!---->`);
-					} else if (toastType() === "info") {
-						$$renderer.push("<!--[4-->");
-						infoIcon?.($$renderer);
-						$$renderer.push(`<!---->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]-->`);
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--></div>`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <div data-content=""${attr_class(clsx(cn(classes()?.content, toast?.classes?.content)))}><div data-title=""${attr_class(clsx(cn(classes()?.title, toast?.classes?.title)))}>`);
-			if (toast.title) {
-				$$renderer.push("<!--[0-->");
-				if (typeof toast.title !== "string") {
-					$$renderer.push("<!--[0-->");
-					const Title = toast.title;
-					if (Title) {
-						$$renderer.push("<!--[-->");
-						Title($$renderer, spread_props([toast.componentProps]));
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-				} else $$renderer.push(`<!--[-1-->${escape_html(toast.title)}`);
-				$$renderer.push(`<!--]-->`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div> `);
-			if (toast.description) {
-				$$renderer.push(`<!--[0--><div data-description=""${attr_class(clsx(cn(descriptionClass, toastDescriptionClass(), classes()?.description, toast.classes?.description)))}>`);
-				if (typeof toast.description !== "string") {
-					$$renderer.push("<!--[0-->");
-					const Description = toast.description;
-					if (Description) {
-						$$renderer.push("<!--[-->");
-						Description($$renderer, spread_props([toast.componentProps]));
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-				} else $$renderer.push(`<!--[-1-->${escape_html(toast.description)}`);
-				$$renderer.push(`<!--]--></div>`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div> `);
-			if (toast.cancel) {
-				$$renderer.push("<!--[0-->");
-				if (typeof toast.cancel === "function") {
-					$$renderer.push("<!--[0-->");
-					if (toast.cancel) {
-						$$renderer.push("<!--[-->");
-						toast.cancel($$renderer, {});
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-				} else if (isAction(toast.cancel)) $$renderer.push(`<!--[1--><button data-button="" data-cancel=""${attr_style(toast.cancelButtonStyle ?? cancelButtonStyle)}${attr_class(clsx(cn(classes()?.cancelButton, toast?.classes?.cancelButton)))}>${escape_html(toast.cancel.label)}</button>`);
-				else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]-->`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> `);
-			if (toast.action) {
-				$$renderer.push("<!--[0-->");
-				if (typeof toast.action === "function") {
-					$$renderer.push("<!--[0-->");
-					if (toast.action) {
-						$$renderer.push("<!--[-->");
-						toast.action($$renderer, {});
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-				} else if (isAction(toast.action)) $$renderer.push(`<!--[1--><button data-button=""${attr_style(toast.actionButtonStyle ?? actionButtonStyle)}${attr_class(clsx(cn(classes()?.actionButton, toast?.classes?.actionButton)))}>${escape_html(toast.action.label)}</button>`);
-				else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]-->`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]-->`);
-		}
-		$$renderer.push(`<!--]--></li>`);
-	});
-}
-// node_modules/svelte-sonner/dist/icons/SuccessIcon.svelte
-function SuccessIcon($$renderer) {
-	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" data-sonner-success-icon=""><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"></path></svg>`);
-}
-// node_modules/svelte-sonner/dist/icons/ErrorIcon.svelte
-function ErrorIcon($$renderer) {
-	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" data-sonner-error-icon=""><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path></svg>`);
-}
-// node_modules/svelte-sonner/dist/icons/WarningIcon.svelte
-function WarningIcon($$renderer) {
-	$$renderer.push(`<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor" height="20" width="20" data-sonner-warning-icon="" xmlns="http://www.w3.org/2000/svg"><path d="M32.427,7.987c2.183,0.124 4,1.165 5.096,3.281l17.936,36.208c1.739,3.66 -0.954,8.585 -5.373,8.656l-36.119,0c-4.022,-0.064 -7.322,-4.631 -5.352,-8.696l18.271,-36.207c0.342,-0.65 0.498,-0.838 0.793,-1.179c1.186,-1.375 2.483,-2.111 4.748,-2.063Zm-0.295,3.997c-0.687,0.034 -1.316,0.419 -1.659,1.017c-6.312,11.979 -12.397,24.081 -18.301,36.267c-0.546,1.225 0.391,2.797 1.762,2.863c12.06,0.195 24.125,0.195 36.185,0c1.325,-0.064 2.321,-1.584 1.769,-2.85c-5.793,-12.184 -11.765,-24.286 -17.966,-36.267c-0.366,-0.651 -0.903,-1.042 -1.79,-1.03Z"></path><path d="M33.631,40.581l-3.348,0l-0.368,-16.449l4.1,0l-0.384,16.449Zm-3.828,5.03c0,-0.609 0.197,-1.113 0.592,-1.514c0.396,-0.4 0.935,-0.601 1.618,-0.601c0.684,0 1.223,0.201 1.618,0.601c0.395,0.401 0.593,0.905 0.593,1.514c0,0.587 -0.193,1.078 -0.577,1.473c-0.385,0.395 -0.929,0.593 -1.634,0.593c-0.705,0 -1.249,-0.198 -1.634,-0.593c-0.384,-0.395 -0.576,-0.886 -0.576,-1.473Z"></path></svg>`);
-}
-// node_modules/svelte-sonner/dist/icons/InfoIcon.svelte
-function InfoIcon($$renderer) {
-	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" height="20" width="20" data-sonner-info-icon=""><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"></path></svg>`);
-}
-// node_modules/svelte-sonner/dist/icons/CloseIcon.svelte
-function CloseIcon($$renderer) {
-	$$renderer.push(`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-sonner-close-icon=""><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`);
-}
-// node_modules/svelte-sonner/dist/Toaster.svelte
-var VISIBLE_TOASTS_AMOUNT = 3;
-var VIEWPORT_OFFSET = "24px";
-var MOBILE_VIEWPORT_OFFSET = "16px";
-var TOAST_LIFETIME = 4e3;
-var TOAST_WIDTH = 356;
-var GAP = 14;
-var DARK = "dark";
-var LIGHT = "light";
-function getOffsetObject(defaultOffset, mobileOffset) {
-	const styles = {};
-	[defaultOffset, mobileOffset].forEach((offset, index) => {
-		const isMobile = index === 1;
-		const prefix = isMobile ? "--mobile-offset" : "--offset";
-		const defaultValue = isMobile ? MOBILE_VIEWPORT_OFFSET : VIEWPORT_OFFSET;
-		function assignAll(offset) {
-			[
-				"top",
-				"right",
-				"bottom",
-				"left"
-			].forEach((key) => {
-				styles[`${prefix}-${key}`] = typeof offset === "number" ? `${offset}px` : offset;
-			});
-		}
-		if (typeof offset === "number" || typeof offset === "string") assignAll(offset);
-		else if (typeof offset === "object") [
-			"top",
-			"right",
-			"bottom",
-			"left"
-		].forEach((key) => {
-			const value = offset[key];
-			if (value === void 0) styles[`${prefix}-${key}`] = defaultValue;
-			else styles[`${prefix}-${key}`] = typeof value === "number" ? `${value}px` : value;
-		});
-		else assignAll(defaultValue);
-	});
-	return styles;
-}
-function Toaster($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		function getInitialTheme(t) {
-			if (t !== "system") return t;
-			if (typeof window !== "undefined") {
-				if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return DARK;
-				return LIGHT;
-			}
-			return LIGHT;
-		}
-		let { id, invert = false, position = "bottom-right", hotkey = ["altKey", "KeyT"], expand = false, closeButton = false, offset = VIEWPORT_OFFSET, mobileOffset = MOBILE_VIEWPORT_OFFSET, theme = "light", richColors = false, duration = TOAST_LIFETIME, visibleToasts = VISIBLE_TOASTS_AMOUNT, toastOptions = {}, dir = "auto", gap = GAP, swipeDirections, pauseWhenPageIsHidden = false, loadingIcon: loadingIconProp, successIcon: successIconProp, errorIcon: errorIconProp, warningIcon: warningIconProp, closeIcon: closeIconProp, infoIcon: infoIconProp, containerAriaLabel = "Notifications", class: className, closeButtonAriaLabel = "Close toast", onblur, onfocus, onmouseenter, onmousemove, onmouseleave, ondragend, onpointerdown, onpointerup, $$slots, $$events, ...restProps } = $$props;
-		function getDocumentDirection() {
-			if (dir !== "auto") return dir;
-			if (typeof window === "undefined") return "ltr";
-			if (typeof document === "undefined") return "ltr";
-			const dirAttribute = document.documentElement.getAttribute("dir");
-			if (dirAttribute === "auto" || !dirAttribute) {
-				run(() => dir = window.getComputedStyle(document.documentElement).direction ?? "ltr");
-				return dir;
-			}
-			run(() => dir = dirAttribute);
-			return dirAttribute;
-		}
-		const filteredToasts = derived(() => id ? toastState.toasts.filter((toast) => toast.toasterId === id) : toastState.toasts.filter((toast) => !toast.toasterId));
-		const possiblePositions = derived(() => Array.from(new Set([position, ...filteredToasts().filter((toast) => toast.position).map((toast) => toast.position)].filter(Boolean))));
-		let expanded = false;
-		let interacting = false;
-		let actualTheme = getInitialTheme(theme);
-		const hotkeyLabel = derived(() => hotkey.join("+").replace(/Key/g, "").replace(/Digit/g, ""));
-		sonnerContext.set(new SonnerState());
-		$$renderer.push(`<section${attr("aria-label", `${stringify(containerAriaLabel)} ${stringify(hotkeyLabel())}`)}${attr("tabindex", -1)} aria-live="polite" aria-relevant="additions text" aria-atomic="false">`);
-		if (filteredToasts().length > 0) {
-			$$renderer.push(`<!--[0--><!--[-->`);
-			const each_array = ensure_array_like(possiblePositions());
-			for (let index = 0, $$length = each_array.length; index < $$length; index++) {
-				let position = each_array[index];
-				const [y, x] = position.split("-");
-				const offsetObject = getOffsetObject(offset, mobileOffset);
-				const frontHeight = toastState.heights.find((height) => height.toasterId === id && height.position === position)?.height ?? 0;
-				$$renderer.push(`<ol${attributes({
-					tabindex: -1,
-					dir: getDocumentDirection(),
-					class: clsx(className),
-					"data-sonner-toaster": true,
-					"data-sonner-theme": actualTheme,
-					"data-y-position": y,
-					"data-x-position": x,
-					style: restProps.style,
-					...restProps
-				}, void 0, void 0, {
-					"--front-toast-height": `${frontHeight}px`,
-					"--width": `${TOAST_WIDTH}px`,
-					"--gap": `${gap}px`,
-					"--offset-top": offsetObject["--offset-top"],
-					"--offset-right": offsetObject["--offset-right"],
-					"--offset-bottom": offsetObject["--offset-bottom"],
-					"--offset-left": offsetObject["--offset-left"],
-					"--mobile-offset-top": offsetObject["--mobile-offset-top"],
-					"--mobile-offset-right": offsetObject["--mobile-offset-right"],
-					"--mobile-offset-bottom": offsetObject["--mobile-offset-bottom"],
-					"--mobile-offset-left": offsetObject["--mobile-offset-left"]
-				})}><!--[-->`);
-				const each_array_1 = ensure_array_like(filteredToasts().filter((toast) => !toast.position && index === 0 || toast.position === position));
-				for (let index = 0, $$length = each_array_1.length; index < $$length; index++) {
-					let toast = each_array_1[index];
-					{
-						function successIcon($$renderer) {
-							if (successIconProp) {
-								$$renderer.push("<!--[0-->");
-								successIconProp?.($$renderer);
-								$$renderer.push(`<!---->`);
-							} else if (successIconProp !== null) {
-								$$renderer.push("<!--[1-->");
-								SuccessIcon($$renderer, {});
-							} else $$renderer.push("<!--[-1-->");
-							$$renderer.push(`<!--]-->`);
-						}
-						function errorIcon($$renderer) {
-							if (errorIconProp) {
-								$$renderer.push("<!--[0-->");
-								errorIconProp?.($$renderer);
-								$$renderer.push(`<!---->`);
-							} else if (errorIconProp !== null) {
-								$$renderer.push("<!--[1-->");
-								ErrorIcon($$renderer, {});
-							} else $$renderer.push("<!--[-1-->");
-							$$renderer.push(`<!--]-->`);
-						}
-						function warningIcon($$renderer) {
-							if (warningIconProp) {
-								$$renderer.push("<!--[0-->");
-								warningIconProp?.($$renderer);
-								$$renderer.push(`<!---->`);
-							} else if (warningIconProp !== null) {
-								$$renderer.push("<!--[1-->");
-								WarningIcon($$renderer, {});
-							} else $$renderer.push("<!--[-1-->");
-							$$renderer.push(`<!--]-->`);
-						}
-						function infoIcon($$renderer) {
-							if (infoIconProp) {
-								$$renderer.push("<!--[0-->");
-								infoIconProp?.($$renderer);
-								$$renderer.push(`<!---->`);
-							} else if (infoIconProp !== null) {
-								$$renderer.push("<!--[1-->");
-								InfoIcon($$renderer, {});
-							} else $$renderer.push("<!--[-1-->");
-							$$renderer.push(`<!--]-->`);
-						}
-						function closeIcon($$renderer) {
-							if (closeIconProp) {
-								$$renderer.push("<!--[0-->");
-								closeIconProp?.($$renderer);
-								$$renderer.push(`<!---->`);
-							} else if (closeIconProp !== null) {
-								$$renderer.push("<!--[1-->");
-								CloseIcon($$renderer, {});
-							} else $$renderer.push("<!--[-1-->");
-							$$renderer.push(`<!--]-->`);
-						}
-						Toast($$renderer, {
-							index,
-							toast,
-							defaultRichColors: richColors,
-							duration: toastOptions?.duration ?? duration,
-							class: toastOptions?.class ?? "",
-							descriptionClass: toastOptions?.descriptionClass || "",
-							invert,
-							visibleToasts,
-							closeButton: toastOptions?.closeButton ?? closeButton,
-							interacting,
-							position,
-							gap,
-							style: toastOptions?.style ?? "",
-							classes: toastOptions.classes || {},
-							unstyled: toastOptions.unstyled ?? false,
-							cancelButtonStyle: toastOptions?.cancelButtonStyle ?? "",
-							actionButtonStyle: toastOptions?.actionButtonStyle ?? "",
-							closeButtonAriaLabel: toastOptions?.closeButtonAriaLabel ?? closeButtonAriaLabel,
-							expandByDefault: expand,
-							expanded,
-							swipeDirections,
-							pauseWhenPageIsHidden,
-							loadingIcon: loadingIconProp,
-							successIcon,
-							errorIcon,
-							warningIcon,
-							infoIcon,
-							closeIcon,
-							$$slots: {
-								successIcon: true,
-								errorIcon: true,
-								warningIcon: true,
-								infoIcon: true,
-								closeIcon: true
-							}
-						});
-					}
-				}
-				$$renderer.push(`<!--]--></ol>`);
-			}
-			$$renderer.push(`<!--]-->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--></section>`);
-	});
-}
 // node_modules/@lucide/svelte/dist/icons/octagon-x.svelte
 var __iconData$6 = {
 	"name": "octagon-x",
@@ -1956,7 +1956,7 @@ function Prompts($$renderer, $$props) {
 													if (Alert_dialog_action) {
 														$$renderer.push("<!--[-->");
 														Alert_dialog_action($$renderer, {
-															class: "action danger",
+															class: pending().tone === "primary" ? "action" : "action danger",
 															onclick: () => answer("yes"),
 															children: ($$renderer) => {
 																$$renderer.push(`<!---->${escape_html(pending().submit)}`);
@@ -2156,6 +2156,319 @@ function Prompts($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/circle-play.svelte
+var __iconData$5 = {
+	"name": "circle-play",
+	"size": 24,
+	"node": [["path", { "d": "M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" }], ["circle", {
+		"cx": "12",
+		"cy": "12",
+		"r": "10"
+	}]],
+	"aliases": ["play-circle"]
+};
+__iconData$5.node;
+function Circle_play($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/brush.svelte
+var __iconData$4 = {
+	"name": "brush",
+	"size": 24,
+	"node": [
+		["path", { "d": "m11 10 3 3" }],
+		["path", { "d": "M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" }],
+		["path", { "d": "M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" }]
+	]
+};
+__iconData$4.node;
+function Brush($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+}
+// src/lib/components/app/ReviewPreferences.svelte
+function ReviewPreferences($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			$$renderer.push(`<h3>Canvas and controls</h3> <div class="group-box svelte-e4v0im"><div class="setting svelte-e4v0im">`);
+			Label($$renderer, {
+				for: "review-hide-paused",
+				children: ($$renderer) => {
+					Circle_play($$renderer, { size: 17 });
+					$$renderer.push(`<!---->Hide controls on pause`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Switch($$renderer, {
+				id: "review-hide-paused",
+				"aria-label": "Hide controls on pause",
+				get checked() {
+					return prefs.hidePaused;
+				},
+				set checked($$value) {
+					prefs.hidePaused = $$value;
+					$$settled = false;
+				}
+			});
+			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im">Move the pointer or press Tab to bring them back. Pinned controls stay visible.</p></div> <div class="group-box svelte-e4v0im"><div class="setting svelte-e4v0im">`);
+			Label($$renderer, {
+				for: "review-smooth",
+				children: ($$renderer) => {
+					Zoom_in($$renderer, { size: 17 });
+					$$renderer.push(`<!---->Smooth zoom`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Switch($$renderer, {
+				id: "review-smooth",
+				"aria-label": "Smooth zoom",
+				"aria-describedby": "review-smooth-hint",
+				get checked() {
+					return prefs.smoothZoom;
+				},
+				set checked($$value) {
+					prefs.smoothZoom = $$value;
+					$$settled = false;
+				}
+			});
+			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im" id="review-smooth-hint">Scroll over a detail to zoom around it. Use `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->+`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> and `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->−`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> to zoom from the centre.</p> <div class="setting svelte-e4v0im">`);
+			Label($$renderer, {
+				for: "review-flick",
+				children: ($$renderer) => {
+					Hand($$renderer, { size: 17 });
+					$$renderer.push(`<!---->Flick panning`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Switch($$renderer, {
+				id: "review-flick",
+				"aria-label": "Flick panning",
+				"aria-describedby": "review-flick-hint",
+				get checked() {
+					return prefs.flickPan;
+				},
+				set checked($$value) {
+					prefs.flickPan = $$value;
+					$$settled = false;
+				}
+			});
+			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im" id="review-flick-hint">Flick with the middle button. Pause before release for precision. Click or press `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Esc`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> to stop.</p> `);
+			if (prefs.flickPan) {
+				$$renderer.push(`<!--[0--><div class="setting glide svelte-e4v0im"><span>Glide distance</span> `);
+				Range($$renderer, {
+					label: "Glide distance",
+					min: 60,
+					max: 140,
+					step: 5,
+					format: (n) => n + "%",
+					get value() {
+						return prefs.glide;
+					},
+					set value($$value) {
+						prefs.glide = $$value;
+						$$settled = false;
+					}
+				});
+				$$renderer.push(`<!----></div>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> <p class="fine svelte-e4v0im">Both follow your app and system motion settings.</p></div> <div class="group-box svelte-e4v0im"><div class="setting svelte-e4v0im">`);
+			Label($$renderer, {
+				for: "review-brush",
+				children: ($$renderer) => {
+					Brush($$renderer, { size: 17 });
+					$$renderer.push(`<!---->Brush preview &amp; sizing`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Switch($$renderer, {
+				id: "review-brush",
+				"aria-label": "Brush preview and sizing",
+				"aria-describedby": "review-brush-hint",
+				get checked() {
+					return prefs.brushPreview;
+				},
+				set checked($$value) {
+					prefs.brushPreview = $$value;
+					$$settled = false;
+				}
+			});
+			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im" id="review-brush-hint">Use Pen `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->B`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!---->, Highlighter `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->U`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> or Stroke eraser `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->X`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!---->.
+		Drag left to shrink or right to grow. `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Esc`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> cancels.</p> `);
+			if (prefs.brushPreview) {
+				$$renderer.push(`<!--[0--><div class="setting svelte-e4v0im"><span>Resize brush</span> `);
+				Choice($$renderer, {
+					label: "Resize brush",
+					options: [["Shift", "Shift + drag"], ["Alt", "Alt + drag"]],
+					get value() {
+						return prefs.brushSizeKey;
+					},
+					set value($$value) {
+						prefs.brushSizeKey = $$value;
+						$$settled = false;
+					}
+				});
+				$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im">`);
+				Kbd($$renderer, {
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->Alt`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----> + `);
+				Kbd($$renderer, {
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->[`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----> or `);
+				Kbd($$renderer, {
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->]`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----> adjusts one step. Add Shift for five.</p>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--></div> <div class="group-box svelte-e4v0im"><div class="setting svelte-e4v0im">`);
+			Label($$renderer, {
+				for: "review-aids",
+				children: ($$renderer) => {
+					Grid_3x3($$renderer, { size: 17 });
+					$$renderer.push(`<!---->Review aids`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Switch($$renderer, {
+				id: "review-aids",
+				"aria-label": "Review aids",
+				"aria-describedby": "review-aids-hint",
+				get checked() {
+					return prefs.reviewAids;
+				},
+				set checked($$value) {
+					prefs.reviewAids = $$value;
+					$$settled = false;
+				}
+			});
+			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im" id="review-aids-hint">Click Rulers, then drag down from the top bar or right from the left bar to add a guide. Hover Safe zones for Social - Vertical posts and Social ads. Cycle grids with `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->⇧ G`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!---->, check grayscale with `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->⇧ D`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> and clear with `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Esc`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!---->.
+		Press `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Q`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> for smart snapping or hold `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Alt`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> during a drag to bypass it.
+		In Select, `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Alt`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> + click samples a colour. Drag with `);
+			Kbd($$renderer, {
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->Alt`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> to measure.</p></div>`);
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+	});
+}
 // src/lib/reclaim.js
 /** Sum only bytes released by the complete selection. A managed image or
 * tile can have owners in both the live library and recoverable Trash.
@@ -2174,34 +2487,18 @@ function reclaimable(inventory, versions, trash = []) {
 	return total;
 }
 // node_modules/@lucide/svelte/dist/icons/shield.svelte
-var __iconData$5 = {
+var __iconData$3 = {
 	"name": "shield",
 	"size": 24,
 	"node": [["path", { "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" }]]
 };
-__iconData$5.node;
+__iconData$3.node;
 function Shield($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/refresh-cw.svelte
-var __iconData$4 = {
-	"name": "refresh-cw",
-	"size": 24,
-	"node": [
-		["path", { "d": "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }],
-		["path", { "d": "M21 3v5h-5" }],
-		["path", { "d": "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }],
-		["path", { "d": "M8 16H3v5" }]
-	]
-};
-__iconData$4.node;
-function Refresh_cw($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/layers.svelte
-var __iconData$3 = {
+var __iconData$2 = {
 	"name": "layers",
 	"size": 24,
 	"node": [
@@ -2211,10 +2508,10 @@ var __iconData$3 = {
 	],
 	"aliases": ["layers-3"]
 };
-__iconData$3.node;
+__iconData$2.node;
 function Layers($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
 // src/lib/components/app/Storage.svelte
 function Storage($$renderer, $$props) {
@@ -2431,6 +2728,15 @@ function Storage($$renderer, $$props) {
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
 			$$renderer.push(`<div class="storage svelte-2d6qid">`);
+			if (busy && data) {
+				$$renderer.push(`<!--[0--><div class="storage-progress svelte-2d6qid">`);
+				TaskProgress($$renderer, {
+					label: confirm ? actionTitle[confirm] : "Updating storage",
+					delay: 240
+				});
+				$$renderer.push(`<!----></div>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
 			if (message) {
 				$$renderer.push(`<!--[0--><div role="status" class="notice svelte-2d6qid">`);
 				Check($$renderer, {});
@@ -2454,8 +2760,13 @@ function Storage($$renderer, $$props) {
 			$$renderer.push(`<!--]--> `);
 			if (!data || !config) {
 				$$renderer.push("<!--[0-->");
-				if (!error) $$renderer.push(`<!--[0--><p class="muted" role="status">Measuring library…</p>`);
-				else $$renderer.push("<!--[-1-->");
+				if (!error) {
+					$$renderer.push("<!--[0-->");
+					TaskProgress($$renderer, {
+						label: "Measuring library",
+						delay: 180
+					});
+				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]-->`);
 			} else if (confirm) {
 				$$renderer.push(`<!--[1--><div class="confirmation svelte-2d6qid"><h2 class="svelte-2d6qid">${escape_html(actionTitle[confirm])}?</h2> `);
@@ -2489,7 +2800,7 @@ function Storage($$renderer, $$props) {
 					if (data.policy.purge) $$renderer.push(`<!--[0--><p class="danger svelte-2d6qid">Automatic deletion after ${escape_html(data.policy.trashDays)} days in Trash.</p>`);
 					else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]-->`);
-				} else if (confirm === "cache") $$renderer.push(`<!--[1--><p class="svelte-2d6qid">Remove generated tiles, audio waveforms and playback proxies. They will rebuild when needed. Up
+				} else if (confirm === "cache") $$renderer.push(`<!--[1--><p class="svelte-2d6qid">Remove generated tiles, audio waveforms and old playback copies. Original media and transcripts stay intact. Up
 					to ${escape_html(bytes(data.evictable))} can be freed.</p>`);
 				else if (confirm === "run") {
 					$$renderer.push(`<!--[2--><p class="svelte-2d6qid">Move ${escape_html(candidates().length)} eligible versions to Trash and permanently delete ${escape_html(expiring().length)} expired
@@ -3286,7 +3597,7 @@ function Storage($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/sun.svelte
-var __iconData$2 = {
+var __iconData$1 = {
 	"name": "sun",
 	"size": 24,
 	"node": [
@@ -3305,50 +3616,19 @@ var __iconData$2 = {
 		["path", { "d": "m19.07 4.93-1.41 1.41" }]
 	]
 };
-__iconData$2.node;
+__iconData$1.node;
 function Sun($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/moon.svelte
-var __iconData$1 = {
+var __iconData = {
 	"name": "moon",
 	"size": 24,
 	"node": [["path", { "d": "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" }]]
 };
-__iconData$1.node;
-function Moon($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/monitor.svelte
-var __iconData = {
-	"name": "monitor",
-	"size": 24,
-	"node": [
-		["rect", {
-			"width": "20",
-			"height": "14",
-			"x": "2",
-			"y": "3",
-			"rx": "2"
-		}],
-		["line", {
-			"x1": "8",
-			"x2": "16",
-			"y1": "21",
-			"y2": "21"
-		}],
-		["line", {
-			"x1": "12",
-			"x2": "12",
-			"y1": "17",
-			"y2": "21"
-		}]
-	]
-};
 __iconData.node;
-function Monitor($$renderer, $$props) {
+function Moon($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
@@ -3801,26 +4081,6 @@ function Settings($$renderer, $$props) {
 										});
 										$$renderer.push(`<!----> `);
 										Label($$renderer, {
-											class: "setting",
-											children: ($$renderer) => {
-												$$renderer.push(`<!---->Video quality`);
-												Choice($$renderer, {
-													label: "Video quality",
-													options: [["original", "Original"], ["proxy", "720p proxy"]],
-													get value() {
-														return prefs.playback;
-													},
-													set value($$value) {
-														prefs.playback = $$value;
-														$$settled = false;
-													}
-												});
-												$$renderer.push(`<!---->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push(`<!----> `);
-										Label($$renderer, {
 											class: "setting toggler",
 											children: ($$renderer) => {
 												$$renderer.push(`<!---->Show waveform under video`);
@@ -3913,46 +4173,6 @@ function Settings($$renderer, $$props) {
 										});
 										$$renderer.push(`<!----> `);
 										Label($$renderer, {
-											class: "setting toggler",
-											children: ($$renderer) => {
-												$$renderer.push(`<!---->Pen pressure`);
-												Switch($$renderer, {
-													get checked() {
-														return prefs.pressure;
-													},
-													set checked($$value) {
-														prefs.pressure = $$value;
-														$$settled = false;
-													}
-												});
-												$$renderer.push(`<!---->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push(`<!----> `);
-										Label($$renderer, {
-											class: "setting",
-											children: ($$renderer) => {
-												$$renderer.push(`<!---->Smoothing`);
-												Range($$renderer, {
-													label: "Smoothing",
-													max: 1,
-													step: .05,
-													format: percent,
-													get value() {
-														return prefs.smooth;
-													},
-													set value($$value) {
-														prefs.smooth = $$value;
-														$$settled = false;
-													}
-												});
-												$$renderer.push(`<!---->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push(`<!----> `);
-										Label($$renderer, {
 											class: "setting",
 											children: ($$renderer) => {
 												$$renderer.push(`<!---->Text stamps `);
@@ -3967,7 +4187,9 @@ function Settings($$renderer, $$props) {
 											},
 											$$slots: { default: true }
 										});
-										$$renderer.push(`<!----></div>`);
+										$$renderer.push(`<!----></div> `);
+										ReviewPreferences($$renderer, {});
+										$$renderer.push(`<!---->`);
 									} else if (tab() === "help") {
 										$$renderer.push("<!--[2-->");
 										HelpCenter($$renderer, {
@@ -4011,7 +4233,7 @@ function _layout($$renderer, $$props) {
 		head("12qhfyh", $$renderer, ($$renderer) => {
 			$$renderer.push(`<link rel="icon" href="/icon.svg"/> <link rel="manifest" href="/manifest.webmanifest"/> <meta name="theme-color" content="#141416"/>`);
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>${escape_html("")}Review Room</title>`);
+				$$renderer.push(`<title>${escape_html(titlePrefix)}Review Room</title>`);
 			});
 		});
 		Mode_watcher($$renderer, { defaultMode: "dark" });

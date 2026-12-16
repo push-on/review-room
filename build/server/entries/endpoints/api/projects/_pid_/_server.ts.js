@@ -7,7 +7,7 @@ var GET = route((e) => {
 	return json(rev && rev === String(p.rev) ? {
 		rev: p.rev,
 		same: true
-	} : store.view(p, e.url.searchParams.get("asset")));
+	} : store.view(p, e.url.searchParams.get("asset"), e.locals.role === "owner"));
 });
 var PATCH = route(async (e) => {
 	needOwner(e);

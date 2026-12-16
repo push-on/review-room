@@ -46,6 +46,28 @@ export function bounds(pts) {
 	return { left, top, right, bottom, cx: (left + right) / 2, cy: (top + bottom) / 2 };
 }
 
+/** Width in display pixels, shared by the cursor, live stroke and saved marks.
+ * @param {number} W @param {number | undefined} size @param {string} tool @param {number} [pressure] */
+export function strokeWidth(W, size, tool, pressure) {
+	const width = Math.max(1, Math.max(0.001, W / 1000) * 2.4 * (size || 2));
+	if (tool === 'highlight') return width * 4;
+	return tool === 'pen' && pressure != null ? width * (0.25 + pressure * 1.5) : width;
+}
+
+/** A tap keeps the ordinary two-point stroke format. A zero-length path
+ * has no reliable line caps, so paint, select and erase its actual footprint.
+ * @param {Shape} s */
+export function isTap(s) {
+	if ((s.tool !== 'pen' && s.tool !== 'highlight') || !s.pts?.length) return false;
+	const [x, y] = s.pts[0];
+	return s.pts.every(([a, b]) => x === a && y === b);
+}
+
+/** @param {Shape} s @param {number} W */
+export function tapDiameter(s, W) {
+	return isTap(s) ? Math.max(1, strokeWidth(W, s.w, s.tool, s.pressure?.[0])) : 0;
+}
+
 /** @param {CanvasRenderingContext2D} ctx @param {Shape[]} items @param {number} W @param {number} H */
 export function drawShapes(ctx, items, W, H) {
 	for (const s of items) {
@@ -55,7 +77,7 @@ export function drawShapes(ctx, items, W, H) {
 			A = P[0],
 			B = P.at(-1) || A;
 		const base = Math.max(0.001, W / 1000),
-			width = Math.max(1, base * 2.4 * (s.w || 2));
+			width = strokeWidth(W, s.w, s.tool);
 		if (s.angle) {
 			const { cx, cy } = bounds(s.pts);
 			ctx.translate(cx * W, cy * H);
@@ -89,9 +111,16 @@ export function drawShapes(ctx, items, W, H) {
 			ctx.restore();
 			continue;
 		}
-		if (s.tool === 'highlight') {
-			ctx.lineWidth = width * 4;
-			ctx.globalAlpha *= 0.38;
+		if (s.tool === 'highlight') ctx.globalAlpha *= 0.38;
+		const diameter = tapDiameter(s, W);
+		if (diameter) {
+			const radius = diameter / 2;
+			ctx.beginPath();
+			if (s.appearance === 'flat') ctx.rect(A[0] - radius, A[1] - radius, diameter, diameter);
+			else ctx.arc(A[0], A[1], radius, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.restore();
+			continue;
 		}
 		if (s.appearance === 'flat') ctx.lineCap = 'butt';
 		if (s.appearance === 'dashed') ctx.setLineDash([width * 4, width * 2.5]);
@@ -117,7 +146,7 @@ export function drawShapes(ctx, items, W, H) {
 				if (s.tool === 'pen' && s.pressure?.length) {
 					ctx.beginPath();
 					ctx.moveTo(P[i - 1][0], P[i - 1][1]);
-					ctx.lineWidth = width * (0.25 + (s.pressure[i] ?? 0.5) * 1.5);
+					ctx.lineWidth = strokeWidth(W, s.w, s.tool, s.pressure[i] ?? 0.5);
 					if (s.appearance === 'dotted') {
 						// Pressure strokes are split into segments. Keep one continuous dot pattern.
 						ctx.lineDashOffset = traveled;

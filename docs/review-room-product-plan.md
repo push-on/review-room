@@ -161,7 +161,7 @@ Keep the SvelteKit app, existing media range support and visible-tile rendering.
 | Scrub and compare | Playhead responds within 50 ms. Paused matching frames align within one frame on a known test cut. | Coalesce seeks, separate drag preview from decoded position, correct drift and label unmatched portions. |
 | Post a note during import | 95% of local confirmations under 250 ms | Queue FFmpeg, image tiling and waveform jobs outside the request path. Limit concurrency, report progress and support retry. |
 | Receive a live update | Send the changed note or status for routine edits | Replace full-project events with revisioned updates. Fetch a snapshot on a missed revision or reconnect. |
-| Review 20 assets in succession | Cache stays within budget and memory settles after closing assets | Bound decoded image memory by bytes, unload inactive players and reuse waveform peaks. Generate proxies only when needed. |
+| Review 20 assets in succession | Cache stays within budget and memory settles after closing assets | Bound decoded image memory by bytes, unload inactive players and reuse waveform peaks. Read the original video directly. |
 
 **How to test.** Record hardware, browser, display scale and codec. Measure cold and warm runs separately, with at least 30 samples for timing percentiles. Repeat with a 4K pair, a long H.264 cut, a densely annotated project, a long WAV and a concurrent import. Track dropped frames, peak memory, temporary disk usage and bytes transferred. Test LAN guests separately. Do not assume that fast metadata requests prove smooth drawing or playback.
 

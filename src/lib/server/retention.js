@@ -248,7 +248,7 @@ function files(v) {
 			: [v.pair ? `v${v.n}.pair` : v.kind === 'image' ? `v${v.n}.image` : v.file];
 	if (v.poster && !v.pair && v.kind !== 'image') names.push(v.poster);
 	if (v.linked) names.push(`v${v.n}.link.json`);
-	names.push(`v${v.n}.peaks.json`, `v${v.n}.proxy.mp4`);
+	names.push(`v${v.n}.peaks.json`, `v${v.n}.proxy.mp4`, `v${v.n}.transcript.json`);
 	return names;
 }
 
@@ -258,7 +258,7 @@ function transfer(store, m, restore) {
 	for (const { aid, name } of m.files) {
 		if (
 			!SAFE.test(aid) ||
-			!/^v\d+\.(?:pair|image|link\.json|peaks\.json|proxy\.mp4|mp4|mov|m4v|webm|jpg|mp3|wav|m4a)$/.test(name)
+			!/^v\d+\.(?:pair|image|link\.json|peaks\.json|transcript\.json|proxy\.mp4|mp4|mov|m4v|webm|jpg|mp3|wav|m4a)$/.test(name)
 		)
 			throw new HttpError(409, 'Invalid file in Trash');
 		const from = managed(store.root, 'projects', m.pid, 'media', aid, name);
