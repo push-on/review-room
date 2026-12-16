@@ -12,7 +12,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.0.9';
+export const VERSION = '3.0.10';
 export const STATUSES = ['needs-review', 'in-progress', 'changes', 'approved', 'rejected'];
 /** @param {string} s @param {Iterable<string>} [taken] */
 export function slug(s, taken = []) {
@@ -540,13 +540,19 @@ export class Store {
 	summary(p) {
 		const counts = { image: 0, audio: 0, video: 0, pair: 0 };
 		let bytes = 0,
+			versions = 0,
+			protectedMedia = false,
 			needs = 0;
 		for (const a of p.assets) {
 			const v = a.versions.at(-1);
 			if (!v) continue;
 			counts[/** @type {keyof typeof counts} */ (v.pair ? 'pair' : v.kind || 'video')]++;
 			if (v.status === 'needs-review') needs++;
-			for (const version of a.versions) if (!version.linked) bytes += version.size || 0;
+			for (const version of a.versions) {
+				versions++;
+				if (a.keep || version.keep) protectedMedia = true;
+				if (!version.linked) bytes += version.size || 0;
+			}
 		}
 		const last = p.assets.at(-1),
 			pv = last?.versions.at(-1);
@@ -556,7 +562,11 @@ export class Store {
 			id: p.id,
 			title: p.title,
 			updated: p.updated,
+			rev: p.rev || 0,
 			assets: p.assets.length,
+			versions,
+			notes: p.comments.length,
+			protectedMedia,
 			pairs: counts.pair,
 			keep: !!p.keep,
 			counts,

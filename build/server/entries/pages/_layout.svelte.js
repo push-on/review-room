@@ -1,9 +1,9 @@
 import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, l as head, m as html, n as attr_style, o as derived, p as stringify, r as attributes, t as attr_class, u as props_id, v as setContext } from "../../chunks/server2.js";
 import { A as cn$1, C as errorText, F as cn, M as SonnerState, N as toast, P as toastState, T as stamp, _ as STATUS, a as panelNames, c as protect, i as app, j as Icon, l as resetLayout, n as buttonVariants, o as panels, s as prefs, t as Button, x as bytes, y as api } from "../../chunks/button.js";
 import { St as on, at as mergeProps, d as createId, f as noop$1, ft as boxWith$1, xt as createSubscriber, yt as MediaQuery } from "../../chunks/folder-search.js";
-import { A as Circle_check, C as Dialog_title, D as DialogRootState, E as DialogContentState, O as afterSleep, S as Dialog_overlay, T as DialogActionState, _ as Dialog_header, a as Checkbox, b as Dialog_content, c as Switch, g as Dialog_title$1, h as Dialog, i as Undo_2, k as Info, l as ColorPicker, m as Textarea, n as Palette, p as prompts, r as Settings_2, s as Disclosure, t as Sliders_horizontal, u as answer, v as Dialog_footer, w as AlertDialogCancelState, x as Dialog_description, y as Dialog_description$1 } from "../../chunks/sliders-horizontal.js";
-import { i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
-import { $ as Focus_scope, H as Tooltip_provider, I as Label, L as Circle_question_mark, M as Toggle_group_item, Q as Text_selection_layer, R as Input, Z as Scroll_lock, at as Dismissible_layer, c as modeOptions, d as speedOptions, dt as Portal, g as Choice, it as Escape_layer, j as Segments, l as panelOptions, n as Shield_check, p as volumeLabel, s as kindOptions, t as Search, u as percent, v as Check, x as MediaIcon, z as X } from "../../chunks/search.js";
+import { a as Loader_circle, i as Triangle_exclamation_point, n as Hard_drive, r as Progress, t as Clock_3 } from "../../chunks/clock-3.js";
+import { C as Info, S as afterSleep, _ as Dialog_title, a as Disclosure, b as DialogContentState, c as Textarea, d as Dialog_header, f as Dialog_footer, g as Dialog_overlay, h as Dialog_description, i as Undo_2, l as Dialog, m as Dialog_content, n as Palette, o as Switch, p as Dialog_description$1, r as Settings_2, s as ColorPicker, t as Sliders_horizontal, u as Dialog_title$1, v as AlertDialogCancelState, w as Circle_check, x as DialogRootState, y as DialogActionState } from "../../chunks/sliders-horizontal.js";
+import { B as answer, C as MediaIcon, G as X, J as Tooltip_provider, N as Segments, P as Toggle_group_item, R as Label, U as prompts, W as Input, _t as Portal, at as Focus_scope, b as Check, d as panelOptions, dt as Dismissible_layer, f as percent, h as volumeLabel, it as Text_selection_layer, l as kindOptions, n as Shield_check, p as speedOptions, r as Checkbox, rt as Scroll_lock, t as Search, u as modeOptions, ut as Escape_layer, v as Choice, z as Circle_question_mark } from "../../chunks/search.js";
 import { i as invalidateAll, n as beforeNavigate, r as goto } from "../../chunks/navigation.js";
 import { t as HelpCenter } from "../../chunks/HelpCenter.js";
 import { c as Range, i as Play, n as Rotate_ccw } from "../../chunks/maximize.js";
@@ -1314,18 +1314,6 @@ function Toaster($$renderer, $$props) {
 		} else $$renderer.push("<!--[-1-->");
 		$$renderer.push(`<!--]--></section>`);
 	});
-}
-// node_modules/@lucide/svelte/dist/icons/loader-circle.svelte
-var __iconData$7 = {
-	"name": "loader-circle",
-	"size": 24,
-	"node": [["path", { "d": "M21 12a9 9 0 1 1-6.219-8.56" }]],
-	"aliases": ["loader-2"]
-};
-__iconData$7.node;
-function Loader_circle($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/octagon-x.svelte
 var __iconData$6 = {

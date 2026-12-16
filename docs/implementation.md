@@ -66,6 +66,13 @@ source paths. The index is included in storage accounting and library relocation
 
 ## Storage decisions
 
+The owner toolbar operates on projects or whole assets. Filtering drops hidden selections. The
+storage worker validates the batch before making changes, then checks the project revision under
+the same lock used by imports and comments. Successful moves advance the expected revision for
+the next asset. Each move uses the usual Trash journal. Undo restores those exact IDs. Permanent
+removal purges only entries just created by the request. A failed purge leaves an entry in Trash
+for inspection or retry. Older Trash entries and external originals are outside the operation.
+
 | Question | Version 3 behaviour |
 | --- | --- |
 | Where do preferences live? | Viewing preferences and unsent feedback use browser storage. Owner policy lives in the selected data folder and applies to CLI, MCP and HTTP imports. |

@@ -1,4 +1,4 @@
-import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, h as getAllContexts, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as setContext } from "./server2.js";
+import { Bt as run, Nt as attr, Pt as clsx, Ut as escape_html, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, h as getAllContexts, n as attr_style, o as derived, pt as snapshot, r as attributes, t as attr_class, u as props_id, v as setContext } from "./server2.js";
 import { A as cn, I as mount, R as tick, _ as STATUS, j as Icon, r as tv, z as unmount } from "./button.js";
 import { $ as contains, B as boolToTrueOrUndef, C as isTouch, D as ARROW_UP, E as ARROW_RIGHT, F as PAGE_UP, G as getDataTransitionAttrs, H as getAriaChecked, J as watch, K as Previous, L as boolToEmptyStrOrUndef, M as HOME, P as PAGE_DOWN, Q as DOMContext, R as boolToStr, St as on, T as ARROW_LEFT, V as createBitsAttrs, W as getDataOpenClosed, X as attachRef, Y as Context, _ as isElementOrSVGElement, _t as toReadonlyBox, at as mergeProps, b as isIOS, bt as SvelteMap, c as resolveDirProp, ct as cssToStyleObj, d as createId, dt as boxFrom, et as getActiveElement, f as noop$1, ft as boxWith, g as isElement$1, gt as simpleBox, h as isDisabledElement, ht as isWritableSymbol, i as getNextMatch, l as resolvePortalToProp, lt as BoxSymbol, m as isBrowser, mt as isWritableBox, n as backward, nt as getWindow$1, o as next, ot as styleToString, p as registerBitAgent, pt as isBox, q as ElementSize, r as forward, s as prev, st as executeCallbacks, tt as getDocument, ut as boxFlatten, v as isFocusVisible, w as ARROW_DOWN, x as isNotNull, y as isHTMLElement$1, z as boolToStrTrueOrUndef } from "./folder-search.js";
 // node_modules/svelte-toolbelt/dist/box/box.svelte.js
@@ -1754,6 +1754,220 @@ function Scroll_lock($$renderer, $$props) {
 		});
 	});
 }
+// node_modules/bits-ui/dist/bits/checkbox/checkbox.svelte.js
+var checkboxAttrs = createBitsAttrs({
+	component: "checkbox",
+	parts: [
+		"root",
+		"group",
+		"group-label",
+		"input"
+	]
+});
+var CheckboxGroupContext = new Context("Checkbox.Group");
+var CheckboxRootContext = new Context("Checkbox.Root");
+var CheckboxRootState = class CheckboxRootState {
+	static create(opts, group = null) {
+		return CheckboxRootContext.set(new CheckboxRootState(opts, group));
+	}
+	opts;
+	group;
+	#trueName = derived(() => {
+		if (this.group && this.group.opts.name.current) return this.group.opts.name.current;
+		return this.opts.name.current;
+	});
+	get trueName() {
+		return this.#trueName();
+	}
+	set trueName($$value) {
+		return this.#trueName($$value);
+	}
+	#trueRequired = derived(() => {
+		if (this.group && this.group.opts.required.current) return true;
+		return this.opts.required.current;
+	});
+	get trueRequired() {
+		return this.#trueRequired();
+	}
+	set trueRequired($$value) {
+		return this.#trueRequired($$value);
+	}
+	#trueDisabled = derived(() => {
+		if (this.group && this.group.opts.disabled.current) return true;
+		return this.opts.disabled.current;
+	});
+	get trueDisabled() {
+		return this.#trueDisabled();
+	}
+	set trueDisabled($$value) {
+		return this.#trueDisabled($$value);
+	}
+	#trueReadonly = derived(() => {
+		if (this.group && this.group.opts.readonly.current) return true;
+		return this.opts.readonly.current;
+	});
+	get trueReadonly() {
+		return this.#trueReadonly();
+	}
+	set trueReadonly($$value) {
+		return this.#trueReadonly($$value);
+	}
+	attachment;
+	constructor(opts, group) {
+		this.opts = opts;
+		this.group = group;
+		this.attachment = attachRef(this.opts.ref);
+		this.onkeydown = this.onkeydown.bind(this);
+		this.onclick = this.onclick.bind(this);
+		watch.pre([() => snapshot(this.group?.opts.value.current), () => this.opts.value.current], ([groupValue, value]) => {
+			if (!groupValue || !value) return;
+			this.opts.checked.current = groupValue.includes(value);
+		});
+		watch.pre(() => this.opts.checked.current, (checked) => {
+			if (!this.group) return;
+			if (checked) this.group?.addValue(this.opts.value.current);
+			else this.group?.removeValue(this.opts.value.current);
+		});
+		registerBitAgent(this, {
+			component: "checkbox",
+			getElements: () => [this.opts.ref.current],
+			isDisabled: () => this.trueDisabled || this.trueReadonly,
+			getState: () => ({
+				checked: this.opts.indeterminate.current ? "indeterminate" : this.opts.checked.current,
+				...this.trueRequired ? { required: true } : {}
+			}),
+			actions: {
+				setChecked: (checked) => {
+					if (this.trueDisabled || this.trueReadonly) return;
+					if (checked === "indeterminate") {
+						this.opts.indeterminate.current = true;
+						this.opts.checked.current = false;
+					} else {
+						this.opts.indeterminate.current = false;
+						this.opts.checked.current = Boolean(checked);
+					}
+				},
+				toggle: () => {
+					if (this.trueDisabled || this.trueReadonly) return;
+					this.#toggle();
+				}
+			}
+		});
+	}
+	onkeydown(e) {
+		if (this.trueDisabled || this.trueReadonly) return;
+		if (e.key === "Enter") {
+			e.preventDefault();
+			if (this.opts.type.current === "submit") (e.currentTarget.form ?? e.currentTarget.closest("form"))?.requestSubmit();
+			return;
+		}
+		if (e.key === " ") {
+			e.preventDefault();
+			this.#toggle();
+		}
+	}
+	#toggle() {
+		if (this.opts.indeterminate.current) {
+			this.opts.indeterminate.current = false;
+			this.opts.checked.current = true;
+		} else this.opts.checked.current = !this.opts.checked.current;
+	}
+	onclick(e) {
+		if (this.trueDisabled || this.trueReadonly) return;
+		if (this.opts.type.current === "submit") {
+			this.#toggle();
+			return;
+		}
+		e.preventDefault();
+		this.#toggle();
+	}
+	#snippetProps = derived(() => ({
+		checked: this.opts.checked.current,
+		indeterminate: this.opts.indeterminate.current
+	}));
+	get snippetProps() {
+		return this.#snippetProps();
+	}
+	set snippetProps($$value) {
+		return this.#snippetProps($$value);
+	}
+	#props = derived(() => ({
+		id: this.opts.id.current,
+		role: "checkbox",
+		type: this.opts.type.current,
+		form: this.opts.form.current,
+		disabled: this.trueDisabled,
+		"aria-checked": getAriaChecked(this.opts.checked.current, this.opts.indeterminate.current),
+		"aria-required": boolToStr(this.trueRequired),
+		"aria-readonly": boolToStr(this.trueReadonly),
+		"data-disabled": boolToEmptyStrOrUndef(this.trueDisabled),
+		"data-readonly": boolToEmptyStrOrUndef(this.trueReadonly),
+		"data-state": getCheckboxDataState(this.opts.checked.current, this.opts.indeterminate.current),
+		[checkboxAttrs.root]: "",
+		onclick: this.onclick,
+		onkeydown: this.onkeydown,
+		...this.attachment
+	}));
+	get props() {
+		return this.#props();
+	}
+	set props($$value) {
+		return this.#props($$value);
+	}
+};
+var CheckboxInputState = class CheckboxInputState {
+	static create() {
+		return new CheckboxInputState(CheckboxRootContext.get());
+	}
+	root;
+	#trueChecked = derived(() => {
+		if (!this.root.group) return this.root.opts.checked.current;
+		if (this.root.opts.value.current !== void 0 && this.root.group.opts.value.current.includes(this.root.opts.value.current)) return true;
+		return false;
+	});
+	get trueChecked() {
+		return this.#trueChecked();
+	}
+	set trueChecked($$value) {
+		return this.#trueChecked($$value);
+	}
+	#shouldRender = derived(() => Boolean(this.root.trueName));
+	get shouldRender() {
+		return this.#shouldRender();
+	}
+	set shouldRender($$value) {
+		return this.#shouldRender($$value);
+	}
+	constructor(root) {
+		this.root = root;
+		this.onfocus = this.onfocus.bind(this);
+	}
+	onfocus(_) {
+		if (!isHTMLElement$1(this.root.opts.ref.current)) return;
+		this.root.opts.ref.current.focus();
+	}
+	#props = derived(() => ({
+		type: "checkbox",
+		checked: this.root.opts.checked.current === true,
+		disabled: this.root.trueDisabled,
+		required: this.root.trueRequired,
+		name: this.root.trueName,
+		form: this.root.opts.form.current,
+		value: this.root.opts.value.current,
+		readonly: this.root.trueReadonly,
+		onfocus: this.onfocus
+	}));
+	get props() {
+		return this.#props();
+	}
+	set props($$value) {
+		return this.#props($$value);
+	}
+};
+function getCheckboxDataState(checked, indeterminate) {
+	if (indeterminate) return "indeterminate";
+	return checked ? "checked" : "unchecked";
+}
 // node_modules/bits-ui/dist/bits/utilities/hidden-input.svelte
 function Hidden_input($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -1780,6 +1994,77 @@ function Hidden_input($$renderer, $$props) {
 		}, void 0, void 0, void 0, 4)}/>`);
 		$$renderer.push(`<!--]-->`);
 		bind_props($$props, { value });
+	});
+}
+// node_modules/bits-ui/dist/bits/checkbox/components/checkbox-input.svelte
+function Checkbox_input($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const inputState = CheckboxInputState.create();
+		if (inputState.shouldRender) {
+			$$renderer.push("<!--[0-->");
+			Hidden_input($$renderer, spread_props([inputState.props]));
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
+	});
+}
+// node_modules/bits-ui/dist/bits/checkbox/components/checkbox.svelte
+function Checkbox$1($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const uid = props_id($$renderer);
+		let { checked = false, ref = null, onCheckedChange, children, disabled = false, required = false, name = void 0, form = void 0, value = "on", id = createId(uid), indeterminate = false, onIndeterminateChange, child, type = "button", readonly, $$slots, $$events, ...restProps } = $$props;
+		const group = CheckboxGroupContext.getOr(null);
+		run(() => {
+			if (group && value) {
+				if (group.opts.value.current.includes(value)) checked = true;
+				else checked = false;
+			}
+		});
+		watch.pre(() => value, () => {
+			if (group && value) {
+				if (group.opts.value.current.includes(value)) checked = true;
+				else checked = false;
+			}
+		});
+		const rootState = CheckboxRootState.create({
+			checked: boxWith(() => checked, (v) => {
+				checked = v;
+				onCheckedChange?.(v);
+			}),
+			disabled: boxWith(() => disabled ?? false),
+			required: boxWith(() => required),
+			name: boxWith(() => name),
+			form: boxWith(() => form),
+			value: boxWith(() => value),
+			id: boxWith(() => id),
+			ref: boxWith(() => ref, (v) => ref = v),
+			indeterminate: boxWith(() => indeterminate, (v) => {
+				indeterminate = v;
+				onIndeterminateChange?.(v);
+			}),
+			type: boxWith(() => type),
+			readonly: boxWith(() => Boolean(readonly))
+		}, group);
+		const mergedProps = derived(() => mergeProps({ ...restProps }, rootState.props));
+		if (child) {
+			$$renderer.push("<!--[0-->");
+			child($$renderer, {
+				props: mergedProps(),
+				...rootState.snippetProps
+			});
+			$$renderer.push(`<!---->`);
+		} else {
+			$$renderer.push(`<!--[-1--><button${attributes({ ...mergedProps() })}>`);
+			children?.($$renderer, rootState.snippetProps);
+			$$renderer.push(`<!----></button>`);
+		}
+		$$renderer.push(`<!--]--> `);
+		Checkbox_input($$renderer, {});
+		$$renderer.push(`<!---->`);
+		bind_props($$props, {
+			checked,
+			ref,
+			indeterminate
+		});
 	});
 }
 // node_modules/bits-ui/dist/bits/collapsible/collapsible.svelte.js
@@ -8014,15 +8299,15 @@ function Tooltip($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/x.svelte
-var __iconData$12 = {
+var __iconData$13 = {
 	"name": "x",
 	"size": 24,
 	"node": [["path", { "d": "M18 6 6 18" }], ["path", { "d": "m6 6 12 12" }]]
 };
-__iconData$12.node;
+__iconData$13.node;
 function X($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
 }
 // src/lib/components/ui/input/input.svelte
 function Input($$renderer, $$props) {
@@ -8049,8 +8334,38 @@ function Input($$renderer, $$props) {
 		});
 	});
 }
+// src/lib/client/prompts.svelte.ts
+var prompts = { current: null };
+function request(spec) {
+	if (prompts.current) return Promise.resolve(null);
+	return new Promise((resolve) => {
+		prompts.current = {
+			...spec,
+			resolve
+		};
+	});
+}
+function answer(value) {
+	const current = prompts.current;
+	prompts.current = null;
+	current?.resolve(value);
+}
+var confirmAction = async (title, message, submit) => await request({
+	type: "confirm",
+	title,
+	message,
+	submit
+}) !== null;
+var askText = (title, message, submit, initial = "", options) => request({
+	type: "text",
+	title,
+	message,
+	submit,
+	initial,
+	...options
+});
 // node_modules/@lucide/svelte/dist/icons/circle-question-mark.svelte
-var __iconData$11 = {
+var __iconData$12 = {
 	"name": "circle-question-mark",
 	"size": 24,
 	"node": [
@@ -8064,10 +8379,10 @@ var __iconData$11 = {
 	],
 	"aliases": ["help-circle", "circle-help"]
 };
-__iconData$11.node;
+__iconData$12.node;
 function Circle_question_mark($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
 }
 // src/lib/components/ui/label/label.svelte
 function Label($$renderer, $$props) {
@@ -8425,7 +8740,7 @@ function Segments($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/gallery-vertical-end.svelte
-var __iconData$10 = {
+var __iconData$11 = {
 	"name": "gallery-vertical-end",
 	"size": 24,
 	"node": [
@@ -8440,10 +8755,10 @@ var __iconData$10 = {
 		}]
 	]
 };
-__iconData$10.node;
+__iconData$11.node;
 function Gallery_vertical_end($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$11 }]));
 }
 // src/lib/types.ts
 var kindOf = (v) => v.pair ? "pair" : v.kind || "video";
@@ -8461,7 +8776,7 @@ var kinds = {
 	pair: "Image pair"
 };
 // node_modules/@lucide/svelte/dist/icons/film.svelte
-var __iconData$9 = {
+var __iconData$10 = {
 	"name": "film",
 	"size": 24,
 	"node": [
@@ -8481,13 +8796,13 @@ var __iconData$9 = {
 		["path", { "d": "M17 16.5h4" }]
 	]
 };
-__iconData$9.node;
+__iconData$10.node;
 function Film($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/audio-lines.svelte
-var __iconData$8 = {
+var __iconData$9 = {
 	"name": "audio-lines",
 	"size": 24,
 	"node": [
@@ -8499,13 +8814,13 @@ var __iconData$8 = {
 		["path", { "d": "M22 10v3" }]
 	]
 };
-__iconData$8.node;
+__iconData$9.node;
 function Audio_lines($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/image.svelte
-var __iconData$7 = {
+var __iconData$8 = {
 	"name": "image",
 	"size": 24,
 	"node": [
@@ -8525,13 +8840,13 @@ var __iconData$7 = {
 		["path", { "d": "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" }]
 	]
 };
-__iconData$7.node;
+__iconData$8.node;
 function Image($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/images.svelte
-var __iconData$6 = {
+var __iconData$7 = {
 	"name": "images",
 	"size": 24,
 	"node": [
@@ -8552,10 +8867,10 @@ var __iconData$6 = {
 		}]
 	]
 };
-__iconData$6.node;
+__iconData$7.node;
 function Images($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // src/lib/components/app/MediaIcon.svelte
 function MediaIcon($$renderer, $$props) {
@@ -8603,15 +8918,15 @@ function Select_portal($$renderer, $$props) {
 	}
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-down.svelte
-var __iconData$5 = {
+var __iconData$6 = {
 	"name": "chevron-down",
 	"size": 24,
 	"node": [["path", { "d": "m6 9 6 6 6-6" }]]
 };
-__iconData$5.node;
+__iconData$6.node;
 function Chevron_down($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // src/lib/components/ui/select/select-scroll-down-button.svelte
 function Select_scroll_down_button($$renderer, $$props) {
@@ -8658,15 +8973,15 @@ function Select_scroll_down_button($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-up.svelte
-var __iconData$4 = {
+var __iconData$5 = {
 	"name": "chevron-up",
 	"size": 24,
 	"node": [["path", { "d": "m18 15-6-6-6 6" }]]
 };
-__iconData$4.node;
+__iconData$5.node;
 function Chevron_up($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // src/lib/components/ui/select/select-scroll-up-button.svelte
 function Select_scroll_up_button($$renderer, $$props) {
@@ -8783,15 +9098,15 @@ function Select_content($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/check.svelte
-var __iconData$3 = {
+var __iconData$4 = {
 	"name": "check",
 	"size": 24,
 	"node": [["path", { "d": "M20 6 9 17l-5-5" }]]
 };
-__iconData$3.node;
+__iconData$4.node;
 function Check($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // src/lib/components/ui/select/select-item.svelte
 function Select_item($$renderer, $$props) {
@@ -9252,15 +9567,99 @@ function Collapsible($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-right.svelte
-var __iconData$2 = {
+var __iconData$3 = {
 	"name": "chevron-right",
 	"size": 24,
 	"node": [["path", { "d": "m9 18 6-6-6-6" }]]
 };
-__iconData$2.node;
+__iconData$3.node;
 function Chevron_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/minus.svelte
+var __iconData$2 = {
+	"name": "minus",
+	"size": 24,
+	"node": [["path", { "d": "M5 12h14" }]]
+};
+__iconData$2.node;
+function Minus($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
+// src/lib/components/ui/checkbox/checkbox.svelte
+function Checkbox($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { ref = null, checked = false, indeterminate = false, class: className, $$slots, $$events, ...restProps } = $$props;
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			{
+				function children($$renderer, { checked, indeterminate }) {
+					$$renderer.push(`<div data-slot="checkbox-indicator" class="[&amp;>svg]:size-3.5 grid place-content-center text-current transition-none">`);
+					if (checked) {
+						$$renderer.push("<!--[0-->");
+						Check($$renderer, {});
+					} else if (indeterminate) {
+						$$renderer.push("<!--[1-->");
+						Minus($$renderer, {});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--></div>`);
+				}
+				if (Checkbox$1) {
+					$$renderer.push("<!--[-->");
+					Checkbox$1($$renderer, spread_props([
+						{
+							"data-slot": "checkbox",
+							class: cn("border-input dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary aria-invalid:aria-checked:border-primary aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 flex size-4 items-center justify-center rounded-[4px] border shadow-xs transition-shadow group-has-disabled/field:opacity-50 focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input group-has-[:focus-visible]/field-label:data-checked:border-primary peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50", className)
+						},
+						restProps,
+						{
+							get ref() {
+								return ref;
+							},
+							set ref($$value) {
+								ref = $$value;
+								$$settled = false;
+							},
+							get checked() {
+								return checked;
+							},
+							set checked($$value) {
+								checked = $$value;
+								$$settled = false;
+							},
+							get indeterminate() {
+								return indeterminate;
+							},
+							set indeterminate($$value) {
+								indeterminate = $$value;
+								$$settled = false;
+							},
+							children,
+							$$slots: { default: true }
+						}
+					]));
+					$$renderer.push("<!--]-->");
+				} else {
+					$$renderer.push("<!--[!-->");
+					$$renderer.push("<!--]-->");
+				}
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+		bind_props($$props, {
+			ref,
+			checked,
+			indeterminate
+		});
+	});
 }
 // node_modules/@lucide/svelte/dist/icons/shield-check.svelte
 var __iconData$1 = {
@@ -9288,5 +9687,5 @@ function Search($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { Focus_scope as $, still as A, Tooltip as B, Image as C, kinds as D, kindOf as E, Popover_content as F, Popper_layer as G, Tooltip_provider as H, Label as I, getFloatingContentCSSVars as J, Floating_layer_anchor as K, Circle_question_mark as L, Toggle_group_item as M, Popover as N, pinLabel as O, Popover_trigger as P, Text_selection_layer as Q, Input as R, Images as S, Film as T, Tooltip_content as U, Tooltip_trigger as V, Popper_layer_force_mount as W, Hidden_input as X, Floating_layer as Y, Scroll_lock as Z, Separator as _, Collapsible_trigger as a, Dismissible_layer as at, Chevron_down as b, modeOptions as c, CustomEventDispatcher as ct, speedOptions as d, Portal as dt, focusable as et, statusOptions as f, PresenceManager as ft, Choice as g, srOnlyStyles as gt, stepRate as h, afterTick as ht, Collapsible as i, Escape_layer as it, Segments as j, pinsOf as k, panelOptions as l, getEventTargetClosest as lt, rates as m, cssEscape as mt, Shield_check as n, isTabbable as nt, Collapsible_content as o, CONTEXT_MENU_TRIGGER_ATTR as ot, volumeLabel as p, RovingFocusGroup as pt, DOMTypeahead as q, Chevron_right as r, tabbable as rt, kindOptions as s, getFirstNonCommentChild as st, Search as t, isFocusable as tt, percent as u, isEventTargetWithin as ut, Check as v, Audio_lines as w, MediaIcon as x, Chevron_up as y, X as z };
+export { DOMTypeahead as $, pinLabel as A, answer as B, MediaIcon as C, Film as D, Audio_lines as E, Popover as F, X as G, confirmAction as H, Popover_trigger as I, Tooltip_provider as J, Tooltip as K, Popover_content as L, still as M, Segments as N, kindOf as O, Toggle_group_item as P, Floating_layer_anchor as Q, Label as R, Chevron_down as S, srOnlyStyles as St, Image as T, prompts as U, askText as V, Input as W, Popper_layer_force_mount as X, Tooltip_content as Y, Popper_layer as Z, stepRate as _, Portal as _t, Chevron_right as a, Focus_scope as at, Check as b, cssEscape as bt, Collapsible_content as c, isTabbable as ct, panelOptions as d, Dismissible_layer as dt, getFloatingContentCSSVars as et, percent as f, CONTEXT_MENU_TRIGGER_ATTR as ft, rates as g, isEventTargetWithin as gt, volumeLabel as h, getEventTargetClosest as ht, Minus as i, Text_selection_layer as it, pinsOf as j, kinds as k, kindOptions as l, tabbable as lt, statusOptions as m, CustomEventDispatcher as mt, Shield_check as n, Hidden_input as nt, Collapsible as o, focusable as ot, speedOptions as p, getFirstNonCommentChild as pt, Tooltip_trigger as q, Checkbox as r, Scroll_lock as rt, Collapsible_trigger as s, isFocusable as st, Search as t, Floating_layer as tt, modeOptions as u, Escape_layer as ut, Choice as v, PresenceManager as vt, Images as w, Chevron_up as x, afterTick as xt, Separator as y, RovingFocusGroup as yt, Circle_question_mark as z };
 

@@ -1239,12 +1239,13 @@ function recover(store, m) {
 		phase: "stored"
 	});
 }
-/** @param {Store} store @param {Target} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
+/** @param {Store} store @param {Target & {rev?:number}} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function moveToTrash(store, target, time = Date.now(), automatic) {
 	guard(target);
 	const { pid, aid, v } = target;
 	return withLock(path.join(store.root, ".lock"), () => {
 		const p = store.require(pid);
+		if (target.rev !== void 0 && (p.rev || 0) !== target.rev) throw new HttpError(409, "The project changed. Review your selection and try again.");
 		if (entries(path.join(store.root, ".jobs")).some((d) => d.isDirectory() && readJSON(path.join(store.root, ".jobs", d.name, "reserve.json"))?.project === pid)) throw new HttpError(409, "An import is in progress");
 		if (automatic) {
 			const policy = settings(store.root);
@@ -1331,7 +1332,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.0.9";
+var VERSION = "3.0.10";
 var STATUSES = [
 	"needs-review",
 	"in-progress",
@@ -1822,13 +1823,17 @@ var Store = class Store {
 			video: 0,
 			pair: 0
 		};
-		let bytes = 0, needs = 0;
+		let bytes = 0, versions = 0, protectedMedia = false, needs = 0;
 		for (const a of p.assets) {
 			const v = a.versions.at(-1);
 			if (!v) continue;
 			counts[v.pair ? "pair" : v.kind || "video"]++;
 			if (v.status === "needs-review") needs++;
-			for (const version of a.versions) if (!version.linked) bytes += version.size || 0;
+			for (const version of a.versions) {
+				versions++;
+				if (a.keep || version.keep) protectedMedia = true;
+				if (!version.linked) bytes += version.size || 0;
+			}
 		}
 		const last = p.assets.at(-1), pv = last?.versions.at(-1);
 		const open = p.comments.filter((c) => c.status === "open");
@@ -1837,7 +1842,11 @@ var Store = class Store {
 			id: p.id,
 			title: p.title,
 			updated: p.updated,
+			rev: p.rev || 0,
 			assets: p.assets.length,
+			versions,
+			notes: p.comments.length,
+			protectedMedia,
 			pairs: counts.pair,
 			keep: !!p.keep,
 			counts,

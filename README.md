@@ -147,6 +147,24 @@ Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** 
 
 **Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 
+## Select and delete
+
+In Projects or inside a project, drag a box around cards or rows. On touch screens, tap the checkboxes.
+Only the local owner sees these controls. Protected items stay in place.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+A or ⌘A | Select all visible, unprotected items. Search and filters limit the selection. |
+| Ctrl-click or ⌘-click | Toggle an item. Once a selection exists, a plain click also toggles. |
+| Shift-click | Select a range in the current sort order. |
+| Esc | Cancel a drag or clear the selection. |
+| Delete | Move to Trash. Choose **Undo** right away or restore later from **Settings → Trash**. |
+| Shift+Delete | Review the selection and confirm **Delete permanently**. |
+
+The bin and shredder buttons above the grid perform the same actions. Removing an asset includes all
+its versions, notes and replies. A project includes all its assets. Linked originals stay on disk.
+Deleting permanently cannot be undone and leaves earlier Trash entries alone.
+
 ## Control SSD usage
 
 **Settings → Storage** shows where the library lives, what occupies the drive and how much space is free. These policies apply to all imports into that library. Only the owner can change them.

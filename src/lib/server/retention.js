@@ -309,12 +309,14 @@ export function recoverLibrary(store) {
 	});
 }
 
-/** @param {Store} store @param {Target} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
+/** @param {Store} store @param {Target & {rev?:number}} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 export function moveToTrash(store, target, time = Date.now(), automatic) {
 	guard(target);
 	const { pid, aid, v } = target;
 	return withLock(path.join(store.root, '.lock'), () => {
 		const p = store.require(pid);
+		if (target.rev !== undefined && (p.rev || 0) !== target.rev)
+			throw new HttpError(409, 'The project changed. Review your selection and try again.');
 		if (
 			entries(path.join(store.root, '.jobs')).some(
 				(d) =>
@@ -397,6 +399,53 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 		}
 		return id;
 	});
+}
+
+/** Each card gets its own restorable entry. Only the exact entries created here can be purged.
+ * @param {Store} store
+ * @param {{scope:'asset'|'project',items:(Target & {rev:number})[], permanent:boolean, confirm?:string}} request */
+export function removeSelection(store, { scope, items, permanent, confirm }) {
+	if (!['asset', 'project'].includes(scope) || typeof permanent !== 'boolean' || !Array.isArray(items) || !items.length)
+		throw new HttpError(400, 'Select assets or projects first');
+	if (permanent && confirm !== 'permanently-delete')
+		throw new HttpError(400, 'Confirm permanent deletion');
+	const keys = new Set();
+	/** @type {Map<string, number>} */
+	const revisions = new Map();
+	// Check the whole payload before touching the first item. A missing asset ID
+	// must never promote a card selection into removal of the parent project.
+	for (const item of items) {
+		if (!item || item.v !== undefined || (scope === 'asset') !== (item.aid !== undefined) ||
+			!Number.isSafeInteger(item.rev) || item.rev < 0)
+			throw new HttpError(400, 'Invalid library selection');
+		guard(item);
+		const key = keyOf(item);
+		if (keys.has(key) || (scope === 'asset' && (item.pid !== items[0].pid || item.rev !== items[0].rev)))
+			throw new HttpError(400, 'Select each item once in the current view');
+		keys.add(key);
+		revisions.set(item.pid, item.rev);
+	}
+	/** @type {string[]} */
+	const removed = [], trash = [];
+	/** @type {{key:string,message:string}[]} */
+	const failures = [];
+	let freed = 0, pending = 0;
+	for (const item of items) {
+		const key = keyOf(item);
+		const rev = revisions.get(item.pid) ?? item.rev;
+		try {
+			const id = moveToTrash(store, { ...item, rev });
+			revisions.set(item.pid, rev + 1);
+			removed.push(key);
+			if (!permanent) trash.push(id);
+			else freed += purge(store, id);
+		} catch (error) {
+			// A locked file may leave a retryable Trash entry after a successful move.
+			if (removed.at(-1) === key) pending++;
+			failures.push({ key, message: error instanceof HttpError ? error.message : 'Could not complete removal' });
+		}
+	}
+	return { removed, trash, freed, pending, failures };
 }
 
 /** @param {Store} store @param {string} id */

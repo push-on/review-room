@@ -1,6 +1,18 @@
 import { a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, p as stringify, r as attributes, u as props_id } from "./server2.js";
 import { A as cn, j as Icon } from "./button.js";
 import { V as createBitsAttrs, X as attachRef, at as mergeProps, d as createId, ft as boxWith } from "./folder-search.js";
+// node_modules/@lucide/svelte/dist/icons/loader-circle.svelte
+var __iconData$3 = {
+	"name": "loader-circle",
+	"size": 24,
+	"node": [["path", { "d": "M21 12a9 9 0 1 1-6.219-8.56" }]],
+	"aliases": ["loader-2"]
+};
+__iconData$3.node;
+function Loader_circle($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+}
 // node_modules/@lucide/svelte/dist/icons/triangle-exclamation-point.svelte
 var __iconData$2 = {
 	"name": "triangle-exclamation-point",
@@ -172,5 +184,5 @@ function Clock_3($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { Triangle_exclamation_point as i, Hard_drive as n, Progress as r, Clock_3 as t };
+export { Loader_circle as a, Triangle_exclamation_point as i, Hard_drive as n, Progress as r, Clock_3 as t };
 
