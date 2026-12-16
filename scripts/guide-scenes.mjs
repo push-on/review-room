@@ -90,7 +90,6 @@ export function guideScenes(ui) {
 			const tx = x + (horizontal ? 49 + i * 40 : 25), ty = y + (horizontal ? 25 : 49 + i * 40);
 			if (tool === active) rect(tx - 19, ty - 18, 38, 36, 9, tint);
 			icon(tool, tx, ty, 22, tool === active ? cyan : muted);
-			if ([3,4,5,7,8].includes(i)) line([[tx + 12, ty + 15], [tx + 15, ty + 12]], muted, 2);
 		});
 	}
 	function notePin(x, y, value = '1') {
@@ -782,7 +781,7 @@ export function guideScenes(ui) {
 	function strip(names, start, active, hover = -1) {
 		windowBox(74, start-24, 48, names.length*40+8);
 		names.forEach((name,i)=>{
-			const y=start+i*40, selected=i===active;
+			const y=start+i*40, selected=Array.isArray(active)?active.includes(i):i===active;
 			if(selected || hover===i) rect(80,y-18,36,36,9,selected?tint:'#393c45');
 			const ink=selected?cyan:hover===i?paper:muted;
 			if(name==='narratives') {
@@ -929,18 +928,26 @@ export function guideScenes(ui) {
 		}
 		palette(active);
 	}
-	function putGuide(vertical, pos, active=false) {
+	const gold='#ffcf67';
+	const rulerTools=['ruler','percent','magnet','grid-3x3','grid-2x2','drafting-compass','contrast'];
+	function putGuide(vertical, pos, active=false, snapped=false) {
 		const {x,y,w,h}=film;
 		if(pos<(vertical?x:y))return;
 		const segment=vertical?[[pos,y],[pos,y+h]]:[[x,pos],[x+w,pos]];
-		line(segment,'#00203399',4);line(segment,active?'#9cffff':cyan,2);
+		line(segment,'#00203399',4);line(segment,snapped?gold:active?'#9cffff':cyan,2);
 		c.save();
 		if(vertical)c.translate(pos,y);
 		else {c.translate(x,pos);c.rotate(-Math.PI/2);}
 		if(active){
 			const n=Math.round((pos-(vertical?x:y))*(vertical?1920/w:1080/h));
-			rect(-38,-29,76,28,6,tint);
-			label(n+' px',-29,-15,15,'#c2faff',680);
+			if(snapped) {
+				rect(-44,-29,88,28,6,'#4c3711');
+				icon('magnet',-31,-15,16,gold);
+				label(n+' px',-18,-15,14,'#ffdf8a',680);
+			} else {
+				rect(-38,-29,76,28,6,tint);
+				label(n+' px',-29,-15,15,'#c2faff',680);
+			}
 		} else {
 			c.fillStyle=cyan;
 			c.beginPath();c.moveTo(-6,-9);c.lineTo(0,0);c.lineTo(6,-9);c.fill();
@@ -950,7 +957,7 @@ export function guideScenes(ui) {
 	stages.rulers=(t,bg)=>{
 		if(t<.62) { frame(bg);palette('mouse-pointer-2'); }
 		else board(bg);
-		if(t>=.62&&t<1.13)strip(['ruler','percent','grid-3x3','grid-2x2','drafting-compass','contrast'],338,0);
+		if(t>=.62&&t<1.13)strip(rulerTools,298,[0,2]);
 		if(t>=1.42&&t<1.9) {
 			rect(866,77,82,26,5,tint);label('Drag ↓',880,90,15,cyan);
 		}
@@ -959,7 +966,7 @@ export function guideScenes(ui) {
 			c.save();c.translate(137,506);c.rotate(-Math.PI/2);
 			rect(-42,-13,84,26,5,tint);label('Drag',-19,0,15,cyan);c.restore();
 		}
-		if(t>=4.04)putGuide(true,lerp(137,552,ease(t,4.04,5.14)),t<5.49);
+		if(t>=4.04)putGuide(true,lerp(137,552,ease(t,4.04,5.14)),t<5.49,t>5.07&&t<5.49);
 		pointer(t,[[0,206,337],[.62,39,447],[.88,39,447],[1.55,464,90],[1.9,464,90],
 			[2.9,464,255],[3.17,464,255],[3.74,137,380],[4.04,137,380],
 			[5.14,552,380],[5.35,552,380],[5.86,704,437]],[.62,1.9,2.9,4.04,5.14]);
@@ -978,7 +985,7 @@ export function guideScenes(ui) {
 		const {x,y,w,h}=film;
 		board(bg,t>=1.19);
 		if(t>=2.86&&t<4.32) {
-			strip(['ruler','percent','grid-3x3','grid-2x2','drafting-compass','contrast'],338,1,t>3.52?2:-1);
+			strip(rulerTools,298,[1,2],t>3.52?3:-1);
 			if(t>3.52)hint('Rule of thirds',139,398);
 		}
 		if(t>=4.32)for(const n of [1/3,2/3]){
@@ -987,6 +994,82 @@ export function guideScenes(ui) {
 		}
 		pointer(t,[[0,440,274],[.82,137,90],[1.19,137,90],[1.6,137,90],[2.65,39,447],[3.16,39,447],
 			[3.6,98,418],[4.32,98,418],[4.56,98,418],[5.71,583,292]],[1.19,4.32]);
+	};
+	function alignHint(x,y) {
+		const frameX=film.x, frameY=film.y;
+		for(const [stroke,w] of [['#181206b0',4],[gold,2]]) {
+			if(x!=null) line([[x,frameY],[x,frameY+film.h]],stroke,w,[6,4]);
+			if(y!=null) line([[frameX,y],[frameX+film.w,y]],stroke,w,[6,4]);
+		}
+		if(x!=null && y!=null)ring(x,y,4,'#382b10',gold,1.5);
+	}
+	stages['smart-snap']=(t,bg)=>{
+		board(bg);
+		if(t>.53 && t<2.04) {
+			strip(rulerTools,298,t>=1.54?[0,2]:0,t>1.03?2:-1);
+			if(t>1.03)hint('Smart snapping   Q',137,357);
+		}
+		const n=ease(t,2.47,3.64), free=ease(t,4.18,5.16);
+		const locked=n>.984&&t<4.18;
+		if(t>=2.47)putGuide(true,locked?552:lerp(137,556,n)+free*39,t<5.48,locked);
+		if(t>=4.18&&t<5.48)key('Alt',712,176);
+		pointer(t,[[0,242,331],[.38,39,447],[.81,39,447],[1.16,98,378],[1.54,98,378],
+			[1.84,98,378],[2.33,137,303],[2.47,137,303],[3.64,556,303],[4.18,556,303],
+			[5.16,595,303],[5.48,595,303],[5.98,743,414]],[1.54,2.47,5.48]);
+	};
+	stages['snap-spacing']=(t,bg)=>{
+		board(bg);
+		putGuide(true,272);
+		putGuide(true,552);
+		const a=lerp(137,830,ease(t,.59,1.96)), b=lerp(137,410,ease(t,3.36,4.57));
+		if(t>=.59)putGuide(true,a>=827?832:a,t<2.68,a>=827&&t<2.68);
+		if(t>=3.36)putGuide(true,b>=407?412:b,t<5.29,b>=407&&t<5.29);
+		if(t<2.8)hint('Mirror',648,143);
+		if(t>3.01)hint('Halfway',648,143);
+		pointer(t,[[0,325,187],[.43,137,344],[.59,137,344],[1.96,830,344],[2.68,830,344],
+			[3.18,137,256],[3.36,137,256],[4.57,410,256],[5.29,410,256],[5.98,646,371]],
+			[.59,2.68,3.36,5.29]);
+	};
+	stages['snap-text']=(t,bg)=>{
+		board(bg,false,'mouse-pointer-2');
+		const step=ease(t,.73,2.01), turn=ease(t,3.68,4.79);
+		const x=lerp(342,552,step), y=lerp(423,330,step);
+		const locked=step>.98 && t<2.68, rotated=turn>.94;
+		const gx=t<2.68?342:552,gy=t<2.68?349:t<5.41?256:199;
+		c.save();
+		c.translate(locked?552:x,locked?330:y);
+		c.rotate((rotated?45:turn*44)*Math.PI/180);
+		rect(-102,-33,204,66,8,'#101319f4');
+		label('Sea mist',-78,0,37,paper,670);
+		c.setLineDash([5,4]);rect(-105,-36,210,72,2,null,paper);c.restore();
+		if(locked)alignHint(552,330);
+		rect(gx-69,gy-22,138,44,12,dark,edge);
+		['move','scaling','rotate-cw'].forEach((name,i)=>chip(gx-44+44*i,gy,name,t<2.68?i===0:t>3.45&&t<5.41&&i===2,20));
+		if(t>=3.68&&t<5.41){
+			rect(gx+77,gy-17,61,34,9,rotated?'#4c3711':panel);
+			label(Math.round(rotated?45:turn*44)+'°',gx+89,gy,18,rotated?gold:paper,690);
+		}
+		pointer(t,[[0,190,236],[.73,298,349],[2.01,508,256],[2.68,508,256],[3.39,596,256],
+			[3.68,596,256],[4.79,640,256],[5.41,640,256],[5.94,768,423]],[.73,2.68,3.68,5.41]);
+	};
+	stages['snap-shapes']=(t,bg)=>{
+		board(bg,false,t<3.61?'square':'map-pin');
+		putGuide(true,748);
+		putGuide(false,394);
+		const n=ease(t,.85,2.31), x=lerp(337,748,n), y=lerp(197,394,n);
+		if(n>0){
+			rect(337,197,x-337,y-197,0,null,'#131412');
+			c.save();c.lineWidth=4;c.strokeStyle='#ffe570';c.strokeRect(337,197,x-337,y-197);c.restore();
+			if(n>.988&&t<2.99)alignHint(748,394);
+		}
+		if(t>3.05&&t<3.79) key('P',187,133);
+		if(t>=4.06) {
+			const p=ease(t,4.06,4.89);
+			notePin(lerp(863,748,p),lerp(265,197,p),'A');
+			if(p>.967&&t<5.39)alignHint(748,197);
+		}
+		pointer(t,[[0,184,316],[.85,337,197],[2.31,746,392],[2.99,746,392],[3.72,863,265],
+			[4.06,863,265],[4.89,745,199],[5.39,745,199],[5.96,859,273]],[.85,2.99,4.06,5.39]);
 	};
 	stages['pen-tools'] = (t,bg)=>{
 		frame(bg);

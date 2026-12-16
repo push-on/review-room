@@ -2,7 +2,7 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The local Lab guide has 48 silent, six-second chapters. Search a task, filter by topic or use
+The local Lab guide has 52 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
 
@@ -14,7 +14,10 @@ The graphics use simplified controls and invented example content. Each animatio
 
 See **Social - Vertical posts** at `/whats-new?lesson=instagram` and **Social ads** at
 `/whats-new?lesson=social-ads`. Start `/whats-new?lesson=rulers` to see how to drag from each bar.
-The next two clips show how to move and remove guides, change units and switch grids. Other clips cover
+The next two clips show how to move and remove guides, change units and switch grids.
+Start `/whats-new?lesson=smart-snap` for the magnet, Alt bypass, mirrored margins and midpoint placement,
+followed by `snap-text` and `snap-shapes`. Open `tool-groups` to see the full toolbar buttons.
+Other clips cover
 custom edges, grouped Pen tools, Ctrl-drag and the toolbar note button. The local file
 drop is in `/whats-new?lesson=file-path`. See [Lab workspace](lab-workspace.md) for the safe
 area references and the limits of the preview.

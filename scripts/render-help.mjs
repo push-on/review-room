@@ -64,6 +64,7 @@ for (const name of new Set([
 	'copy',
 	'check',
 	'message-square-plus',
+	'magnet',
 	'smartphone',
 	'crop',
 	'grid-2x2',
@@ -91,7 +92,7 @@ for (const name of new Set([
 		)
 		.join('');
 	icons[name] = {};
-	for (const color of [paper, muted, cyan, '#f58eac']) {
+	for (const color of [paper, muted, cyan, '#f58eac', '#ffcf67']) {
 		const style =
 			name === 'mouse-pointer-2' && color === paper
 				? 'fill="white" stroke="#14151b"'
@@ -108,6 +109,7 @@ for (const name of new Set([
 	}
 }
 function icon(name, x, y, size = 24, ink = muted) {
+	if (!icons[name]?.[ink]) throw Error('Missing Help icon ' + name + ' in ' + ink);
 	c.drawImage(icons[name][ink], x - size / 2, y - size / 2, size, size);
 }
 function rect(x, y, w, h, radius, fill, stroke) {
@@ -200,14 +202,6 @@ function chrome(active, substitute) {
 		const y = 93 + 41 * i;
 		if (i === active) rect(9, y - 21, 46, 42, 10, '#123a45', '#217690');
 		icon(i === active && substitute ? substitute : a, 32, y, 24, i === active ? cyan : muted);
-		if ([3,4,5,7,8].includes(i)) {
-			c.fillStyle = muted;
-			c.beginPath();
-			c.moveTo(44, y + 17);
-			c.lineTo(52, y + 9);
-			c.lineTo(52, y + 17);
-			c.fill();
-		}
 	});
 	rect(14, 445, 36, 1, 0, '#ffffff26');
 	['undo-2', 'redo-2', 'eye'].forEach((i, j) => icon(i, 32, 474 + j * 38, 22));

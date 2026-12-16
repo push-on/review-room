@@ -2,6 +2,32 @@
 
 Use the Experimental launcher on 8767 with its own library. Keep the working board and Development available. Promote each trial separately after review.
 
+## Feature queue
+
+**Completed in Lab · 16 December 2026.** Both requested features and the matching tutorials are ready.
+
+1. [x] **Smart snapping for rulers and annotations.** Start with guides dragged from either ruler. Then extend alignment to text, pins, shapes and straight strokes.
+2. [x] **Remove the small toolbar triangles.** Clean up grouped tools, including Safe zones and Rulers. Keep the subtools accessible.
+
+### 1 · Smart snapping
+
+| Gesture | Behaviour |
+| --- | --- |
+| Drag a guide | Snap to nearby frame edges, centre lines, visible thirds, crop and safe-zone boundaries, other guides and visible annotation bounds. Ignore the guide being moved. |
+| Move text | Align the visible edges or centre of the label, including rotated text. Keep ordinary Select drags stationary. |
+| Place a pin or draw a shape | Align the pin, corners, line endpoints, arrows and straight Pen strokes. Leave freehand strokes, erasing, colour sampling and measurements precise. |
+| Fine-tune a position | Toggle the magnet in Rulers or press Q. Hold Alt during a drag to bypass it. Keep Shift for 5% guide steps and existing drawing constraints. Keep keyboard nudges exact. |
+
+Show a thin temporary alignment line and a cue in the ruler bar. Keep labels outside the footage. Use a consistent on-screen distance at every zoom and a slightly wider release distance to avoid jitter. A guide dragged back to the ruler must still be removable. Ignore hidden targets. Never save alignment cues to notes or exports.
+
+Check both axes, close targets, zoom, pan, portrait and landscape, comparison panes, touch, Escape, undo and the off switch. Existing guides must reopen at their saved positions.
+
+### 2 · Toolbar triangles
+
+Remove the small lower-right triangles and their corner hover backgrounds from the grouped toolbar buttons. Give the main button the full click area so an invisible corner cannot steal a click. Keep the selected tool icon, hover and click flyouts, right-click, touch long press and keyboard access. Preserve the draggable guide handles on the ruler bars.
+
+Check the left, top, floating and narrow layouts. Verify that all subtools remain reachable, that a click toggles Safe zones or Rulers only once and that no extra keyboard focus stop is left behind. The updated videos start at `/whats-new?lesson=smart-snap`.
+
 ## Order of work
 
 1. **Text on the frame.** Keep ordinary Select drags stationary. Select a draft label to expose separate move, size and rotation grips. In Text mode drag a label directly. Double-click to edit in place. Keep nudging, snap rotation with Shift, support Escape and record one undo per drag. Posted notes still require an explicit edit before their marks can change.
@@ -10,7 +36,7 @@ Use the Experimental launcher on 8767 with its own library. Keep the working boa
 4. **Help.** Provide a Help button in the main toolbar. Make short, silent, seekable walkthroughs searchable by task, from opening the library to comparing versions and exporting feedback. Reuse the licensed demonstration footage. Load only the chosen clip.
 5. **File references in notes.** Drop up to 20 files into a draft or the notes area to link the originals. Drop onto an existing comment to draft a reply. Check the paths, remove unwanted links and post. On Windows the local server can match the selected Explorer files by name, size and modification time. A missing or ambiguous match leaves the choice with you. Use Copy as path and paste into the draft or the paperclip menu. The note records paths for the user and local MCP without importing, copying or uploading any content. Shared guests cannot see those links. Removing a link leaves the original alone.
 
-6. **Safe zones and rulers.** Give each a one-click toggle and a compact icon strip. Hover to explore without changing the frame, or click to act and open options. Keep the corner, long press and keyboard routes. Put Social - Vertical posts, Social ads, 5% and 10% guides, crop, custom edges and shade under Safe zones. Put units, grids, sampling, distance, angle and grayscale under Rulers. Remember presets locally. Start each asset clean and keep overlays out of notes, exports, Difference and audio.
+6. **Safe zones and rulers.** Give each a one-click toggle and a compact icon strip. Hover to explore without changing the frame, or click to act and open options. Keep right-click, long press and Down Arrow access. Put Social - Vertical posts, Social ads, 5% and 10% guides, crop, custom edges and shade under Safe zones. Put units, grids, sampling, distance, angle and grayscale under Rulers. Remember presets locally. Start each asset clean and keep overlays out of notes, exports, Difference and audio.
 7. **Notes and strokes.** Put Add note (C) in the same place for all media. Keep a player fallback when the drawing dock is hidden. Merge Pen, Highlighter, Arrow and Line into one group. Ctrl-drag from the first pen point to draw straight, preserving the current brush and one-step undo. A tap still makes a dot. Preserve the existing shortcuts, pressure and brush sizing.
 8. **Motion.** Load GSAP after mount. Animate comments, replies, drafts, flyouts, tools, tab changes and auto-hide without changing the video rectangle or timeline. Reverse fades from their current opacity and cancel active motion when the user turns it off. Respect the system motion preference.
 9. **Visual checks.** Update the short Help videos to show file links, the new toolbar, social presets, custom margins, rulers and straight strokes. Verify both portrait and landscape, side-by-side review, zoom and narrow screens.

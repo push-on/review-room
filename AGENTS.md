@@ -381,7 +381,7 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep one progress bar with comment markers above the playback controls for a single video.
   Play the original file in review and comparison views. Never generate a playback copy.
   Keep hover previews in memory, scoped to the current source. Never seek the main player on hover.
-  Reuse its decoded frames during drags. Keep tool group indicators at 6px with larger hit areas.
+  Reuse its decoded frames during drags. Give the whole tool button one click target, with no corner trigger.
   Use one solid colour for the played portion and dot, with a neutral unplayed rail. Keep the picture
   and controls stationary on play, pause and auto-hide. Pause at the actual media time.
   Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked
@@ -397,7 +397,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   Default to Social - Vertical posts and keep Social ads separate. Keep ruler bars, coordinates
   and measurement readouts outside the picture. Drag down from the top for a horizontal guide
   or right from the left for a vertical guide. Save guide positions locally per asset across versions.
-  Click or hover to open a compact icon strip. Keep the corner, long press and keyboard routes.
+  Click or hover to open a compact icon strip. Keep long press, right-click and keyboard access.
+  Q toggles smart snapping. Alt during a drag bypasses it. Keep Shift guide steps and angle
+  constraints, ordinary freehand drawing, nudges and sampling precise. Never export snap cues.
   Use GSAP for short, interruptible motion in Lab. Respect reduced motion and avoid layout shifts.
   Keep overlays out of Difference, saved marks and exports. Preserve local presets and a clean
   first view. See the [Lab workspace plan](docs/lab-workspace.md) and [walkthroughs](docs/help-videos.md).

@@ -12,7 +12,7 @@ test('Help lists each finished lesson once and keeps owner tools and Lab trials 
 		for (const owner of [false, true]) {
 			const page = videoGuide(lab, owner);
 			assert.equal(page.some(l => l.id === 'dock'), lab);
-			for (const id of ['instagram','social-ads','custom-margins','rulers','move-guides','ruler-grids','pen-tools','straight-pen','add-note'])
+			for (const id of ['instagram','social-ads','custom-margins','rulers','move-guides','ruler-grids','smart-snap','snap-spacing','snap-text','snap-shapes','pen-tools','straight-pen','add-note'])
 				assert.equal(page.some(l => l.id === id), lab);
 			assert.equal(page.some(l => l.id === 'file-path'), owner);
 			assert.equal(page.some(l => l.id === 'scribe'), owner);
@@ -39,6 +39,10 @@ test('lesson search matches topics and alternate terms, including multiple words
 	assert.ok(results('remove guides').includes('move-guides'));
 	assert.ok(results('ruler percentages').includes('ruler-grids'));
 	assert.ok(results('social ads').includes('social-ads'));
+	assert.deepEqual(results('snap magnet'), ['smart-snap']);
+	assert.deepEqual(results('snap mirror'), ['snap-spacing']);
+	assert.deepEqual(results('align text'), ['snap-text']);
+	assert.deepEqual(results('snap pins'), ['snap-shapes']);
 	assert.ok(results('add comment').includes('add-note'));
 	assert.equal(lessonTime(238.9),'3:58');
 });

@@ -53,6 +53,9 @@ Hover to choose [Social ads](http://127.0.0.1:8767/whats-new?lesson=social-ads),
 Click **Rulers** to show the bars and measurements outside the picture.
 [Drag down from the top or right from the left](http://127.0.0.1:8767/whats-new?lesson=rulers)
 to add a horizontal or vertical guide. Hold **Shift** to snap to 5% steps.
+
+The [magnet](http://127.0.0.1:8767/whats-new?lesson=smart-snap) in **Rulers** or **Q** switches smart snapping on and off. When an edge, centre, guide or mark lines up, the cue turns gold. Hold **Alt** during a drag to bypass it. See [mirror and midpoint](http://127.0.0.1:8767/whats-new?lesson=snap-spacing), [text alignment](http://127.0.0.1:8767/whats-new?lesson=snap-text) and [shapes and pins](http://127.0.0.1:8767/whats-new?lesson=snap-shapes).
+
 With **Select**, [drag a guide to move it](http://127.0.0.1:8767/whats-new?lesson=move-guides)
 or pull it back past the edge to remove it. **Esc** cancels a drag. Click **Rulers** again
 to hide the guides. The browser remembers them per asset across versions. To remove all of
@@ -170,7 +173,7 @@ off for the original context menu. Keep it if the usual actions take fewer steps
 ## Trial 3 · Grouped drawing tools
 
 With **Grouped drawing tools** on, hover over an icon to see its tools without changing selection.
-Click to use it and show its group. The corner triangle, long press and right-click also open the strip.
+Click to use it and show its group. Long press, right-click and Down Arrow on a focused tool also open the strip.
 Choose **Highlighter**, **Arrow** or **Line** under Pen, **Ellipse** or **Polygon** under Rectangle
 and **Stroke eraser** under Eraser. The last choice stays in the same slot. Keyboard shortcuts and
 the **All tools and favourites** menu still reach individual tools.
