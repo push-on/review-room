@@ -2,9 +2,11 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The owner guide has 55 silent, six-second chapters. Search a task, filter by topic or use
+The owner guide has 56 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
+
+Use `/whats-new?lesson=card-motion` for the card transition and `/whats-new?lesson=open-original` for read-only links.
 
 The catalog in `src/lib/help.js` controls lesson names, search keywords, access, playback order
 and the list of media files permitted in packages. Shared reviews omit owner actions.

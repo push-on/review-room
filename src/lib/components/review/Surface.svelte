@@ -563,6 +563,7 @@
 	<ContextMenu.Trigger disabled={!canDraw || editing} class="artwork-context">
 		<div
 			class="surface"
+			data-picture-ready={r.still ? String(status === 'ready') : undefined}
 			style:cursor
 			role="group"
 			aria-label={i && r.reference ? v.pair?.name || v.name : v.name}

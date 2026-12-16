@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { prefs } from '#lib/client/state.svelte.js';
+	import Expand from '@lucide/svelte/icons/expand';
 	import Play from '@lucide/svelte/icons/circle-play';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -13,6 +14,13 @@
 </script>
 
 <h3>Canvas and controls</h3>
+<div class="group-box">
+	<div class="setting">
+		<Label for="card-motion"><Expand size={17} />Open from card</Label>
+		<Switch id="card-motion" aria-label="Open from card" aria-describedby="card-motion-hint" bind:checked={prefs.cardMotion} />
+	</div>
+	<p class="fine" id="card-motion-hint">Animate the picture as you open a review or go back. Your search and scroll position stay put either way.</p>
+</div>
 <div class="group-box">
 	<div class="setting">
 		<Label for="review-hide-paused"><Play size={17} />Hide controls on pause</Label>

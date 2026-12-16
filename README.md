@@ -88,7 +88,9 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 55 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
+Click a card to open a review. **Back to project** restores the search, filters, scroll position and keyboard focus. Turn off **Settings → Review → Open from card** for an immediate switch. System reduced motion also skips the transition.
+
+Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 56 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
 **Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
 

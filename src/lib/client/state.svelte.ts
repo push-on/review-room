@@ -60,6 +60,7 @@ export const prefs = $state({
 	toolY: .4,
 	toolRow: false,
 	hidePaused: true,
+	cardMotion: true,
 	reviewAids: true,
 	guides: guideSettings(),
 	toolMembers: {} as Partial<Record<Mode, Mode>>,

@@ -296,6 +296,34 @@ export function guideScenes(ui) {
 			}
 		}
 	}
+	// Use the same fitted picture and tight return as the review transition.
+	stages['card-motion']=(t,bg)=>{
+		const open=1.24, back=4.12;
+		const travel=(start,duration)=>1-Math.pow(1-Math.max(0,Math.min(1,(t-start)/duration)),4);
+		const q=t<back?travel(open,.25):1-travel(back,.19);
+		const inside=t>=open && t<back;
+		if(inside){
+			frame(bg);
+			rect(0,62,1024,514,0,'#0d0d0f');
+		} else {
+			library(bg,{active:'folder',search:'Coast',filter:'Video'});
+			cards(bg,{count:1});
+			if(t>=back && q>0)rect(115,245,266,153,12,'#0d0d0f');
+		}
+		if(inside || q>0 || (t>open-.1 && t<open)){
+			const w=lerp(266,514*16/9,q)*(1-.024*ease(t,open-.1,open)*(1-q)*(t<back?1:0));
+			image(bg,lerp(248,512,q)-w/2,lerp(321.5,319,q)-w*9/32,w,w*9/16,12*(1-q));
+		}
+		if(inside){
+			c.save();
+			c.globalAlpha=ease(t,open,open+.18);
+			controls(0);
+			c.restore();
+		}
+		if(t>back+.25)hint('Same search, same place',418,300);
+		pointer(t,[[0,663,393],[.98,268,314],[open+.4,268,314],[2.7,404,346],
+			[3.81,76,31],[back+.38,76,31],[5.4,267,314]],[open,back]);
+	};
 	stages.browse=(t,bg)=>{
 		const search=typed('Coast',t,.87,1.63), filtered=t>3.29;
 		const list=t>4.65;

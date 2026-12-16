@@ -28,7 +28,7 @@
 	import Choice from '../app/Choice.svelte';
 	import { statusOptions } from '#lib/client/options.js';
 	import { confirmAction } from '#lib/client/prompts.svelte.js';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
@@ -57,6 +57,13 @@
 	import Copy from '@lucide/svelte/icons/copy';
 
 	let { r }: { r: Review } = $props();
+	// Existing notes should stay still when opening or filtering the feed.
+	const known = untrack(() => new Set(r.notes.flatMap((c) => [c.id, ...(c.replies || []).map((reply) => reply.id)])));
+	function newFeedback(node: HTMLElement, id: string) {
+		if (known.has(id)) return;
+		known.add(id);
+		return arrive(node, 'note');
+	}
 	const list = $derived(
 		r.notes.filter(
 			(c) => (r.allVersions || c.v === r.left.n || c.v === r.right?.n) && (!r.author || c.author === r.author)
@@ -253,7 +260,7 @@
 					{@const fixes = versions.filter((v) => v.addresses?.includes(c.id))}
 					<article
 						data-comment={c.id}
-						use:arrive={'note'}
+						use:newFeedback={c.id}
 						use:localDrop={r.owner ? (input) => dropReply(c, input) : undefined}
 						class:active={r.comment === c.id}
 						aria-label={'Note ' + n + ' by ' + c.author}
@@ -357,7 +364,7 @@
 							</Disclosure>
 						{/if}
 						{#each c.replies as rep}
-							<div class="reply" use:arrive={'note'}>
+							<div class="reply" use:newFeedback={rep.id}>
 								<b>{rep.author}</b> <time>{ago(rep.created)}</time>
 								{#if rep.text}<p>{rep.text}</p>{/if}
 								{#if r.owner}<LocalFiles paths={rep.localPaths} />{/if}

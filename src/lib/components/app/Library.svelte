@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { titlePrefix } from '#lib/client/channel.js';
 	import { changePage, slideSidebar } from '#lib/client/ui-motion.js';
-	import { onDestroy, tick } from 'svelte';
+	import { saveGrid, savedGrid } from '#lib/client/review-motion.js';
+	import { defaults as motionDefaults, wavePath } from '#lib/client/motion-profile.js';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import ToolButton from './ToolButton.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
@@ -28,7 +30,7 @@
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Choice from '../app/Choice.svelte';
 	import { kindOptions, statusOptions } from '#lib/client/options.js';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, invalidateAll, onNavigate } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	import { app, prefs, protect, settings, toggleLibraryFavorite } from '#lib/client/state.svelte.js';
@@ -101,11 +103,16 @@
 	];
 	let meter = $state<{ used: number; free: number; limit: number; warning: number; trash: number }>();
 	let search = $state<HTMLInputElement | null>(null);
-	let query = $state(''),
-		sort = $state('Recent'),
-		type = $state(''),
-		status = $state(''),
-		group = $state(0);
+	const prior = untrack(() => project ? savedGrid(project.id) : undefined);
+	let query = $state(prior?.query ?? ''),
+		sort = $state(prior?.sort ?? 'Recent'),
+		type = $state(prior?.type ?? ''),
+		status = $state(prior?.status ?? ''),
+		group = $state(prior?.group ?? 0);
+	onNavigate(({ to }) => {
+		if (project && to?.params?.pid === project.id && to.params.aid)
+			saveGrid({ pid: project.id, query, sort, type, status, group });
+	});
 	const title = $derived(project?.title || ['Projects', 'Needs review', 'Open notes', 'Favourites'][group]);
 	const all = $derived.by((): Entry[] => {
 		if (!project)
@@ -377,7 +384,9 @@
 <svelte:head><title>{titlePrefix}{title} · Review Room</title></svelte:head>
 
 <Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
-	<div class="library" class:auto class:collapsed={!sidebarOpen}>
+	<div class="library" class:auto class:collapsed={!sidebarOpen}
+		class:card-motion={prefs.motion && prefs.cardMotion}
+		style:--press-scale={motionDefaults.press}>
 		{#if auto && !peek}
 			<div class="reveal-edge" aria-hidden="true" onpointerenter={reveal}></div>
 		{/if}
@@ -658,11 +667,17 @@
 								<article data-media={item.kind} class:row={!prefs.grid} class:checked
 									data-select-key={selectable && !item.locked ? item.favorite : undefined}>
 									<a href={item.href} class="item" aria-label={item.label} draggable={selectable ? false : undefined}
+										data-review-card={project ? item.favorite : undefined}
+										data-kind={item.kind} data-version={item.version}
+										data-w={item.source?.w} data-h={item.source?.h}
+										data-offline={item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? '' : undefined}
 										onclick={(event) => openOrSelect(event, item)}>
 										<div class="poster" class:sound={item.kind === 'audio'}>
 											{#if item.poster}
 												<img loading="lazy" decoding="async" src={item.poster} alt="" draggable={owner ? false : undefined} />
 											{:else if item.missing}<Alert />
+											{:else if project && item.kind === 'audio'}
+												<svg class="wave-cover" aria-hidden="true" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={wavePath} /></svg>
 											{:else}<KindIcon />{/if}
 											{#if project && item.version}<span class="tag version">
 													<span
@@ -1306,6 +1321,11 @@
 		height: 42px;
 		stroke-width: 1.4;
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		.card-motion [data-review-card] .poster { transition: scale 145ms cubic-bezier(.2,.82,.25,1); }
+		.card-motion [data-review-card]:active .poster { scale: var(--press-scale); transition-duration: 80ms; }
+	}
+	.poster.sound .wave-cover { width: 100%; height: 68%; color: var(--iris); stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
 	.sound {
 		background: linear-gradient(125deg, #2c2a53, #212134);
 		color: #bbb1ff;

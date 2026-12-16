@@ -36,6 +36,12 @@ thumbnail search. If the current MCP client predates this tool, run
   Bring approved features into development without the experimental launcher, switches or sample
   library. Keep development and experiments available after a promotion to main.
 
+## Opening and returning to reviews
+
+Keep the card transition in **Settings → Review → Open from card**. Animate only the existing
+thumbnail or symbolic waveform and release the player on exit. Preserve keyboard focus and filters
+with or without motion. Keep the DialKit editor, experimental launcher and demo workspace in Lab.
+
 ## 1. Connect
 
 ### Installing for a user

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onNavigate } from '$app/navigation';
+	import { navigateReview, stopTravel, watchTravel } from '#lib/client/review-motion.js';
 	import { titlePrefix } from '#lib/client/channel.js';
 	import { interfaceMotion, prepareMotion, stopMotion } from '#lib/client/ui-motion.js';
 	import { prefersReducedMotion } from 'svelte/motion';
@@ -21,6 +23,11 @@
 	let { children, data } = $props();
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
 	onMount(interfaceMotion);
+	onNavigate(navigateReview);
+	onMount(watchTravel);
+	$effect(() => {
+		if (!prefs.motion || !prefs.cardMotion || prefersReducedMotion.current) stopTravel();
+	});
 	$effect(() => {
 		if (!prefs.motion || prefersReducedMotion.current) stopMotion();
 		else void prepareMotion();
@@ -71,3 +78,16 @@
 	{/if}
 	<Prompts />
 </Tooltip.Provider>
+
+<style>
+	:global(html[data-review-return] [data-slot="tooltip-content"]) { visibility: hidden; }
+	:global([data-review-flight]) { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 45; contain: strict; }
+	:global([data-review-flight] > :first-child) { position: absolute; inset: 0; background: var(--paper); }
+	:global(.review-bridge) { position: absolute; inset: 0 auto auto 0; overflow: hidden; transform-origin: 0 0; }
+	:global(.review-bridge > img) {
+		position: absolute; width: 100%; height: 100%; max-width: none; max-height: none;
+		left: 50%; top: 50%; transform: translate(-50%,-50%);
+	}
+	:global(.review-bridge.review-wave) { display: grid; place-items: center; background: linear-gradient(125deg,#2c2a53,#212134); }
+	:global(.review-wave svg) { width: 100%; height: 68%; stroke: var(--iris); stroke-linecap: round; stroke-width: 1.1; }
+</style>

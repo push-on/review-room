@@ -11,6 +11,7 @@ export function guideSteps(duration) {
 /** @type {[string, string, string, string, string, boolean][]} */
 const entries = [
 	["Library", "find-file", "Files", "Right-click the picture to reveal its source in the file manager.", "explorer folder location path original", true],
+	["Library", "card-motion", "Open and return", "Click a card. Use Back to return to the same search and scroll position. Change Open from card in Settings → Review.", "open from card animation motion back filter scroll project", false],
 	["Markup", "text-move", "Move and turn text", "Select a draft label. Drag its move, size or rotate handle. Hold Shift to snap to 15°.", "placement rotation size transform", false],
 	["Markup", "brush-size", "Resize the brush", "Hold Shift or your chosen modifier and drag. Alt + [ or ] changes one step.", "radius pen width size pressure shift shortcut", false],
 	["Library", "dock", "Move the toolbar", "Drag the grip to the left or top edge. Release in the middle to float, or click the grip for dock options.", "dock left top floating palette", false],
