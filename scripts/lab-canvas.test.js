@@ -5,7 +5,8 @@ import { reviewBundle } from './fixtures/review-bundle.js';
 import { drawShapes, strokeWidth } from '../src/lib/marks.js';
 import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush-sizing.js';
 
-const { Markup, prefs, guidePath, nextGuide } = await reviewBundle(true);
+const { Markup, prefs, guidePath, nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe } =
+	await reviewBundle(true);
 
 test('only an unmodified Shift + primary press on a supported brush can start sizing', () => {
 	const start = { button: 0, buttons: 1, pointerType: 'mouse', shiftKey: true };
@@ -121,4 +122,61 @@ test('guides follow the source frame through fit, letterboxing, pan and high DPI
 		assert.equal(guide, next);
 	}
 	assert.equal(guidePath(guide, v), '');
+});
+
+test('ruler distance and angle are measured in source pixels and can be reprojected', () => {
+	const v = { width: 960, height: 540, x: 960, y: 540, w: 1920, h: 1080, scale: .5, dpr: 2 };
+	const start = toSource([300, 200], v), end = toSource([450, 400], v);
+	assert.deepEqual(measurement(start, end), { length: 500, width: 300, height: 400, angle: -53.1 });
+	assert.deepEqual(toScreen(start, { ...v, scale: 1 }), [120, 130]);
+	assert.deepEqual(toScreen(end, v), [450, 400]);
+	assert.deepEqual(measurement(start, start), { width: 0, height: 0, length: 0, angle: 0 });
+});
+
+test('one-shot inspection stays on the chosen pane and off the draft, with clean cancellation', () => {
+	const probe = new FrameProbe();
+	const view = { width: 600, height: 600, x: 300, y: 200, w: 600, h: 400, scale: 1, dpr: 1 };
+	const currentTarget = { getBoundingClientRect: () => ({ left: 70, top: 45 }), setPointerCapture() {} };
+	const e = { currentTarget, clientX: 320, clientY: 145, button: 0, buttons: 1, pointerId: 3,
+		type: 'pointermove', preventDefault() {} };
+	probe.arm();
+	probe.start(1, { ...e, clientY: 50 }, view);
+	assert.ok(probe.armed && !probe.dragging, 'letterbox is outside the picture');
+	probe.start(1, e, view);
+	assert.ok(!probe.armed && probe.dragging);
+	assert.equal(probe.update(0, e, view), false);
+	assert.equal(probe.update(1, { ...e, pointerId: 4 }, view), false);
+	probe.update(1, { ...e, clientX: 750, clientY: 630, type: 'pointerup', buttons: 0 }, view);
+	assert.deepEqual(probe.reading.start, [250, 0]);
+	assert.deepEqual(probe.reading.end, [600, 400]);
+	assert.ok(probe.reading.ruler && !probe.dragging);
+	probe.update(1, { ...e, type: 'lostpointercapture' }, view);
+	assert.ok(probe.active, 'post-release capture loss keeps the result');
+	for (const type of ['pointercancel', 'lostpointercapture', 'pointermove']) {
+		probe.start(1, e, view);
+		probe.update(1, { ...e, type, buttons: 0 }, view);
+		assert.ok(!probe.active);
+	}
+});
+
+test('colour samples use a single source pixel, keep transparency and fail safely', (t) => {
+	const old = globalThis.HTMLCanvasElement;
+	t.after(() => { globalThis.HTMLCanvasElement = old; });
+	const canvas = createCanvas(200, 200);
+	const ctx = canvas.getContext('2d');
+	ctx.fillStyle = '#00AAFF';
+	ctx.fillRect(100, 60, 1, 1);
+	globalThis.HTMLCanvasElement = class {
+		width = 200;
+		height = 200;
+		getContext() { return ctx; }
+		getBoundingClientRect() { return { left: 5, top: 10, width: 100, height: 100 }; }
+	};
+	const source = new globalThis.HTMLCanvasElement();
+	const parent = { querySelector: (selector) => selector === '[data-probe-source]' ? source : null };
+	assert.equal(sampleColor(parent, 55, 40), '#00AAFF');
+	assert.equal(sampleColor(parent, 56, 40), '#00000000');
+	assert.equal(sampleColor(parent, -5, 0), undefined);
+	source.getContext = () => { throw Error('unreadable'); };
+	assert.equal(sampleColor(parent, 55, 40), undefined);
 });

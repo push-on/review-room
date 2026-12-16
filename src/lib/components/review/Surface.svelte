@@ -3,6 +3,7 @@
 	import CanvasText from './CanvasText.svelte';
 	import BrushCursor from './BrushCursor.svelte';
 	import FrameGuides from './FrameGuides.svelte';
+	import ProbeReadout from './ProbeReadout.svelte';
 	import { sizeGesture } from '#lib/client/brush-sizing.js';
 	import { lab } from '#lib/client/channel.js';
 	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
@@ -75,12 +76,12 @@
 	const onPicture = $derived(hover && hover.at[0] >= x0 && hover.at[0] <= x0 + W &&
 		hover.at[1] >= y0 && hover.at[1] <= y0 + H && hover.at[0] >= 0 && hover.at[0] < view.width &&
 		hover.at[1] >= 0 && hover.at[1] < view.height ? hover.at : null);
-	const tipAt = $derived(m.brushEnabled && !cue && !menuOpen && !app.dialog && canDraw &&
+	const tipAt = $derived(m.brushEnabled && !r.probing && !cue && !menuOpen && !app.dialog && canDraw &&
 		!r.animatingCanvas && !r.gesturing && !m.inline && !r.idle
 		? sizing?.at ?? onPicture : null);
 	const diameter = $derived(!tipAt ? 0 : mode === 'trim' ? m.brushWidth :
 		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
-	const cursor = $derived(tipAt ? 'none' : canvasCursor(mode, cue));
+	const cursor = $derived(tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
 	const badgeTransform = $derived.by(() => {
 		if (!onPicture) return '';
 		const [x, y] = onPicture;
@@ -269,6 +270,7 @@
 		const intent = pointerIntent(e.button, mode);
 		if (e.button === 1) e.preventDefault();
 		if (!canDraw || menuOpen || m.sizing) return;
+		if (!fingers.size && r.probeStart(i, e)) return;
 		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
 		if (intent === 'ignore' || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
 		if (m.inline && e.button === 0) {
@@ -336,6 +338,7 @@
 		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined);
 	}
 	function moved(e: PointerEvent) {
+		if (r.probe.update(i, e, view)) return;
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
 		if (m.sizing) {
@@ -366,6 +369,10 @@
 		} else if (r.reference && r.display === 'split' && !m.active) r.cursor = norm(pos);
 	}
 	function release(e: PointerEvent, cancel = false) {
+		if (r.probe.update(i, e, view, !r.still || status === 'ready')) {
+			if (!cancel) indicate(e, ...coords(e));
+			return;
+		}
 		if (!fingers.delete(e.pointerId)) return;
 		if (cancel) hover = null;
 		if (sizing?.id === e.pointerId) {
@@ -403,6 +410,7 @@
 	}
 	function cancelInteraction(slot: Slot) {
 		r.navigation.clear(slot);
+		if (r.probe.reading?.slot === slot || r.probe.armed) r.probe.clear();
 		hover = null;
 		if (m.sizing?.slot === slot) m.cancel();
 		if (pinch) r.gesturing = false;
@@ -457,7 +465,7 @@
 			onwheel={wheel}
 			ondblclick={() => { if (mode === 'polygon') m.finishPolygon(); }}
 		>
-			{#if r.still}<canvas bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
+			{#if r.still}<canvas data-probe-source bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
 			{:else}
 				<div
 					class="video"
@@ -473,6 +481,7 @@
 			{/if}
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>
+			{#if r.aids && r.probe.active}<ProbeReadout {r} {i} {view} />{/if}
 			{#if editing && drafting && m.inline}
 				<CanvasText {m} {x0} {y0} {W} {H} paneWidth={view.width} paneHeight={view.height} />
 			{/if}
@@ -482,7 +491,7 @@
 			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || !!m.sizing || (!!tipAt && m.active) ||
+				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || (!!tipAt && m.active) ||
 					(!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
 				hidden={!onPicture}
 				style:transform={badgeTransform}

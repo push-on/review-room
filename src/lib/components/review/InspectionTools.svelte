@@ -6,8 +6,10 @@
 	import Margins from '@lucide/svelte/icons/ratio';
 	import Gray from '@lucide/svelte/icons/contrast';
 	import Clear from '@lucide/svelte/icons/circle-slash';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import Ruler from '@lucide/svelte/icons/ruler';
 
-	let { r }: { r: Review } = $props();
+	let { r, close }: { r: Review; close: () => void } = $props();
 	const options = [
 		['thirds', Thirds, 'Rule of thirds'],
 		['centre', Centre, 'Centre lines'],
@@ -26,6 +28,11 @@
 	<ToolButton label="Clear review aids" shortcut="Esc" disabled={!r.inspecting}
 		onclick={() => r.clearAids()}><Clear /></ToolButton>
 </div>
+<Button size="room" variant="ghost" class="menu-item" aria-pressed={r.probing}
+	title="Click to sample colour or drag to measure" disabled={r.player.playing}
+	onclick={() => { r.probe.arm(); close(); }}>
+	<Ruler />{r.player.playing ? 'Pause to inspect' : 'Measure or sample colour'}
+</Button>
 
 <style>
 	.aids {

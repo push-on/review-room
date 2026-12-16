@@ -112,6 +112,18 @@
 	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
+	// An inspection is valid only for the same frame, comparison and tool.
+	$effect(() => {
+		void r.aids;
+		void app.dialog;
+		void r.display;
+		void r.blink;
+		void r.mark.tool;
+		void r.numbers;
+		void r.external;
+		if (!p.playing) void p.clock;
+		untrack(() => { if (r.probe.active) r.probe.clear(); });
+	});
 	// A resize or layout change invalidates an animation's screen coordinates.
 	$effect(() => {
 		void r.paneWidth;

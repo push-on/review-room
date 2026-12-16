@@ -54,6 +54,21 @@ These checks stay in the current workspace. They never alter the source, drafts 
 feedback. The margins are visual references. Use the delivery spec for required boundaries.
 Disable them in **Settings → Lab → Review aids**.
 
+### Measure and sample
+
+On a still or paused video press **V** for Select. **Alt+drag** measures distance and angle in
+source coordinates. The angle starts at the right and is positive upwards. Click the result
+to copy the length, angle and horizontal and vertical spans. Pan or zoom to inspect the same line.
+
+**Alt+click** samples the media beneath the annotations. Click the result to copy the hex value.
+It is an estimate from the displayed image tile or decoded video frame, before the grayscale
+preview. Compression, scaling and colour management can affect it. Transparent pixels include alpha.
+No screen capture, upload or clipboard access occurs on sampling.
+
+For touch or a keyboard without Alt, open **View and settings → Measure or sample colour**.
+Click or drag once, then continue with the original tool. Dismiss the readout with **Esc** or **×**.
+Disable both gestures in **Settings → Lab → Review aids**.
+
 ## A one-minute tour
 
 Press **?** for the same five short videos as development, or open [Help](http://127.0.0.1:8767/whats-new).

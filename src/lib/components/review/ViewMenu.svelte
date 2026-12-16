@@ -42,6 +42,8 @@
 				{#if r.aids}
 					<div class="line">Cycle guides<Kbd>⇧ G</Kbd></div>
 					<div class="line">Grayscale<Kbd>⇧ D</Kbd></div>
+					<div class="line">Colour in Select<Kbd>Alt + click</Kbd></div>
+					<div class="line">Measure in Select<Kbd>Alt + drag</Kbd></div>
 				{/if}
 			{/if}
 			{#each Object.entries( { 'Write a note': 'C', 'Previous / next open note': '[   ]', 'Play / pause': 'Space', 'Reverse / pause / play': 'J K L', 'Step or nudge': '← → ↑ ↓', 'Range in / out': 'I / O', 'Fit / 100%': '0 / 1', Zoom: '− / +', 'Quick A/B': 'S', 'Show marks': 'M', 'Undo / redo': '⌘/Ctrl (⇧) Z', 'Mute / unmute': '⇧ M', 'Theater mode': '⇧ T', Fullscreen: 'F', 'Focus mode': '\\', 'Cancel gesture': 'Esc' } ) as [label, key]}
@@ -105,7 +107,7 @@
 				</Button>{/if}
 			{#if r.aids}
 				<Separator class="hr" />
-				<InspectionTools {r} />
+				<InspectionTools {r} {close} />
 			{/if}
 			<Separator class="hr"></Separator><span class="kicker">Panels</span>
 			{#each panels as panel}

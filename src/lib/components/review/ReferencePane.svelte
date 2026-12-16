@@ -5,6 +5,7 @@
 	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
 	import PictureViewMenu from './PictureViewMenu.svelte';
 	import FrameGuides from './FrameGuides.svelte';
+	import ProbeReadout from './ProbeReadout.svelte';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
 	import { ImageTiles } from '#lib/client/image-tiles.js';
 	import { prefs } from '#lib/client/state.svelte.js';
@@ -23,13 +24,19 @@
 	let pixels = $state<HTMLCanvasElement>();
 	let tiles = $state.raw<ImageTiles>();
 	let failed = $state(false);
+	let ready = $state(false);
 	let duration = $state(0);
 	let time = $state(0);
 	const scale = $derived(timelineScale(duration));
 	let paused = $state(true);
 	const cue = $derived(r.navigationCue?.slot === 1 ? r.navigationCue.icon : null);
-	const cursor = $derived(canvasCursor(r.mark.tool === 'hand' || r.mark.tool === 'zoom' ? r.mark.tool : 'select', cue));
-	onDestroy(() => r.navigation.clear(1));
+	const cursor = $derived(r.probing && !cue ? 'crosshair' :
+		canvasCursor(r.mark.tool === 'hand' || r.mark.tool === 'zoom' ? r.mark.tool : 'select', cue));
+	function cancelInteraction() {
+		r.navigation.clear(1);
+		if (r.probe.reading?.slot === 1 || r.probe.armed) r.probe.clear();
+	}
+	onDestroy(cancelInteraction);
 	$effect(() => {
 		if (source.version) return;
 		const url = URL.createObjectURL(source.file);
@@ -47,7 +54,10 @@
 				tile: pyramid.tile,
 				levels: pyramid.levels
 			},
-			(state) => (failed = state === 'error')
+			(state) => {
+				failed = state === 'error';
+				ready = state === 'ready';
+			}
 		);
 		tiles = layer;
 		return () => layer.dispose();
@@ -102,6 +112,7 @@
 	}
 	function down(e: PointerEvent) {
 		r.motion.stop();
+		if (!failed && r.probeStart(1, e, !!video && !video.paused)) return;
 		if (e.button === 1) e.preventDefault();
 		if (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform)) return;
 		const intent = pointerIntent(e.button, r.mark.tool);
@@ -111,10 +122,12 @@
 		} else if (intent === 'zoom') zoom(e, e.shiftKey || e.altKey ? 0.5 : 2);
 	}
 	function move(e: PointerEvent) {
+		if (r.probe.update(1, e, view)) return;
 		const camera = r.navigation.move(1, e);
 		if (camera) r.pan(1, camera.x, camera.y, camera.scale);
 	}
 	function end(e: PointerEvent) {
+		if (r.probe.update(1, e, view, !pyramid || ready)) return;
 		r.navigation.end(1, e.pointerId, e);
 	}
 	function wheel(e: WheelEvent) {
@@ -123,10 +136,10 @@
 	}
 </script>
 
-<svelte:window onblur={() => r.navigation.clear(1)} />
+<svelte:window onblur={cancelInteraction} />
 <ContextMenu.Root onOpenChange={(open) => {
 	if (!open) return;
-	r.navigation.clear(1);
+	cancelInteraction();
 	if (!r.still) r.player.pause();
 }}>
 	<ContextMenu.Trigger class="absolute inset-0 block">
@@ -145,7 +158,7 @@
 			onwheel={wheel}
 		>
 			{#if pyramid}
-				<canvas bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
+				<canvas data-probe-source bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
 			{:else if src}
 				<div
 					class="picture"
@@ -156,6 +169,7 @@
 				>
 					{#if source.video}
 						<video
+							data-probe-source
 							bind:this={video}
 							{src}
 							muted
@@ -165,11 +179,16 @@
 							ontimeupdate={(e) => {
 								if (r.still) time = e.currentTarget.currentTime;
 							}}
-							onplay={() => (paused = false)}
+							onplay={() => {
+								paused = false;
+								if (r.probe.reading?.slot === 1) r.probe.clear();
+							}}
+							onseeking={() => { if (r.probe.reading?.slot === 1) r.probe.clear(); }}
 							onpause={() => (paused = true)}
 						></video>
 					{:else}
 						<img
+							data-probe-source
 							{src}
 							alt={source.title}
 							onload={(e) => {
@@ -184,6 +203,7 @@
 			{#if r.aids && r.guide !== 'off' && !failed}
 				<FrameGuides guide={r.guide} {view} />
 			{/if}
+			{#if r.aids && r.probe.active}<ProbeReadout {r} i={1} {view} />{/if}
 			{#if failed}<span class="error" role="alert">
 					Can’t open this reference. Choose another image or video.
 				</span>{/if}

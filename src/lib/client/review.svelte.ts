@@ -29,6 +29,7 @@ import { CanvasNavigation, type NavigationCue } from './navigation.js';
 import { CanvasMotion } from './canvas-motion.js';
 import { lab } from './channel.js';
 import { nextGuide, type Guide } from './review-aids.js';
+import { FrameProbe } from './frame-probe.svelte.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -128,12 +129,34 @@ export class Review {
 	}
 	guide = $state<Guide>('off');
 	grayscale = $state(false);
+	probe = new FrameProbe();
+	get probing() {
+		return this.aids && (this.probe.armed || this.probe.dragging);
+	}
 	get inspecting() {
-		return this.aids && (this.guide !== 'off' || this.grayscale);
+		return this.aids && (this.guide !== 'off' || this.grayscale || this.probe.active);
 	}
 	clearAids() {
 		this.guide = 'off';
 		this.grayscale = false;
+		this.probe.clear();
+	}
+	probeStart(slot: Slot, e: PointerEvent, playing = false) {
+		if (!this.aids || e.button !== 0 || e.ctrlKey || e.metaKey || this.mark.active ||
+			this.mark.sizing || this.mark.inline || this.gesturing || this.navigation.drag) return false;
+		if (this.probe.dragging) return true;
+		if (!this.probe.armed && !(e.altKey && this.mark.tool === 'select')) {
+			if (this.probe.reading) this.probe.clear();
+			return false;
+		}
+		if (this.player.playing || playing) {
+			toast.info('Pause to measure or sample a frame.');
+			return true;
+		}
+		this.navigation.clear();
+		this.cursor = null;
+		this.probe.start(slot, e, this.getView(slot));
+		return true;
 	}
 	slot = $state<Slot>(0);
 	side = $state<Side>('both');
@@ -404,6 +427,7 @@ export class Review {
 			!!this.mark.inline ||
 			this.mark.active ||
 			!!this.mark.sizing ||
+			this.probing ||
 			this.moving ||
 			!!this.navigationCue ||
 			this.gesturing ||
@@ -615,7 +639,7 @@ export class Review {
 		};
 	}
 	zoom(factor: number, which: Slot = this.slot, at?: Point) {
-		if (this.navigation.drag || this.gesturing || this.mark.active || this.mark.sizing || factor === 1) return;
+		if (this.navigation.drag || this.gesturing || this.mark.active || this.mark.sizing || this.probe.dragging || factor === 1) return;
 		this.navigation.zoom(which, factor);
 		this.motion.zoom(which, factor, at);
 	}
@@ -980,6 +1004,13 @@ export class Review {
 			ctrl = e.ctrlKey || e.metaKey,
 			m = this.mark,
 			p = this.player;
+		if (this.probe.dragging || (this.probe.active && k === 'escape')) {
+			if (k === 'escape') {
+				e.preventDefault();
+				this.probe.clear();
+			}
+			return;
+		}
 		if (m.sizing) {
 			if (k === 'escape') {
 				e.preventDefault();

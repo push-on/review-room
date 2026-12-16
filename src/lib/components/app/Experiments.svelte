@@ -63,6 +63,7 @@
 	<p class="fine" id="lab-aids-hint">
 		Open View and settings. Cycle guides with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
 		and clear with <Kbd>Esc</Kbd>.
+		In Select, <Kbd>Alt</Kbd> + click samples a colour. Drag with <Kbd>Alt</Kbd> to measure.
 	</p>
 </div>
 
