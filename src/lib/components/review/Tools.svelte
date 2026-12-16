@@ -67,6 +67,7 @@
 			groupName ? toolNames[t] + ' · Hover or click for ' + groupName.toLowerCase() : toolNames[t]}
 		shortcut={key}
 		data-tool={t}
+		flyoutOnHover={!!groupName && app.device !== 'narrow'}
 		aria-haspopup={groupName ? 'dialog' : undefined}
 		aria-expanded={groupName ? open : undefined}
 		aria-controls={open ? panelId : undefined}
