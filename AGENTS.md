@@ -340,10 +340,11 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 ### Player and annotation behaviour
 
 - Keep a YouTube-style bottom overlay with hover thumbnails, pull-up precision seeking, time entry,
-  volume, speed, quality, captions, theater and fullscreen. Keep speed **on the player** for video and
+  volume, speed, captions, theater and fullscreen. Keep speed **on the player** for video and
   audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
   to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
 - Keep one progress bar with comment markers above the playback controls for a single video.
+  Play the original file in review and comparison views. Never generate a playback copy.
   Keep hover previews in memory, scoped to the current source. Never seek the main player on hover.
   Reuse its decoded frames during drags. Keep tool group indicators at 6px with larger hit areas.
   Use one solid colour for the played portion and dot, with a neutral unplayed rail. Keep the picture

@@ -230,17 +230,6 @@
 						<Label class="setting">
 							Volume<Range label="Volume" bind:value={prefs.volume} format={volumeLabel} />
 						</Label>
-						<Label class="setting">
-							Video quality<Choice
-								label="Video quality"
-								bind:value={prefs.playback}
-								options={[
-									['original', 'Original'],
-									['proxy', 'Proxy · up to 720p']
-								]}
-							/>
-							<span class="fine quality-help">Proxy uses disk space for a smaller playback copy. Use Original to check fine detail.</span>
-						</Label>
 						<Label class="setting toggler">
 							Show waveform under video<Switch bind:checked={prefs.wave} />
 						</Label>
@@ -401,10 +390,6 @@
 	}
 	.settings-body :global(.setting + .setting) {
 		border-top: 1px solid var(--edge);
-	}
-	.quality-help {
-		flex-basis: 100%;
-		white-space: normal;
 	}
 	.settings-body :global(.setting .range-control) {
 		margin-left: auto;

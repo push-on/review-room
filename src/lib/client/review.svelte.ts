@@ -184,7 +184,6 @@ export class Review {
 	areas = $derived(this.version?.pair?.areas || this.version?.image?.areas || []);
 	cursor = $state<Point | null>(null);
 	retry = $state(0);
-	proxy = $state(false);
 	theater = $state(false);
 	cinema = $derived(!this.audio && !this.still && (this.theater || this.full));
 	get overlay() {
@@ -329,7 +328,6 @@ export class Review {
 		};
 	}
 	init() {
-		this.proxy = prefs.playback === 'proxy' && !this.audio && !this.still;
 		if (this.unavailable) return;
 		this.loadDraft();
 		const query = this.query;

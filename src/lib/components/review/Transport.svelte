@@ -10,7 +10,6 @@
 	import ReviewTools from '@lucide/svelte/icons/pencil-ruler';
 	import Sliders from '@lucide/svelte/icons/sliders-horizontal';
 	import Info from '@lucide/svelte/icons/info';
-	import Screen from '@lucide/svelte/icons/rectangle-horizontal';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import WatchControls from './WatchControls.svelte';
 	import Settings from '@lucide/svelte/icons/settings';
@@ -156,17 +155,6 @@
 					</Button>
 				{/if}
 				{#if !r.audio}
-					<Label class="menu-item">
-						<Screen />Quality <Choice
-							label="Quality"
-							value={r.proxy ? 'proxy' : 'original'}
-							options={[
-								['original', 'Original'],
-								['proxy', 'Proxy · up to 720p']
-							]}
-							onchange={(v) => (r.proxy = v === 'proxy')}
-						/>
-					</Label>
 					<Button
 						size="room"
 						variant="ghost"

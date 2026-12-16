@@ -19,7 +19,7 @@
 	const v = $derived(r.versionAt(i));
 	const at = $derived(time === null ? null : r.player.at(i, time));
 	const gap = $derived(r.player.gap(i, at));
-	const src = $derived(media(r.pid, r.aid, r.proxy ? 'v' + v.n + '.proxy.mp4' : v.file));
+	const src = $derived(media(r.pid, r.aid, v.file));
 	const ratio = $derived((v.w || 16) / (v.h || 9));
 	const maxWidth = $derived(Math.max(1, Math.min(244, width - 8, ratio * Math.min(164, r.height * 0.42))));
 	const enabled = $derived(prefs.preview && !v.unavailable && r.height > 140);

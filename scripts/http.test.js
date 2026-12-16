@@ -550,8 +550,11 @@ test(
 		})).status, 400);
 		assert.equal((await get('/media/studio/tone/v1.transcript.json')).status, 404);
 		const proxy = await get('/media/studio/clip/v1.proxy.mp4', { headers: { range: 'bytes=0-20' } });
-		assert.equal(proxy.status, 206, proxy.ok ? '' : await proxy.text());
-		assert.equal((await proxy.arrayBuffer()).byteLength, 21);
+		assert.equal(proxy.status, 404);
+		assert.equal(fs.existsSync(path.join(fixture, 'data', 'projects', 'studio', 'media', 'clip', 'v1.proxy.mp4')), false);
+		const original = await get('/media/studio/clip/v1.mp4', { headers: { range: 'bytes=0-20' } });
+		assert.equal(original.status, 206);
+		assert.deepEqual(Buffer.from(await original.arrayBuffer()), fs.readFileSync(clip).subarray(0, 21));
 
 		const controller = new AbortController();
 		const events = await get('/api/events?project=studio&asset=tone', { signal: controller.signal });

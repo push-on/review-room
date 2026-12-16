@@ -75,6 +75,7 @@ export function validate(old, next) {
 
 /** Regenerable files only. No source files, even when an image is a PNG. */
 export const TILE_FILE = /^(render|reference)\.(\d+)\.(\d+)\.png$/;
+// Old releases cached playback copies. Keep them eligible for cache cleanup and Trash.
 export const EXTRA_FILE = /^v\d+\.(peaks\.json|proxy\.mp4)$/;
 const POSTER = /^(v\d+\.jpg|poster\.jpg)$/;
 

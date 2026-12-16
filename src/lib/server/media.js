@@ -677,9 +677,6 @@ export function locate(store, pid, aid, name, project) {
 	} else if (name === v.peaks || (!still && sub === 'peaks.json' && v.channels !== 0)) {
 		file = managed(folder(store, pid, aid, v), name);
 		generate = 'peaks';
-	} else if (!still && v.kind !== 'audio' && sub === 'proxy.mp4') {
-		file = managed(folder(store, pid, aid, v), name);
-		generate = 'proxy';
 	} else throw new HttpError(404, 'Unknown media file');
 	return { v, input, file, generate, piece };
 }
@@ -699,64 +696,6 @@ export function generate(store, pid, aid, name) {
 			})
 		)
 			return;
-	}
-	if (kind === 'proxy') {
-		const estimated = Math.ceil((v.dur || 60) * 450000 + 1048576);
-		const stage = reserve(store.root, pid, estimated);
-		try {
-			const out = path.join(stage, 'proxy.mp4');
-			const result = spawnSync(
-				'ffmpeg',
-				[
-					'-nostdin',
-					'-v',
-					'error',
-					'-threads',
-					'2',
-					'-i',
-					input,
-					'-vf',
-					'scale=min(1280\\,iw):min(720\\,ih):force_original_aspect_ratio=decrease:force_divisible_by=2',
-					'-c:v',
-					'libx264',
-					'-preset',
-					'veryfast',
-					'-threads',
-					'2',
-					'-pix_fmt',
-					'yuv420p',
-					'-crf',
-					'23',
-					'-maxrate',
-					'2400k',
-					'-bufsize',
-					'4800k',
-					'-c:a',
-					'aac',
-					'-b:a',
-					'128k',
-					'-movflags',
-					'+faststart',
-					'-fs',
-					String(estimated - 65536),
-					out
-				],
-				{ windowsHide: true, timeout: 1800000 }
-			);
-			const info = result.status === 0 ? probe(out) : undefined;
-			if (!info?.dur || info.dur < (v.dur || 0) - 0.2 || fs.statSync(out).size > estimated)
-				throw new HttpError(422, 'Could not create the playback proxy. Use the original.');
-			withLock(path.join(store.root, '.lock'), () => {
-				locate(store, pid, aid, name);
-				if (fs.existsSync(file)) return;
-				if (!ensureCapacity(store.root, 0, fs.statSync(out).size))
-					throw new HttpError(507, 'Proxy exceeds the cache budget');
-				fs.renameSync(out, file);
-			});
-			return;
-		} finally {
-			release(store.root, stage);
-		}
 	}
 	const data =
 		kind === 'tile' && piece

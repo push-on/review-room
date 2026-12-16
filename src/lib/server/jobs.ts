@@ -78,7 +78,7 @@ export function job<T = unknown>(payload: Record<string, unknown>, signal?: Abor
 	});
 }
 
-/** One in-flight render per tile, waveform or proxy, including concurrent range requests. */
+/** One in-flight render per tile or waveform, including concurrent range requests. */
 export async function representation(pid: string, aid: string, name: string, signal: AbortSignal) {
 	const key = pid + '/' + aid + '/' + name;
 	let entry = rendering.get(key);

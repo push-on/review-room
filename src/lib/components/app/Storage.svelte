@@ -346,7 +346,7 @@
 					</p>{/if}
 			{:else if confirm === 'cache'}
 				<p>
-					Remove generated tiles, audio waveforms and playback proxies. They will rebuild when needed. Up
+					Remove generated tiles, audio waveforms and old playback copies. Original media and transcripts stay intact. Up
 					to {bytes(data.evictable)} can be freed.
 				</p>
 			{:else if confirm === 'run'}
