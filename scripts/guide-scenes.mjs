@@ -296,7 +296,7 @@ export function guideScenes(ui) {
 			}
 		}
 	}
-	// Use the same fitted picture and tight return as the Lab transition.
+	// Use the same fitted picture and tight return as the review transition.
 	stages['card-motion']=(t,bg)=>{
 		const open=1.24, back=4.12;
 		const travel=(start,duration)=>1-Math.pow(1-Math.max(0,Math.min(1,(t-start)/duration)),4);
