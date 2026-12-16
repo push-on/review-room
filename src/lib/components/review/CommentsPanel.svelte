@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { matchesVersion } from '#lib/version-search.js';
+	import { arrive, changePage } from '#lib/client/ui-motion.js';
 	import { stamp } from '#lib/client/util.js';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import Details from '@lucide/svelte/icons/info';
@@ -153,7 +154,7 @@
 	}
 </script>
 
-<div class="notes-panel">
+<div class="notes-panel" use:changePage={r.tab}>
 	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
 		<div class="tabs" class:speech>
 			<Tabs.List variant="line" aria-label="Review panel">
@@ -256,6 +257,7 @@
 					{@const fixes = versions.filter((v) => v.addresses?.includes(c.id))}
 					<article
 						data-comment={c.id}
+						use:arrive={'note'}
 						use:localDrop={r.owner ? (input) => dropReply(c, input) : undefined}
 						class:active={r.comment === c.id}
 						aria-label={'Note ' + n + ' by ' + c.author}
@@ -359,7 +361,7 @@
 							</Disclosure>
 						{/if}
 						{#each c.replies as rep}
-							<div class="reply">
+							<div class="reply" use:arrive={'note'}>
 								<b>{rep.author}</b> <time>{ago(rep.created)}</time>
 								{#if rep.text}<p>{rep.text}</p>{/if}
 								{#if r.owner}<LocalFiles paths={rep.localPaths} />{/if}
@@ -367,6 +369,7 @@
 						{/each}
 						{#if r.thread === c.id}
 							<form
+								use:arrive={'draft'}
 								onsubmit={(e) => {
 									e.preventDefault();
 									void r.sendReply(c);

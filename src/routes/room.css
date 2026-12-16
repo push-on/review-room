@@ -476,6 +476,21 @@ input[type='range'] {
 	--ring: var(--iris);
 	--destructive: var(--red);
 }
+/* Keep CSS as the fallback. Don't restart an entrance after the tween finishes. */
+.lab-motion-ready .room :is(.temporary, .film, .draft),
+.lab-motion-ready .room .rail .tool[aria-pressed='true'],
+.lab-motion-ready [data-lab-popup][data-state='open'],
+.lab-motion-ready .pop.quick-tools[data-state='open'] {
+	animation: none !important;
+}
+.lab-motion-ready .room :is(.transport, .head),
+.lab-motion-ready .library.auto .sidebar-shell {
+	transition: none !important;
+}
+[data-lab-motion] {
+	animation: none !important;
+	transition: none !important;
+}
 .pop,
 .room-options {
 	background: var(--lift);

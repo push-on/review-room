@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { popupMotion } from '#lib/client/ui-motion.js';
 	import { Popover as PopoverPrimitive } from "bits-ui";
 	import { cn, type WithoutChildrenOrChild } from "#lib/utils.js";
 	import PopoverPortal from "./popover-portal.svelte";
@@ -19,6 +20,7 @@
 <PopoverPortal {...portalProps}>
 	<PopoverPrimitive.Content
 		bind:ref
+		{@attach popupMotion}
 		data-slot="popover-content"
 		{sideOffset}
 		{align}

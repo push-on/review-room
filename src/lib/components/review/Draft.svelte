@@ -2,6 +2,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import { localDrop } from '#lib/client/path-drops.js';
+	import { arrive } from '#lib/client/ui-motion.js';
 	import LocalFiles from './LocalFiles.svelte';
 	import LinkFile from './LinkFile.svelte';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
@@ -25,7 +26,7 @@
 </script>
 
 {#if (m.dirty || m.writing) && !m.active && !m.inline}
-	<div class="draft" data-compose data-chrome="draft" class:expanded={m.writing}
+	<div class="draft" data-compose data-chrome="draft" class:expanded={m.writing} use:arrive={'draft'}
 		use:localDrop={r.owner ? (input) => r.linkFiles(input) : undefined}>
 		{#if m.writing}
 			<div class="top">

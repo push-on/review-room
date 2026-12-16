@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { channel, lab } from '#lib/client/channel.js';
+	import { changePage } from '#lib/client/ui-motion.js';
 	import Flask from '@lucide/svelte/icons/flask-conical';
 	import Experiments from './Experiments.svelte';
 	import Help from '@lucide/svelte/icons/circle-question-mark';
@@ -103,7 +104,7 @@
 				{/each}
 				<small>Review Room {version}{channel ? ' · ' + channel : ''}</small>
 			</nav>
-			<div class="settings-body" bind:this={body}>
+			<div class="settings-body" bind:this={body} use:changePage={tab}>
 				{#if tab === 'appearance'}
 					<h2>Appearance</h2>
 					<p class="fine">Saved in this browser, across projects.</p>

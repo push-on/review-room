@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { lab, titlePrefix } from '#lib/client/channel.js';
+	import { arrive, fadeControls, flyPanel } from '#lib/client/ui-motion.js';
 	import ToolDock from './ToolDock.svelte';
 	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
@@ -215,6 +216,7 @@
 	>
 		{#if headerSlot}<div
 				class="head"
+				use:fadeControls={header}
 				class:asleep={!header}
 				inert={!header}
 				data-chrome="header"
@@ -261,6 +263,7 @@
 			{#if tools && !movable}
 				<aside
 					data-chrome="tools"
+					use:arrive={'tools'}
 					class="tools"
 					class:temporary={!dockTools && r.layout.tools !== 'pinned'}
 					aria-label="Review tools"
@@ -273,6 +276,7 @@
 			{#if film}
 				<aside
 					id="project-filmstrip"
+					use:arrive={'tools'}
 					class="film"
 					data-chrome="filmstrip"
 					aria-label="Project filmstrip"
@@ -442,6 +446,7 @@
 							{#if transportSlot}
 								<div
 									class="transport"
+									use:fadeControls={transport}
 									class:overlay={r.overlay}
 									class:sleeping={!transport}
 									inert={!transport}
@@ -477,7 +482,7 @@
 						maxSize={maxPanel}
 						onResize={resized}
 					>
-						<aside class="notes" aria-label="Review panel" data-chrome="notes">
+						<aside class="notes" aria-label="Review panel" data-chrome="notes" use:arrive={'panel'}>
 							<CommentsPanel {r} />
 						</aside>
 					</Resizable.Pane>
@@ -486,6 +491,7 @@
 			{#if notes && !docked}
 				<aside
 					class="notes temporary"
+					transition:flyPanel={'right'}
 					aria-label="Review panel"
 					data-chrome="notes"
 					onpointerenter={() => r.enter('notes')}

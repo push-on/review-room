@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { lab, titlePrefix } from '#lib/client/channel.js';
+	import { changePage, slideSidebar } from '#lib/client/ui-motion.js';
 	import Flask from '@lucide/svelte/icons/flask-conical';
 	import { onDestroy, tick } from 'svelte';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
@@ -366,6 +367,7 @@
 		<Collapsible.Content class="sidebar-shell" forceMount inert={!sidebarOpen}>
 			<aside
 				aria-label="Library navigation"
+				use:slideSidebar={auto ? sidebarOpen : null}
 				bind:this={sidebar}
 				onpointerenter={reveal}
 				onpointerleave={leave}
@@ -635,7 +637,7 @@
 						<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
 					</Segments>
 				</div>
-				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0}>
+				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0} use:changePage={prefs.grid}>
 					{#each shown as item (item.favorite)}
 						{@const checked = !item.locked && selection.has(item.favorite)}
 						{@const KindIcon = icons[item.kind]}

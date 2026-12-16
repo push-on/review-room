@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { flyPanel } from '#lib/client/ui-motion.js';
 	import Grip from '@lucide/svelte/icons/grip-horizontal';
 	import Left from '@lucide/svelte/icons/panel-left';
 	import Top from '@lucide/svelte/icons/panel-top';
@@ -80,7 +81,8 @@
 </script>
 
 <svelte:window onblur={() => cancel()} onkeydowncapture={key} />
-<div class="reach" bind:clientWidth={width} bind:clientHeight={height}>
+<div class="reach" bind:clientWidth={width} bind:clientHeight={height}
+	transition:flyPanel|global={row ? 'top' : 'left'}>
 	{#if preview}
 		<span class="snap left" class:active={preview.dock === 'left'}></span>
 		<span class="snap top" class:active={preview.dock === 'top'}></span>
