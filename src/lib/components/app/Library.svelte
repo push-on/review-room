@@ -14,7 +14,7 @@
 	import FileActions from './FileActions.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
-	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
+	import { removeProjects, type LibraryCard } from '#lib/client/library-removal.js';
 	import TaskProgress from './TaskProgress.svelte';
 	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { prompts } from '#lib/client/prompts.svelte.js';
@@ -49,6 +49,9 @@
 	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import Grid from '@lucide/svelte/icons/layout-grid';
 	import List from '@lucide/svelte/icons/list';
+	import Open from '@lucide/svelte/icons/folder-open';
+	import AddVersion from '@lucide/svelte/icons/file-plus-2';
+	import Snapshot from '@lucide/svelte/icons/archive';
 	import Folder from '@lucide/svelte/icons/folder';
 	import Clock from '@lucide/svelte/icons/clock-3';
 	import Star from '@lucide/svelte/icons/star';
@@ -152,7 +155,7 @@
 				keep: a.keep || p.keep,
 				linked: v.linked,
 				missing: v.unavailable,
-				size: a.versions.reduce((s, x) => s + (x.linked ? 0 : x.size), 0),
+				size: a.versions.reduce((s, x) => s + (x.linked && !x.recoveryCopy ? 0 : x.size), 0),
 				needs: v.status === 'needs-review' ? 1 : 0
 			};
 		});
@@ -193,8 +196,9 @@
 	let anchor = '';
 	let box = $state.raw<Box | null>(null);
 	let removing = $state(false);
-	const order = $derived(owner ? shown.filter((item) => !item.locked).map((item) => item.favorite) : []);
-	const chosen = $derived(shown.filter((item) => !item.locked && selection.has(item.favorite)));
+	const selectable = $derived(owner && !project);
+	const order = $derived(selectable ? shown.filter((item) => !item.locked).map((item) => item.favorite) : []);
+	const chosen = $derived(shown.filter((item) => selectable && !item.locked && selection.has(item.favorite)));
 	const full = $derived(order.length > 0 && chosen.length === order.length);
 	// Filtering, a live edit or changing projects must never leave hidden targets selected.
 	$effect(() => {
@@ -210,19 +214,19 @@
 		if (shown.length > order.length) toast.info((shown.length - order.length) + ' protected · skipped');
 	}
 	function toggle(item: Entry, event?: MouseEvent) {
-		if (!owner || removing || item.locked) return;
+		if (!selectable || removing || item.locked) return;
 		selection = pick(order, selection, anchor, item.favorite, !!event?.shiftKey, !!(event?.ctrlKey || event?.metaKey));
 		if (!event?.shiftKey || !anchor) anchor = item.favorite;
 	}
 	function openOrSelect(event: MouseEvent, item: Entry) {
-		if (!owner || event.button !== 0) return;
+		if (!selectable || event.button !== 0) return;
 		if (!selection.size && !event.ctrlKey && !event.metaKey && !event.shiftKey && !removing) return;
 		event.preventDefault();
 		if (item.locked) toast.info('Protected from deletion. Manage protection in Storage.');
 		else toggle(item, event);
 	}
 	const marquee = (node: HTMLElement) => dragSelect(node, {
-		read: () => owner && order.length && !removing && !app.dialog && !prompts.current ? selection : null,
+		read: () => selectable && order.length && !removing && !app.dialog && !prompts.current ? selection : null,
 		paint: (rect, ids) => {
 			box = rect;
 			if (rect) selection = ids;
@@ -230,10 +234,10 @@
 		}
 	});
 	async function remove(permanent: boolean, cards = chosen) {
-		if (!owner || removing || box || !cards.length) return;
+		if (!selectable || removing || box || !cards.length) return;
 		removing = true;
 		try {
-			const removed = new Set(await removeCards(project, cards, permanent));
+			const removed = new Set(await removeProjects(cards, permanent));
 			if (removed.size) select(new Set([...selection].filter((key) => !removed.has(key))));
 		} finally {
 			removing = false;
@@ -243,10 +247,12 @@
 		void app.generation;
 		void projects;
 		void project?.rev;
-		if (owner)
-			api('GET', '/api/storage?meter=1')
-				.then((r) => (meter = r))
-				.catch(() => (meter = undefined));
+		if (!owner) return;
+		let stale = false;
+		api('GET', '/api/storage?meter=1')
+			.then((r) => { if (!stale) meter = r; })
+			.catch(() => { if (!stale) meter = undefined; });
+		return () => { stale = true; };
 	});
 	let peek = $state(false);
 	let sidebar = $state<HTMLElement>();
@@ -305,9 +311,9 @@
 			peek = false;
 	}
 	function keys(e: KeyboardEvent) {
-		if (app.dialog || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
+		if (app.dialog || app.localRequest || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
 			document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
-		if (owner && !e.altKey && !removing) {
+		if (selectable && !e.altKey && !removing) {
 			if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'a') {
 				e.preventDefault();
 				if (!e.repeat) selectAll();
@@ -339,6 +345,17 @@
 			search?.focus();
 		}
 	}
+	function chooseOriginal(asset?: string, options = false) {
+		if (owner && !app.localRequest)
+			app.localRequest = { pid: project?.id, project: project?.title, asset, options };
+	}
+	function dropFiles(e: DragEvent) {
+		if (!owner || !e.dataTransfer?.types.includes('Files')) return;
+		e.preventDefault();
+		if (e.type !== 'drop' || app.localRequest || app.dialog || prompts.current || removing) return;
+		const files = Array.from(e.dataTransfer.files, ({ name, size, lastModified }) => ({ name, size, lastModified }));
+		if (files.length) app.localRequest = { pid: project?.id, project: project?.title, files };
+	}
 	function clear() {
 		query = '';
 		type = '';
@@ -356,7 +373,7 @@
 	}
 </script>
 
-<svelte:window onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
+<svelte:window ondragover={dropFiles} ondrop={dropFiles} onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
 <svelte:head><title>{titlePrefix}{title} · Review Room</title></svelte:head>
 
 <Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
@@ -528,8 +545,15 @@
 							>
 								<Back />
 							</Button>{/if}
-						<h1>{title}</h1>
+						<h1 title={title}>{title}</h1>
 						<span class="total">{shown.length}</span>
+						{#if owner && all.length}
+							<ToolButton label="Open original" disabled={!!app.localRequest} side="bottom"
+								hint="Open original · Shift-click for storage options"
+								onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
+								<Open />
+							</ToolButton>
+						{/if}
 						{#if owner && project}
 							<Button
 								size="room"
@@ -578,7 +602,7 @@
 						</span>
 					{/if}
 					<div class="spacer"></div>
-					{#if owner && shown.length}
+					{#if selectable && shown.length}
 						<div class="bulk" role="group" aria-label="Selection" aria-busy={removing}>
 							<span class="sr-only" role="status">{chosen.length} selected</span>
 							{#if chosen.length && !full}
@@ -589,7 +613,7 @@
 								</Button>
 							{/if}
 							<ToolButton class={full ? 'clear-picks' : ''}
-								label={full ? 'Clear selection' : 'Select all visible ' + (project ? 'assets' : 'projects')}
+								label={full ? 'Clear selection' : 'Select all visible projects'}
 								hint={full ? 'Deselect all' : 'Select all visible · drag to select a group'}
 								shortcut={full ? 'Esc' : 'Ctrl / ⌘ A'} aria-pressed={full}
 								aria-keyshortcuts={full ? 'Escape' : 'Control+A Meta+A'}
@@ -645,8 +669,8 @@
 						<Context.Root>
 							<Context.Trigger class="library-trigger">
 								<article data-media={item.kind} class:row={!prefs.grid} class:checked
-									data-select-key={owner && !item.locked ? item.favorite : undefined}>
-									<a href={item.href} class="item" aria-label={item.label} draggable={owner ? false : undefined}
+									data-select-key={selectable && !item.locked ? item.favorite : undefined}>
+									<a href={item.href} class="item" aria-label={item.label} draggable={selectable ? false : undefined}
 										onclick={(event) => openOrSelect(event, item)}>
 										<div class="poster" class:sound={item.kind === 'audio'}>
 											{#if item.poster}
@@ -672,7 +696,16 @@
 												{#if !project}<Folder />{/if}
 												<strong class="cut">{item.label}</strong>
 												{#if item.locked}<Shield aria-label="Protected from deletion" />{/if}
-												{#if item.linked}<Link />{/if}
+												{#if item.source && owner}
+													{@const sourceHint = item.linked ? 'Linked original · read only' : 'Snapshot stored in Review Room'}
+													<ControlHint attributes={{ title: sourceHint }}>
+														{#snippet render(attributes)}
+															<span class="source-state" role="img" aria-label={sourceHint} {...attributes}>
+																{#if item.linked}<Link />{:else}<Snapshot />{/if}
+															</span>
+														{/snippet}
+													</ControlHint>
+												{/if}
 											</div>
 											<div class="info">
 												{#if item.missing}<span class="danger">Missing source</span>
@@ -688,10 +721,10 @@
 												{#if project}<span>
 														<MediaIcon kind={item.kind} small /> v{item.version} · {item.detail}
 													</span>{/if}
-												<span>{item.linked ? 'Linked · ' : ''}{bytes(item.size)}</span>
+												<span>{item.linked ? 'Linked · ' + bytes(item.source?.size || 0) : bytes(item.size)}</span>
 											</span>{/if}
 									</a>
-									{#if owner && !item.locked}
+									{#if selectable && !item.locked}
 										<Checkbox class="card-check" {checked} disabled={removing}
 											aria-label={'Select ' + item.label}
 											onclick={(event) => {
@@ -751,6 +784,12 @@
 												</Button>
 												{#if owner}
 													<span class="hr"></span>
+													{#if item.target.aid}
+														<Button size="room" variant="ghost" class="menu-item"
+															onclick={() => { close(); chooseOriginal(item.target.aid); }}>
+															<AddVersion />Add version
+														</Button>
+													{/if}
 													<Button
 														size="room"
 														variant="ghost"
@@ -776,18 +815,20 @@
 													>
 														<Drive />Manage storage
 													</Button>
-													<Button
-														size="room"
-														variant="destructive"
-														class="menu-item danger"
-														disabled={item.locked || removing}
-														onclick={() => {
-															close();
-															void remove(false, [item]);
-														}}
-													>
-														<Trash />Move to Trash
-													</Button>
+													{#if selectable}
+														<Button
+															size="room"
+															variant="destructive"
+															class="menu-item danger"
+															disabled={item.locked || removing}
+															onclick={() => {
+																close();
+																void remove(false, [item]);
+															}}
+														>
+															<Trash />Move to Trash
+														</Button>
+													{/if}
 												{/if}
 											{/snippet}
 										</Menu>
@@ -800,6 +841,11 @@
 								</Context.Item>
 								{#if prefs.labContext && item.source && item.target.aid}
 									<FileActions {owner} pid={item.target.pid} aid={item.target.aid} v={item.source} />
+									{#if owner}
+										<Context.Item onSelect={() => chooseOriginal(item.target.aid)}>
+											<AddVersion />Add version
+										</Context.Item>
+									{/if}
 								{/if}
 								{#if item.open}<Context.Item onSelect={() => goto(item.first || item.href)}>
 										<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
@@ -815,13 +861,15 @@
 									<Context.Item onSelect={() => settings('storage', item.target)}>
 										<Drive />Manage storage
 									</Context.Item>
-									<Context.Item
-										variant="destructive"
-										disabled={item.locked || removing}
-										onSelect={() => remove(false, selection.has(item.favorite) ? chosen : [item])}
-									>
-										<Trash />{checked && chosen.length > 1 ? 'Move ' + chosen.length + ' to Trash' : 'Move to Trash'}
-									</Context.Item>
+									{#if selectable}
+										<Context.Item
+											variant="destructive"
+											disabled={item.locked || removing}
+											onSelect={() => remove(false, selection.has(item.favorite) ? chosen : [item])}
+										>
+											<Trash />{checked && chosen.length > 1 ? 'Move ' + chosen.length + ' to Trash' : 'Move to Trash'}
+										</Context.Item>
+									{/if}
 								{/if}
 							</Context.Content>
 						</Context.Root>
@@ -831,13 +879,14 @@
 								<Folder />
 								<h2>{project ? 'No media yet' : 'Your review library is ready'}</h2>
 								<p class="muted">
-									{owner
-										? 'Ask your agent to add a finished video, image or audio file.'
-										: 'New reviews will appear here.'}
+									{owner ? 'Drop files here or choose an original. Linked files stay in place.' : 'New reviews will appear here.'}
 								</p>
-								{#if owner}<code>
-										reviewroom add cut.mp4 --project "{project?.title || 'My project'}"
-									</code>{/if}
+								{#if owner}
+									<Button variant="default" size="room" class="action" aria-label="Open original" disabled={!!app.localRequest}
+										onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
+										<Open />Open original
+									</Button>
+								{/if}
 							{:else}
 								<Search />
 								<h2>No matches</h2>
@@ -859,6 +908,12 @@
 {/if}
 
 <style>
+	.source-state {
+		display: inline-flex;
+		flex-shrink: 0;
+		color: var(--hint);
+	}
+	.source-state :global(svg) { width: 14px; height: 14px; }
 	.library-progress {
 		position: fixed;
 		z-index: 60;
@@ -1429,12 +1484,6 @@
 	.empty :global(svg) {
 		color: var(--hint);
 	}
-	.empty code {
-		overflow-wrap: anywhere;
-		background: var(--shelf);
-		padding: 8px;
-		border-radius: 6px;
-	}
 	.library :global(.mobile) {
 		display: none;
 	}
@@ -1504,6 +1553,13 @@
 		}
 		.heading {
 			gap: 6px;
+		}
+		.heading h1 {
+			min-width: 0;
+			font-size: 23px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 		.toolbar {
 			gap: 6px;

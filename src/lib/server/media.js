@@ -21,7 +21,7 @@ import { cleanChanges } from '../history.js';
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {import('../types.js').Version} Version */
 /** @typedef {import('../types.js').Kind} Kind */
-/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string}} ImportOptions */
+/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string,progress?:(n:number)=>void}} ImportOptions */
 export const VIDEO_EXT = ['.mp4', '.mov', '.webm', '.m4v'];
 export const AUDIO_EXT = ['.wav', '.mp3', '.m4a'];
 export const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -374,7 +374,8 @@ function matchingReference(store, project, source, kind, linked, bytes, knownDig
 export function estimate(store, pid, source, name, opt = {}) {
 	const project = store.require(pid);
 	const kind = opt.reference ? 'pair' : detect(name);
-	const mode = opt.stage ? 'copy' : opt.mode || project.mode || settings(store.root).mode;
+	if (opt.stage && opt.mode === 'link') throw new HttpError(400, 'Open the original on the host to link it.');
+	const mode = opt.stage ? 'copy' : opt.mode ?? (project.mode || settings(store.root).mode);
 	if (!['copy', 'link'].includes(mode)) throw new HttpError(400, 'Choose copy or link');
 	const bytes = fs.statSync(source).size + (opt.reference ? fs.statSync(opt.reference).size : 0);
 	if (opt.referenceFor !== undefined) {
@@ -420,7 +421,7 @@ export function ingest(store, pid, source, name, opt = {}) {
 			if (!fs.statSync(input).isFile() || !fs.statSync(input).size)
 				throw new HttpError(400, 'Select a nonempty file');
 			if (linked) {
-				links[side] = fingerprint(store.root, input);
+				links[side] = fingerprint(store.root, input, opt.progress);
 				return links[side].file;
 			}
 			const dst = path.join(content, side + suffix);

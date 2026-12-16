@@ -50,8 +50,8 @@ Playback and timing depend on browser decoding. Stepping uses the reported frame
 A reference points to another image, paired render or video in the same project. Each reviewed asset keeps an ordered `references` list with `id`, source `asset`, pinned `version` and `created`. Old projects work with an empty list. No migration is required. A second attachment of the same source version reuses its ID. A new `referenceEvent` lets open reviews recognize an explicit reselection. Unrelated edits leave the current comparison alone. The playback position, review version and annotation target stay on the reviewed asset.
 
 - **Open a comparison.** Plain review links select the first available attachment. An exact link uses `ref` and `rv`, plus `attachment` for a saved attachment. A stale attachment link cannot reopen a detached comparison. `ref=off` remembers a closed panel for that link. Version comparison and paired-image feedback remain separate.
-- **Register a file.** The local CLI and MCP can register a separate project asset in the same transaction as its attachment. Link and copy follow the project or library default. A stable link can be reused by resolved path. Managed imports check for matching content before reserving a new copy. A dedicated reference starts without a pending review status. A browser file picker uses a temporary object URL and never registers a project asset.
-- **Keep work safe.** Automatic cleanup skips an attached source version. A manual removal leaves the attachment unavailable for restore or relinking. Detaching alone leaves all media, comments and versions intact. The browser permits only owners to change the attachment list and accepts only same-project IDs.
+- **Register a file.** The local CLI and MCP can register a separate project asset in the same transaction as its attachment. Link and copy follow the project or library default. A stable link can be reused by resolved path. Managed imports check for matching content before reserving a new copy. A dedicated reference starts without a pending review status. A temporary browser reference uses an object URL. The host picker can also register a persistent reference.
+- **Keep work safe.** Automatic cleanup skips an attached source version. Only a whole project can move to Trash. Detaching alone leaves all media, comments and versions intact. The browser permits only owners to change the attachment list and accepts only same-project IDs.
 
 ## Owner favourites
 
@@ -68,30 +68,29 @@ source paths. The index is included in storage accounting and library relocation
 
 ## Storage decisions
 
-The owner toolbar operates on projects or whole assets. Filtering drops hidden selections. The
-storage worker validates the batch before making changes, then checks the project revision under
-the same lock used by imports and comments. Successful moves advance the expected revision for
-the next asset. Each move uses the usual Trash journal. Undo restores those exact IDs. Permanent
-removal purges only entries just created by the request. A failed purge leaves an entry in Trash
-for inspection or retry. Older Trash entries and external originals are outside the operation.
+Only projects can be removed. Storage checks the batch, then rechecks project revisions under the writer lock. Undo restores the entries created by that request. Permanent removal only purges those entries. A failed purge leaves a retryable Trash entry. Asset and version entries created by older releases are restore-only. A previous version-only schedule cannot silently turn into a project rule.
+
+The host picker and the Explorer drop resolver issue single-use, five-minute tickets. The server retains the paths and checks file identity before import. Only same-origin owner requests can use these endpoints. Link failures leave the source untouched. Each linked version has a private sidecar containing its paths and fingerprints. Playback verifies file identity without hashing the full source on each seek.
+
+The owner can search a chosen folder for exact matches to a project's snapshots. The scan skips the library, symlinks, shared snapshots, protected items and non-unique matches. Versions and both sides of pairs must match by size and SHA-256. Active reviews or imports prevent a switch. Linking preserves the original project, media IDs, comments and backups. Recovery can revert even when the external drive is offline. A separate project-level confirmation verifies all copies again before removing redundant managed bytes. Only known snapshot locations inside the library qualify.
 
 | Question | Version 3 behaviour |
 | --- | --- |
 | Where do preferences live? | Viewing preferences and unsent feedback use browser storage. Owner policy lives in the selected data folder and applies to CLI, MCP and HTTP imports. |
-| How do I avoid copying a video? | Select Link in place or use `--link`. File override wins over project and library defaults. A managed snapshot remains the default. A browser upload always uses managed storage. |
+| How do I avoid copying a video? | Open original links in place by default. File choices override project and library defaults. Raw uploads require `?mode=copy`. |
 | What happens when a link changes? | The review and comments remain. A moved file can be reconnected by matching content. Changed content needs a new revision. Review Room never removes external originals. |
 | What counts toward usage? | Managed sources, previews, metadata, temporary jobs and Trash. Reused files count once. Selected bulk removals include shared bytes only if the last reference will disappear. A dry run estimates raw media before reuse and previews. |
 | What happens at the limit? | Size limits and the free-space floor start disabled. The default warning threshold is 80%. Imports reserve space and can evict regenerable cache first. An over-budget import fails without adding a version. Notes and replies remain available. |
-| Which work can expire? | Superseded versions after 30 days by default **if enabled**. Count from the later of supersession and review activity. Opening a review blocks automatic cleanup while active. Viewing alone does not reset the clock. Whole inactive projects require separate selection. |
-| What is excluded? | Protected items, approved versions, attached references, open notes, active reviews and imports, and unknown dates. A project with an excluded item cannot expire as a whole. Favourites have no effect on retention. |
+| Which work can expire? | Whole inactive projects only, after 30 days by default if enabled. Count from the latest review activity. Viewing protects active work without resetting the clock. |
+| What is excluded? | Protected items, pending recovery copies, approved versions, attached references, open notes, active reviews and imports, and unknown dates. A project with an excluded item cannot expire as a whole. Favourites have no effect on retention. |
 | When is space reclaimed? | Manual permanent deletion or a second opt-in for future Trash entries. A seven-day grace period after a 30-day rule means at least 37 days. The server checks at startup and daily. Missed runs catch up on startup. |
-| What persists after removal? | Trash holds review metadata, drawings, replies and managed files for restore. A permanent purge removes this feedback too. Reserved IDs prevent old links pointing to an unrelated upload. Legacy Trash needs manual recovery. |
+| What persists after removal? | Trash holds review metadata, drawings, replies and managed files for restore. A permanent purge removes this feedback too. Reserved IDs prevent old links pointing to an unrelated upload. Partial Trash entries from earlier releases stay available for recovery. |
 
 Preview before enabling scheduled cleanup. The owner can preview and run once without scheduling. The server rechecks eligibility at execution. Recovery uses a saved manifest for interrupted moves and restores. An interrupted permanent deletion can be retried. The relocation command verifies the new copy before any manual switch and leaves the prior library intact.
 
 ## Performance and verification
 
-A queue runs up to two worker threads for expensive web jobs. It coalesces matching preview requests. The browser requests visible tiles and retains a decoded image budget of 48 MiB per pane plus any extra tiles needed to draw the visible area. Waveforms are generated on demand. Older cached playback files remain eligible for manual cache cleanup and Trash. An active review loads the active notes and a compact project queue. Routine edits send revisioned patches. Missing revisions and reconnects fetch a fresh snapshot.
+The sidebar meter coalesces requests and caches the readout for 15 seconds. Storage changes invalidate it. Quotas, cleanup and confirmations use fresh data. Settings, Help and detailed Storage load on demand. A queue runs up to two worker threads for expensive web jobs. It coalesces matching preview requests. The browser requests visible tiles and retains a decoded image budget of 48 MiB per pane plus any extra tiles needed to draw the visible area. Waveforms are generated on demand. Older cached playback files remain eligible for manual cache cleanup and Trash. An active review loads the active notes and a compact project queue. Routine edits send revisioned patches. Missing revisions and reconnects fetch a fresh snapshot.
 
 The server keeps up to three live event streams per client address so that navigation, saves and playback can still use the browser’s HTTP connections. Additional tabs reconnect about every two seconds. Library tabs use the last event ID to catch missed changes. Review tabs check their project revision. The server keeps an overflow review protected from automatic cleanup for 75 seconds after its last check, including the gaps between retries.
 

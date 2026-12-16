@@ -1,3 +1,4 @@
+import { makeMeter } from './meter.js';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { HttpError, defaultRoot } from './core.js';
@@ -8,9 +9,13 @@ type Task = {
 	accept: (data: any) => void;
 	reject: (e: Error) => void;
 	signal?: AbortSignal;
+	progress?: (bytes: number) => void;
 };
 type Slot = { worker: Worker; current?: Task; idle?: NodeJS.Timeout };
 const slots = new Set<Slot>();
+export const sidebarMeter = makeMeter(() => job({ type: 'meter' }));
+const changesStorage = new Set(['import', 'generate', 'cleanup', 'cache', 'trash', 'remove',
+	'purge', 'restore', 'link-originals', 'use-snapshots', 'release-copies', 'relink']);
 const pending: Task[] = [];
 // The launcher must also wait for media work that outlives a disconnected client.
 (globalThis as typeof globalThis & { __rrJobsBusy?: () => boolean }).__rrJobsBusy =
@@ -25,6 +30,11 @@ function start() {
 	const slot: Slot = { worker };
 	slots.add(slot);
 	worker.on('message', (msg) => {
+		if (typeof msg.progress === 'number') {
+			slot.current?.progress?.(msg.progress);
+			return;
+		}
+		if (changesStorage.has(String(slot.current?.payload.type))) sidebarMeter.reset();
 		if (msg.ok) slot.current?.accept(msg.result);
 		else slot.current?.reject(new HttpError(msg.code, msg.error));
 		slot.current = undefined;
@@ -62,7 +72,7 @@ function pump() {
 	}
 }
 
-export function job<T = unknown>(payload: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
+export function job<T = unknown>(payload: Record<string, unknown>, signal?: AbortSignal, progress?: (bytes: number) => void): Promise<T> {
 	return new Promise<T>((accept, reject) => {
 		if (signal?.aborted) return reject(new HttpError(499, 'Request cancelled'));
 		if (pending.length > 16) {
@@ -73,7 +83,7 @@ export function job<T = unknown>(payload: Record<string, unknown>, signal?: Abor
 				}
 		}
 		if (pending.length >= 128) return reject(new HttpError(503, 'Media queue busy. Retry shortly.'));
-		pending.push({ payload, accept, reject, signal });
+		pending.push({ payload, accept, reject, signal, progress });
 		pump();
 	});
 }

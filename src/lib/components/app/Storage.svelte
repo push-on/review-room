@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Originals from './Originals.svelte';
+	import FolderSearch from '@lucide/svelte/icons/folder-search';
 	import MediaIcon from './MediaIcon.svelte';
 	import type { Kind } from '#lib/types.js';
 	import { reclaimable } from '#lib/reclaim.js';
@@ -38,13 +40,14 @@
 	let data = $state.raw<Inventory>(),
 		config = $state<Settings>(),
 		busy = $state(false),
+		progressLabel = $state(''),
 		message = $state(''),
 		error = $state('');
 	let query = $state(''),
 		kind = $state(''),
 		age = $state(0),
 		sort = $state('size'),
-		group = $state<'project' | 'asset' | 'version'>('version');
+		group = $state<'project' | 'asset' | 'version'>('project');
 	let selection = $state<string[]>([]),
 		confirm = $state<'trash' | 'purge' | 'restore' | 'cache' | 'run' | ''>('');
 	let preview = $state.raw<{ token: string; report: Inventory; policy: string }>();
@@ -125,7 +128,7 @@
 						? ''
 						: asset
 							? v.project
-							: v.project + ' / ' + v.name + (v.linked ? ' · linked' : ''),
+							: v.project + ' / ' + v.name + (v.linked ? v.recoveryCopy ? ' · linked with backup' : ' · linked' : ''),
 					bytes: 0,
 					last: 0,
 					keep: project ? v.projectKeep : asset ? v.assetKeep : v.keep,
@@ -188,6 +191,9 @@
 	const trashed = $derived(data?.trash.filter((r) => selection.includes(r.id)) || []);
 	const candidates = $derived(valid?.report.rows.filter((r) => r.eligible || r.whole) || []);
 	const expiring = $derived(valid?.report.trash.filter((r) => r.eligible) || []);
+	const projectSelection = $derived(group === 'project' && !scope?.aid);
+	const projectTrash = $derived(data?.trash.filter((t) => t.whole) || []);
+	const retiring = $derived(valid?.report.projects.filter((p) => p.eligible) || []);
 	const canRemove = (row: Row) => !row.protectedBy && !row.versions.some((v) => !!v.protectedBy);
 	const nextGroup = (g: typeof group) => {
 		group = g;
@@ -197,9 +203,10 @@
 	const toggle = (id: string) =>
 		(selection = selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id]);
 	const fmt = (t: number | null) => stamp(t);
-	async function run(fn: () => Promise<void>) {
+	async function run(fn: () => Promise<void>, label = '') {
 		if (busy) return;
 		busy = true;
+		progressLabel = label;
 		error = '';
 		message = '';
 		try {
@@ -208,6 +215,7 @@
 			error = errorText(e);
 		} finally {
 			busy = false;
+			progressLabel = '';
 		}
 	}
 	async function refresh(reset = true) {
@@ -218,11 +226,24 @@
 		confirm = '';
 		preview = undefined;
 	}
+	async function storageUpdated(text: string) {
+		app.generation++;
+		await refresh(false);
+		message = text;
+		await invalidateAll();
+	}
+	function focusProject(pid: string) {
+		nextGroup('project');
+		scope = { pid };
+		query = kind = '';
+		age = 0;
+		body?.parentElement?.scrollTo(0, 0);
+	}
 	function showScope() {
 		scope = app.destination;
 		if (scope) {
 			group = scope.v ? 'version' : scope.aid ? 'asset' : 'project';
-			selection = [[scope.pid, scope.aid, scope.v].filter(Boolean).join('/')];
+			selection = [];
 		}
 	}
 	onMount(() =>
@@ -265,7 +286,11 @@
 			const result = await admin<{ freed: number }>('cache');
 			message = bytes(result.freed) + ' freed from cache';
 		} else {
-			const items = task === 'trash' ? selected.map((r) => r.target) : trashed.map((r) => r.id);
+			if (task === 'trash' && (!projectSelection || selected.some((r) => r.target.aid || !canRemove(r)))) return;
+			if (task === 'purge' && trashed.some((t) => !t.whole)) return;
+			const items = task === 'trash'
+				? selected.map((r) => ({ ...r.target, rev: data!.projects.find((p) => p.pid === r.id)?.rev }))
+				: trashed.map((r) => r.id);
 			const result = await admin<{ done: number; failures: string[]; freed: number }>(task, {
 				items,
 				confirm: task === 'purge' ? 'permanently-delete' : undefined
@@ -288,20 +313,20 @@
 		if (confirm || message || error) body?.parentElement?.scrollTo(0, 0);
 	});
 	const actionTitle = {
-		trash: 'Move to Trash',
+		trash: 'Move projects to Trash',
 		restore: 'Restore',
 		purge: 'Delete permanently',
 		cache: 'Clear cache',
 		run: 'Run cleanup'
 	};
 	const dateOf = (v: StorageRow) =>
-		v.skip || (!v.last ? 'Unknown' : v.latest ? 'Latest version' : v.due ? 'Eligible ' + fmt(v.due) : '');
+		v.skip || (!v.last ? 'Unknown' : v.latest ? 'Latest version' : 'Previous version');
 </script>
 
 <div bind:this={body} class="storage">
 	{#if busy && data}
 		<div class="storage-progress">
-			<TaskProgress label={confirm ? actionTitle[confirm] : 'Updating storage'} delay={240} />
+			<TaskProgress label={progressLabel || (confirm ? actionTitle[confirm] : 'Updating storage')} delay={240} />
 		</div>
 	{/if}
 	{#if message}<div role="status" class="notice"><Check />{message}</div>{/if}
@@ -316,13 +341,7 @@
 		<div class="confirmation">
 			<h2>{actionTitle[confirm]}?</h2>
 			{#if confirm === 'trash'}
-				<p>These items and their feedback leave the library. Linked originals stay in place.</p>
-				{#if selectedVersions.some((v) => v.skip === 'Attached reference')}
-					<p class="danger">
-						Another review uses this selection as a reference. The comparison will be unavailable until
-						you restore the source.
-					</p>
-				{/if}
+				<p>These projects, their snapshots and feedback will move to Trash. Original files stay in place.</p>
 				<p class="fine">
 					Moving to Trash frees 0 B. Permanent deletion could later free {bytes(
 						reclaimable(data, selectedVersions)
@@ -333,13 +352,8 @@
 					{#each row.versions as v}<p class="fine">
 							<MediaIcon kind={v.kind as Kind} filename={v.name} small /> v{v.v} · {v.name} · {STATUS[
 								v.status as Status
-							]} · {v.open} open {v.linked ? '· link only' : ''}
+							]} · {v.open} open {v.linked ? v.recoveryCopy ? '· linked with backup' : '· link only' : ''}
 						</p>{/each}
-					{#if row.target.v && data.rows
-							.filter((v) => v.pid === row.target.pid && v.aid === row.target.aid)
-							.every((v) => selection.includes(v.key))}<p class="fine">
-							Removing every version also removes the asset.
-						</p>{/if}
 				{/each}
 				{#if data.policy.purge}<p class="danger">
 						Automatic deletion after {data.policy.trashDays} days in Trash.
@@ -351,18 +365,18 @@
 				</p>
 			{:else if confirm === 'run'}
 				<p>
-					Move {candidates.length} eligible versions to Trash and permanently delete {expiring.length} expired
+					Move {retiring.length} inactive projects to Trash and permanently delete {expiring.length} expired
 					Trash entries. Newly active reviews will be skipped.
 				</p>
-				{#each candidates as v}<p class="fine">
-						{v.project} / {v.asset} · v{v.v} · {v.comments} notes
+				{#each retiring as p}<p class="fine">
+						{p.title} · {bytes(p.bytes)}
 					</p>{/each}
 				{#each expiring as item}<p class="danger">
 						{item.title} · {item.comments} notes · {bytes(item.reclaim)} · {item.names.join(', ')}
 					</p>{/each}
 			{:else}
 				{#if confirm === 'purge'}<p>
-						This permanently removes the listed review files, notes and replies. It cannot be undone.
+						This permanently removes the listed projects, snapshots, notes and replies. It cannot be undone.
 						External source files stay in place.
 					</p>
 					<p class="fine">
@@ -439,7 +453,7 @@
 			</div>
 			<Disclosure class="prefs" expand={changed}>
 				{#snippet title()}<SettingsIcon />Import and storage limits
-					<span class="fine">{config?.mode === 'copy' ? 'Managed copy' : 'Link in place'}</span>{/snippet}
+					<span class="fine">{config?.mode === 'copy' ? 'Snapshot' : 'Link in place'}</span>{/snippet}
 				<div class="group-box">
 					<Label class="setting">
 						Default for local imports<Choice
@@ -449,8 +463,7 @@
 						/>
 					</Label>
 					<div class="fine">
-						Links avoid a copy but require the original to stay unchanged. Browser uploads always copy.
-						Check an import first with <code>add --dry-run</code>.
+						Links read your original in place. Use a separate filename for each cut. A snapshot stores a full copy.
 					</div>
 					{#if data.projects.length}
 						<Disclosure class="project-mode">
@@ -530,18 +543,18 @@
 							disabled={busy || !validNumbers || !changed || !!needsPreview}
 							onclick={() => run(save)}
 						>
-							Save limits
+							Save settings
 						</Button>
 					</div>
 				</div>
 			</Disclosure>
 			<div class="line">
-				<h3>{scope ? 'Selected item' : 'Manage library'}</h3>
+				<h3>{scope ? scope.aid ? 'Selected item' : 'Project storage' : 'Manage library'}</h3>
 				{#if scope}<Button
 						size="room"
 						variant="secondary"
 						class="btn mini"
-						onclick={() => nextGroup('version')}
+						onclick={() => nextGroup('project')}
 					>
 						Show all
 					</Button>
@@ -555,6 +568,14 @@
 						{/each}
 					</Segments>{/if}
 			</div>
+			{#if scope && projectSelection}
+				{@const project = data.projects.find((p) => p.pid === scope?.pid)}
+				{#if project}
+					{#key project.pid + '/' + project.rev}
+						<Originals {project} versions={rows[0]?.versions || []} {busy} {run} updated={storageUpdated} />
+					{/key}
+				{/if}
+			{/if}
 			{#if !scope}
 				<div class="filters">
 					<Label class="field">
@@ -582,38 +603,41 @@
 					/>
 				</div>
 			{/if}
-			<div class="line">
-				{#if !scope}<Label class="toggler">
-						<Checkbox
-							checked={!!rows.length &&
-								selected.length === rows.filter(canRemove).length &&
-								!!selected.length}
-							onCheckedChange={(e) => (selection = e ? rows.filter(canRemove).map((r) => r.id) : [])}
-						/>Select available
-					</Label>{/if}
-				<Button
-					size="room"
-					variant="destructive"
-					class="btn danger"
-					disabled={!selected.length || selected.some((row) => !canRemove(row)) || busy}
-					onclick={() => (confirm = 'trash')}
-				>
-					<Trash />Move to Trash {selected.length ? '(' + selected.length + ')' : ''}
-				</Button>
-			</div>
+			{#if projectSelection && !scope}
+				<div class="line">
+					<Label class="toggler">
+							<Checkbox
+								checked={!!rows.length &&
+									selected.length === rows.filter(canRemove).length &&
+									!!selected.length}
+								onCheckedChange={(e) => (selection = e ? rows.filter(canRemove).map((r) => r.id) : [])}
+							/>Select available
+						</Label>
+					<Button
+						size="room"
+						variant="destructive"
+						class="btn danger"
+						disabled={!selected.length || selected.some((row) => !canRemove(row)) || busy}
+						onclick={() => (confirm = 'trash')}
+					>
+						<Trash />Move projects to Trash {selected.length ? '(' + selected.length + ')' : ''}
+					</Button>
+				</div>
+			{/if}
 			<p class="fine">
-				Item sizes include previews. Shared files count once in total usage. A shield protects an item and
-				its contents.
+				Only whole projects can be removed. Original files stay in place. Sizes include previews.
 			</p>
 			<div class="rows">
 				{#each rows as r (r.id)}
 					<div class="storage-row">
 						<Label>
-							<Checkbox
-								checked={selection.includes(r.id)}
-								disabled={!canRemove(r)}
-								onCheckedChange={() => toggle(r.id)}
-							/>
+							{#if projectSelection && !scope}
+								<Checkbox
+									checked={selection.includes(r.id)}
+									disabled={!canRemove(r)}
+									onCheckedChange={() => toggle(r.id)}
+								/>
+							{/if}
 							<div>
 								<strong>
 									{#if r.target.aid && r.versions[0]}<MediaIcon
@@ -638,6 +662,11 @@
 							</div>
 						</Label>
 						<span class="mono">{bytes(r.bytes)}</span>
+						{#if !scope && projectSelection && r.versions.some((v) => v.recoveryCopy || (!v.linked && !v.protectedBy))}
+							<Button size="room" variant="ghost" class="icon" disabled={busy}
+								aria-label={'Manage originals for ' + r.name} title="Manage originals"
+								onclick={() => focusProject(r.id)}><FolderSearch /></Button>
+						{/if}
 						<Button
 							size="room"
 							variant="ghost"
@@ -662,7 +691,9 @@
 			<p class="fine">Preview exact dates before enabling a rule. Checks run daily and on server startup.</p>
 			<div class="group-box">
 				<Label class="setting toggler">
-					Move old versions to Trash automatically<Switch bind:checked={config.cleanup} />
+					Move inactive projects to Trash<Switch checked={config.inactive} onCheckedChange={(value) => {
+						if (config) { config.inactive = value; if (!value) config.cleanup = false; }
+					}} />
 				</Label>
 				<Label class="setting">
 					Days without review activity<Input
@@ -674,10 +705,10 @@
 					/>
 				</Label>
 				<Label class="setting toggler">
-					Include inactive projects, even their last versions<Switch bind:checked={config.inactive} />
+					Run project cleanup daily<Switch disabled={!config.inactive} bind:checked={config.cleanup} />
 				</Label>
 				<Label class="setting toggler">
-					Permanently delete future Trash entries<Switch bind:checked={config.purge} />
+					Permanently delete future trashed projects<Switch bind:checked={config.purge} />
 				</Label>
 				<Label class="setting">
 					Days to keep in Trash<Input
@@ -697,8 +728,8 @@
 					: 'Trash stays on disk until you permanently remove it.'} Existing Trash stays excluded on first opt-in.
 			</p>
 			<p class="fine">
-				Cleanup skips protected items, approved versions, attached references, open notes, active reviews
-				and imports. Opening a file does not reset its age.
+				Cleanup skips projects with protected items, recovery copies, approvals, attached references,
+				open notes, active reviews or imports. Opening a file does not reset its age.
 			</p>
 			<div class="buttons">
 				<Button
@@ -722,7 +753,7 @@
 			</div>
 			{#if valid}
 				<h3>Cleanup preview</h3>
-				<p>{candidates.length} versions to Trash · {expiring.length} permanent removals</p>
+				<p>{retiring.length} projects to Trash · {expiring.length} permanent removals</p>
 				<p class="fine">
 					{bytes(
 						reclaimable(valid.report, candidates, expiring) - reclaimable(valid.report, [], expiring)
@@ -744,8 +775,7 @@
 							{r.title} · Delete permanently · {fmt(r.due)}
 						</div>{/each}
 					{#each valid.report.rows as v}
-						{@const due =
-							config.inactive && v.projectDue ? Math.min(v.due || Infinity, v.projectDue) : v.due}
+						{@const due = config.inactive ? v.projectDue : null}
 						<div class="storage-row">
 							<div>
 								<strong>
@@ -755,9 +785,7 @@
 								<p class="fine">
 									{v.whole
 										? 'Entire project to Trash'
-										: v.eligible
-											? 'Move to Trash'
-											: v.skip || (!due ? 'Keep latest' : 'Not due yet')}
+										: v.skip || (!due ? 'Keep' : 'Not due yet')}
 									{#if due}
 										· Trash {fmt(due)}{#if config.purge}
 											· Delete from {fmt(
@@ -782,8 +810,7 @@
 			{:else}<p class="fine">No cleanup runs yet.</p>{/each}
 		{:else}
 			<p class="fine">
-				{bytes(data.bytes.trash)} on disk. Restore a review with its history or permanently remove it. Shared
-				media still in use stays in your library.
+				{bytes(data.bytes.trash)} on disk. Only whole projects can be permanently removed. Earlier individual entries are kept for recovery.
 			</p>
 			<div class="buttons">
 				<Button
@@ -799,7 +826,7 @@
 					size="room"
 					variant="destructive"
 					class="btn danger"
-					disabled={busy || !trashed.length}
+					disabled={busy || !trashed.length || trashed.some((t) => !t.whole)}
 					onclick={() => (confirm = 'purge')}
 				>
 					Delete permanently
@@ -808,13 +835,13 @@
 					size="room"
 					variant="destructive"
 					class="btn danger"
-					disabled={busy || !data.trash.length}
+					disabled={busy || !projectTrash.length}
 					onclick={() => {
-						selection = data!.trash.map((i) => i.id);
+						selection = projectTrash.map((i) => i.id);
 						confirm = 'purge';
 					}}
 				>
-					Empty Trash
+					Delete all trashed projects
 				</Button>
 			</div>
 			<div class="rows">
@@ -832,7 +859,7 @@
 								<p class="fine">
 									{t.legacy
 										? 'Legacy entry. Restore manually from the data folder.'
-										: t.phase === 'purging'
+										: !t.whole ? 'Individual review · restore only' : t.phase === 'purging'
 											? 'Deletion interrupted. Retry permanent deletion.'
 											: t.due
 												? 'Permanent deletion ' + fmt(t.due)

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,9 +37,36 @@ function fixture(t, number = 3) {
 	return { store, pid, aid, media, dir, target: { pid, aid, v: 1 } };
 }
 
+// Build a historical partial Trash entry without a production path for new ones.
+// The current product must still restore older notes, versions and reserved IDs.
+function previousTrash(store, { pid, aid, v }) {
+	const id = randomBytes(10).toString('hex');
+	const dir = path.join(store.root, 'trash', id);
+	const folder = path.join(dir, 'files', aid);
+	fs.mkdirSync(folder, { recursive: true });
+	store.edit(pid, (project) => {
+		const a = project.assets.find((row) => row.id === aid);
+		const versions = a.versions.filter((row) => !v || row.n === v);
+		const comments = project.comments.filter((row) => row.asset === aid && (!v || row.v === v));
+		a.highest = Math.max(...a.versions.map((item) => item.n));
+		project.versionNumbers = { [aid]: a.highest };
+		project.reserved = [aid];
+		const files = versions.map(({file}) => ({aid, name:file}));
+		for (const {name} of files) fs.renameSync(path.join(store.pdir(pid),'media',aid,name), path.join(folder,name));
+		fs.writeFileSync(path.join(dir, 'removed.json'), JSON.stringify({
+			format: 3, whole: false, phase: 'stored', id, pid, files, comments,
+			removed: Date.now(), assets: [{...a, versions}], title: a.title
+		}));
+		project.comments = project.comments.filter((c) => !comments.includes(c));
+		a.versions = a.versions.filter((row) => !versions.includes(row));
+		project.assets = project.assets.filter((row) => row.versions.length);
+	});
+	return id;
+}
+
 test('permanent removal uses only fresh Trash IDs and leaves linked originals and old Trash alone', (t) => {
 	const { store, pid, aid, target, dir, media } = fixture(t);
-	const old = moveToTrash(store, target);
+	const old = previousTrash(store, target);
 	const original = path.join(path.dirname(dir), path.basename(dir) + '.mp4');
 	fs.writeFileSync(original, 'original');
 	t.after(() => fs.unlinkSync(original));
@@ -54,19 +82,18 @@ test('permanent removal uses only fresh Trash IDs and leaves linked originals an
 	const note = store.addComment(pid, { asset: aid, v: 2, t: 0, text: 'note' });
 	store.patchComment(pid, note.id, { reply: 'reply' });
 	const rev = store.require(pid).rev;
-	const items = [aid, 'linked', 'missing'].map((aid) => ({ pid, aid, rev }));
-	const request = { scope: 'asset', items, permanent: true };
+	const request = { scope: 'project', items: [{pid, rev}], permanent: true };
 	assert.throws(() => removeSelection(store, request), /Confirm permanent deletion/);
 	assert.equal(store.require(pid).rev, rev);
 	const result = removeSelection(store, { ...request, confirm: 'permanently-delete' });
 	assert.deepEqual(result.failures, []);
-	assert.deepEqual(result.removed, [pid + '/' + aid, pid + '/linked', pid + '/missing']);
+	assert.deepEqual(result.removed, [pid]);
 	assert.equal(result.trash.length, 0);
 	assert.ok(result.freed >= 5000);
 	assert.equal(fs.existsSync(path.join(media, 'v2.mp4')), false);
 	assert.equal(fs.existsSync(path.join(linked, 'v1.link.json')), false);
 	assert.equal(fs.readFileSync(original, 'utf8'), 'original');
-	assert.equal(store.require(pid).comments.length, 0);
+	assert.equal(store.load(pid), null);
 	assert.deepEqual(inventory(store).trash.map((entry) => entry.id), [old]);
 	restore(store, old);
 	assert.deepEqual(store.require(pid).assets[0].versions.map((v) => v.n), [1]);
@@ -75,15 +102,17 @@ test('permanent removal uses only fresh Trash IDs and leaves linked originals an
 test('invalid selection scope, duplicate keys and stale confirmation cannot remove a newer review', (t) => {
 	const { store, pid, aid } = fixture(t);
 	const rev = store.require(pid).rev;
-	const item = { pid, aid, rev };
-	const remove = (items) => removeSelection(store, { scope: 'asset', items, permanent: false });
-	for (const invalid of [null, {}, { pid, rev }, { pid, aid }, { ...item, v: 2 }, item,
-		{ ...item, aid: '../other' }, { ...item, pid: 'other' }, { ...item, aid: 'next', rev: rev + 1 }])
-		assert.throws(() => remove([item, invalid]), { code: 400 });
+	const item = { pid, rev };
+	const remove = (items) => removeSelection(store, { scope: 'project', items, permanent: false });
+	const asset = { pid, aid, rev };
+	for (const invalid of [null, {}, { pid }, { pid, aid }, { ...asset, v: 2 }, item,
+		{ ...asset, aid: '../other' }, { ...asset, pid: 'other' }, { ...asset, aid: 'next', rev: rev + 1 }])
+		assert.throws(() => remove([item, invalid]), /whole projects|each project|valid project/);
+	assert.throws(() => removeSelection(store, { scope: 'asset', items:[asset], permanent:false }), /whole projects/);
 	assert.equal(store.require(pid).rev, rev);
 	store.addComment(pid, { asset: aid, v: 1, text: 'arrived during confirmation', t: 0 });
 	const result = removeSelection(store, {
-		scope: 'asset', items: [item], permanent: true, confirm: 'permanently-delete'
+		scope: 'project', items: [item], permanent: true, confirm: 'permanently-delete'
 	});
 	assert.deepEqual(result.removed, []);
 	assert.match(result.failures[0].message, /project changed/);
@@ -110,7 +139,7 @@ test('multi-project Trash skips inherited protection and its undo restores only 
 	assert.equal(store.require(other.id).title, other.title);
 });
 
-test('moving a version preserves its complete record, marks and thread while later uploads continue', (t) => {
+test('restoring a previously removed version keeps its marks and thread while later uploads continue', (t) => {
 	const { store, pid, aid, media, target } = fixture(t);
 	const c = store.addComment(pid, {
 		asset: aid,
@@ -129,7 +158,9 @@ test('moving a version preserves its complete record, marks and thread while lat
 		]
 	});
 	store.patchComment(pid, c.id, { reply: 'yes', status: 'resolved' });
-	const id = moveToTrash(store, target);
+	const id = previousTrash(store, target);
+	assert.equal(inventory(store).trash[0].whole, false);
+	assert.throws(() => purge(store, id), /whole projects/);
 	assert.equal(store.load(pid).comments.length, 0);
 	assert.equal(fs.existsSync(path.join(media, 'v1.mp4')), false);
 	assert.equal(inventory(store).trash[0].comments, 1);
@@ -149,7 +180,7 @@ test('moving a version preserves its complete record, marks and thread while lat
 
 test('restore will not replace an existing file or an active version', (t) => {
 	const { store, pid, media, target } = fixture(t);
-	const id = moveToTrash(store, target);
+	const id = previousTrash(store, target);
 	fs.writeFileSync(path.join(media, 'v1.mp4'), 'survivor');
 	assert.throws(() => restore(store, id), /conflict/);
 	assert.equal(fs.readFileSync(path.join(media, 'v1.mp4'), 'utf8'), 'survivor');
@@ -159,7 +190,8 @@ test('restore will not replace an existing file or an active version', (t) => {
 
 test('whole assets and projects are reversible, their URLs stay reserved after purge', (t) => {
 	const { store, pid, aid, dir } = fixture(t);
-	const id = store.trash(pid, aid);
+	assert.throws(() => store.trash(pid, aid), /whole projects/);
+	const id = previousTrash(store, { pid, aid });
 	assert.equal(store.assetId(store.require(pid), aid), 'first-2');
 	restore(store, id);
 	const project = moveToTrash(store, { pid });
@@ -180,34 +212,38 @@ test('protection, approval, open notes, unknown dates, active viewers and import
 	const later = Date.now() + 60 * day;
 	for (const depth of [{ pid }, { pid, aid }, target]) {
 		protect(store, depth, true);
-		assert.throws(() => moveToTrash(store, target), /protection/);
+		assert.throws(() => moveToTrash(store, { pid }), /protection/);
 		protect(store, depth, false);
 	}
 	store.addComment(pid, { asset: aid, v: 1, text: 'new' });
 	store.setStatus(pid, aid, 'approved', 2);
 	store.edit(pid, (p) => (p.assets[0].versions[2].created = 'unknown'));
-	assert.deepEqual(inventory(store, [], { inactive: true }, later).candidates, [{ pid, aid, v: 4 }]);
-	assert.equal(inventory(store, [pid], {}, later).candidates.length, 0);
+	const report = inventory(store, [], { inactive: true }, later);
+	assert.deepEqual(report.candidates, []);
+	assert.deepEqual(report.rows.slice(0,3).map((r) => r.skip), ['Open notes', 'Approved', 'Unknown activity']);
+	assert.equal(inventory(store, [pid], { inactive: true }, later).candidates.length, 0);
 	const stage = reserve(dir, pid, 512);
 	assert.equal(inventory(store, [], {}, later).candidates.length, 0);
-	assert.throws(() => moveToTrash(store, target), /import/);
+	assert.throws(() => moveToTrash(store, { pid }), /import/);
 	release(dir, stage);
 	assert.equal(store.require(pid).assets[0].versions.length, 5);
 });
 
 test('defaults retain everything, a stale preview skips new activity and Trash gets its own opt-in window', (t) => {
 	const { store, pid, aid, dir } = fixture(t);
-	const preview = inventory(store);
-	assert.equal(preview.candidates.length, 2);
+	const start = Date.now() + 60 * day;
+	assert.equal(inventory(store, [], {}, start).candidates.length, 0);
 	assert.equal(cleanup(store, []).moved.length, 0);
-	const old = moveToTrash(store, { pid, aid, v: 3 }, Date.now() - 90 * day);
-	saveSettings(store, { cleanup: true, purge: true });
+	const other = store.create('Older').id;
+	const old = moveToTrash(store, { pid: other }, Date.now() - 90 * day);
+	saveSettings(store, { cleanup: true, inactive: true, purge: true });
+	const preview = inventory(store, [], {}, start);
+	assert.equal(preview.candidates.length, 1);
 	store.addComment(pid, { asset: aid, v: 1, text: 'fresh' });
-	const run = cleanup(store, [], { candidates: preview.candidates, purge: [] });
-	assert.equal(run.moved.length, 0); // v2 is now the latest
-	assert.equal(run.skipped.length, 2);
-	const start = Date.now() + day;
-	const id = moveToTrash(store, { pid, aid, v: 2 }, start);
+	const run = cleanup(store, [], { candidates: preview.candidates, purge: [] }, start);
+	assert.equal(run.moved.length, 0);
+	assert.equal(run.skipped.length, 1);
+	const id = moveToTrash(store, { pid }, start);
 	assert.equal(cleanup(store, [], null, start + 6 * day).purged.length, 0);
 	assert.deepEqual(cleanup(store, [], null, start + 7 * day).purged, [id]);
 	assert.ok(fs.existsSync(path.join(dir, 'trash', old)));
@@ -222,15 +258,17 @@ test('automatic schedule uses the later of supersession and review activity, nev
 		JSON.stringify({ asset: { title: 'Old' }, comments: [] })
 	);
 	saveSettings(store, { cleanup: true, purge: true });
+	// A saved version-cleanup preference is not consent to remove projects.
+	assert.deepEqual(cleanup(store, [], null, Date.now() + 90 * day).moved, []);
+	saveSettings(store, { inactive: true, cleanup: true });
 	store.setStatus(pid, aid, 'changes', 1);
 	const start = Date.parse(store.require(pid).assets[0].versions[0].activity.replace(' ', 'T'));
 	assert.equal(cleanup(store, [], null, start + 30 * day - 1).moved.length, 0);
-	assert.deepEqual(cleanup(store, [], null, start + 30 * day).moved, [pid + '/' + aid + '/1']);
+	assert.deepEqual(cleanup(store, [], null, start + 30 * day).moved, [pid]);
 	assert.equal(cleanup(store, [], null, start + 37 * day).purged.length, 1);
 	assert.equal(inventory(store).trash[0].legacy, true);
 	assert.throws(() => restore(store, legacy), /legacy/);
-	saveSettings(store, { inactive: true });
-	assert.deepEqual(cleanup(store, [], null, start + 60 * day).moved, [pid]);
+	assert.throws(() => purge(store, legacy), /whole projects/);
 });
 
 test('reserve checks all imports, free space, generated files and Trash, but does not block replies', (t) => {
@@ -251,7 +289,7 @@ test('reserve checks all imports, free space, generated files and Trash, but doe
 
 test('restart completes or rolls back an interrupted move from the journal', (t) => {
 	const { store, pid, media, dir, target } = fixture(t);
-	const id = moveToTrash(store, target);
+	const id = moveToTrash(store, { pid });
 	const record = path.join(dir, 'trash', id, 'removed.json');
 	const m = JSON.parse(fs.readFileSync(record, 'utf8'));
 	fs.writeFileSync(record, JSON.stringify({ ...m, phase: 'moving' }));
@@ -267,8 +305,8 @@ test('restart completes or rolls back an interrupted move from the journal', (t)
 });
 
 test('a purge interrupted after removing one file is retryable and ignores no unexpected file', (t) => {
-	const { store, dir, target } = fixture(t);
-	const id = moveToTrash(store, target),
+	const { store, dir, pid } = fixture(t);
+	const id = moveToTrash(store, { pid }),
 		base = path.join(dir, 'trash', id);
 	fs.writeFileSync(path.join(base, 'external.txt'), 'unrelated');
 	assert.throws(() => purge(store, id), /Unexpected/);
@@ -284,13 +322,13 @@ test('a purge interrupted after removing one file is retryable and ignores no un
 
 test('restoring old versions out of order keeps a tombstone for later URLs', (t) => {
 	const { store, pid, aid, target } = fixture(t, 2);
-	const oldest = moveToTrash(store, target);
+	const oldest = previousTrash(store, target);
 	store.edit(pid, (p) => {
 		const a = p.assets[0];
 		a.versions.push({ ...a.versions.at(-1), n: 3, file: 'v3.mp4' });
 		fs.writeFileSync(path.join(store.pdir(pid), 'media', aid, 'v3.mp4'), 'newest');
 	});
-	const rest = moveToTrash(store, { pid, aid });
+	const rest = previousTrash(store, { pid, aid });
 	restore(store, oldest);
 	assert.equal(store.require(pid).assets[0].highest, 3);
 	restore(store, rest);
@@ -303,23 +341,24 @@ test('restoring old versions out of order keeps a tombstone for later URLs', (t)
 test('a review started after preview blocks automatic removal in a second process', async (t) => {
 	const { store, pid, dir, target } = fixture(t);
 	const { holdReview } = await import('../src/lib/server/reviews.js');
-	saveSettings(store, { cleanup: true });
-	const preview = inventory(store);
+	saveSettings(store, { cleanup: true, inactive: true });
+	const future = Date.now() + 60 * day;
+	const preview = inventory(store, [], {}, future);
 	const leave = holdReview(dir, pid);
 	const peer = new Store(dir);
-	assert.equal(inventory(peer).candidates.length, 0);
+	assert.equal(inventory(peer, [], {}, future).candidates.length, 0);
 	assert.throws(
-		() => moveToTrash(peer, target, Date.now(), { daily: true, busy: new Set() }),
+		() => moveToTrash(peer, { pid }, future, { daily: true, busy: new Set() }),
 		/review just opened/
 	);
-	assert.equal(cleanup(peer, [], { candidates: preview.candidates, purge: [] }).moved.length, 0);
+	assert.equal(cleanup(peer, [], { candidates: preview.candidates, purge: [] }, future).moved.length, 0);
 	leave();
-	assert.ok(inventory(peer).candidates.length > 0);
+	assert.ok(inventory(peer, [], {}, future).candidates.length > 0);
 });
 
 test('earlier versions can be recovered after the parent Trash entry was permanently removed', (t) => {
 	const { store, pid, target } = fixture(t, 2);
-	const older = moveToTrash(store, target);
+	const older = previousTrash(store, target);
 	const parent = moveToTrash(store, { pid });
 	purge(store, parent);
 	restore(store, older);
@@ -349,7 +388,7 @@ test('eviction ignores unrelated folders, even with a cache-shaped filename', as
 
 test('purge stops before touching an unexpected file or folder, then can be retried', (t) => {
 	const { store, dir, pid, aid } = fixture(t);
-	const id = moveToTrash(store, { pid, aid }),
+	const id = moveToTrash(store, { pid }),
 		folder = path.join(dir, 'trash', id);
 	const extra = path.join(folder, 'unexpected');
 	fs.mkdirSync(extra);
@@ -389,18 +428,24 @@ test('a bulk cleanup preview counts shared files once and only after selecting e
 	let report = inventory(store);
 	assert.equal(reclaimable(report, report.rows.slice(0, 1)), 0);
 	assert.equal(reclaimable(report, report.rows.slice(0, 2)), 1000);
-	const id1 = moveToTrash(store, { pid, aid, v: 1 });
+	const id1 = previousTrash(store, { pid, aid, v: 1 });
 	report = inventory(store);
 	assert.equal(reclaimable(report, [], report.trash), report.trash[0].reclaim);
 	assert.equal(reclaimable(report, [report.rows[0]], report.trash), 1000 + report.trash[0].reclaim);
-	const id2 = moveToTrash(store, { pid, aid, v: 2 });
+	const id2 = previousTrash(store, { pid, aid, v: 2 });
 	report = inventory(store);
 	const estimate = reclaimable(report, [], report.trash);
 	assert.equal(
 		estimate,
 		report.trash.reduce((sum, r) => sum + r.reclaim, 1000)
 	);
-	assert.equal(purge(store, id1) + purge(store, id2), estimate);
+	for (const id of [id1,id2]) {
+		assert.throws(() => purge(store, id), /whole projects/);
+		restore(store, id);
+	}
+	const whole = moveToTrash(store, { pid });
+	const bin = inventory(store);
+	assert.equal(purge(store, whole), reclaimable(bin, [], bin.trash));
 });
 
 test('reject and undo affect only the targeted version and preserve its open feedback', (t) => {

@@ -10,8 +10,8 @@ export const panelOptions = (panel: Panel) => [
 ] as const;
 export const speedOptions = rates.map((n) => [n, n + '×'] as const);
 export const modeOptions = [
-	['copy', 'Managed copy'],
-	['link', 'Link in place']
+	['link', 'Link in place'],
+	['copy', 'Save a snapshot']
 ] as const;
 export const statusOptions = Object.entries(STATUS);
 export const kindOptions = [['', 'All media'], ...Object.entries(kinds)] as [string, string][];

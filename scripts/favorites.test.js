@@ -105,9 +105,7 @@ test('one lookup reads only starred projects and the current revision, with opti
 test('trash hides favourite assets and projects until they return', (t) => {
 	const { store, id } = fixture(t);
 	updateFavorites(store, { import: [id, id + '/cut'] });
-	const trash = moveToTrash(store, { pid: id, aid: 'cut' });
-	assert.equal(listFavorites(store).total, 1);
-	restore(store, trash);
+	assert.throws(() => moveToTrash(store, { pid: id, aid: 'cut' }), /whole projects/);
 	assert.equal(listFavorites(store).total, 2);
 	const project = moveToTrash(store, { pid: id });
 	assert.equal(listFavorites(store).total, 0);

@@ -66,7 +66,7 @@ export function uploadFile(pid: string, f: File, asset: string | null, onProgres
 		const x = new XMLHttpRequest();
 		x.open(
 			'POST',
-			`/api/projects/${pid}/upload?name=${encodeURIComponent(f.name)}${asset ? `&asset=${encodeURIComponent(asset)}` : ''}`
+			`/api/projects/${pid}/upload?mode=copy&name=${encodeURIComponent(f.name)}${asset ? `&asset=${encodeURIComponent(asset)}` : ''}`
 		);
 		x.setRequestHeader('content-type', f.type?.startsWith('video/') ? f.type : 'application/octet-stream');
 		x.upload.onprogress = (e) => onProgress(e.total ? e.loaded / e.total : 0);

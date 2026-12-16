@@ -3,6 +3,7 @@
 	import Choice from '../app/Choice.svelte';
 	import Range from '../app/Range.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
+	import SourceRecovery from './SourceRecovery.svelte';
 	import Player from './Player.svelte';
 	import Timeline from './Timeline.svelte';
 	import Headphones from '@lucide/svelte/icons/headphones';
@@ -67,10 +68,7 @@
 				{#if v.unavailable || track.error}
 					<div class="error">
 						<p>{v.unavailable ? 'Source missing or changed' : track.error}</p>
-						<Button size="room" variant="secondary" class="btn" onclick={() => r.open('details')}>
-							Details
-						</Button>
-						<Button size="room" variant="secondary" class="btn" onclick={() => r.retry++}>Retry</Button>
+						<SourceRecovery {r} {i} />
 					</div>
 				{:else}
 					<Timeline {r} {i} large />

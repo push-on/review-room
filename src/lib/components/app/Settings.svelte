@@ -4,7 +4,7 @@
 	import Flask from '@lucide/svelte/icons/flask-conical';
 	import Experiments from './Experiments.svelte';
 	import Help from '@lucide/svelte/icons/circle-question-mark';
-	import HelpCenter from './HelpCenter.svelte';
+	import TaskProgress from './TaskProgress.svelte';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -20,7 +20,6 @@
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import { toast } from 'svelte-sonner';
 	import { app, prefs, panels, panelNames, resetLayout, type SettingsTab } from '#lib/client/state.svelte.js';
-	import Storage from './Storage.svelte';
 	import X from '@lucide/svelte/icons/x';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Sliders from '@lucide/svelte/icons/sliders-horizontal';
@@ -275,9 +274,21 @@
 				{:else if tab === 'lab'}
 					{#if lab}<Experiments />{/if}
 				{:else if tab === 'help'}
-					<HelpCenter {owner} {version} />
+					{#await import('./HelpCenter.svelte')}
+						<TaskProgress label="Opening Help" delay={150} />
+					{:then { default: HelpCenter }}
+						<HelpCenter {owner} {version} />
+					{:catch}
+						<p role="alert">Help could not load. Refresh and try again.</p>
+					{/await}
 				{:else if owner}
-					<Storage {tab} />
+					{#await import('./Storage.svelte')}
+						<TaskProgress label="Opening Storage" delay={150} />
+					{:then { default: Storage }}
+						<Storage {tab} />
+					{:catch}
+						<p role="alert">Storage could not load. Refresh and try again.</p>
+					{/await}
 				{/if}
 			</div>
 		</div>

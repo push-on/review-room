@@ -8,7 +8,7 @@ import { detect, HttpError } from '#lib/server/core.js';
 import { job } from '#lib/server/jobs.js';
 import { release } from '#lib/server/space.js';
 
-// A browser always sends bytes. Linking a host file is exclusively a CLI/MCP operation.
+// Byte uploads are explicitly requested snapshots. Local picks use /api/local-media.
 export const POST = route(async (e) => {
 	needOwner(e);
 	guardWrite(e, ['video/', 'audio/', 'image/', 'application/octet-stream']);
@@ -16,6 +16,8 @@ export const POST = route(async (e) => {
 		pid = e.params.pid!;
 	const name = path.basename(q.get('name') || 'video.mp4');
 	detect(name);
+	if (q.get('mode') !== 'copy')
+		throw new HttpError(400, 'Uploads store a snapshot. Choose Open original to link, or request mode=copy.');
 	store.require(pid);
 	if (!e.request.body) throw new HttpError(400, 'Empty upload');
 	const bytes = Number(e.request.headers.get('content-length') || q.get('size'));

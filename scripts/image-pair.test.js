@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { moveToTrash, restore, saveSettings } from '../src/lib/server/retention.js';
 import { Store, ff, probe } from '../src/lib/server/core.js';
 
 test(
@@ -20,6 +21,7 @@ test(
 			}
 		});
 		const store = new Store(temp);
+		saveSettings(store, { mode: 'copy' });
 		const project = store.create('Test views').id;
 		const render = path.join(temp, 'render.png'),
 			reference = path.join(temp, 'reference.png');
@@ -84,11 +86,14 @@ test(
 		assert.equal(store.findComment(c.id).c.v, 1);
 		store.setStatus(project, a.asset, 'approved', 2);
 		assert.equal(store.require(project).assets[0].versions[1].status, 'approved');
-		store.trash(project, a.asset, 2);
-		assert.equal(store.require(project).assets[0].versions.length, 1);
+		assert.throws(() => store.trash(project, a.asset, 2), /whole projects/);
+		const id = moveToTrash(store, { pid: project });
+		assert.equal(fs.existsSync(dir), false);
+		restore(store, id);
+		assert.equal(store.require(project).assets[0].versions.length, 2);
 		assert.equal(store.require(project).comments.length, 1);
 		assert.equal(fs.existsSync(dir), true);
-		assert.equal(fs.existsSync(path.join(dir, '..', 'v2.pair')), false);
+		assert.equal(fs.existsSync(path.join(dir, '..', 'v2.pair')), true);
 		assert.equal(store.summary(store.require(project)).pairs, 1);
 	}
 );

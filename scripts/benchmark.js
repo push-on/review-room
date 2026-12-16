@@ -86,6 +86,7 @@ try {
 	await measure('/p/' + pid);
 	await measure('/p/' + pid + '/a/' + aids[0]);
 	for (const asset of aids) {
+		await timed('sidebarMeter', '/api/storage?meter=1');
 		await timed('projectHtml', '/p/' + pid);
 		await timed('reviewHtml', '/p/' + pid + '/a/' + asset);
 		await timed('assetData', project + '?asset=' + asset);
@@ -111,7 +112,7 @@ try {
 		if (!indexing) {
 			indexing = true;
 			uploads.push(
-				timed('imageImport', project + '/upload?name=review.png', {
+				timed('imageImport', project + '/upload?mode=copy&name=review.png', {
 					method: 'POST',
 					headers: { 'content-type': 'image/png' },
 					body: upload

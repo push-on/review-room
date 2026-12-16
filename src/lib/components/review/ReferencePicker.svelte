@@ -4,6 +4,7 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
 	import type { AttachedReference } from '#lib/types.js';
+	import { app } from '#lib/client/state.svelte.js';
 	import { toast } from 'svelte-sonner';
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
@@ -125,6 +126,14 @@
 				<FilePlus />Open image or video
 			</Button>
 			<p class="fine">Local files stay in this review tab. No upload or copy.</p>
+			{#if r.owner}
+				<Button size="room" variant="ghost" class="menu-item" onclick={() => {
+					close();
+					app.localRequest = { pid: r.pid, project: r.project.title, referenceFor: r.aid };
+				}}>
+					<Pin />Pin original across versions
+				</Button>
+			{/if}
 			<Separator class="hr" />
 			{#if r.left.pair}
 				<Button
