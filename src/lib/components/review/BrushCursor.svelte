@@ -15,16 +15,17 @@
 
 	const radius = $derived(diameter / 2);
 	const flat = $derived(tip === 'flat');
-	const offset = $derived(Math.min(90, Math.max(19, radius + 9)));
+	// Keep this badge on one side of the initial press for the whole gesture.
 	const left = $derived(Math.max(5, Math.min(at[0] - 39, paneWidth - 83)));
-	const top = $derived(Math.max(5, Math.min(paneHeight - 33, at[1] > offset + 33
-		? at[1] - offset - 28 : at[1] + offset)));
+	const top = $derived(Math.max(5, Math.min(paneHeight - 33, at[1] > 88 ? at[1] - 78 : at[1] + 50)));
 </script>
 
 <!-- Keep a viewport-sized clip even for a highlighter enlarged far beyond the frame. -->
 <div class="tip" aria-hidden="true" data-tip={erase ? 'trim' : tip ?? 'round'}>
-	<svg width="100%" height="100%" fill="none">
-		<g transform={'translate(' + at[0] + ' ' + at[1] + ')'}>
+	<svg width="1" height="1" fill="none" overflow="visible"
+		style:transform={'translate3d(' + at[0] + 'px,' + at[1] + 'px,0)'}
+		class:small={diameter < 384}>
+		<g>
 			{#each ['#08090dde', 'white'] as contrast, index}
 				<g stroke={contrast} stroke-width={index ? 1 : 3}>
 					{#if flat}
@@ -57,8 +58,14 @@
 		z-index: 3;
 		pointer-events: none;
 		overflow: hidden;
+		contain: strict;
 	}
-	.tip svg { display: block; }
+	.tip > svg {
+		display: block;
+		overflow: visible;
+		transition: none;
+	}
+	.tip > svg.small { will-change: transform; }
 	.readout {
 		position: absolute;
 		display: flex;

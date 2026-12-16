@@ -58,6 +58,36 @@ test('sizing keeps the draft, selected slot, redo stack and last committed width
 	assert.equal(m.size, 7);
 });
 
+test('a tap is one undoable mark with a selectable and erasable footprint', () => {
+	for (const tool of ['pen', 'highlight']) {
+		const m = new Markup(() => 2);
+		m.choose(tool);
+		m.size = 18;
+		m.begin([.5,.5], 1000, 500, .85);
+		m.end();
+		const original = m.data.draw[0];
+		assert.deepEqual(original.pts, [[.5,.5], [.5,.5]]);
+		m.undo();
+		assert.equal(m.data.draw.length, 0);
+		m.redo();
+		m.choose('select');
+		m.select([original.id]);
+		m.resize(1.1);
+		assert.ok(m.data.draw[0].w > 18);
+		m.choose('trim');
+		m.trimDiameter = 6;
+		m.begin([.52,.5], 1000, 500);
+		m.end();
+		assert.equal(m.data.draw.length, 0);
+		m.undo();
+		assert.equal(m.data.draw.length, 1);
+		m.choose('eraser');
+		m.begin([.5,.5], 1000, 500);
+		m.end();
+		assert.equal(m.data.draw.length, 0);
+	}
+});
+
 test('stroke eraser width is independent and the cut matches its preview diameter', () => {
 	const m = new Markup(() => 2);
 	m.choose('pen');

@@ -83,9 +83,9 @@
 		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
 	const cursor = $derived(tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
 	const badgeTransform = $derived.by(() => {
-		if (!onPicture) return '';
+		if (!onPicture || tipAt) return '';
 		const [x, y] = onPicture;
-		const gap = Math.max(13, Math.min(64, diameter / 2 + 5));
+		const gap = 13;
 		const dx = x + gap + 28 > view.width ? -gap - 24 : gap;
 		const dy = y + gap + 28 > view.height ? -gap - 24 : gap;
 		return 'translate3d(' + Math.round(x + dx) + 'px,' + Math.round(y + dy) + 'px,0)';
@@ -338,9 +338,8 @@
 		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined);
 	}
 	function moved(e: PointerEvent) {
-		if (r.probe.update(i, e, view)) return;
-		const pos = coords(e);
-		indicate(e, pos[0], pos[1]);
+		// Resizing is anchored to the initial press. No layout read, tracking
+		// cursor or toolbar update is needed for the intermediate positions.
 		if (m.sizing) {
 			if (sizing?.id === e.pointerId) {
 				if (e.buttons === 1) m.adjustBrush(e.clientX);
@@ -348,6 +347,9 @@
 			}
 			return;
 		}
+		if (r.probe.update(i, e, view)) return;
+		const pos = coords(e);
+		indicate(e, pos[0], pos[1]);
 		if (tap?.id === e.pointerId && (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 4 || e.buttons !== 1))
 			tap = undefined;
 		if (fingers.has(e.pointerId)) fingers.set(e.pointerId, pos);
@@ -491,9 +493,9 @@
 			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || (!!tipAt && m.active) ||
+				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing ||
 					(!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
-				hidden={!onPicture}
+				hidden={!!tipAt || !onPicture}
 				style:transform={badgeTransform}
 				aria-hidden="true"
 				data-cursor={cue ?? mode}

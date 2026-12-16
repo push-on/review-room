@@ -141,8 +141,17 @@
 			</Button>
 		{/if}
 		{#if m.brushEnabled && tool === 'trim'}
-			<Range label="Stroke eraser diameter" {...eraserWidth} value={m.brushWidth}
-				class="eraser-size" format={(n) => n + ' px'} oninput={(n) => (m.trimDiameter = n)} />
+			<Menu label="Stroke eraser size" class="icon small" align="left" width={270}>
+				{#snippet trigger()}<Tuning />{/snippet}
+				{#snippet children()}
+					<div class="brush">
+						<div class="setting">
+							Diameter <Range label="Stroke eraser diameter" {...eraserWidth} value={m.trimDiameter}
+								format={(n) => n + ' px'} oninput={(n) => (m.trimDiameter = n)} />
+						</div>
+					</div>
+				{/snippet}
+			</Menu>
 		{/if}
 		{#if drawable}
 			{#if m.tool === 'select' || m.tool === 'polygon'}
@@ -266,7 +275,7 @@
 								Width <Range
 									label="Width"
 									{...penWidth}
-									value={m.brushWidth}
+									value={m.size}
 									oninput={(n) => m.previewProperty({ w: n })}
 									oncommit={() => m.commitProperty()}
 								/>
@@ -424,7 +433,6 @@
 		width: 16px;
 		height: 16px;
 	}
-	.props :global(.eraser-size) { width: 178px; }
 	.row :global(.menu-item),
 	.row :global(.field) {
 		flex: 1;
