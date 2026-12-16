@@ -779,10 +779,10 @@ input[type='range'] {
 	color: var(--poster);
 	stroke-width: 2.2;
 }
-.library [data-media].menu-item svg {
+.library .type-filter svg {
 	color: var(--media);
 }
-.library [data-media].menu-item.chosen {
+.library .type-filter[aria-pressed='true'] {
 	color: var(--media);
 	background: color-mix(in srgb, var(--media) 13%, transparent);
 }

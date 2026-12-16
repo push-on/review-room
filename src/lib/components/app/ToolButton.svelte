@@ -16,10 +16,12 @@
 		onclick?: (event: MouseEvent) => void;
 		disabled?: boolean;
 		'aria-pressed'?: boolean;
+		'aria-description'?: string;
 		'aria-keyshortcuts'?: string;
 		'aria-expanded'?: boolean;
 		'aria-controls'?: string;
 		'data-tool'?: string;
+		'data-media'?: string;
 		label: string;
 		shortcut?: string;
 		hint?: string;
