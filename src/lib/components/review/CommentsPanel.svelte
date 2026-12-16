@@ -194,7 +194,12 @@
 				</Menu>
 			</div>
 			{#if r.queue || r.queueItems.length}
-				<div class="queue">
+				{@const queueLabel = r.queueItems.length
+					? 'Project queue · ' + (r.index >= 0
+						? r.index + 1 + ' of ' + r.queueItems.length
+						: r.queueItems.length + ' open')
+					: 'All notes resolved'}
+				<div class="queue" class:in-header={r.queue && r.rowMounted('header')}>
 					<Button
 						size="room"
 						variant="ghost"
@@ -205,20 +210,14 @@
 					>
 						<Prev />
 					</Button>
-					<Button
-						size="room"
-						variant="ghost"
-						class="queue-name"
-						onclick={() => r.navigateQueue(1)}
-						disabled={!r.queueItems.length}
-					>
-						{r.queueItems.length
-							? 'Project queue · ' +
-								(r.index >= 0
-									? r.index + 1 + ' of ' + r.queueItems.length
-									: r.queueItems.length + ' open')
-							: 'All notes resolved'}
-					</Button>
+					{#if r.queue}
+						<Button size="room" variant="ghost" class="queue-name" title="Exit review queue"
+							aria-label="Exit review queue" onclick={() => (r.queue = false)}>
+							{queueLabel}<X />
+						</Button>
+					{:else}
+						<span class="queue-name">{queueLabel}</span>
+					{/if}
 					<Button
 						size="room"
 						variant="ghost"
@@ -672,6 +671,12 @@
 	.queue {
 		padding: 0 12px 6px;
 		justify-content: space-between;
+	}
+	/* The header queue collapses at 870px. Leave a single set of arrows in view. */
+	@media (min-width: 871px) {
+		.queue.in-header {
+			display: none;
+		}
 	}
 	.notes-panel :global(.queue-name),
 	.notes-panel :global(.reply-link) {

@@ -15,7 +15,6 @@
 	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
 	import { prompts } from '#lib/client/prompts.svelte.js';
 	import SelectAll from '@lucide/svelte/icons/square-dashed-mouse-pointer';
-	import Selected from '@lucide/svelte/icons/square-check';
 	import Shredder from '@lucide/svelte/icons/shredder';
 	import Working from '@lucide/svelte/icons/loader-circle';
 	import Segments from '../app/Segments.svelte';
@@ -251,6 +250,7 @@
 	let timeout: ReturnType<typeof setTimeout>;
 	const narrow = $derived(app.device === 'narrow');
 	const auto = $derived(!narrow && prefs.librarySidebar === 'auto');
+	const settingsInRail = $derived(!narrow && prefs.librarySidebar === 'pinned');
 	const sidebarOpen = $derived(narrow || prefs.librarySidebar === 'pinned' || (auto && peek));
 	const toggleLabel = $derived(sidebarOpen ? 'Collapse library sidebar' : 'Open library sidebar');
 	onDestroy(() => clearTimeout(timeout));
@@ -430,9 +430,11 @@
 							<Trash />
 						</ToolButton>
 					{/if}
-					<ToolButton label="Settings" side="right" onclick={() => settings()}>
-						<Gear />
-					</ToolButton>
+					{#if settingsInRail}
+						<ToolButton label="Settings" side="right" onclick={() => settings()}>
+							<Gear />
+						</ToolButton>
+					{/if}
 				</div>
 				<div class="navset desktop-only" role="group" aria-label="Sidebar controls">
 					<ToolButton
@@ -461,10 +463,9 @@
 				>
 					{#if sidebarOpen}<CloseSidebar />{:else}<OpenSidebar />{/if}
 				</Collapsible.Trigger>
-				<a href="/" class="crumb" aria-label="Project library">
-					<Back />{project ? 'Projects' : 'Library'}
-				</a>
-				{#if project}<Arrow class="sep" /><span class="cut">{project.title}</span>{/if}
+				{#if project}
+					<a href="/" class="crumb" aria-label="Project library"><Back />Projects</a>
+				{/if}
 				<div class="spacer"></div>
 				<Label class="field search">
 					<Search class="symbol" /><Input
@@ -489,16 +490,9 @@
 					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
 					<Help />
 				</Button>
-				<Button
-					size="room"
-					variant="ghost"
-					class="icon"
-					title="Settings"
-					aria-label="Settings"
-					onclick={() => settings()}
-				>
-					<Gear />
-				</Button>
+				{#if !settingsInRail}
+					<ToolButton label="Settings" side="bottom" onclick={() => settings()}><Gear /></ToolButton>
+				{/if}
 			</header>
 			<section class="content">
 				<div class="topline">
@@ -566,19 +560,22 @@
 					{#if owner && shown.length}
 						<div class="bulk" role="group" aria-label="Selection" aria-busy={removing}>
 							<span class="sr-only" role="status">{chosen.length} selected</span>
-							{#if chosen.length}
+							{#if chosen.length && !full}
 								<Button variant="ghost" size="room" class="icon clear-picks" disabled={removing}
 									aria-label="Clear selection" title="Clear selection · Esc" aria-keyshortcuts="Escape"
 									onclick={() => select(new Set())}>
 									{chosen.length}<span>selected</span><X />
 								</Button>
 							{/if}
-							<ToolButton label={full ? 'Deselect all' : 'Select all visible ' + (project ? 'assets' : 'projects')}
+							<ToolButton class={full ? 'clear-picks' : ''}
+								label={full ? 'Clear selection' : 'Select all visible ' + (project ? 'assets' : 'projects')}
 								hint={full ? 'Deselect all' : 'Select all visible · drag to select a group'}
 								shortcut={full ? 'Esc' : 'Ctrl / ⌘ A'} aria-pressed={full}
 								aria-keyshortcuts={full ? 'Escape' : 'Control+A Meta+A'}
 								disabled={removing || !order.length} onclick={() => full ? select(new Set()) : selectAll()}>
-								{#if removing}<Working class="working" />{:else if full}<Selected />{:else}<SelectAll />{/if}
+								{#if removing}<Working class="working" />{:else if full}
+									{chosen.length}<span>selected</span><X />
+								{:else}<SelectAll />{/if}
 							</ToolButton>
 							<span class="divider"></span>
 							<ToolButton label="Move to Trash" shortcut="Del" aria-keyshortcuts="Delete"
@@ -1015,10 +1012,6 @@
 		color: var(--second);
 		font-weight: 510;
 	}
-	header :global(.sep) {
-		width: 13px;
-		color: var(--hint);
-	}
 	.crumb {
 		flex-shrink: 0;
 	}
@@ -1420,8 +1413,6 @@
 		}
 		.library :global(.desktop-only),
 		.crumb,
-		header .cut,
-		header :global(.sep),
 		:global(kbd) {
 			display: none;
 		}

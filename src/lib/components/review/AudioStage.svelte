@@ -6,9 +6,15 @@
 	import Player from './Player.svelte';
 	import Timeline from './Timeline.svelte';
 	import Headphones from '@lucide/svelte/icons/headphones';
+	import Zoom from '@lucide/svelte/icons/zoom-in';
 	import { clock } from '#lib/client/util.js';
 	let { r }: { r: Review } = $props();
 	const p = $derived(r.player);
+	// The transport owns the shared clock. A/B offsets and unequal cuts need local clocks.
+	const separateClocks = $derived(
+		!r.rowMounted('transport') ||
+		(r.comparing && (p.aligned || p.offset !== 0 || Math.abs(p.tracks[0].duration - p.tracks[1].duration) >= 0.001))
+	);
 </script>
 
 <div class="sound" class:double={r.double}>
@@ -33,10 +39,12 @@
 							<Headphones />{i ? 'B' : 'A'}
 						</Button>
 					{/if}
-					<strong>v{v.n}</strong>
+					{#if r.comparing || !r.rowMounted('header')}<strong>v{v.n}</strong>{/if}
 					<span class="cut name">{v.name}</span>
 					<span class="spacer"></span>
-					<span class="mono time">{gap || clock(p.at(i) ?? 0, true)} / {clock(track.duration)}</span>
+					{#if separateClocks || gap}
+						<span class="mono time">{gap || clock(p.at(i) ?? 0, true)} / {clock(track.duration)}</span>
+					{/if}
 					{#if track.peaks}<span
 							class="fine loud"
 							title="Mean square level of the waveform preview, not integrated LUFS"
@@ -80,16 +88,17 @@
 	{/each}
 	<div class="foot fine">
 		<span>{p.rangeMode ? 'Drag to select a range' : 'Click to seek · Shift-drag for a range'}</span>
-		{#if p.zoom > 1}<Range
+		{#if p.zoom > 1}
+			<Range
 				label="Scroll waveform"
 				max={p.max - p.span}
 				step={0.001}
 				bind:value={p.origin}
 				format={(n) => clock(n, true)}
 				compact
-			/>{/if}
-		<span class="spacer"></span>
-		<span>×{Number(p.zoom.toFixed(2))}</span>
+			/>
+			<span class="wave-zoom" title="Waveform zoom"><Zoom size={13} />{Number(p.zoom.toFixed(2))}×</span>
+		{/if}
 	</div>
 </div>
 
@@ -137,6 +146,12 @@
 	.foot :global(.range-control) {
 		flex: 1;
 	}
+	.wave-zoom {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-variant-numeric: tabular-nums;
+	}
 	.error {
 		margin: auto;
 		text-align: center;
@@ -147,7 +162,7 @@
 	}
 	@media (max-width: 860px) {
 		.loud,
-		.name {
+		.double .name {
 			display: none;
 		}
 		.row {

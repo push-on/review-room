@@ -38,8 +38,8 @@ reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Tri
 ```
 
 - **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Choose **Original** for fine detail. If playback stutters, **Proxy** makes a smaller copy up to 720p in the library cache. The first conversion takes time and uses disk space. The original stays untouched.
-- **Images** accept PNG, JPEG and WebP. Inspect at 100%, zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
-- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Review a waveform, set a range, loop it and switch between mixes. Stereo tracks can be checked one channel at a time.
+- **Images** accept PNG, JPEG and WebP. Click the zoom percentage or press **1** for actual pixels. Zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
+- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. For A/B, use the headphone buttons to switch mixes. Tracks with different timings show individual clocks. Stereo tracks can be checked one channel at a time.
 
 For an aligned image reference, use two PNGs with matching dimensions. The reference stays distinct from revision history.
 

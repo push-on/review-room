@@ -315,6 +315,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Prefer compact icon buttons to long toolbars of labels. Keep accessible names, hover and focus hints,
   keyboard shortcuts, readable labels in menus and explicit wording on destructive actions. Use restrained
   motion, visible focus and comfortable touch targets. Honour reduced motion.
+- Avoid repeated controls within the same view. Keep actions reachable when a panel collapses.
+  Audio uses the clock beside Play. Use waveform clocks when the transport is hidden or compared
+  tracks have different time mappings or lengths. Keep waveform zoom distinct from playback speed.
 - Use **shadcn-svelte first**. Compose the installed components under `src/lib/components/ui` with the
   existing wrappers in `components/app`. Theme selects, sliders, context menus and dialogs with shared
   tokens. For a missing capability, try a maintained accessible library before a custom implementation.

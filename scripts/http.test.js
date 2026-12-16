@@ -191,7 +191,16 @@ test('owner library selects visible cards, trashes, restores and permanently rem
 	assert.match(page, /aria-label="Delete permanently"/);
 	assert.match(page, /data-select-key="batch\/first"/);
 	assert.doesNotMatch(page, /data-select-key="batch\/protected"/);
-	assert.match(await (await get('/')).text(), /aria-label="Select all visible projects"/);
+	const home = await (await get('/')).text();
+	assert.match(home, /aria-label="Select all visible projects"/);
+	for (const view of [home, page]) {
+		const rail = view.match(/<aside[^>]*aria-label="Library navigation"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+		assert.ok(rail);
+		assert.equal(view.match(/aria-label="Settings"/g)?.length, 1);
+		assert.equal(rail.match(/class="[^"]*library-filter/g)?.length, 4);
+		assert.match(rail, /aria-label="Favourites"/);
+		assert.doesNotMatch(rail, />\s*(?:Review Room|All assets|All projects|Needs review|Favourites|Trash|Settings)\s*</);
+	}
 	const remove = () => ({
 		action: 'remove', scope: 'asset', permanent: false,
 		items: ['first', 'second'].map((aid) => ({ pid, aid, rev: store.require(pid).rev }))
@@ -474,6 +483,30 @@ test(
 						assert.ok(rail.includes('aria-label="' + name + '"'), name);
 				}
 			}
+		});
+		await t.test('players have a single note action, shared clock and actual-size control', async () => {
+			const read = async (path) => {
+				const response = await get('/p/studio/a/' + path);
+				assert.ok(response.ok);
+				const html = await response.text();
+				assert.equal(html.match(/aria-label="Add note"/g)?.length, 1);
+				return html;
+			};
+			const sound = await read('tone?v=2');
+			assert.equal(sound.match(/aria-label="Go to time"/g)?.length, 1);
+			assert.equal(sound.match(/aria-label="(?:Range mode|Select time range)"/g)?.length, 1);
+			assert.doesNotMatch(sound, /class="mono time\b|class="wave-zoom\b/);
+			const aligned = await read('tone/compare?l=1&r=2&offset=0');
+			assert.doesNotMatch(aligned, /class="mono time\b|aria-label="Monitor audio"/);
+			assert.equal(aligned.match(/aria-label="Listen to v\d+"/g)?.length, 2);
+			const shifted = await read('tone/compare?l=1&r=2&offset=0.25');
+			assert.equal(shifted.match(/class="mono time\b/g)?.length, 2);
+			const still = await read('poster?v=1');
+			assert.equal(still.match(/aria-keyshortcuts="1"/g)?.length, 1);
+			assert.doesNotMatch(still, /aria-label="100%"/);
+			const video = await read('clip?v=1');
+			assert.equal(video.match(/aria-label="Go to time"/g)?.length, 1);
+			assert.equal(video.match(/class="fold\b/g)?.length, 4);
 		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {
 			const view = await parse(await get(pathTo + '?asset=clip'));
