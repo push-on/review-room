@@ -2,7 +2,7 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The local Lab guide has 39 silent, six-second chapters. Search a task, filter by topic or use
+The local Lab guide has 45 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
 
@@ -11,6 +11,11 @@ and the list of media files permitted in packages. Shared reviews omit owner act
 gestures appear only with the Experimental launcher. The lessons include Library, Playback,
 Compare, Markup and Feedback, plus the Lab controls for text, brush, inspection and navigation.
 The graphics use simplified controls and invented example content. Each animation shows one task.
+
+Open `/whats-new?lesson=instagram` to see the Instagram ad-safe frame. The next clips cover
+custom edges, rulers, grouped Pen tools, Ctrl-drag and the toolbar note button. The local file
+drop is in `/whats-new?lesson=file-path`. See [Lab workspace](lab-workspace.md) for the safe
+area references and the limits of the preview.
 
 ## Footage
 

@@ -64,6 +64,12 @@ for (const name of new Set([
 	'copy',
 	'check',
 	'message-square-plus',
+	'smartphone',
+	'crop',
+	'grid-2x2',
+	'circle-slash',
+	'drafting-compass',
+	'unlink-2',
 	'link-2',
 	'settings-2',
 	'corner-down-left'
@@ -175,8 +181,8 @@ function hint(text, x, y) {
 	rect(x, y, c.measureText(text).width + 32, 41, 12, '#101116ee', '#ffffff3c');
 	label(text, x + 16, y + 20, 20, paper);
 }
-const rail = ['mouse-pointer-2', 'map-pin', 'type', 'pencil', 'move-up-right', 'square', 'eraser', 'ellipsis'];
-function chrome(active, ellipse) {
+const rail = ['mouse-pointer-2', 'map-pin', 'type', 'pencil', 'square', 'eraser', 'message-square-plus', 'ratio', 'ellipsis'];
+function chrome(active, substitute) {
 	rect(0, 0, W, 62, 0, '#15161a');
 	rect(0, 62, 64, H - 62, 0, '#17181c');
 	c.drawImage(logo, 17, 16, 30, 30);
@@ -191,10 +197,10 @@ function chrome(active, ellipse) {
 		icon(a, 840 + 45 * i, 31, 22)
 	);
 	rail.forEach((a, i) => {
-		const y = 96 + 46 * i;
+		const y = 93 + 41 * i;
 		if (i === active) rect(9, y - 21, 46, 42, 10, '#123a45', '#217690');
-		icon(i === 5 && ellipse ? 'circle' : a, 32, y, 25, i === active ? cyan : muted);
-		if (i >= 3 && i <= 6) {
+		icon(i === active && substitute ? substitute : a, 32, y, 24, i === active ? cyan : muted);
+		if ([3,4,5,7].includes(i)) {
 			c.fillStyle = muted;
 			c.beginPath();
 			c.moveTo(44, y + 17);
@@ -223,7 +229,7 @@ function context(t, tool) {
 	row(x, y + 72, w, 'folder-search', 'Show in File Explorer', !style && t > 1.64);
 	row(x, y + 117, w, 'copy', 'Copy', false, true);
 	if (style)
-		row(x, y + 162, w, rail[tool === 'pen' ? 3 : tool === 'text' ? 2 : 4], style.title, t > 1.66, true);
+		row(x, y + 162, w, tool === 'arrow' ? 'move-up-right' : rail[tool === 'pen' ? 3 : 2], style.title, t > 1.66, true);
 	row(x, y + (style ? 208 : 162), w, 'message-square-plus', 'Add note');
 	if (style && t >= 1.88) {
 		const sx = x + w + 6;
@@ -289,7 +295,7 @@ function fileScene(t) {
 	);
 }
 function groupedScene(t) {
-	chrome(t < 2.7 ? 0 : 5, t >= 2.7);
+	chrome(t < 2.7 ? 0 : 4, t >= 2.7 ? 'circle' : undefined);
 	if (t < 1.1) hint('Click the corner', 86, 304);
 	else if (t < 2.7) {
 		windowBox(71, 219, 253, 199);
@@ -321,8 +327,8 @@ function groupedScene(t) {
 		t,
 		[
 			[0, 200, 255],
-			[0.87, 48, 340],
-			[1.32, 48, 340],
+			[0.87, 48, 271],
+			[1.32, 48, 271],
 			[2.06, 239, 334],
 			[2.8, 239, 334],
 			[3.48, 304, 180],
@@ -336,11 +342,11 @@ function groupedScene(t) {
 function styledScene(t, tool) {
 	const pen = tool === 'pen',
 		text = tool === 'text';
-	chrome(pen ? 3 : text ? 2 : 4);
+	chrome(text ? 2 : 3, tool === 'arrow' ? 'move-up-right' : undefined);
 	if (t < 1.08) hint('Right-click', 337, 78);
 	else if (t < 3.12) context(t, tool);
 	const track = [
-		[0, 76, pen ? 234 : text ? 188 : 280],
+		[0, 76, text ? 175 : 216],
 		[0.84, 292, 131],
 		[1.23, 292, 131],
 		[1.86, 519, 293],

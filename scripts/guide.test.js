@@ -12,6 +12,8 @@ test('Help lists each finished lesson once and keeps owner tools and Lab trials 
 		for (const owner of [false, true]) {
 			const page = videoGuide(lab, owner);
 			assert.equal(page.some(l => l.id === 'dock'), lab);
+			for (const id of ['instagram','custom-margins','rulers','pen-tools','straight-pen','add-note'])
+				assert.equal(page.some(l => l.id === id), lab);
 			assert.equal(page.some(l => l.id === 'file-path'), owner);
 			assert.equal(page.some(l => l.id === 'scribe'), owner);
 			assert.ok(page.some(l => l.id === 'seek'));
@@ -28,5 +30,9 @@ test('lesson search matches topics and alternate terms, including multiple words
 	assert.deepEqual(results('offline scribe','Playback'),['scribe']);
 	assert.deepEqual(results('rejection','Markup'),[]);
 	assert.ok(results('drag local').includes('file-path'));
+	assert.deepEqual(results('safezone reels'), ['instagram']);
+	assert.deepEqual(results('ctrl straight'), ['straight-pen']);
+	assert.ok(results('ruler pixels').includes('rulers'));
+	assert.ok(results('add comment').includes('add-note'));
 	assert.equal(lessonTime(238.9),'3:58');
 });
