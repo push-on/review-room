@@ -370,6 +370,8 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep one Add note action, with a fallback when the toolbar is hidden. Use a steady brush preview
   and explicit move, resize and rotation handles on draft text. Load GSAP after mount and respect
   reduced motion. Do not shift the picture on playback, zoom, toolbar interaction or auto-hide.
+- Keep toolbar and panel transitions local. Leaving a review must dispose of the player and its
+  listeners immediately. Give the project grid an opaque background in both themes.
 - Keep Safe zones and Rulers separate. Start with Social - Vertical posts and offer Social ads.
   Drag guides from ruler bars outside the picture. Remember them locally per asset across versions.
   Q toggles smart snapping. Alt during a drag temporarily bypasses it. Preserve Shift constraints,
