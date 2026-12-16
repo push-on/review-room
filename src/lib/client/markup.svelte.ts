@@ -350,7 +350,11 @@ export class Markup {
 			return;
 		}
 		this.apply({ draw: [...this.data.draw, s] });
-		prefs.recent = [s.c, ...prefs.recent.filter((c) => c !== s.c)].slice(0, 6);
+		this.rememberColour(s.c);
+	}
+	private rememberColour(color: string) {
+		if (prefs.recent[0] === color || COLORS.includes(color)) return;
+		prefs.recent = [color, ...prefs.recent.filter((c) => c !== color)].slice(0, 6);
 	}
 	finishPolygon() {
 		if (this.polygon.length >= 3) this.add(this.shape('polygon', this.polygon));
@@ -425,7 +429,7 @@ export class Markup {
 		const save = !cancel && !!draft.value.trim();
 		if (save) {
 			if (this.data !== draft.before) this.record(draft.before);
-			prefs.recent = [draft.shape.c, ...prefs.recent.filter((c) => c !== draft.shape.c)].slice(0, 6);
+			this.rememberColour(draft.shape.c);
 		} else this.data = draft.before;
 		if (save || draft.existing) {
 			this.tool = 'select';

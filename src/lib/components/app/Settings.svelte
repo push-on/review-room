@@ -11,7 +11,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import Choice from '../app/Choice.svelte';
-	import { panelOptions, speedOptions, percent, volumeLabel } from '#lib/client/options.js';
+	import { panelOptions, speedOptions, volumeLabel } from '#lib/client/options.js';
 	import Range from '../app/Range.svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { setMode, userPrefersMode } from 'mode-watcher';
@@ -253,16 +253,6 @@
 					<h3>Drawing</h3>
 					<div class="group-box">
 						<Label class="setting toggler">Drawing tool shortcuts<Switch bind:checked={prefs.showToolKeys} /></Label>
-						<Label class="setting toggler">Pen pressure<Switch bind:checked={prefs.pressure} /></Label>
-						<Label class="setting">
-							Smoothing<Range
-								label="Smoothing"
-								max={1}
-								step={0.05}
-								bind:value={prefs.smooth}
-								format={percent}
-							/>
-						</Label>
 						<Label class="setting">
 							Text stamps
 							<Textarea
