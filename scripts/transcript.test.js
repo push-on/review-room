@@ -11,6 +11,7 @@ import { cancelTranscript, startTranscript, transcriptStatus, transcribing } fro
 import { phrases } from '../src/lib/server/scribe.js';
 import { appStatus, scribeArgs, scribeLines } from '../src/lib/server/scribe-app.js';
 import { installScribe, canInstall } from '../src/lib/server/scribe-install.js';
+import { writeJSON } from '../src/lib/server/files.js';
 import { currentLine, transcriptText } from '../src/lib/transcript.js';
 
 const media = { skip: !ff().ffmpeg || !ff().ffprobe };
@@ -38,6 +39,25 @@ function room(t, video = false, silent = false) {
 	const { asset: aid } = store.addMedia(pid, file, path.basename(file));
 	return { store, file, target: { pid, aid, v: 1 } };
 }
+
+test('a brief Windows sharing conflict preserves the last saved transcript until the atomic replacement succeeds',
+	{ skip: process.platform !== 'win32' }, (t) => {
+		const base = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-transcript-rename-'));
+		t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+		const file = path.join(base, 'v1.transcript.json');
+		writeJSON(file, { saved: 1 });
+		const move = fs.renameSync;
+		let attempts = 0;
+		t.mock.method(fs, 'renameSync', (from, to) => {
+			assert.equal(JSON.parse(fs.readFileSync(file)).saved, 1);
+			if (++attempts === 1) throw Object.assign(Error('busy'), { code: 'EPERM' });
+			move(from, to);
+		});
+		writeJSON(file, { saved: 2 });
+		assert.equal(attempts, 2);
+		assert.equal(JSON.parse(fs.readFileSync(file)).saved, 2);
+		assert.deepEqual(fs.readdirSync(base), ['v1.transcript.json']);
+	});
 
 test('Scribe app consumes timed segments and never infers a cloud engine from a language', () => {
 	const local = scribeArgs('local', 'accurate', '', 'audio.wav', 'support');

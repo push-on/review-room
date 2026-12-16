@@ -74,7 +74,19 @@ export function writeJSON(file, value) {
 	const tmp = file + '.' + newId() + '.tmp';
 	try {
 		fs.writeFileSync(tmp, JSON.stringify(value, null, 1), { mode: 0o600, flag: 'wx' });
-		fs.renameSync(tmp, file);
+		// An overlapping Windows read can briefly deny replacement. Keep the
+		// old JSON intact and retry only the same-volume atomic rename.
+		for (let delay = 8; ; delay *= 2) {
+			try {
+				fs.renameSync(tmp, file);
+				break;
+			} catch (error) {
+				const code = /** @type {NodeJS.ErrnoException} */ (error).code || '';
+				if (process.platform !== 'win32' || delay > 128 || !['EPERM', 'EACCES', 'EBUSY'].includes(code))
+					throw error;
+				Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delay);
+			}
+		}
 	} finally {
 		fs.rmSync(tmp, { force: true });
 	}
