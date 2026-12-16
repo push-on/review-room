@@ -82,7 +82,7 @@
 		hover.at[1] >= y0 && hover.at[1] <= y0 + H && hover.at[0] >= 0 && hover.at[0] < view.width &&
 		hover.at[1] >= 0 && hover.at[1] < view.height ? hover.at : null);
 	const tipAt = $derived(m.brushEnabled && !r.probing && !cue && !menuOpen && !app.dialog && canDraw &&
-		!r.animatingCanvas && !r.gesturing && !m.inline && !r.idle
+		!r.animatingCanvas && !r.gesturing && !m.inline && (!r.idle || !r.player.playing)
 		? sizing?.at ?? onPicture : null);
 	const diameter = $derived(!tipAt ? 0 : mode === 'trim' ? m.brushWidth :
 		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
@@ -534,7 +534,7 @@
 			<span
 				class="tool-pointer"
 				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag ||
-					(!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
+					(!cue && (!!m.inline || r.player.playing || r.gesturing))}
 				hidden={!!tipAt || !onPicture}
 				style:transform={badgeTransform}
 				aria-hidden="true"
