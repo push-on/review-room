@@ -29,9 +29,10 @@
 		r,
 		seek,
 		options,
+		transcript,
 		range,
 		openCaptions
-	}: { r: Review; seek: () => void; openCaptions: () => void; options: Snippet; range: Snippet } = $props();
+	}: { r: Review; seek: () => void; openCaptions: () => void; options: Snippet; transcript: Snippet; range: Snippet } = $props();
 	const p = $derived(r.player);
 	const track = $derived(p.tracks[r.slot]);
 	const muted = $derived(prefs.muted || !prefs.volume);
@@ -100,6 +101,7 @@
 		<div class="pin-control"><PinToggle panel="transport" /></div>
 	</div>
 	<div class="cluster screen">
+		{@render transcript()}
 		<div class="caption-toggle">
 			<ToolButton
 				label="Captions"

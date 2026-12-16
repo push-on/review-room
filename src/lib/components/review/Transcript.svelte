@@ -206,7 +206,7 @@
 			<Search size={15} />
 			<Input aria-label="Search transcript" type="search" placeholder="Search transcript" bind:value={query} oninput={() => { cap = 100; if (list) list.scrollTop = 0; }} />
 			{#if search}<span class="fine">{matches.length}</span>{/if}
-			{#if active}<Button size="xs" variant="secondary" onclick={jump} title="Scroll to current line">Now</Button>{/if}
+			<Button size="xs" variant="secondary" disabled={!active} onclick={jump} title="Scroll to current line">Now</Button>
 		</div>
 		<div class="lines" bind:this={list}>
 			{#each matches.slice(0, cap) as line}

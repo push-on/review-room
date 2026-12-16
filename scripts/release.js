@@ -114,6 +114,8 @@ async function smokeTest(staging, dir) {
 			'add_image_pair',
 			'add_video',
 			'add_audio',
+			'get_transcript',
+			'generate_transcript',
 			'add_reference',
 			'list_references',
 			'remove_reference',
