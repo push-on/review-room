@@ -33,7 +33,46 @@ const compiled = await build({
 });
 const { output } = Array.isArray(compiled) ? compiled[0] : compiled;
 const code = output.find((part) => part.isEntry).code + '\n//# sourceURL=player-fixture.js';
-const { Playback, Review, prefs } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+const { Playback, Review, prefs, ImageTiles } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+
+test('a still can move by fractional pixels without repainting every tile and returns to sharp detail', (t) => {
+	const old = { Image: globalThis.Image, requestAnimationFrame: globalThis.requestAnimationFrame,
+		cancelAnimationFrame: globalThis.cancelAnimationFrame };
+	t.after(() => Object.assign(globalThis, old));
+	const images = [];
+	let draws = 0;
+	globalThis.Image = class {
+		constructor() { images.push(this); }
+		removeAttribute() {}
+	};
+	globalThis.requestAnimationFrame = () => 1;
+	globalThis.cancelAnimationFrame = () => {};
+	const context = { clearRect() {}, drawImage() { draws++; } };
+	const canvas = { style: {}, getContext: () => context };
+	const layer = new ImageTiles(canvas, { base: 'test', w: 1920, h: 1080, tile: 512, levels: 2 }, () => {});
+	const view = { width: 800, height: 450, dpr: 2, scale: .75, x: 840, y: 540 };
+	layer.update(view, true);
+	for (const img of images) img.onload();
+	layer.update(view, true);
+	const count = draws;
+	assert.ok(count > 0);
+	assert.ok(canvas.width * canvas.height - 1600 * 900 <= 1024 * 1024);
+	const offset = () => Number(canvas.style.transform.split('(')[1].split('px')[0]);
+	const initial = offset();
+	for (let n = 1; n <= 64; n++) {
+		layer.update({ ...view, x: view.x + n / 4 }, true);
+		assert.equal(offset(), initial - .75 * n / 4);
+	}
+	assert.equal(draws, count);
+	layer.update({ ...view, x: view.x + 140 }, true);
+	assert.ok(draws > count);
+	layer.update(view, false);
+	assert.equal(canvas.width, 1600);
+	assert.equal(canvas.height, 900);
+	assert.equal(canvas.style.transform, '');
+	assert.equal(canvas.style.width, '');
+	layer.dispose();
+});
 
 function media(duration = 60) {
 	let seconds = 0;

@@ -11,6 +11,7 @@
 	import Tools from '@lucide/svelte/icons/shapes';
 	import Zoom from '@lucide/svelte/icons/zoom-in';
 	import Hand from '@lucide/svelte/icons/hand';
+	import Range from './Range.svelte';
 	function tour() {
 		app.dialog = app.destination = null;
 		void goto('/lab?from=' + encodeURIComponent(location.pathname + location.search));
@@ -31,7 +32,13 @@
 		<Label for="lab-flick"><Hand size={17} />Flick panning</Label>
 		<Switch id="lab-flick" aria-label="Flick panning" aria-describedby="lab-flick-hint" bind:checked={prefs.labFlickPan} />
 	</div>
-	<p class="fine" id="lab-flick-hint">Drag with the middle button and release while moving to glide. Click to stop, or press <Kbd>0</Kbd> to fit.</p>
+	<p class="fine" id="lab-flick-hint">Flick with the middle button. Pause before release for precision. Click or press <Kbd>Esc</Kbd> to stop.</p>
+	{#if prefs.labFlickPan}
+		<div class="setting glide">
+			<span>Glide distance</span>
+			<Range label="Glide distance" min={60} max={140} step={5} bind:value={prefs.labGlide} format={(n) => n + '%'} />
+		</div>
+	{/if}
 	<p class="fine">Both follow your app and system motion settings.</p>
 </div>
 
@@ -73,6 +80,14 @@
 </p>
 
 <style>
+	.glide {
+		flex-wrap: wrap;
+		gap: 8px 16px;
+	}
+	.glide :global(.range-control) {
+		flex: 1 1 140px;
+		max-width: 240px;
+	}
 	.group-box p {
 		max-width: 60ch;
 		line-height: 1.65;

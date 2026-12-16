@@ -41,6 +41,7 @@ export const prefs = $state({
 	labToolKeys: false,
 	labSmoothZoom: true,
 	labFlickPan: true,
+	labGlide: 100,
 	// These two shipped in development. Existing Lab preferences still take precedence.
 	labContext: true,
 	labGroups: true,

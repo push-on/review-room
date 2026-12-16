@@ -158,9 +158,14 @@ export class Review {
 		(kind) => lab && prefs.motion && !this.reducedMotion && !this.audio && !this.closed && !this.unavailable &&
 			!this.mark.active && !this.gesturing && !app.dialog &&
 			(kind === 'zoom' ? prefs.labSmoothZoom : prefs.labFlickPan),
-		(active) => (this.moving = active)
+		(active) => (this.moving = active),
+		undefined,
+		() => prefs.labGlide
 	);
 	navigation = new CanvasNavigation((cue) => (this.navigationCue = cue), this.motion);
+	get animatingCanvas() {
+		return this.moving || (lab && this.navigationCue?.icon === 'hand' && !!this.navigation.drag?.samples);
+	}
 	revealNote = $state(true);
 	layout = $derived(prefs.layout[app.device]);
 	private timer?: ReturnType<typeof setTimeout>;

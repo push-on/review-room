@@ -51,7 +51,7 @@
 		tiles = layer;
 		return () => layer.dispose();
 	});
-	$effect(() => tiles?.update(view, r.moving));
+	$effect(() => tiles?.update(view, r.animatingCanvas));
 	function dimensions(w: number, h: number) {
 		if (!source.version && w && h) {
 			r.referenceSize = { w, h };

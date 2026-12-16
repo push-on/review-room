@@ -13,6 +13,11 @@ learn whether a workflow is worth keeping. A reviewer can use the working board 
 
 Open **Settings → Lab** to try the two motion switches separately. Both start on in Lab.
 Turning off app motion or enabling reduced motion in your system keeps zoom immediate and stops panning on release.
+Use **Glide distance** to tune the throw from 60% to 140%. The default is 100%. The new curve
+starts at the measured speed and slows to a full stop, with a shorter glide near the edge.
+Small movements reuse surrounding image tiles so the still can move between pixels.
+Turn **Flick panning** off to compare with direct middle dragging.
+See the [canvas trial plan](krita-review.md) for the Krita research and checks.
 
 | Try it on a still, video or reference | Expected result |
 | --- | --- |

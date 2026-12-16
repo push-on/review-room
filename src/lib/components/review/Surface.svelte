@@ -106,7 +106,7 @@
 		return () => tiles.dispose();
 	});
 	$effect(() => {
-		renderer?.update(view, r.moving);
+		renderer?.update(view, r.animatingCanvas);
 	});
 	function canvas(el: HTMLCanvasElement) {
 		const { dpr, width, height } = view;
@@ -117,7 +117,9 @@
 		const ctx = el.getContext('2d')!;
 		ctx.resetTransform();
 		ctx.clearRect(0, 0, w, h);
-		ctx.setTransform(dpr, 0, 0, dpr, Math.round(x0 * dpr), Math.round(y0 * dpr));
+		const dx = x0 * dpr, dy = y0 * dpr;
+		if (r.animatingCanvas || !r.still) ctx.setTransform(dpr, 0, 0, dpr, dx, dy);
+		else ctx.setTransform(dpr, 0, 0, dpr, Math.round(dx), Math.round(dy));
 		return ctx;
 	}
 	function note(ctx: CanvasRenderingContext2D, c: Comment, n: number) {
@@ -137,10 +139,14 @@
 		}
 		ctx.restore();
 	}
+	let hasInk = false, hasLive = false;
 	function draw() {
 		if (!ink) return;
+		const needed = m.show && (visible.length > 0 || (drafting && !!(m.data.draw.length || m.data.pins.length)));
+		if (!needed && !hasInk) return;
+		hasInk = needed;
 		const ctx = canvas(ink);
-		if (!m.show) return;
+		if (!needed) return;
 		const order = r.notesFor(v.n);
 		for (const c of visible) note(ctx, c, order.indexOf(c) + 1);
 		if (!drafting) return;
@@ -184,7 +190,7 @@
 		void m.selected;
 		void m.selectedShapes;
 		void drafting;
-		if (r.moving) return untrack(draw);
+		if (r.animatingCanvas) return untrack(draw);
 		const id = requestAnimationFrame(draw);
 		return () => cancelAnimationFrame(id);
 	});
@@ -197,6 +203,9 @@
 		const show = m.show && drafting,
 			guide = r.reference && r.display === 'split' && pos;
 		const paint = () => {
+			const needed = !!((show && preview) || guide);
+			if (!needed && !hasLive) return;
+			hasLive = needed;
 			const ctx = canvas(el);
 			if (show && preview) drawShapes(ctx, [preview], W, H);
 			if (guide) {
@@ -212,7 +221,7 @@
 				ctx.stroke();
 			}
 		};
-		if (r.moving) return untrack(paint);
+		if (r.animatingCanvas) return untrack(paint);
 		const id = requestAnimationFrame(paint);
 		return () => cancelAnimationFrame(id);
 	});
@@ -268,6 +277,7 @@
 		r.navigation.clear(i);
 		indicate(e, pos[0], pos[1]);
 		if (intent === 'pan') {
+			r.cursor = null;
 			r.navigation.start(i, e, view);
 			return;
 		}

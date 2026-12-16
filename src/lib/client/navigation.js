@@ -2,7 +2,15 @@ import { FlickSamples } from './canvas-motion.js';
 
 /** @typedef {0 | 1} Slot */
 /** @typedef {{x: number, y: number, scale: number}} Camera */
+/** @typedef {{slot:Slot,id:number,mask:number,left:number,top:number,camera:Camera,
+ * samples?:FlickSamples,frame?:number,pending?:Camera}} Drag */
 /** @typedef {{slot: Slot, icon: 'hand' | 'zoom-in' | 'zoom-out'}} NavigationCue */
+
+/** @param {Drag} drag @param {PointerEvent} event */
+function dragCamera(drag, event) {
+	const { x, y, scale } = drag.camera;
+	return { x: x - (event.clientX - drag.left) / scale, y: y - (event.clientY - drag.top) / scale, scale };
+}
 
 /** Decide once on press. A Select drag can never turn into a stroke or a pan.
  * @param {number} button @param {string} tool
@@ -33,7 +41,7 @@ export function wheelFactor(deltaY, unit = 0) {
 
 /** Temporary navigation belongs to the view, independently of the chosen drawing tool. */
 export class CanvasNavigation {
-	/** @type {{ slot: Slot, id: number, mask: number, left: number, top: number, camera: Camera, samples?:FlickSamples } | undefined} */
+	/** @type {Drag | undefined} */
 	drag;
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	timer;
@@ -74,19 +82,32 @@ export class CanvasNavigation {
 			this.clear();
 			return;
 		}
-		const { x, y, scale } = drag.camera;
-		drag.samples?.add(event);
-		const dx = event.clientX - drag.left,
-			dy = event.clientY - drag.top;
-		return { x: x - dx / scale, y: y - dy / scale, scale };
+		const motion = this.motion;
+		const camera = dragCamera(drag, event);
+		if (!drag.samples || !motion) return camera;
+		for (const sample of event.getCoalescedEvents?.() ?? []) drag.samples.add(sample);
+		drag.samples.add(event);
+		// Sample every motion, but invalidate the picture and ink only once per frame.
+		drag.pending = camera;
+		if (drag.frame == null) drag.frame = motion.timing.frame(() => {
+			drag.frame = undefined;
+			if (this.drag === drag && drag.pending) motion.apply(slot, drag.pending);
+			drag.pending = undefined;
+		});
 	}
 
 	/** Only an actual middle-button release can start a glide.
 	 * @param {Slot} slot @param {number} pointerId @param {PointerEvent} [event] */
 	end(slot, pointerId, event) {
-		if (this.drag?.slot !== slot || this.drag.id !== pointerId) return false;
-		const velocity = event?.button === 1 && !event.buttons && event.type === 'pointerup'
-			? this.drag.samples?.velocity(event) : undefined;
+		const drag = this.drag;
+		if (drag?.slot !== slot || drag.id !== pointerId) return false;
+		const release = event?.button === 1 && !event.buttons && event.type === 'pointerup';
+		if (release && drag.samples && (drag.samples.points.length > 1 || drag.pending ||
+			event.clientX !== drag.left || event.clientY !== drag.top)) {
+			// Pointerup may land between frames or beyond the last pointermove.
+			this.motion?.apply(slot, dragCamera(drag, event));
+		}
+		const velocity = release ? drag.samples?.velocity(event) : undefined;
 		this.clear();
 		if (velocity) this.motion?.flick(slot, velocity);
 		return true;
@@ -113,6 +134,7 @@ export class CanvasNavigation {
 	clear(slot) {
 		this.motion?.stop(slot);
 		if (slot != null && this.drag?.slot !== slot && this.zoomSlot !== slot) return;
+		if (this.drag?.frame != null) this.motion?.timing.cancel(this.drag.frame);
 		clearTimeout(this.timer);
 		this.timer = undefined;
 		this.zoomSlot = undefined;

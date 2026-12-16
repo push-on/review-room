@@ -4,7 +4,8 @@
 /** @typedef {{clientX:number,clientY:number,timeStamp:number}} Sample */
 /** @typedef {{x:number,y:number}} Vector */
 /** @typedef {{kind:'zoom',slot:Slot,scale:number,dx:number,dy:number,direction:number,last:number,requested:number}
- * |{kind:'flick',slot:Slot,velocity:Vector,start:Camera,requested:number}} Motion */
+ * |{kind:'flick',slot:Slot,x:Coast,y:Coast,scale:number,requested:number}} Motion */
+/** @typedef {{from:number,to:number,ms:number}} Coast */
 
 const clock = {
 	now: () => performance.now(),
@@ -31,27 +32,56 @@ export class FlickSamples {
 		if (last && timeStamp < last.timeStamp) return;
 		if (last?.timeStamp === timeStamp) this.points.pop();
 		this.points.push({ clientX, clientY, timeStamp });
-		while (this.points.length > 32 || timeStamp - this.points[0].timeStamp > 76) this.points.shift();
+		while (this.points.length > 96 || timeStamp - this.points[0].timeStamp > 76) this.points.shift();
 	}
 	/** @param {Sample} release */
 	velocity(release) {
 		const last = this.points.at(-1);
-		if (!last || this.points.length < 2 || release.timeStamp - last.timeStamp > 52) return;
+		if (!last || !Number.isFinite(release.clientX + release.clientY + release.timeStamp) ||
+			release.timeStamp < last.timeStamp || release.timeStamp - last.timeStamp > 52) return;
 		this.add(release);
-		const first = this.points[0];
-		const ms = release.timeStamp - first.timeStamp;
-		if (ms < 6) return;
-		const dx = release.clientX - first.clientX, dy = release.clientY - first.clientY;
-		const distance = Math.hypot(dx, dy);
-		if (distance < 6 || distance / ms < 0.28) return;
-		// Reject an old vector if the user has pulled back to stop.
-		const recent = this.points.find((p) => release.timeStamp - p.timeStamp <= 28) || last;
-		if (dx * (release.clientX - recent.clientX) + dy * (release.clientY - recent.clientY) < 0) return;
-		const factor = Math.min(1 / ms, 2.4 / distance);
-		return { x: dx * factor, y: dy * factor };
+		const points = this.points;
+		let end = points.length - 1;
+		// Pointerup often repeats the last position. Ignore that one partial frame,
+		// then progressively damp a hand that has deliberately stopped moving.
+		while (end && points[end - 1].clientX === release.clientX && points[end - 1].clientY === release.clientY) end--;
+		const pause = release.timeStamp - points[end].timeStamp;
+		const dx = release.clientX - points[0].clientX, dy = release.clientY - points[0].clientY;
+		if (!end || pause >= 48 || points[end].timeStamp - points[0].timeStamp < 6 || Math.hypot(dx, dy) < 6) return;
+		// Weight intervals by time, not by event count. A high polling rate mouse
+		// and a browser that batches those events should give the same throw.
+		let vx = 0, vy = 0, total = 0;
+		for (let i = 1; i <= end; i++) {
+			const a = points[i - 1], b = points[i];
+			const age = points[end].timeStamp - b.timeStamp, ms = b.timeStamp - a.timeStamp;
+			const weight = Math.exp(-age / 24) * (1 - Math.exp(-ms / 24));
+			vx += weight * (b.clientX - a.clientX) / ms;
+			vy += weight * (b.clientY - a.clientY) / ms;
+			total += weight;
+			// A short pull back is a brake. Ignore sub-pixel hand tremor.
+			const rx = release.clientX - a.clientX, ry = release.clientY - a.clientY;
+			if (age < 18 && Math.hypot(rx, ry) >= 2 && rx * dx + ry * dy < 0) return;
+		}
+		const speed = Math.hypot(vx, vy) / total;
+		const damped = Math.min(2.4, speed) * Math.min(1, (48 - pause) / 36);
+		if (damped < 0.28 || !Number.isFinite(damped)) return;
+		const factor = damped / (speed * total);
+		return { x: vx * factor, y: vy * factor };
 	}
 }
 
+// Cubic ease-out starts at the measured release velocity and finishes with
+// both velocity and acceleration at zero. Shorten each axis before its edge
+// instead of colliding with a hard clamp or stopping the other axis as well.
+/** @param {number} from @param {number} limit @param {number} speed @param {number} ms */
+function coast(from, limit, speed, ms) {
+	const to = Math.max(0, Math.min(limit, from + speed * ms / 3));
+	return { from, to, ms: speed ? 3 * (to - from) / speed : 0 };
+}
+/** @param {Coast} axis @param {number} elapsed */
+function atTime({ from, to, ms }, elapsed) {
+	return elapsed >= ms ? to : to + (from - to) * (1 - elapsed / ms) ** 3;
+}
 /** One camera animation per workspace. Input always takes priority over momentum. */
 export class CanvasMotion {
 	/** @type {Motion | undefined} */
@@ -60,8 +90,9 @@ export class CanvasMotion {
 	frame;
 	/** @param {(slot:Slot)=>View} read @param {(slot:Slot,camera:Camera)=>void} apply
 	 * @param {(kind:Motion['kind'])=>boolean} enabled @param {(active:boolean)=>void} active
-	 * @param {typeof clock} [timing] */
-	constructor(read, apply, enabled, active, timing = clock) {
+	 * @param {typeof clock} [timing] @param {()=>number} [glide] */
+	constructor(read, apply, enabled, active, timing = clock, glide = () => 100) {
+		this.glide = glide;
 		this.read = read;
 		this.apply = apply;
 		this.enabled = enabled;
@@ -102,7 +133,15 @@ export class CanvasMotion {
 	flick(slot, velocity) {
 		if (!this.enabled('flick')) return;
 		this.stop();
-		this.motion = { kind: 'flick', slot, velocity, start: this.read(slot), requested: this.timing.now() };
+		const { x, y, w, h, scale } = this.read(slot);
+		const speed = Math.hypot(velocity.x, velocity.y);
+		if (!speed || !Number.isFinite(speed)) return;
+		const glide = Math.max(60, Math.min(140, this.glide() || 100));
+		const duration = (360 + Math.min(2.4, speed) * 160) * glide / 100;
+		const horizontal = coast(x, w, -velocity.x / scale, duration);
+		const vertical = coast(y, h, -velocity.y / scale, duration);
+		if (!horizontal.ms && !vertical.ms) return;
+		this.motion = { kind: 'flick', slot, x: horizontal, y: vertical, scale, requested: this.timing.now() };
 		this.active(true);
 		this.schedule();
 	}
@@ -112,9 +151,9 @@ export class CanvasMotion {
 		const m = this.motion;
 		if (!m) return;
 		if (!this.enabled(m.kind)) return this.stop();
-		const view = this.read(m.slot);
 		const elapsed = Math.max(0, now - m.requested);
 		if (m.kind === 'zoom') {
+			const view = this.read(m.slot);
 			const dt = Math.max(0, now - m.last);
 			m.last = Math.max(m.last, now);
 			// Log-space easing gives the same feel at 10% and 1000%. Finish exactly.
@@ -124,14 +163,8 @@ export class CanvasMotion {
 			this.apply(m.slot, zoomAt(view, scale, m.dx, m.dy));
 			if (done) return this.stop();
 		} else {
-			// Integrate friction analytically. A 120 Hz display travels the same distance as 60 Hz.
-			const decay = Math.exp(-elapsed / 105);
-			const travel = 105 * (1 - decay) / m.start.scale;
-			const x = Math.max(0, Math.min(view.w, m.start.x - m.velocity.x * travel));
-			const y = Math.max(0, Math.min(view.h, m.start.y - m.velocity.y * travel));
-			if (elapsed > 0 && x === view.x && y === view.y) return this.stop();
-			this.apply(m.slot, { x, y, scale: m.start.scale });
-			if (elapsed >= 470 || Math.hypot(m.velocity.x, m.velocity.y) * decay < 0.028) return this.stop();
+			this.apply(m.slot, { x: atTime(m.x, elapsed), y: atTime(m.y, elapsed), scale: m.scale });
+			if (elapsed >= Math.max(m.x.ms, m.y.ms)) return this.stop();
 		}
 		this.schedule();
 	};

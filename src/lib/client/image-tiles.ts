@@ -32,6 +32,22 @@ export class ImageTiles {
 		}
 	}
 	private viewport?: Viewport;
+	private inFrame = false;
+	// While the camera moves, keep a small apron of already decoded pixels.
+	// Translate the complete raster, including its transparent tile boundaries,
+	// at subpixel precision. Redraw only on a new scale, tile arrival or edge.
+	private raster?: { view: Viewport; left: number; top: number; pad: number };
+	private translate(view: Viewport, left: number, top: number) {
+		const dx = view.width / 2 - view.x * view.scale - left / view.dpr;
+		const dy = view.height / 2 - view.y * view.scale - top / view.dpr;
+		this.canvas.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+	}
+	private resetRaster() {
+		if (!this.raster) return;
+		this.raster = undefined;
+		const style = this.canvas.style;
+		style.width = style.height = style.maxWidth = style.transform = '';
+	}
 	private disposed = false;
 	constructor(
 		private canvas: HTMLCanvasElement,
@@ -40,6 +56,7 @@ export class ImageTiles {
 	) {}
 	dispose() {
 		this.disposed = true;
+		this.resetRaster();
 		cancelAnimationFrame(this.animation);
 		for (const piece of this.cache.values()) this.release(piece);
 		this.cache.clear();
@@ -52,8 +69,21 @@ export class ImageTiles {
 		});
 	};
 	update(rect: Viewport, inFrame = false) {
+		if (this.disposed) return;
 		this.viewport = rect;
-		if (inFrame && !this.disposed) {
+		const wasMoving = this.inFrame;
+		this.inFrame = inFrame;
+		if (inFrame && this.raster && !this.animation) {
+			const { view, left, top, pad } = this.raster;
+			if (rect.dpr === view.dpr && rect.scale === view.scale &&
+				rect.width === view.width && rect.height === view.height &&
+				Math.max(Math.abs(rect.x - view.x), Math.abs(rect.y - view.y)) *
+					view.scale * view.dpr < pad - 1) {
+				this.translate(rect, left, top);
+				return;
+			}
+		}
+		if (inFrame || wasMoving) {
 			// Camera motion already runs on the display clock. A second RAF puts
 			// the tiles a frame behind the pointer and the annotation canvas.
 			cancelAnimationFrame(this.animation);
@@ -92,8 +122,11 @@ export class ImageTiles {
 		const { x, y, scale, width, height, dpr } = this.viewport;
 		if (width <= 0 || height <= 0 || !scale) return;
 		const { tile, levels, w, h } = this.source;
-		const W = Math.round(width * dpr),
-			H = Math.round(height * dpr);
+		const viewportW = Math.round(width * dpr), viewportH = Math.round(height * dpr);
+		// Bound the extra backing store to 4 MiB per pane, even at high DPI.
+		const pad = this.inFrame
+			? Math.floor(Math.min(128, 96 * dpr, 524288 / (viewportW + viewportH + 256))) : 0;
+		const W = viewportW + 2 * pad, H = viewportH + 2 * pad;
 		const ctx = this.canvas.getContext('2d');
 		if (!ctx) return;
 		if (this.canvas.width !== W) this.canvas.width = W;
@@ -103,8 +136,15 @@ export class ImageTiles {
 		const div = 2 ** level,
 			lw = Math.ceil(w / div),
 			lh = Math.ceil(h / div);
-		const dx = Math.round(W / 2 - x * zoom),
-			dy = Math.round(H / 2 - y * zoom);
+		const dx = pad + Math.round((width / 2 - x * scale) * dpr),
+			dy = pad + Math.round((height / 2 - y * scale) * dpr);
+		if (pad) {
+			this.raster = { view: this.viewport, left: dx, top: dy, pad };
+			this.canvas.style.maxWidth = 'none';
+			this.canvas.style.width = W / dpr + 'px';
+			this.canvas.style.height = H / dpr + 'px';
+			this.translate(this.viewport, dx, dy);
+		} else this.resetRaster();
 		const sx = (w * zoom) / lw,
 			sy = (h * zoom) / lh;
 		this.stamp++;
@@ -122,12 +162,6 @@ export class ImageTiles {
 			ctx.drawImage(preview.img, dx, dy, Math.round(w * zoom), Math.round(h * zoom));
 		for (let row = y0; row < y1; row++)
 			for (let col = x0; col < x1; col++) {
-				const p = this.get(level, row * cols + col);
-				if (p.status !== 'ready') {
-					if (p.status === 'error') state = 'error';
-					else if (state === 'ready') state = 'loading';
-					continue;
-				}
 				const l = col * tile,
 					t = row * tile;
 				const tw = Math.min(tile, lw - l),
@@ -136,6 +170,15 @@ export class ImageTiles {
 					Y = dy + Math.round(t * sy);
 				const rw = dx + Math.round((l + tw) * sx) - X,
 					rh = dy + Math.round((t + th) * sy) - Y;
+				const p = this.get(level, row * cols + col);
+				if (p.status !== 'ready') {
+					// Missing offscreen detail should never mask the picture with an error.
+					if (X + rw > pad && X < W - pad && Y + rh > pad && Y < H - pad) {
+						if (p.status === 'error') state = 'error';
+						else if (state === 'ready') state = 'loading';
+					}
+					continue;
+				}
 				// Clear the preview first so partially transparent edges are not composited twice.
 				ctx.clearRect(X, Y, rw, rh);
 				ctx.drawImage(p.img, 0, 0, tw, th, X, Y, rw, rh);
