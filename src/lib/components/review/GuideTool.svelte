@@ -13,8 +13,9 @@
 </script>
 
 <QuickTools label="Safe zone presets" {horizontal}>
-	{#snippet children(held)}
+	{#snippet children(held, open, id)}
 		<ToolButton class="tool" label="Safe zones" {side} aria-pressed={r.margins}
+			aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
 			hint={'Safe zones · ' + names[prefs.labGuides.preset]}
 			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('margins'); }}>
 			<Safe />
@@ -23,8 +24,9 @@
 	{#snippet items(close)}<InspectionTools {r} {close} kind="safe" {horizontal} />{/snippet}
 </QuickTools>
 <QuickTools label="Ruler and grid options" {horizontal}>
-	{#snippet children(held)}
+	{#snippet children(held, open, id)}
 		<ToolButton class="tool" label="Rulers" {side} aria-pressed={r.rulers}
+			aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
 			hint="Rulers · Drag from the top or left for a guide"
 			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('rulers'); }}>
 			<Ruler />

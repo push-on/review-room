@@ -74,7 +74,7 @@
 	}
 </script>
 
-{#snippet tool(t: Mode, held = false, groupName = '')}
+{#snippet tool(t: Mode, held = false, groupName = '', open = false, panelId = '')}
 	{@const cue = t === 'select' && m.tool === t ? r.navigationCue : null}
 	{@const Icon = cue ? navigationIcon(cue.icon) : symbols[t]}
 	{@const key = toolKey(t)}
@@ -88,6 +88,9 @@
 			groupName ? toolNames[t] + (lab ? ' · Hover or click for ' : ' · Hold for ') + groupName.toLowerCase() : toolNames[t]}
 		shortcut={key}
 		data-tool={t}
+		aria-haspopup={groupName ? 'dialog' : undefined}
+		aria-expanded={groupName ? open : undefined}
+		aria-controls={open ? panelId : undefined}
 		aria-pressed={m.tool === t}
 		onclick={(e) => { if (!held || e.detail === 0) m.choose(m.tool === t ? 'select' : t); }}
 	>
@@ -128,7 +131,7 @@
 					{#if slot.family}
 						{@const family = slot.family}
 						<ToolGroup {family} tool={slot.tool} {toolKey} {horizontal} choose={(t) => m.choose(t)}>
-							{#snippet children(held)}{@render tool(slot.tool, held, family.name)}{/snippet}
+							{#snippet children(held, open, id)}{@render tool(slot.tool, held, family.name, open, id)}{/snippet}
 						</ToolGroup>
 					{:else}
 						{@render tool(slot.tool)}

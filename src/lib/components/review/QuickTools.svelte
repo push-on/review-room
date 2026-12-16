@@ -2,18 +2,19 @@
 	import { onDestroy, tick, type Snippet } from 'svelte';
 	import { arrive } from '#lib/client/ui-motion.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { app } from '#lib/client/state.svelte.js';
-	import ToolSlot from './ToolSlot.svelte';
 
 	let { label, horizontal = false, children, items }: {
-		label: string; horizontal?: boolean; children: Snippet<[boolean]>;
+		label: string; horizontal?: boolean; children: Snippet<[boolean, boolean, string]>;
 		items: Snippet<[() => void]>;
 	} = $props();
+	const id = $props.id();
 	let open = $state(false);
-	let mouse = false;
-	let preview = false;
-	let returnTo: HTMLElement | null = null;
-	let container: HTMLElement;
+	let held = $state(false);
+	let mouse = $state(false);
+	let returnTo = $state<HTMLElement | null>(null);
+	let container = $state<HTMLElement | null>(null);
 	let panel = $state<HTMLElement | null>(null);
 	let timer: ReturnType<typeof setTimeout>;
 	const side = $derived(app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right');
@@ -25,7 +26,7 @@
 	function enter(e: PointerEvent) {
 		stop();
 		if (open || e.pointerType !== 'mouse' || e.buttons || app.device === 'narrow') return;
-		timer = setTimeout(() => { mouse = true; preview = true; open = true; }, 165);
+		timer = setTimeout(() => { mouse = true; open = true; }, 165);
 	}
 	function leave(e: PointerEvent) {
 		stop();
@@ -35,42 +36,70 @@
 			close();
 		}, 215);
 	}
-	function trigger(node: HTMLElement) {
-		container = node;
-		const down = () => { mouse = true; if (!open) preview = false; stop(); };
-		const key = () => { mouse = false; preview = false; stop(); };
-		const click = (e: MouseEvent) => {
-			if ((e.target as Element).closest('button.tool')) {
-				mouse = e.detail !== 0;
-				preview = false;
-				stop();
-				open = true;
-			}
-		};
-		node.addEventListener('pointerenter', enter);
-		node.addEventListener('pointerleave', leave);
-		node.addEventListener('pointerdown', down);
-		node.addEventListener('keydown', key);
-		node.addEventListener('click', click);
-		return { destroy() {
-			node.removeEventListener('pointerenter', enter);
-			node.removeEventListener('pointerleave', leave);
-			node.removeEventListener('pointerdown', down);
-			node.removeEventListener('keydown', key);
-			node.removeEventListener('click', click);
-		} };
-	}
-	function focusChoices(e: Event) {
-		e.preventDefault();
-		if (mouse) return;
-		returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+	function keyboardFocus() {
+		returnTo = container?.querySelector<HTMLButtonElement>('button.tool') ?? null;
 		void tick().then(() => {
 			if (open && !mouse) panel?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
 		});
 	}
+	function show(pointer: boolean) {
+		stop();
+		mouse = pointer;
+		if (open && !mouse) keyboardFocus();
+		open = true;
+	}
+	// One real button owns the entire slot. The popover uses its wrapper for
+	// positioning only. Long press and right-click open without applying a tool.
+	function trigger(node: HTMLElement) {
+		const down = (e: PointerEvent) => {
+			held = false;
+			stop();
+			mouse = true;
+			if (e.button !== 0 || !(e.target as Element).closest('button.tool')) return;
+			timer = setTimeout(() => { held = true; show(true); }, 360);
+		};
+		const key = (e: KeyboardEvent) => {
+			if (!(e.target as Element).closest('button.tool')) return;
+			if (e.key !== 'ArrowDown' && e.key !== 'ArrowRight' && e.key !== 'ContextMenu' &&
+				!(e.shiftKey && e.key === 'F10')) return;
+			e.preventDefault();
+			e.stopPropagation();
+			show(false);
+		};
+		const click = (e: MouseEvent) => {
+			if ((e.target as Element).closest('button.tool')) show(e.detail !== 0);
+		};
+		const context = (e: MouseEvent) => {
+			e.preventDefault();
+			e.stopPropagation();
+			show(!!(e.clientX || e.clientY || e.button === 2));
+		};
+		node.addEventListener('pointerenter', enter);
+		node.addEventListener('pointerleave', leave);
+		node.addEventListener('pointerdown', down);
+		node.addEventListener('pointerup', stop);
+		node.addEventListener('pointercancel', stop);
+		node.addEventListener('keydown', key);
+		node.addEventListener('click', click);
+		node.addEventListener('contextmenu', context);
+		return { destroy() {
+			node.removeEventListener('pointerenter', enter);
+			node.removeEventListener('pointerleave', leave);
+			node.removeEventListener('pointerdown', down);
+			node.removeEventListener('pointerup', stop);
+			node.removeEventListener('pointercancel', stop);
+			node.removeEventListener('keydown', key);
+			node.removeEventListener('click', click);
+			node.removeEventListener('contextmenu', context);
+		} };
+	}
+	function focusChoices(e: Event) {
+		e.preventDefault();
+		if (!mouse) keyboardFocus();
+	}
 	function restoreFocus(e: Event) {
-		if (mouse || returnTo?.isConnected) e.preventDefault();
-		if (!mouse && !open) returnTo?.focus({ preventScroll: true });
+		e.preventDefault();
+		if (!mouse && !open && returnTo?.isConnected) returnTo.focus({ preventScroll: true });
 		returnTo = null;
 	}
 	function navigate(e: KeyboardEvent) {
@@ -99,34 +128,22 @@
 	onDestroy(stop);
 </script>
 
-<div class="tool-anchor" use:trigger>
-	<ToolSlot {label} {children} bind:open quick>
-		{#snippet flyout(corner)}
-			<Popover.Root bind:open>
-				<Popover.Trigger class="family-corner" aria-label={label} title={label}
-					onclickcapture={(e) => {
-						// The first corner click confirms an already visible hover menu.
-						if (open && preview && e.detail) {
-							preview = false;
-							e.preventDefault();
-							e.stopPropagation();
-						}
-					}}>
-					{@render corner()}
-				</Popover.Trigger>
-				<Popover.Content class="pop quick-tools" aria-label={label} data-tool-flyout="" bind:ref={panel}
-					{side} sideOffset={8} align="center" collisionPadding={8} preventScroll={false}
-					onOpenAutoFocus={focusChoices}
-					onCloseAutoFocus={restoreFocus}
-					onInteractOutside={(e) => { if (container?.contains(e.target as Node)) e.preventDefault(); }}
-					onpointerenter={stop} onpointerleave={leave} onkeydown={navigate}>
-					<div class="subtools" class:row={side !== 'right'} use:arrive={'menu'}>
-						{@render items(close)}
-					</div>
-				</Popover.Content>
-			</Popover.Root>
-		{/snippet}
-	</ToolSlot>
+<div class="tool-anchor" role="group" aria-label={label} bind:this={container} use:trigger>
+	<!-- Keep hints out of an open flyout and its keyboard focus return. -->
+	<Tooltip.Provider delayDuration={300} disabled={open || !!returnTo}>
+		{@render children(held, open, id)}
+	</Tooltip.Provider>
+	<Popover.Root bind:open>
+		<Popover.Content {id} customAnchor={container} class="pop quick-tools" aria-label={label}
+			data-tool-flyout="" bind:ref={panel} {side} sideOffset={8} align="center" collisionPadding={8}
+			preventScroll={false} trapFocus={!mouse}
+			onOpenAutoFocus={focusChoices} onCloseAutoFocus={restoreFocus}
+			onpointerenter={stop} onpointerleave={leave} onkeydown={navigate}>
+			<div class="subtools" class:row={side !== 'right'} use:arrive={'menu'}>
+				{@render items(close)}
+			</div>
+		</Popover.Content>
+	</Popover.Root>
 </div>
 
 <style>
