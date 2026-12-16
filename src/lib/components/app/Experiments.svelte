@@ -27,6 +27,14 @@
 
 <div class="group-box">
 	<div class="setting">
+		<Label for="lab-hide-paused"><Play size={17} />Hide controls on pause</Label>
+		<Switch id="lab-hide-paused" aria-label="Hide controls on pause" bind:checked={prefs.labHidePaused} />
+	</div>
+	<p class="fine">Move the pointer or press Tab to bring them back. Pinned controls stay visible.</p>
+</div>
+
+<div class="group-box">
+	<div class="setting">
 		<Label for="lab-smooth"><Zoom size={17} />Smooth zoom</Label>
 		<Switch id="lab-smooth" aria-label="Smooth zoom" aria-describedby="lab-smooth-hint" bind:checked={prefs.labSmoothZoom} />
 	</div>

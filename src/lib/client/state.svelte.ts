@@ -44,6 +44,11 @@ export const prefs = $state({
 	labGlide: 100,
 	labBrush: true,
 	labSizeKey: 'Shift' as 'Shift' | 'Alt',
+	labDock: 'left' as import('./tool-dock.js').ToolDock,
+	labToolX: .25,
+	labToolY: .4,
+	labToolRow: false,
+	labHidePaused: true,
 	labAids: true,
 	// These two shipped in development. Existing Lab preferences still take precedence.
 	labContext: true,
@@ -82,6 +87,10 @@ export function resetLayout() {
 	prefs.librarySidebar = 'pinned';
 	prefs.favoritesTools = [];
 	prefs.labMembers = {};
+	prefs.labDock = 'left';
+	prefs.labToolX = .25;
+	prefs.labToolY = .4;
+	prefs.labToolRow = false;
 	prefs.autoHide = true;
 }
 export function switchFavorite<T extends string>(list: T[], id: T) {
@@ -119,6 +128,7 @@ export function usePreferences(library: string, owner: boolean) {
 		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
 	}
 	if (prefs.labSizeKey !== 'Alt') prefs.labSizeKey = 'Shift';
+	if (!['left', 'top', 'float'].includes(prefs.labDock)) prefs.labDock = 'left';
 	resize();
 	window.addEventListener('resize', resize);
 	prefs.favorites = Array.isArray(prefs.favorites)

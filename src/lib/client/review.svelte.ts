@@ -183,6 +183,7 @@ export class Review {
 	focus = $state(false);
 	full = $state(false);
 	idle = $state(false);
+	movingTools = $state(false);
 	notesOpen = $state(false);
 	toolsOpen = $state(false);
 	stripOpen = $state(false);
@@ -434,6 +435,7 @@ export class Review {
 		return (
 			!!this.mark.inline ||
 			this.mark.active ||
+			this.movingTools ||
 			!!this.mark.sizing ||
 			this.probing ||
 			this.moving ||
@@ -454,8 +456,9 @@ export class Review {
 		const state = this.layout[panel];
 		if (panel === 'header' || panel === 'transport') {
 			if (!this.rowMounted(panel)) return false;
-			if (!this.cinema && state === 'pinned') return true;
-			return !prefs.autoHide || !this.player.playing || !this.idle || this.busy;
+			if ((!this.cinema || lab) && state === 'pinned') return true;
+			const fadePaused = panel === 'transport' && this.hidePaused;
+			return !prefs.autoHide || (!this.player.playing && !fadePaused) || !this.idle || this.busy;
 		}
 		if (this.cinema) {
 			if (panel === 'notes') return this.notesOpen;
@@ -468,20 +471,25 @@ export class Review {
 		if (panel === 'tools') return this.toolsOpen;
 		return this.stripOpen;
 	}
+	get hidePaused() {
+		return lab && prefs.labHidePaused && !this.still && !this.audio && this.overlay &&
+			(this.layout.transport === 'auto' || this.cinema);
+	}
 	wake() {
 		this.idle = false;
 		clearTimeout(this.timer);
-		if (!this.player.playing || !prefs.autoHide) return;
+		if ((!this.player.playing && !this.hidePaused) || !prefs.autoHide) return;
 		this.timer = setTimeout(() => {
 			if (
 				this.busy ||
 				document.querySelector(
-					'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome]:focus-within:has(:focus-visible), [data-chrome]:hover'
+					'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome]:focus-within:has(:focus-visible), ' +
+						(lab ? '[data-chrome]:not([data-chrome="transport"]):hover' : '[data-chrome]:hover')
 				)
 			)
 				this.wake();
 			else this.idle = true;
-		}, 2000);
+		}, this.player.playing ? 2000 : 2800);
 	}
 	toggle(panel: Panel, open = true) {
 		if (open) {
@@ -998,6 +1006,8 @@ export class Review {
 		}
 	}
 	keys(e: KeyboardEvent) {
+		if (this.movingTools) return;
+		if (lab && this.idle && e.key === 'Tab') this.wake();
 		if (
 			this.closed ||
 			this.unavailable ||

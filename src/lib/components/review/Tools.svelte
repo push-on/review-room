@@ -25,7 +25,8 @@
 	import Up from '@lucide/svelte/icons/chevron-up';
 	import Range from '@lucide/svelte/icons/between-vertical-start';
 	import Note from '@lucide/svelte/icons/message-square-plus';
-	let { r }: { r: Review } = $props();
+	import Margins from '@lucide/svelte/icons/ratio';
+	let { r, horizontal = false }: { r: Review; horizontal?: boolean } = $props();
 	const m = $derived(r.mark),
 		p = $derived(r.player);
 	const film = $derived(r.visible('filmstrip'));
@@ -79,7 +80,7 @@
 	{@const key = toolKey(t)}
 	<ToolButton
 		class="tool"
-		side={app.device === 'narrow' ? 'top' : 'right'}
+		side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
 		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
 			lab && prefs.labBrush && hasBrushTip(t) ? toolNames[t] + ' · ' + prefs.labSizeKey + '-drag to resize' :
@@ -95,7 +96,7 @@
 		{/if}
 	</ToolButton>
 {/snippet}
-<div class="rail" class:audio={r.audio}>
+<div class="rail" class:audio={r.audio} class:horizontal>
 	<div class="tool-list">
 		{#if r.audio}
 			<Button
@@ -145,6 +146,15 @@
 		{/if}
 	</div>
 	{#if !r.audio}
+		{#if r.aids}
+			<ToolButton class="tool" label="5% and 10% margins" shortcut="⇧ G"
+				hint="Safe margins · Shift + G cycles frame guides"
+				side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
+				aria-pressed={r.guide === 'margins'}
+				onclick={() => (r.guide = r.guide === 'margins' ? 'off' : 'margins')}>
+				<Margins />
+			</ToolButton>
+		{/if}
 		<Menu label="All tools and favourites" align="left" width={262}>
 			{#snippet trigger()}<More />{/snippet}
 			{#snippet children(close)}
@@ -272,6 +282,23 @@
 	.tool-list > div {
 		display: flex;
 	}
+	:global(.dock) .rail {
+		height: auto;
+		width: 100%;
+		padding: 0 4px 5px;
+	}
+	:global(.dock) .rail.horizontal {
+		flex-direction: row;
+		width: auto;
+		height: 100%;
+		padding: 4px 5px 4px 0;
+	}
+	.rail.horizontal .tool-list { flex-direction: row; width: auto; }
+	.rail.horizontal :global(.film-toggle) { margin-top: 0; }
+	.rail.horizontal :global(.separator) { width: 1px; height: 24px; margin: 0 4px; }
+	:global(.dock) .rail :global(.icon) { flex: none; }
+	:global(.dock) .tool-list { flex-shrink: 1; }
+	:global(.dock) .tool-list > div { flex: none; }
 	.rail :global(.icon) {
 		width: 36px;
 		min-height: 34px;
@@ -361,6 +388,8 @@
 		}
 	}
 	@media (max-width: 767px) {
+		.rail > :global(.icon) { flex: none; }
+		.tool-list { min-width: 44px; }
 		.rail,
 		.tool-list {
 			flex-direction: row;

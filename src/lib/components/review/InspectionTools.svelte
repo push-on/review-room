@@ -19,7 +19,7 @@
 
 <span class="kicker">Review aids</span>
 <div role="group" aria-label="Review aids" class="aids">
-	{#each options as [key, Icon, name]}
+	{#each options.filter(([key]) => key !== 'margins' || !r.visible('tools')) as [key, Icon, name]}
 		<ToolButton label={name} aria-pressed={r.guide === key}
 			onclick={() => (r.guide = r.guide === key ? 'off' : key)}><Icon /></ToolButton>
 	{/each}

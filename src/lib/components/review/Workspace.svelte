@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { titlePrefix } from '#lib/client/channel.js';
+	import { lab, titlePrefix } from '#lib/client/channel.js';
+	import ToolDock from './ToolDock.svelte';
 	import ReferencePane from './ReferencePane.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import * as Resizable from '#lib/components/ui/resizable/index.js';
@@ -66,7 +67,8 @@
 	const floatingProps = $derived(properties && !showCompare);
 	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
-	const dockTools = $derived(tools && !narrow && (r.layout.tools === 'pinned' || film));
+	const movable = $derived(lab && tools && !narrow);
+	const dockTools = $derived(!movable && tools && !narrow && (r.layout.tools === 'pinned' || film));
 	let workWidth = $state(0);
 	let filmWidth = $state(0);
 	let panel = $state<ReturnType<typeof Resizable.Pane>>();
@@ -157,6 +159,8 @@
 	$effect(() => {
 		void p.playing;
 		void prefs.autoHide;
+		void prefs.labHidePaused;
+		void r.layout.transport;
 		untrack(() => r.wake());
 	});
 	$effect(() => {
@@ -174,7 +178,8 @@
 <svelte:head>
 	<title>{titlePrefix}{r.asset?.title || 'Review'} · {r.project.title} · Review Room</title>
 </svelte:head>
-<svelte:window onkeydown={key} onpointermove={() => r.wake()} onpointerdown={() => r.wake()} />
+<svelte:window onkeydown={key} onpointermove={() => r.wake()} onpointerdown={() => r.wake()}
+	onfocusin={() => r.wake()} />
 {#if r.closed || r.unavailable}
 	<main class="missing">
 		<h1>
@@ -253,7 +258,7 @@
 			class:overlaid
 			class:poptools={tools && narrow && r.layout.tools === 'auto'}
 		>
-			{#if tools}
+			{#if tools && !movable}
 				<aside
 					data-chrome="tools"
 					class="tools"
@@ -278,7 +283,8 @@
 			{/if}
 			<Resizable.PaneGroup direction="horizontal" class="review-area" keyboardResizeBy={1}>
 				<Resizable.Pane order={1} class="main-pane" minSize={42}>
-					<div class="center">
+					<div class="center" class:dockTop={movable && prefs.labDock === 'top'}
+						class:dockLeft={movable && prefs.labDock === 'left'}>
 						{#if showCompare || properties}
 							<div class="properties" class:floating={floatingProps} data-chrome="header">
 								{#if showCompare}<CompareBar {r} />{/if}
@@ -287,6 +293,7 @@
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
 							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0f'}>
+								{#if movable}<ToolDock {r} />{/if}
 								<div
 									class="stage"
 									style:transform={shift ? 'translateX(' + shift + 'px)' : undefined}
@@ -626,6 +633,11 @@
 		box-shadow: var(--fade);
 		background: color-mix(in srgb, var(--shelf) 94%, transparent);
 	}
+	.dockTop .properties.floating { top: 64px; }
+	.dockLeft .properties.floating { left: 64px; max-width: calc(100% - 72px); }
+	.screen-area:has(.overlay) :global(.reach) { bottom: min(94px, 28%); }
+	.screen-area.hasrange:has(.overlay) :global(.reach) { bottom: min(142px, 32%); }
+	.overlaid .canvas-area :global(.reach) { right: calc(min(var(--panel), 56vw) + 8px); }
 	.properties {
 		height: 44px;
 	}
