@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { symbols } from '#lib/client/tool-icons.js';
+	import { lab } from '#lib/client/channel.js';
 	import { penWidth, eraserWidth } from '#lib/client/brush-sizing.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Type from '@lucide/svelte/icons/type';
@@ -62,7 +63,7 @@
 			>
 				<Copy />
 			</Button>
-			{#if m.selectedShapes.length}
+			{#if m.selectedShapes.length && !(lab && tool === 'text' && m.selected.length === 1)}
 				<Button
 					size="room"
 					variant="ghost"

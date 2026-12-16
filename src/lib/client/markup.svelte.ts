@@ -3,6 +3,7 @@ import { pinsOf } from '#lib/types.js';
 import { bounds, markStyle, styleMenu } from '#lib/marks.js';
 import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
+import { transformLabel, type LabelAction } from './label-gesture.js';
 import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
 import { lab } from './channel.js';
@@ -66,6 +67,10 @@ export class Markup {
 	preview = $state.raw<Shape | null>(null);
 	polygon = $state.raw<Point[]>([]);
 	active = $state(false);
+	labelDrag = $state.raw<{
+		slot: 0 | 1; id: number; action: LabelAction; x: number; y: number; w: number; h: number;
+		base: Shape; before: Draft; direct: boolean; moved: boolean;
+	} | null>(null);
 	writing = $state(false);
 	saving = $state(false);
 	dirty = $derived(!!(this.data.edit || this.data.text.trim() || this.data.draw.length || this.data.pins.length));
@@ -96,7 +101,7 @@ export class Markup {
 		clearTimeout(this.timer);
 		if (!this.key) return;
 		try {
-			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.data));
+			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.labelDrag?.before ?? this.data));
 			else localStorage.removeItem(this.key);
 		} catch {
 			if (!this.failed) toast.error('Browser storage is full. Keep this tab open until you post.');
@@ -388,6 +393,49 @@ export class Markup {
 				pins: this.data.pins.filter((q) => q.id !== id)
 			};
 	}
+	startLabel(slot: 0 | 1, base: Shape, action: LabelAction, e: PointerEvent, w: number, h: number) {
+		if (!lab || this.active || this.saving || this.inline || !base.id || base.tool !== 'text' || !w || !h) return;
+		const direct = this.tool === 'text';
+		this.choose('select');
+		this.select([base.id]);
+		this.active = true;
+		this.labelDrag = { slot, id: e.pointerId, action, x: e.clientX, y: e.clientY,
+			w, h, base, before: this.data, direct, moved: false };
+	}
+	adjustLabel(e: PointerEvent) {
+		const d = this.labelDrag;
+		if (!d || e.pointerId !== d.id) return;
+		const dx = e.clientX - d.x, dy = e.clientY - d.y;
+		if (!d.moved) {
+			if (Math.hypot(dx, dy) < 3) return;
+			d.moved = true;
+		}
+		const shape = transformLabel(d.base, d.action, dx, dy, d.w, d.h, e.shiftKey);
+		this.data = shape === d.base ? d.before : {
+			...d.before, draw: d.before.draw.map((s) => s.id === d.base.id ? shape : s)
+		};
+	}
+	finishLabel(e: PointerEvent) {
+		const d = this.labelDrag;
+		if (!d || e.pointerId !== d.id) return;
+		this.adjustLabel(e);
+		this.labelDrag = null;
+		this.active = false;
+		if (!d.moved && d.direct) {
+			this.startText(d.slot, d.base.pts[0], d.w, d.h, d.base);
+			return;
+		}
+		this.select([d.base.id!]);
+		this.record(d.before);
+	}
+	stepLabel(action: LabelAction, dx: number, dy: number, w: number, h: number) {
+		const base = this.selectedShapes[0];
+		if (!lab || this.active || this.saving || this.inline || !base || this.selected.length !== 1) return;
+		const next = transformLabel(base, action, dx, dy, w, h);
+		if (base === next) return;
+		this.each(() => next);
+		this.select([next.id!]);
+	}
 	startText(slot: 0 | 1, p: Point, w: number, h: number, existing?: Shape) {
 		if (this.saving || this.inline || w <= 0 || h <= 0) return;
 		if (!existing && this.data.draw.length >= 200) {
@@ -406,7 +454,7 @@ export class Markup {
 		this.color = base.c;
 		this.opacity = base.opacity ?? 1;
 		const anchor = base.pts[0];
-		const shape = layoutLabel(base, anchor, value, w / h);
+		const shape = existing?.pts[1] ? existing : layoutLabel(base, anchor, value, w / h);
 		this.inline = {
 			slot,
 			id: base.id!,
@@ -541,6 +589,12 @@ export class Markup {
 		this.flush();
 	}
 	cancel() {
+		if (this.labelDrag) {
+			this.data = this.labelDrag.before;
+			this.labelDrag = null;
+			this.active = false;
+			return true;
+		}
 		if (this.sizing) {
 			this.sizing = null;
 			return true;

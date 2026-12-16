@@ -1,6 +1,7 @@
 <script lang="ts">
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
+	import LabelGrips from './LabelGrips.svelte';
 	import BrushCursor from './BrushCursor.svelte';
 	import FrameGuides from './FrameGuides.svelte';
 	import ProbeReadout from './ProbeReadout.svelte';
@@ -72,6 +73,10 @@
 	const Icon = $derived(cue ? navigationIcon(cue) : symbols[mode]);
 	const editing = $derived(m.inline?.slot === i);
 	const canDraw = $derived(!gap && !v.unavailable && !track.error && !m.saving);
+	const picked = $derived(lab && canDraw && drafting && m.show && !m.inline && mode === 'select' &&
+		m.selected.length === 1 && m.selectedShapes[0]?.tool === 'text' &&
+		!r.player.playing && !r.probing && !menuOpen && !app.dialog && !r.gesturing && !cue &&
+		(!m.labelDrag || m.labelDrag.slot === i) ? m.selectedShapes[0] : null);
 	const sizing = $derived(m.sizing?.slot === i ? m.sizing : null);
 	const onPicture = $derived(hover && hover.at[0] >= x0 && hover.at[0] <= x0 + W &&
 		hover.at[1] >= y0 && hover.at[1] <= y0 + H && hover.at[0] >= 0 && hover.at[0] < view.width &&
@@ -81,7 +86,8 @@
 		? sizing?.at ?? onPicture : null);
 	const diameter = $derived(!tipAt ? 0 : mode === 'trim' ? m.brushWidth :
 		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
-	const cursor = $derived(tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
+	const cursor = $derived(m.labelDrag ? m.labelDrag.action === 'move' ? 'grabbing' : 'ew-resize' :
+		tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
 	const badgeTransform = $derived.by(() => {
 		if (!onPicture || tipAt) return '';
 		const [x, y] = onPicture;
@@ -265,11 +271,20 @@
 			: undefined;
 		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note };
 	}
+	function editLabel() {
+		if (!picked || m.active || !r.lockTime()) return;
+		m.startText(i, picked.pts[0], W, H, picked);
+	}
+	function doubleClick(e: MouseEvent) {
+		if (mode === 'polygon') m.finishPolygon();
+		else if (picked && hit(norm(coords(e)), picked, W, H) && !(e.target as Element).closest('[data-label-grip]'))
+			editLabel();
+	}
 	function pressed(e: PointerEvent) {
 		r.motion.stop();
 		const intent = pointerIntent(e.button, mode);
 		if (e.button === 1) e.preventDefault();
-		if (!canDraw || menuOpen || m.sizing) return;
+		if (!canDraw || menuOpen || m.sizing || m.labelDrag) return;
 		if (!fingers.size && r.probeStart(i, e)) return;
 		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
 		if (intent === 'ignore' || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
@@ -310,6 +325,13 @@
 		}
 		const inside = pos[0] >= x0 && pos[0] <= x0 + W && pos[1] >= y0 && pos[1] <= y0 + H;
 		if (intent === 'select') {
+			const grip = (e.target as Element).closest<HTMLElement>('[data-label-grip]')?.dataset.labelGrip;
+			if (picked && (grip === 'move' || grip === 'size' || grip === 'turn')) {
+				e.preventDefault();
+				r.cursor = null;
+				if (r.lockTime()) m.startLabel(i, picked, grip, e, W, H);
+				return;
+			}
 			selectAt(e, p, inside);
 			return;
 		}
@@ -332,12 +354,20 @@
 			// The trigger is focusable. Keep focus on the in-frame textarea instead.
 			e.preventDefault();
 			const label = m.data.draw.findLast((s) => s.tool === 'text' && hit(p, s, W, H));
-			m.startText(i, p, W, H, label);
+			if (lab && label && m.show && drafting) m.startLabel(i, label, 'move', e, W, H);
+			else m.startText(i, p, W, H, label);
 			return;
 		}
 		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined);
 	}
 	function moved(e: PointerEvent) {
+		if (m.labelDrag) {
+			if (m.labelDrag.slot === i && m.labelDrag.id === e.pointerId) {
+				if (e.buttons === 1) m.adjustLabel(e);
+				else m.cancel();
+			}
+			return;
+		}
 		// Resizing is anchored to the initial press. No layout read, tracking
 		// cursor or toolbar update is needed for the intermediate positions.
 		if (m.sizing) {
@@ -377,6 +407,12 @@
 		}
 		if (!fingers.delete(e.pointerId)) return;
 		if (cancel) hover = null;
+		if (m.labelDrag?.slot === i && m.labelDrag.id === e.pointerId) {
+			hover = null;
+			if (cancel || e.button !== 0 || e.buttons) m.cancel();
+			else m.finishLabel(e);
+			return;
+		}
 		if (sizing?.id === e.pointerId) {
 			if (cancel || e.button !== 0 || e.buttons) m.cancel();
 			else {
@@ -465,7 +501,7 @@
 				contextAt = e.clientX || e.clientY ? norm(coords(e)) : [0.5, 0.5];
 			}}
 			onwheel={wheel}
-			ondblclick={() => { if (mode === 'polygon') m.finishPolygon(); }}
+			ondblclick={doubleClick}
 		>
 			{#if r.still}<canvas data-probe-source bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
 			{:else}
@@ -484,6 +520,10 @@
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>
 			{#if r.aids && r.probe.active}<ProbeReadout {r} {i} {view} />{/if}
+			{#if picked}
+				<LabelGrips {m} label={picked} {x0} {y0} {W} {H}
+					paneWidth={view.width} paneHeight={view.height} edit={editLabel} />
+			{/if}
 			{#if editing && drafting && m.inline}
 				<CanvasText {m} {x0} {y0} {W} {H} paneWidth={view.width} paneHeight={view.height} />
 			{/if}
@@ -493,7 +533,7 @@
 			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing ||
+				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag ||
 					(!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
 				hidden={!!tipAt || !onPicture}
 				style:transform={badgeTransform}
@@ -556,6 +596,7 @@
 		will-change: transform;
 	}
 	.tool-pointer[hidden],
+	.surface:has(:global([data-label-grip]:hover)) .tool-pointer,
 	.tool-pointer.quiet {
 		display: none;
 	}

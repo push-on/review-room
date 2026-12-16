@@ -1019,7 +1019,7 @@ export class Review {
 			}
 			return;
 		}
-		if (m.sizing) {
+		if (m.sizing || m.labelDrag) {
 			if (k === 'escape') {
 				e.preventDefault();
 				m.cancel();
@@ -1096,6 +1096,11 @@ export class Review {
 			m.nudge((dx * n) / (this.version.w || 1920), (dy * n) / (this.version.h || 1080));
 		} else if (k === 'delete' || k === 'backspace') m.remove();
 		else if (k === 'enter' && m.polygon.length) m.finishPolygon();
+		else if (lab && k === 'enter' && m.show && m.selected.length === 1 &&
+			m.selectedShapes[0]?.tool === 'text' && !m.active && this.lockTime()) {
+			const label = m.selectedShapes[0], view = this.getView(this.slot);
+			m.startText(this.slot, label.pts[0], view.w * view.scale, view.h * view.scale, label);
+		}
 		else if (k === 'c') this.write();
 		else if (k === 'f') void this.fullscreen();
 		else if (k === 't' && e.shiftKey && !this.still && !this.audio) this.toggleTheater();
