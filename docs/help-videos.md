@@ -12,7 +12,7 @@ gestures appear only with the Experimental launcher. The lessons include Library
 Compare, Markup and Feedback, plus the Lab controls for text, brush, inspection and navigation.
 The graphics use simplified controls and invented example content. Each animation shows one task.
 
-Open `/whats-new?lesson=instagram` to see the Instagram ad-safe frame. The next clips cover
+Open `/whats-new?lesson=instagram` to see the one-click Narratives frame. The next clips cover
 custom edges, rulers, grouped Pen tools, Ctrl-drag and the toolbar note button. The local file
 drop is in `/whats-new?lesson=file-path`. See [Lab workspace](lab-workspace.md) for the safe
 area references and the limits of the preview.

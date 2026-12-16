@@ -181,7 +181,7 @@ function hint(text, x, y) {
 	rect(x, y, c.measureText(text).width + 32, 41, 12, '#101116ee', '#ffffff3c');
 	label(text, x + 16, y + 20, 20, paper);
 }
-const rail = ['mouse-pointer-2', 'map-pin', 'type', 'pencil', 'square', 'eraser', 'message-square-plus', 'ratio', 'ellipsis'];
+const rail = ['mouse-pointer-2', 'map-pin', 'type', 'pencil', 'square', 'eraser', 'message-square-plus', 'ratio', 'ruler'];
 function chrome(active, substitute) {
 	rect(0, 0, W, 62, 0, '#15161a');
 	rect(0, 62, 64, H - 62, 0, '#17181c');
@@ -200,7 +200,7 @@ function chrome(active, substitute) {
 		const y = 93 + 41 * i;
 		if (i === active) rect(9, y - 21, 46, 42, 10, '#123a45', '#217690');
 		icon(i === active && substitute ? substitute : a, 32, y, 24, i === active ? cyan : muted);
-		if ([3,4,5,7].includes(i)) {
+		if ([3,4,5,7,8].includes(i)) {
 			c.fillStyle = muted;
 			c.beginPath();
 			c.moveTo(44, y + 17);
@@ -296,14 +296,15 @@ function fileScene(t) {
 }
 function groupedScene(t) {
 	chrome(t < 2.7 ? 0 : 4, t >= 2.7 ? 'circle' : undefined);
-	if (t < 1.1) hint('Click the corner', 86, 304);
+	if (t < .97) hint('Hover', 85, 239);
 	else if (t < 2.7) {
-		windowBox(71, 219, 253, 199);
-		label('SHAPE TOOLS', 94, 246, 15, muted, 670);
-		row(71, 285, 253, 'square', 'Rectangle');
-		icon('check', 290, 285, 19, cyan);
-		row(71, 334, 253, 'circle', 'Ellipse', t > 1.84);
-		row(71, 383, 253, 'pentagon', 'Polygon');
+		windowBox(71,199,48,128);
+		for (const [i,name] of ['square','circle','pentagon'].entries()) {
+			const y=223+i*40;
+			if (i===0 || i===1 && t>1.74) rect(77,y-18,36,36,9,i?'#393c45':'#123f49');
+			icon(name,95,y,21,i===0?cyan:muted);
+		}
+		if(t>1.74)hint('Ellipse',137,243);
 	} else if (t > 3.55) {
 		const f = advance(t, 3.55, 1.32);
 		drawShapes(
@@ -327,16 +328,16 @@ function groupedScene(t) {
 		t,
 		[
 			[0, 200, 255],
-			[0.87, 48, 271],
-			[1.32, 48, 271],
-			[2.06, 239, 334],
-			[2.8, 239, 334],
+			[0.78, 32, 257],
+			[1.32, 32, 257],
+			[1.97, 95, 263],
+			[2.7, 95, 263],
 			[3.48, 304, 180],
 			[3.55, 304, 180],
 			[4.87, 698, 425],
 			[5.43, 761, 471]
 		],
-		[1.05, 2.62, 3.55, 4.87]
+		[2.7, 3.55, 4.87]
 	);
 }
 function styledScene(t, tool) {

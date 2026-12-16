@@ -1,5 +1,5 @@
 // Silent, reproducible lessons. All names, notes and paths below are fictional.
-export const guideIcons = 'move scaling rotate-cw grip-horizontal ratio zoom-in grid-3x3 contrast ruler hand panel-left panel-top pin pin-off circle-question-mark search layout-grid list image audio-lines gallery-horizontal trash-2 trash archive-restore hard-drive shield-check settings play pause volume-2 minus plus repeat maximize captions file-text download languages mic check-check send reply paperclip list-filter circle-x circle-check x arrow-left arrow-right square-split-horizontal columns-2 eye-off panels-top-left file-plus-2 chevrons-left-right keyboard text-cursor circle-pause refresh-cw save sliders-horizontal highlighter clapperboard rectangle-horizontal clock-3 circle-arrow-left file-image file-audio file-video audio-waveform panels-left-bottom pencil-ruler'.split(' ');
+export const guideIcons = 'move scaling rotate-cw grip-horizontal ratio zoom-in grid-3x3 contrast ruler hand panel-left panel-top pin pin-off circle-question-mark search layout-grid list image audio-lines gallery-horizontal trash-2 trash archive-restore hard-drive shield-check settings play pause volume-2 minus plus repeat maximize captions file-text download languages mic check-check send reply paperclip list-filter circle-x circle-check x arrow-left arrow-right square-split-horizontal columns-2 eye-off panels-top-left file-plus-2 chevrons-left-right keyboard text-cursor circle-pause refresh-cw save sliders-horizontal highlighter clapperboard rectangle-horizontal clock-3 circle-arrow-left file-image file-audio file-video audio-waveform panels-left-bottom pencil-ruler percent scan grid-2x2 crop rotate-ccw'.split(' ');
 
 export function guideScenes(ui) {
 	const { c, logo, rect, windowBox, icon, label, pointer, advance, hint, row,
@@ -80,7 +80,7 @@ export function guideScenes(ui) {
 			'settings', 'panels-top-left', 'circle-question-mark', 'pin'].entries())
 			chip(637 + i * 51, 31, name, opts.active === name, 22);
 	}
-	const tools = ['mouse-pointer-2','map-pin','type','pencil','square','eraser','message-square-plus','ratio','ellipsis','undo-2','eye'];
+	const tools = ['mouse-pointer-2','map-pin','type','pencil','square','eraser','message-square-plus','ratio','ruler','ellipsis','eye'];
 	function palette(active, x = 14, y = 78, horizontal = false) {
 		const length = tools.length * 40 + 36;
 		rect(x, y, horizontal ? length : 50, horizontal ? 50 : length, 15, '#18191efc', '#ffffff39');
@@ -90,7 +90,7 @@ export function guideScenes(ui) {
 			const tx = x + (horizontal ? 49 + i * 40 : 25), ty = y + (horizontal ? 25 : 49 + i * 40);
 			if (tool === active) rect(tx - 19, ty - 18, 38, 36, 9, tint);
 			icon(tool, tx, ty, 22, tool === active ? cyan : muted);
-			if ([3,4,5,7].includes(i)) line([[tx + 12, ty + 15], [tx + 15, ty + 12]], muted, 2);
+			if ([3,4,5,7,8].includes(i)) line([[tx + 12, ty + 15], [tx + 15, ty + 12]], muted, 2);
 		});
 	}
 	function notePin(x, y, value = '1') {
@@ -187,24 +187,25 @@ export function guideScenes(ui) {
 	};
 	stages.guides = (t, bg) => {
 		frame(bg);
-		if (t >= .87 && t < 2.65) {
+		const on = t >= 1.83 && (t < 3.48 || t >= 4.67);
+		if (on) {
+			const inset = {x:0, y:62, w:1024, h:514};
+			insetPreview(inset,[.05,.05,.05,.05]);
 			c.save();
-			c.setLineDash([7,5]); c.lineWidth=2;
-			for (const m of [.05,.1]) {
-				const x=1024*m, y=62+514*m;
-				rect(x,y,1024-2*x,514*(1-2*m),0,null,paper);
-				key(m === .05 ? '5%' : '10%', 1024-x-80,y+6);
-			}
+			c.setLineDash([7,5]);
+			rect(102.4,113.4,819.2,411.2,0,null,paper);
 			c.restore();
-		} else if (t >= 3.08) {
-			for (const f of t < 4.55 ? [1/3,2/3] : [.5]) {
-				line([[f*1024,62],[f*1024,576]],'#ffffffde',1.6);
-				line([[0,62+f*514],[1024,62+f*514]],'#ffffffde',1.6);
-			}
-			key('Shift  +  G', 438, 457);
+			key('5%', 884, 94);
+			key('10%', 812, 134);
 		}
-		palette(t >= .87 && (t < 2.65 || t >= 3.08) ? 'ratio' : 'mouse-pointer-2');
-		click(t, [[.87,39,407],[2.65,39,407]], [238,304]);
+		palette(on ? 'ratio' : 'mouse-pointer-2');
+		if(t >= .75 && t < 1.83 || t >= 3.48 && t < 3.97 || t >= 4.67 && t < 5.16) {
+			safeStrip(on ? 2 : -1, t < 1.83 && t >= 1.2 ? 2 : -1);
+			if(t < 1.83 && t >= 1.2) hint('5% + 10%', 138, 387);
+		}
+		pointer(t,[[0,234,322],[.6,39,407],[.96,39,407],[1.34,98,407],[1.83,98,407],
+			[2.4,273,328],[2.78,273,328],[3.48,39,407],[3.84,39,407],[4.1,165,397],
+			[4.67,39,407],[4.92,39,407],[5.6,367,295]],[1.83,3.48,4.67]);
 	};
 	stages.inspect = (t, bg) => {
 		frame(bg); palette('mouse-pointer-2');
@@ -778,61 +779,41 @@ export function guideScenes(ui) {
 		}
 		click(t,[[1.36,639,488],[3.74,789,31]],[188,346]);
 	};
-	function toggle(x, y, on) {
-		rect(x-17, y-10, 34, 20, 10, on ? cyan : '#565965');
-		ring(x+(on ? 7 : -7), y, 7, null, on ? '#103338' : paper);
+	function strip(names, start, active, hover = -1) {
+		windowBox(74, start-24, 48, names.length*40+8);
+		names.forEach((name,i)=>{
+			const y=start+i*40, selected=i===active;
+			if(selected || hover===i) rect(80,y-18,36,36,9,selected?tint:'#393c45');
+			const ink=selected?cyan:hover===i?paper:muted;
+			if(name==='narratives') {
+				rect(91,y-10,14,20,3,null,ink);
+				line([[94,y-7],[102,y-7],[102,y-1],[100,y+1],[100,y+5],[94,y+5],[94,y-7]],ink,1.5);
+			} else icon(name,98,y,21,ink);
+		});
 	}
-	function slider(x, y, n) {
-		rect(x, y-2, 138, 5, 3, '#494c55');
-		rect(x, y-2, 138*n, 5, 3, cyan);
-		ring(x+138*n, y, 6, null, paper);
+	function safeStrip(active, hover) {
+		strip(['narratives','smartphone','ratio','scan','sliders-horizontal'],327,active,hover);
 	}
-	function guidePanel({preset, rulers, third, bottom=10}) {
-		const custom = preset==='custom', instagram = preset==='instagram';
-		windowBox(75,96,285,custom ? 443 : 366);
-		icon('ratio',99,126,19,paper);
-		label('Safe margins',120,126,17,paper,660);
-		toggle(327,126,!!preset);
-		rect(87,149,261,33,9,dark);
-		if (custom) rect(279,151,67,29,7,tint);
-		[['Both',98],['5% action',149],['10% title',222],['Custom',287]].forEach(([s,x],i)=>
-			label(s,x,166,13,custom&&i===3 ? cyan : muted));
-		if (instagram) rect(87,190,261,35,8,tint);
-		icon('smartphone',103,208,18,instagram ? cyan : muted);
-		label('Instagram Reels & Stories',119,208,14,instagram ? cyan : paper);
-		label('9:16',306,208,14,muted);
-		if (instagram) label('14% top  ·  6% sides  ·  35% bottom',98,248,14,muted);
-		else {
-			icon('crop',100,248,17,muted);
-			label('Crop preview',120,248,15);
-			rect(245,232,100,31,7,well,edge);
-			label('Original',257,248,14,muted);
-			icon('chevron-down',330,248,15);
-		}
-		if (custom) {
-			label('Custom margins',94,285,15,muted);
-			icon('unlink-2',297,285,17,muted);icon('rotate-cw',332,285,17,muted);
-			['Top','Right','Bottom','Left'].forEach((s,i)=>{
-				const y=316+i*29,n=i===2?bottom:10;
-				label(s,94,y,14,muted);
-				slider(157,y,n/49);
-				label(n+'%',308,y,14,i===2 ? cyan : muted);
-			});
-			slider(157,438,.35);label('Shade',94,438,14,muted);label('28%',308,438,14,muted);
-		} else {
-			slider(157,287,.35);label('Shade',94,287,14,muted);label('28%',308,287,14,muted);
-		}
-		const y=custom?493:334;
-		line([[91,y-25],[344,y-25]],edge,1);
-		icon('ruler',101,y,18,paper);label('Rulers',120,y,16,paper,650);
-		rect(205,y-15,87,30,7,well,edge);
-		label('Pixels',217,y,14,muted);icon('chevron-down',276,y,14);
-		toggle(327,y,!!rulers);
-		if(!custom){
-			['grid-3x3','grid-2x2','contrast','circle-slash'].forEach((n,i)=>chip(118+66*i,381,n,!!third&&i===0,19));
-			icon('drafting-compass',104,427,19,paper);
-			label('Measure or sample colour',124,427,15);
-			label('Alt',321,427,14,muted);
+	function customPanel(bottom) {
+		windowBox(74,191,293,355);
+		icon('chevron-left',97,215,18);
+		label('Safe zones',119,215,17,paper,670);
+		label('Done',304,215,16,cyan,660);
+		rect(87,241,267,34,9,dark);
+		rect(281,243,71,30,7,tint);
+		for(const [name,x] of [['Both',99],['Action',157],['Title',227],['Custom',289]])
+			label(name,x,258,14,name==='Custom'?cyan:muted);
+		icon('crop',98,301,18);label('Crop preview',119,301,15);
+		label('Original',266,301,15,muted);icon('chevron-down',338,301,16);
+		label('Custom margins',91,338,15,muted);
+		icon('unlink-2',297,338,17);icon('rotate-ccw',335,338,17);
+		for(const [i,[name,n]] of [['Top',10],['Right',10],['Bottom',bottom],['Left',10],['Shade',28]].entries()){
+			const y=376+i*35, pos=160+138*n/(i===4?80:49);
+			label(name,91,y,14,muted);
+			rect(160,y-2,138,5,3,'#494c55');
+			rect(160,y-2,pos-160,5,3,cyan);
+			ring(pos,y,6,null,paper);
+			label(n+'%',310,y,14,muted);
 		}
 	}
 	function insetPreview(box, pads) {
@@ -846,49 +827,58 @@ export function guideScenes(ui) {
 	}
 	stages.instagram = (t,bg)=>{
 		frame(bg);
-		const open=t>=.71&&t<3.06, on=t>=1.95;
-		const w=514*9/16, x=(1024-w)/2;
+		const on=t>=.74, k=514/1920, x=(1024-1080*k)/2;
+		const y=lerp(491,384,ease(t,2.53,4.2));
 		if (on) {
-			const {b,d,e}=insetPreview({x,y:62,w,h:514}, [.14,.06,.35,.06]);
-			rect(x,62,w,514,0,null,'#ffffffdf');
-			const y=lerp(473,332,ease(t,3.16,4.64));
 			c.save();
-			c.shadowColor='#061121';c.shadowBlur=7;
-			label('Low tide',436,y,39,paper,760);
+			c.translate(x,62); c.scale(k,k);
+			const boundary=()=>{
+				c.moveTo(68,243);c.lineTo(986,243);
+				c.arc(986,956,97,-Math.PI/2,-Math.PI,true);
+				c.lineTo(889,1533);c.lineTo(68,1533);c.closePath();
+			};
+			c.beginPath(); c.rect(-x/k,0,1024/k,1920); boundary();
+			c.fillStyle='#03070c7a'; c.fill('evenodd');
+			c.beginPath(); boundary();
+			c.lineWidth=10; c.strokeStyle='#07141777'; c.stroke();
+			c.lineWidth=5; c.strokeStyle='#42e4dc'; c.stroke();
 			c.restore();
-			if(t>=3.06){
-				rect(427,y-32,170,64,5,null,t<4.5?rose:cyan);
-				chip(515,y-61,'move',true,20);
-				[[b,'14%'],[e,'35%'],[239,'6%']].forEach(([v,s],i)=>{
-					const y=i===0?v-9:i===1?v+10:v;
-					const l=i===2?d+1:587;
-					line([[l,y],[695,y]],'#fff9',1.5);
-					hint(s,699,y-20);
-				});
-				hint('9:16',257,85);
-			}
+			rect(x,62,1080*k,514,0,null,'#ffffffdf');
+			if(t>=1.32) hint('Instagram  ·  9:16',688,103);
+		}
+		c.save();
+		c.shadowColor='#061121';c.shadowBlur=7;
+		label('Low tide',420,y,38,paper,760);
+		c.restore();
+		if(t>=1.73) {
+			rect(409,y-32,175,64,5,null,y>440?rose:cyan);
+			chip(497,y-61,'move',true,20);
 		}
 		palette(on?'ratio':'mouse-pointer-2');
-		if(open)guidePanel({preset:on?'instagram':''});
-		pointer(t,[[0,206,339],[.71,53,420],[1.04,53,420],[1.95,185,207],[2.43,185,207],
-			[3.06,515,412],[3.16,515,412],[4.64,515,271],[5.1,515,271],[5.77,727,327]],[.71,1.95,3.16,4.64]);
+		if(on&&t<1.5) safeStrip(0);
+		pointer(t,[[0,206,339],[.74,39,407],[1.17,39,407],[1.73,471,492],[2.07,471,492],
+			[2.47,497,430],[2.53,497,430],[4.2,497,323],[4.44,497,323],[5.46,770,355]],[.74,1.73,2.53,4.2]);
 	};
 	stages['custom-margins']=(t,bg)=>{
 		frame(bg);
-		const open=t>=.66&&t<4.87, on=t>=1.6;
-		const f=ease(t,2.51,4.04), bottom=Math.round(10+21*f);
+		const on=t>=1.64;
+		const f=ease(t,2.52,4.04), bottom=Math.round(10+21*f);
 		if (on) {
 			const {e}=insetPreview({x:0,y:62,w:1024,h:514},[.1,.1,bottom/100,.1]);
 			hint(bottom+'%',752,e+5);
 		}
 		palette(on?'ratio':'mouse-pointer-2');
-		if(open)guidePanel({preset:on?'custom':'',bottom});
-		pointer(t,[[0,181,301],[.66,53,420],[.95,53,420],[1.6,308,164],[1.84,308,164],
-			[2.51,185,374],[4.04,244,374],[4.32,244,374],[4.87,487,332],[5.69,645,409]],[.66,1.6,2.51,4.04,4.87]);
+		if(t>=.71&&!on) {
+			safeStrip(-1,t>=1.07?3:-1);
+			if(t>=1.07) hint('Custom',139,427);
+		}
+		if(on&&t<4.94) customPanel(bottom);
+		pointer(t,[[0,181,301],[.55,39,407],[.96,39,407],[1.28,98,447],[1.64,98,447],[1.92,98,447],
+			[2.52,188,446],[4.04,247,446],[4.33,247,446],[4.94,317,215],[5.69,645,409]],[1.64,2.52,4.04,4.94]);
 	};
 	stages.rulers=(t,bg)=>{
 		frame(bg);
-		const open=t>=.73&&t<3.9, on=t>=1.85, third=t>=3.04;
+		const open=t>=.73&&t<2.66, on=t>=.73, third=t>=2.66;
 		if(on) {
 			rect(0,62,1024,29,0,'#080a0ded');
 			rect(0,91,29,485,0,'#080a0ded');
@@ -909,31 +899,26 @@ export function guideScenes(ui) {
 			line([[1024*n,91],[1024*n,576]],'#ffffffd9',1.5);
 			line([[29,62+514*n],[1024,62+514*n]],'#ffffffd9',1.5);
 		}
-		if (t<3.9)palette(on?'ratio':'mouse-pointer-2');
-		if(open)guidePanel({rulers:on,third});
-		click(t,[[.73,53,420],[1.85,325,334],[3.04,118,381],[3.9,534,273]],[241,174]);
+		palette(on?'ruler':'mouse-pointer-2');
+		if(open) {
+			strip(['ruler','percent','grid-3x3','grid-2x2','drafting-compass','contrast'],338,0,t>1.65?2:-1);
+			if(t>1.65)hint('Rule of thirds',139,398);
+		}
+		pointer(t,[[0,241,174],[.73,39,447],[1.26,39,447],[1.87,98,418],[2.66,98,418],
+			[3.65,433,290],[5.3,668,396]],[.73,2.66]);
 	};
 	stages['pen-tools'] = (t,bg)=>{
 		frame(bg);
 		const chosen=t>=2.56;
-		palette(chosen?'move-up-right':'pencil');
+		palette(chosen?'move-up-right':t>.82?'pencil':'mouse-pointer-2');
 		if(t>.82 && !chosen){
-			windowBox(76,149,254,236);
-			label('PEN TOOLS',96,178,15,muted,670);
-			for(const [i,[name,title,letter]] of [
-				['pencil','Pen','B'], ['highlighter','Highlighter','U'],
-				['move-up-right','Arrow','A'], ['minus','Line','N']
-			].entries()){
-				const y=218+i*45;
-				row(76,y,254,name,title,i===2 && t>1.78);
-				label(letter,295,y,17,muted);
-			}
-			icon('check',262,218,18,cyan);
+			strip(['pencil','highlighter','move-up-right','minus'],187,0,t>1.68?2:-1);
+			if(t>1.68)hint('Arrow   A',139,247);
 		}
 		const k=ease(t,3.42,4.96),start=[297,399],end=[297+k*415,399-k*199];
 		if(k>0) drawShapes(c,[{tool:'arrow',c:'#ffdc51',w:3,
 			pts:[start,end].map(([x,y])=>[x/1024,y/576])}],1024,576);
-		pointer(t,[[0,234,187],[.82,52,260],[1.21,52,260],[1.98,234,307],[2.56,234,307],
+		pointer(t,[[0,234,187],[.82,39,247],[1.21,39,247],[1.83,98,267],[2.56,98,267],
 			[3.42,...start],[4.96,712,200],[5.28,712,200],[5.8,801,237]],[.82,2.56,3.42,4.96]);
 	};
 	stages['straight-pen'] = (t,bg)=>{

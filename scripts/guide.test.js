@@ -31,6 +31,8 @@ test('lesson search matches topics and alternate terms, including multiple words
 	assert.deepEqual(results('rejection','Markup'),[]);
 	assert.ok(results('drag local').includes('file-path'));
 	assert.deepEqual(results('safezone reels'), ['instagram']);
+	assert.deepEqual(results('narratives 9:16'), ['instagram']);
+	assert.ok(results('hover shape').includes('tool-groups'));
 	assert.deepEqual(results('ctrl straight'), ['straight-pen']);
 	assert.ok(results('ruler pixels').includes('rulers'));
 	assert.ok(results('add comment').includes('add-note'));
