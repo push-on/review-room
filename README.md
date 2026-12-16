@@ -72,7 +72,7 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 ## Review
 
-**Transcript** · Open an audio or video version and choose the document icon in the review panel or **Playback options → Transcript**. Enter your ElevenLabs API key for this tab or start the server with `ELEVENLABS_API_KEY` set. Use **Generate transcript** to send only that version’s audio to [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert). This requires FFmpeg, an internet connection and access to the paid API. Leave language blank for automatic detection or enter a code like `en` or `bn`.
+**Transcript** · Open an audio or video version and choose the document icon on the player or in the review panel. On compact players, use **Playback options → Transcript**. Enter your ElevenLabs API key for this tab or start the server with `ELEVENLABS_API_KEY` set. Use **Generate transcript** to send only that version’s audio to [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert). This requires FFmpeg, an internet connection and access to the paid API. Leave language blank for automatic detection or enter a code like `en` or `bn`.
 
 You can close the panel and return while Scribe works. Cancel stops local processing, though a submitted request may still cost credits. Search the saved text, click a line to seek, or use **Now** to find the current passage. Download TXT, SRT or WebVTT, copy the text or show it as captions on video. Each transcript stays with its version, including in Trash. Guests cannot open transcripts.
 

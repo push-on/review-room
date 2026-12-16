@@ -52,6 +52,8 @@
 		view = $derived(r.getView(r.slot));
 	const percent = $derived(Math.round(view.dpr * view.scale * 1000) / 10);
 	const captionTrack = $derived(p.tracks[r.slot]);
+	const directTranscript = $derived(r.owner && !r.still && r.width >= (r.audio ? 940 : 880));
+	const transcriptOpen = $derived(r.visible('notes') && r.tab === 'transcript');
 	let captionInput = $state<HTMLInputElement | null>(null);
 	const step = (n: number) => p.step(n, r.fps);
 	async function seek() {
@@ -141,6 +143,14 @@
 		<Repeat />
 	</Button>
 {/snippet}
+{#snippet transcript()}
+	{#if directTranscript}
+		<ToolButton label="Transcript" hint={transcriptOpen ? 'Back to notes' : 'Transcript · ElevenLabs Scribe'}
+			aria-pressed={transcriptOpen} onclick={() => r.open(transcriptOpen ? 'notes' : 'transcript')}>
+			<Speech />
+		</ToolButton>
+	{/if}
+{/snippet}
 {#snippet options()}
 	<Menu label="Playback options" width={296}>
 		{#snippet trigger()}{#if r.audio}<More />{:else}<Settings />{/if}{/snippet}
@@ -149,7 +159,7 @@
 				<Label class="menu-item">
 					<Timer />Speed <Choice label="Speed" bind:value={prefs.rate} options={speedOptions} />
 				</Label>
-				{#if r.owner}
+				{#if r.owner && !directTranscript}
 					<Button size="room" variant="ghost" class="menu-item" onclick={() => { close(); r.open('transcript'); }}>
 						<Speech />Transcript<span class="spacer"></span><span class="fine">Scribe</span>
 					</Button>
@@ -347,7 +357,7 @@
 						e.currentTarget.value = '';
 					}}
 				/>
-				<WatchControls {r} {seek} {range} {options} openCaptions={() => captionInput?.click()} />
+				<WatchControls {r} {seek} {range} {options} {transcript} openCaptions={() => captionInput?.click()} />
 			{:else}
 				<div class="row">
 					{#if r.still}
@@ -459,6 +469,7 @@
 								compact
 							/>
 						</div>
+						{@render transcript()}
 						{@render options()}
 					{/if}
 					<ToolButton label="Add note" class="add" shortcut="C" onclick={() => r.write()}>
