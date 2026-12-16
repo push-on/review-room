@@ -33,7 +33,7 @@ import { CanvasMotion } from './canvas-motion.js';
 import { nextGuide, type Grid, type Guide } from './review-aids.js';
 import { FrameProbe } from './frame-probe.svelte.js';
 import { CustomGuides } from './custom-guides.svelte.js';
-import { SmartSnap, type SnapMarks } from './smart-snap.svelte.js';
+import { SmartSnap, type SnapMarks, type SnapOmit } from './smart-snap.svelte.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -137,7 +137,7 @@ export class Review {
 	customGuides = new CustomGuides();
 	// Each pane knows which annotations are visible at its own time and side.
 	snapMarks: Partial<Record<Slot, () => SnapMarks>> = {};
-	snapper(slot: Slot, e: PointerEvent, omit?: Shape, forGuide = false) {
+	snapper(slot: Slot, e: PointerEvent, omit?: SnapOmit, forGuide = false) {
 		if (!this.aids || !prefs.guides.snap) return null;
 		return new SmartSnap(this.getView(slot), {
 			grid: this.grid, margins: this.margins, settings: prefs.guides,
@@ -1149,7 +1149,7 @@ export class Review {
 			}
 			return;
 		}
-		if (m.sizing || m.labelDrag) {
+		if (m.sizing || m.labelDrag || m.selectionDrag) {
 			if (k === 'escape') {
 				e.preventDefault();
 				m.cancel();

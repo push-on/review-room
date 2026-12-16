@@ -88,7 +88,7 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 52 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
+Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 53 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
 **Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
 
@@ -157,6 +157,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 | Mouse input in Select | Result |
 | --- | --- |
 | Left-click | Select a draft mark or an existing note. Click empty space to clear the draft selection. |
+| Left-drag a selected mark | Move the selection. Hold Alt during the drag to bypass snapping. Esc cancels. To adjust a posted drawing, edit its note first. |
 | Shift + left-click | Add or remove a draft mark from the selection. |
 | Hold the middle button and drag | Pan the picture. The arrow becomes a hand until you release. |
 | Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |

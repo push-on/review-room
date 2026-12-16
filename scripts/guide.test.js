@@ -8,7 +8,7 @@ test('Help lists each finished lesson once and only shows local actions to owner
 	assert.deepEqual(lessons.map(({id}) => id + '.webm').sort(), files);
 	assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
 	for (const l of lessons) assert.match(l.id, /^[a-z0-9-]+$/);
-	assert.equal(videoGuide(true).length, 52);
+	assert.equal(videoGuide(true).length, 53);
 	for (const owner of [false, true]) {
 		const page = videoGuide(owner);
 		assert.equal(page.some(l => l.id === 'dock'), true);
@@ -42,6 +42,7 @@ test('lesson search matches topics and alternate terms, including multiple words
 	assert.deepEqual(results('snap mirror'), ['snap-spacing']);
 	assert.deepEqual(results('align text'), ['snap-text']);
 	assert.deepEqual(results('snap pins'), ['snap-shapes']);
+	assert.deepEqual(results('move box'), ['move-shapes']);
 	assert.ok(results('add comment').includes('add-note'));
 	assert.equal(lessonTime(238.9),'3:58');
 });

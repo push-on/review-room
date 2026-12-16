@@ -5,6 +5,7 @@ import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
 import { transformLabel, type LabelAction } from './label-gesture.js';
 import type { SmartSnap } from './smart-snap.svelte.js';
+import { SelectionDrag } from './selection-drag.js';
 import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
 import { adjustedWidth, hasBrushTip, penWidth, eraserWidth } from './brush-sizing.js';
@@ -76,6 +77,7 @@ export class Markup {
 	preview = $state.raw<Shape | null>(null);
 	polygon = $state.raw<Point[]>([]);
 	active = $state(false);
+	selectionDrag = $state.raw<SelectionDrag | null>(null);
 	labelDrag = $state.raw<{
 		slot: 0 | 1; id: number; action: LabelAction; x: number; y: number; w: number; h: number;
 		base: Shape; before: Draft; direct: boolean; moved: boolean;
@@ -112,7 +114,7 @@ export class Markup {
 		clearTimeout(this.timer);
 		if (!this.key) return;
 		try {
-			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.labelDrag?.before ?? this.data));
+			if (this.dirty) localStorage.setItem(this.key, JSON.stringify(this.selectionDrag?.before ?? this.labelDrag?.before ?? this.data));
 			else localStorage.removeItem(this.key);
 		} catch {
 			if (!this.failed) toast.error('Browser storage is full. Keep this tab open until you post.');
@@ -520,6 +522,25 @@ export class Markup {
 			this.select(this.selected.includes(id) ? this.selected.filter((key) => key !== id) : [...this.selected, id]);
 		else if (!this.selected.includes(id)) this.select([id]);
 	}
+	startMove(slot: 0 | 1, hit: { id: number; x: number; y: number; mark?: string }, w: number, h: number) {
+		if (this.tool !== 'select' || this.active || this.saving || this.inline || !this.show ||
+			!hit.mark || !this.selected.includes(hit.mark) || !(w > 0 && h > 0)) return;
+		const drag = new SelectionDrag(this.data, this.selected, slot, hit.id, hit.x, hit.y, w, h);
+		if (!drag.members.size) return;
+		this.active = true;
+		this.selectionDrag = drag;
+		return drag;
+	}
+	moveSelection(e: PointerEvent, snap?: SmartSnap | null, finish = false) {
+		const drag = this.selectionDrag;
+		if (!drag || e.pointerId !== drag.id) return;
+		this.data = drag.at(e, snap);
+		if (!finish) return;
+		this.selectionDrag = null;
+		this.active = false;
+		this.record(drag.before);
+		this.flush();
+	}
 	// Sizing lives outside the draft. It cannot create timestamps, dirty the
 	// note, select a comparison side or add a step to the undo history.
 	startSizing(slot: 0 | 1, id: number, at: Point, left: number) {
@@ -614,6 +635,12 @@ export class Markup {
 		this.flush();
 	}
 	cancel() {
+		if (this.selectionDrag) {
+			this.data = this.selectionDrag.before;
+			this.selectionDrag = null;
+			this.active = false;
+			return true;
+		}
 		if (this.labelDrag) {
 			this.data = this.labelDrag.before;
 			this.labelDrag = null;

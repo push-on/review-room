@@ -6,6 +6,7 @@ import { transformLabel, type LabelAction } from './label-gesture.js';
 import { guideAxis, guideGeometry, type Grid, type GuideSettings, type PictureView } from './review-aids.js';
 
 export type SnapMarks = { shapes: Shape[]; pins: Pin[] };
+export type SnapOmit = Shape | ReadonlySet<Shape | Pin>;
 type Kind = 'guide' | 'safe' | 'centre' | 'edge' | 'grid' | 'crop' | 'mark' | 'mirror' | 'midpoint';
 type Target = { at: number; kind: Kind };
 type Match = Target & { anchor: number };
@@ -15,7 +16,7 @@ type Options = {
 	settings: GuideSettings;
 	guides: GuideLine[];
 	marks?: SnapMarks;
-	omit?: Shape;
+	omit?: SnapOmit;
 	guide?: GuideLine;
 	touch?: boolean;
 };
@@ -73,11 +74,13 @@ export class SmartSnap {
 		if (geometry.cutout != null) add('x', (geometry.cutout-x.origin)/x.length, 'safe');
 		const inView = (a: number, b: number) => a*x.length+x.origin >= x.from && a*x.length+x.origin <= x.to &&
 			b*y.length+y.origin >= y.from && b*y.length+y.origin <= y.to;
+		const excluded = (item: Shape | Pin) => omit && ('has' in omit ? omit.has(item) : omit === item);
 		for (const p of marks?.pins ?? []) {
+			if (excluded(p)) continue;
 			if (inView(p.x, p.y)) { add('x',p.x,'mark'); add('y',p.y,'mark'); }
 		}
 		for (const shape of marks?.shapes ?? []) {
-			if (shape === omit || !shape.pts.length || shape.opacity === 0) continue;
+			if (excluded(shape) || !shape.pts.length || shape.opacity === 0) continue;
 			const box = bounds(boxOf(shape, x.length, y.length));
 			if (box.right*x.length+x.origin < x.from || box.left*x.length+x.origin > x.to ||
 				box.bottom*y.length+y.origin < y.from || box.top*y.length+y.origin > y.to) continue;

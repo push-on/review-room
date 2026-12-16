@@ -104,8 +104,13 @@
 		? sizing?.at ?? onPicture : null);
 	const diameter = $derived(!tipAt ? 0 : mode === 'trim' ? m.brushWidth :
 		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
-	const cursor = $derived(m.labelDrag ? m.labelDrag.action === 'move' ? 'grabbing' : 'ew-resize' :
-		tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
+	const canMove = $derived(mode === 'select' && canDraw && drafting && m.show && !m.inline &&
+		!r.player.playing && !r.probing && !menuOpen && !app.dialog && !r.gesturing && !cue);
+	const movable = $derived(canMove && !m.active && m.selected.length > 0 && onPicture &&
+		m.selected.includes(draftMark(norm(onPicture)) ?? ''));
+	const cursor = $derived(m.selectionDrag?.slot === i ? 'grabbing' :
+		m.labelDrag ? m.labelDrag.action === 'move' ? 'grabbing' : 'ew-resize' :
+		movable ? 'move' : tipAt ? 'none' : r.probing && !cue ? 'crosshair' : canvasCursor(mode, cue));
 	const badgeTransform = $derived.by(() => {
 		if (!onPicture || tipAt) return '';
 		const [x, y] = onPicture;
@@ -125,10 +130,13 @@
 		live = $state<HTMLCanvasElement>();
 	let renderer = $state.raw<ImageTiles>(),
 		status = $state<'loading' | 'ready' | 'error'>('loading');
-	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean } | undefined;
+	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean; movable: boolean } | undefined;
 	const fingers = new Map<number, Point>();
 	let pinch: { distance: number; cx: number; cy: number; scale: number } | null = null;
 
+	$effect(() => {
+		if (m.selectionDrag?.slot === i && !canMove) m.cancel();
+	});
 	$effect(() => {
 		if (sizing && (!m.brushEnabled || !canDraw || app.dialog)) m.cancel();
 	});
@@ -275,7 +283,9 @@
 		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		return [e.clientX - box.left, e.clientY - box.top];
 	}
-	const norm = ([x, y]: Point) => point((x - x0) / W, (y - y0) / H);
+	function norm([x, y]: Point) {
+		return point((x - x0) / W, (y - y0) / H);
+	}
 	function draftMark(p: Point) {
 		return drafting && m.show ? findMark(p, m.data.draw, m.data.pins, W, H) : undefined;
 	}
@@ -287,7 +297,20 @@
 				q.draw.some((s) => hit(p, s, W, H))
 			)
 			: undefined;
-		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note };
+		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note,
+			movable: canMove && !e.shiftKey && !!mark && m.selected.includes(mark) };
+	}
+	// Only a press on an already selected draft mark can become a move.
+	// Crossing a mark while dragging empty canvas never changes it.
+	function startDrag(e: PointerEvent) {
+		const start = tap;
+		if (!start || start.id !== e.pointerId || Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 4) return;
+		tap = undefined;
+		if (!start.movable || !start.mark || !canMove || !m.selected.includes(start.mark) || !r.lockTime()) return;
+		const drag = m.startMove(i, start, W, H);
+		if (!drag) return;
+		r.cursor = null;
+		snap = r.snapper(i, e, drag.members);
 	}
 	function editLabel() {
 		if (!picked || m.active || !r.lockTime()) return;
@@ -311,6 +334,7 @@
 		const intent = pointerIntent(e.button, mode);
 		if (e.button === 1) e.preventDefault();
 		if (!canDraw || menuOpen || m.sizing || m.labelDrag) return;
+		if (m.selectionDrag && (m.selectionDrag.slot !== i || e.pointerType !== 'touch')) return;
 		if (!fingers.size && r.probeStart(i, e)) return;
 		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
 		if (intent === 'ignore' || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
@@ -421,9 +445,18 @@
 		if (r.probe.update(i, e, view)) return;
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
-		if (tap?.id === e.pointerId && (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 4 || e.buttons !== 1))
-			tap = undefined;
+		if (tap?.id === e.pointerId) {
+			if (e.buttons !== 1) tap = undefined;
+			else startDrag(e);
+		}
 		if (fingers.has(e.pointerId)) fingers.set(e.pointerId, pos);
+		if (m.selectionDrag) {
+			if (m.selectionDrag.slot === i && m.selectionDrag.id === e.pointerId) {
+				if (e.buttons === 1) m.moveSelection(e, snap);
+				else m.cancel();
+			}
+			return;
+		}
 		if (pinch && fingers.size >= 2) {
 			const [a, b] = Array.from(fingers.values());
 			const s = (pinch.scale * distance(a, b, 1, 1)) / pinch.distance;
@@ -448,6 +481,12 @@
 		}
 		if (!fingers.delete(e.pointerId)) return;
 		if (cancel) hover = null;
+		if (!cancel && e.button === 0 && !e.buttons) startDrag(e);
+		if (m.selectionDrag?.slot === i && m.selectionDrag.id === e.pointerId) {
+			if (cancel || e.button !== 0 || e.buttons) m.cancel();
+			else m.moveSelection(e, snap, true);
+			return;
+		}
 		if (m.labelDrag?.slot === i && m.labelDrag.id === e.pointerId) {
 			hover = null;
 			if (cancel || e.button !== 0 || e.buttons) m.cancel();
@@ -576,7 +615,7 @@
 			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag ||
+				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag || !!m.selectionDrag || !!movable ||
 					(!cue && (!!m.inline || r.player.playing || r.gesturing))}
 				hidden={!!tipAt || !onPicture}
 				style:transform={badgeTransform}

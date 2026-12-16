@@ -2,7 +2,7 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The owner guide has 52 silent, six-second chapters. Search a task, filter by topic or use
+The owner guide has 53 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
 
@@ -15,7 +15,8 @@ See **Social - Vertical posts** at `/whats-new?lesson=instagram` and **Social ad
 `/whats-new?lesson=social-ads`. Start `/whats-new?lesson=rulers` to see how to drag from each bar.
 The next two clips show how to move and remove guides, change units and switch grids.
 Start `/whats-new?lesson=smart-snap` for the magnet, Alt bypass, mirrored margins and midpoint placement,
-followed by `snap-text` and `snap-shapes`. Open `tool-groups` to see the full toolbar buttons.
+followed by `snap-text` and `snap-shapes`. Watch `/whats-new?lesson=move-shapes` for dragging a
+selection and Shift-clicking to move a group. Open `tool-groups` to see the full toolbar buttons.
 Other clips cover custom edges, grouped Pen tools, Ctrl-drag and the toolbar note button.
 See the local file drop in `/whats-new?lesson=file-path` and offline transcripts in
 `/whats-new?lesson=scribe`. The [review tools guide](review-tools.md) explains how the social

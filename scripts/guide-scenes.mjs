@@ -1071,6 +1071,36 @@ export function guideScenes(ui) {
 		pointer(t,[[0,184,316],[.85,337,197],[2.31,746,392],[2.99,746,392],[3.72,863,265],
 			[4.06,863,265],[4.89,745,199],[5.39,745,199],[5.96,859,273]],[.85,2.99,4.06,5.39]);
 	};
+	stages['move-shapes'] = (t,bg)=>{
+		board(bg,false,'mouse-pointer-2');
+		putGuide(true,471);
+		const first=ease(t,1.06,2.02), group=ease(t,3.84,5.03);
+		const x=310+150*first+92*group, y=246+74*first-54*group;
+		const ex=699+92*group, ey=374-54*group;
+		const outline=(cx,cy,w,h,oval,selected)=>{
+			c.save();
+			c.beginPath();
+			if(oval)c.ellipse(cx,cy,w/2,h/2,0,0,Math.PI*2);
+			else c.rect(cx-w/2,cy-h/2,w,h);
+			c.strokeStyle='#171b22aa';c.lineWidth=7;c.stroke();
+			c.strokeStyle=oval?'#45e5ff':'#ffd75a';c.lineWidth=4;c.stroke();
+			if(selected){
+				c.strokeStyle='#282345';c.lineWidth=2;
+				c.strokeRect(cx-w/2,cy-h/2,w,h);
+				c.setLineDash([5,3]);c.strokeStyle=paper;c.lineWidth=1.5;
+				c.strokeRect(cx-w/2,cy-h/2,w,h);
+			}
+			c.restore();
+		};
+		outline(x,y,162,110,false,t>=.63);
+		outline(ex,ey,116,100,true,t>=3.03);
+		if(t<.58)key('V',179,128);
+		if(t>=2.56 && t<3.44)key('Shift',179,128);
+		if(t>=5 && t<5.45)alignHint(471,null);
+		pointer(t,[[0,179,211],[.63,310,246],[1.06,310,246],[2.02,460,320],
+			[2.35,460,320],[3.03,699,374],[3.42,699,374],[3.84,712,362],
+			[5.03,804,308],[5.45,804,308],[5.99,887,429]],[.63,1.06,2.35,3.03,3.84,5.45]);
+	};
 	stages['pen-tools'] = (t,bg)=>{
 		frame(bg);
 		const chosen=t>=2.56;
