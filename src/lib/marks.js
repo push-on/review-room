@@ -54,6 +54,20 @@ export function strokeWidth(W, size, tool, pressure) {
 	return tool === 'pen' && pressure != null ? width * (0.25 + pressure * 1.5) : width;
 }
 
+/** A tap keeps the ordinary two-point stroke format. A zero-length path
+ * has no reliable line caps, so paint, select and erase its actual footprint.
+ * @param {Shape} s */
+export function isTap(s) {
+	if ((s.tool !== 'pen' && s.tool !== 'highlight') || !s.pts?.length) return false;
+	const [x, y] = s.pts[0];
+	return s.pts.every(([a, b]) => x === a && y === b);
+}
+
+/** @param {Shape} s @param {number} W */
+export function tapDiameter(s, W) {
+	return isTap(s) ? Math.max(1, strokeWidth(W, s.w, s.tool, s.pressure?.[0])) : 0;
+}
+
 /** @param {CanvasRenderingContext2D} ctx @param {Shape[]} items @param {number} W @param {number} H */
 export function drawShapes(ctx, items, W, H) {
 	for (const s of items) {
@@ -98,6 +112,16 @@ export function drawShapes(ctx, items, W, H) {
 			continue;
 		}
 		if (s.tool === 'highlight') ctx.globalAlpha *= 0.38;
+		const diameter = tapDiameter(s, W);
+		if (diameter) {
+			const radius = diameter / 2;
+			ctx.beginPath();
+			if (s.appearance === 'flat') ctx.rect(A[0] - radius, A[1] - radius, diameter, diameter);
+			else ctx.arc(A[0], A[1], radius, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.restore();
+			continue;
+		}
 		if (s.appearance === 'flat') ctx.lineCap = 'butt';
 		if (s.appearance === 'dashed') ctx.setLineDash([width * 4, width * 2.5]);
 		if (s.appearance === 'dotted') ctx.setLineDash([0.01, ctx.lineWidth * 2.4]);

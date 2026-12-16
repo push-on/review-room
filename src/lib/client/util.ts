@@ -16,7 +16,7 @@ export const STATUS_DOT: Record<Status, string> = {
 	approved: 'bg-emerald-500',
 	rejected: 'bg-red-500'
 };
-export const COLORS = ['#22d3ee', '#ff3b30', '#ffd60a', '#34c759', '#0a84ff', '#ffffff'];
+export const COLORS = ['#22d3ee', '#ff3b30', '#ffd60a', '#34c759', '#0a84ff', '#ffffff', '#19191c'];
 
 export const tcode = (t: number, fps: number) => {
 	const r = Math.max(1, Math.round(fps || 30)),

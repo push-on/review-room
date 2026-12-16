@@ -7,9 +7,10 @@
 	let {
 		value = $bindable(),
 		label,
+		recent = [],
 		onpreview,
 		oncommit
-	}: { value: string; label: string; onpreview?: (hex: string) => void; oncommit?: () => void } = $props();
+	}: { value: string; label: string; recent?: string[]; onpreview?: (hex: string) => void; oncommit?: () => void } = $props();
 	let open = $state(false);
 	let text = $state('');
 	let valid = $derived(/^#?[0-9a-f]{6}$/i.test(text));
@@ -54,6 +55,16 @@
 	<Popover.Content class="pop room-palette" aria-label={label} sideOffset={8} collisionPadding={10}>
 		<div class="spectrum">
 			<hex-color-picker color={value} {@attach attach}></hex-color-picker>
+			{#if recent.length}
+				<div class="recent" role="group" aria-label="Recent custom colours">
+					{#each recent as color}
+						<Button size="room" variant="ghost" class="icon" aria-pressed={value === color}
+							aria-label={'Recent colour ' + color} title={color} onclick={() => choose(color)}>
+							<span class:chosen={value === color} style:background={color}></span>
+						</Button>
+					{/each}
+				</div>
+			{/if}
 			<Label class="hex">
 				Hex <Input
 					aria-label="Hex colour"
@@ -102,6 +113,21 @@
 		gap: 12px;
 		padding: 9px;
 		align-items: center;
+	}
+	.recent {
+		display: flex;
+		flex-wrap: wrap;
+		grid-column: 1/-1;
+	}
+	.recent span {
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		border: 1px solid var(--edge2);
+	}
+	.recent span.chosen {
+		outline: 2px solid var(--iris);
+		outline-offset: 1px;
 	}
 	.spectrum :global(.hex) {
 		display: flex;

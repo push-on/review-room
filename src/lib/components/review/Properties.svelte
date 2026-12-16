@@ -33,7 +33,9 @@
 		tool = $derived(m.targetTool);
 	const Symbol = $derived(symbols[tool || 'select']);
 	const drawable = $derived(!!tool && TOOLS.includes(tool));
-	const colors = $derived([...new Set([...prefs.recent.slice(0, 2), ...COLORS, '#19191c'])]);
+	// A stroke must never reorder the palette or change the width of the toolbar.
+	const colors = COLORS;
+	const recent = $derived(prefs.recent.filter((c) => /^#[a-f0-9]{6}$/i.test(c) && !colors.includes(c.toLowerCase())));
 	const fillable = $derived(tool === 'ellipse' || tool === 'rect' || tool === 'polygon');
 	let stamp = $state('');
 	function save() {
@@ -47,8 +49,8 @@
 
 {#snippet content()}
 	<div class="props" class:wrap={app.device === 'narrow'}>
-		<span class="prop-tool" title={toolNames[tool || 'select']}><Symbol /></span>
 		{#if m.selected.length && m.tool === 'select'}
+			<span class="prop-tool" title={toolNames[tool || 'select']}><Symbol /></span>
 			<Separator orientation="vertical" class="vr"></Separator>
 			<Button
 				size="room"
@@ -143,7 +145,9 @@
 				class="eraser-size" format={(n) => n + ' px'} oninput={(n) => (m.trimDiameter = n)} />
 		{/if}
 		{#if drawable}
-			<Separator orientation="vertical" class="vr"></Separator>
+			{#if m.tool === 'select' || m.tool === 'polygon'}
+				<Separator orientation="vertical" class="vr"></Separator>
+			{/if}
 			{#if tool === 'text'}
 				{#if m.tool === 'select' && m.selectedShapes.length === 1}
 					<Button
@@ -236,15 +240,14 @@
 			{/each}
 			<ColorPicker
 				label="Custom colour"
+				{recent}
 				value={m.color}
 				onpreview={(c) => m.previewProperty({ c })}
 				oncommit={() => m.commitProperty()}
 			/>
 			<Separator orientation="vertical" class="vr"></Separator>
-			<Menu label="Brush and appearance" class="btn mini" align="left" width={270}>
-				{#snippet trigger()}<Tuning /><span class="mono">
-						{tool === 'text' ? m.font : m.brushWidth} · {Math.round(m.opacity * 100)}%
-					</span>{/snippet}
+			<Menu label="Brush and appearance" class="icon small" align="left" width={270}>
+				{#snippet trigger()}<Tuning />{/snippet}
 				{#snippet children()}
 					<div class="brush">
 						{#if tool === 'text'}
@@ -462,6 +465,10 @@
 	.brush {
 		font-size: 12px;
 		padding: 10px;
+	}
+	.brush .setting {
+		display: grid;
+		grid-template-columns: 68px minmax(0, 1fr);
 	}
 	.brush :global(label),
 	.brush .setting {

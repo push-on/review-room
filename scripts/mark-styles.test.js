@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCanvas } from '@napi-rs/canvas';
 import { Store } from '../src/lib/server/core.js';
-import { drawShapes, markStyle, styleMenu, TOOLS } from '../src/lib/marks.js';
+import { drawShapes, isTap, markStyle, strokeWidth, styleMenu, TOOLS } from '../src/lib/marks.js';
 
 const mark = { id: 'sample', tool: 'line', c: '#1ad6f7', w: 4, pts: [[0.2, 0.5], [0.8, 0.5]] };
 function draw(...strokes) {
@@ -14,6 +14,24 @@ function draw(...strokes) {
 	const coverage = (y) => Array.from({length: 1000}, (_, x) => alpha(x, y)).filter(Boolean).length;
 	return { alpha, coverage };
 }
+
+test('single taps keep their footprint, pressure and opacity after saving or reloading', () => {
+	for (const tool of ['pen', 'highlight']) for (const appearance of ['round', 'flat', 'dotted']) {
+		const pressure = tool === 'pen' ? [.85, 0] : undefined;
+		for (const pts of [[[.5, .5]], [[.5, .5], [.5, .5]]]) {
+			const [dot] = Store.cleanDraw([{ ...mark, tool, appearance, pressure, pts, w: 8, opacity: .6 }]);
+			assert.ok(isTap(dot));
+			assert.equal(dot.pts.length, 2);
+			const diameter = strokeWidth(1000, dot.w, tool, pressure?.[0]);
+			const image = draw(dot), corner = Math.floor(.42 * diameter);
+			assert.ok(Math.abs(image.alpha(500, 100) - 255 * .6 * (tool === 'pen' ? 1 : .38)) < 2);
+			assert.ok(Math.abs(image.coverage(100) - diameter) < 2);
+			assert.equal(image.alpha(500 + corner, 100 + corner) > 0, appearance === 'flat');
+		}
+	}
+	assert.ok(!isTap({ ...mark, tool: 'pen', pts: [[.5,.5], [.8,.5], [.5,.5]] }));
+	assert.equal(Store.cleanDraw([{...mark, pts: [[.5,.5]]}]).length, 0);
+});
 
 test('each tool persists only its own optional styles and accepts legacy defaults', () => {
 	for (const tool of TOOLS) {
