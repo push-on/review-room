@@ -2,6 +2,7 @@
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
 	import BrushCursor from './BrushCursor.svelte';
+	import FrameGuides from './FrameGuides.svelte';
 	import { sizeGesture } from '#lib/client/brush-sizing.js';
 	import { lab } from '#lib/client/channel.js';
 	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
@@ -456,7 +457,7 @@
 			onwheel={wheel}
 			ondblclick={() => { if (mode === 'polygon') m.finishPolygon(); }}
 		>
-			{#if r.still}<canvas bind:this={pixels}></canvas>
+			{#if r.still}<canvas bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
 			{:else}
 				<div
 					class="video"
@@ -466,6 +467,9 @@
 				>
 					<Player {r} {i} />
 				</div>
+			{/if}
+			{#if r.aids && r.guide !== 'off' && !gap && !v.unavailable && !track.error}
+				<FrameGuides guide={r.guide} {view} />
 			{/if}
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>

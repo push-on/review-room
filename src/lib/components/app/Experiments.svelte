@@ -12,6 +12,7 @@
 	import Zoom from '@lucide/svelte/icons/zoom-in';
 	import Hand from '@lucide/svelte/icons/hand';
 	import Brush from '@lucide/svelte/icons/brush';
+	import Grid from '@lucide/svelte/icons/grid-3x3';
 	import Range from './Range.svelte';
 	function tour() {
 		app.dialog = app.destination = null;
@@ -51,6 +52,17 @@
 	<p class="fine" id="lab-brush-hint">
 		Use Pen <Kbd>B</Kbd>, Highlighter <Kbd>U</Kbd> or Stroke eraser <Kbd>X</Kbd>.
 		Hold <Kbd>Shift</Kbd> and drag left to shrink or right to grow. <Kbd>Esc</Kbd> cancels.
+	</p>
+</div>
+
+<div class="group-box">
+	<div class="setting">
+		<Label for="lab-aids"><Grid size={17} />Review aids</Label>
+		<Switch id="lab-aids" aria-label="Review aids" aria-describedby="lab-aids-hint" bind:checked={prefs.labAids} />
+	</div>
+	<p class="fine" id="lab-aids-hint">
+		Open View and settings. Cycle guides with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
+		and clear with <Kbd>Esc</Kbd>.
 	</p>
 </div>
 

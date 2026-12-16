@@ -5,7 +5,7 @@ import { reviewBundle } from './fixtures/review-bundle.js';
 import { drawShapes, strokeWidth } from '../src/lib/marks.js';
 import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush-sizing.js';
 
-const { Markup, prefs } = await reviewBundle(true);
+const { Markup, prefs, guidePath, nextGuide } = await reviewBundle(true);
 
 test('only an unmodified Shift + primary press on a supported brush can start sizing', () => {
 	const start = { button: 0, buttons: 1, pointerType: 'mouse', shiftKey: true };
@@ -106,4 +106,19 @@ test('switching off the trial restores the normal Shift gesture', () => {
 	} finally {
 		prefs.labBrush = true;
 	}
+});
+
+test('guides follow the source frame through fit, letterboxing, pan and high DPI zoom', () => {
+	const v = { width: 960, height: 540, x: 960, y: 540, w: 1920, h: 1080, scale: .5, dpr: 2 };
+	assert.equal(guidePath('thirds', v), 'M320 0v540M0 180h960 M640 0v540M0 360h960');
+	assert.equal(guidePath('centre', { ...v, scale: 1, x: 1060 }), 'M380 -270v1080M-580 270h1920');
+	assert.equal(guidePath('margins', v), 'M48 27H912V513H48Z M96 54H864V486H96Z');
+	const portrait = { ...v, w: 1080, h: 1920, x: 540, y: 960, scale: .28125 };
+	assert.equal(guidePath('centre', portrait), 'M480 0v540M328.125 270h303.75');
+	let guide = 'off';
+	for (const next of ['thirds', 'centre', 'margins', 'off']) {
+		guide = nextGuide(guide);
+		assert.equal(guide, next);
+	}
+	assert.equal(guidePath(guide, v), '');
 });

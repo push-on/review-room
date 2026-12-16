@@ -43,6 +43,7 @@ export const prefs = $state({
 	labFlickPan: true,
 	labGlide: 100,
 	labBrush: true,
+	labAids: true,
 	// These two shipped in development. Existing Lab preferences still take precedence.
 	labContext: true,
 	labGroups: true,

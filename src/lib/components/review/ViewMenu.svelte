@@ -7,6 +7,7 @@
 	import Choice from '../app/Choice.svelte';
 	import { panelOptions } from '#lib/client/options.js';
 	import Menu from '../app/Menu.svelte';
+	import InspectionTools from './InspectionTools.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import { panels, panelNames, prefs, settings, resetLayout } from '#lib/client/state.svelte.js';
 	import Sliders from '@lucide/svelte/icons/panels-top-left';
@@ -26,7 +27,7 @@
 	let keys = $state(false);
 </script>
 
-<Menu label="View and settings" class="icon" width={304}>
+<Menu label="View and settings" class="icon" width={304} active={r.inspecting}>
 	{#snippet trigger()}<Sliders />{/snippet}
 	{#snippet children(close)}
 		{#if keys}
@@ -37,6 +38,10 @@
 				<div class="line">Pan / zoom tool<Kbd>H / Z</Kbd></div>
 				{#if lab && prefs.labBrush}
 					<div class="line">Brush size<Kbd>Shift + drag</Kbd></div>
+				{/if}
+				{#if r.aids}
+					<div class="line">Cycle guides<Kbd>⇧ G</Kbd></div>
+					<div class="line">Grayscale<Kbd>⇧ D</Kbd></div>
 				{/if}
 			{/if}
 			{#each Object.entries( { 'Write a note': 'C', 'Previous / next open note': '[   ]', 'Play / pause': 'Space', 'Reverse / pause / play': 'J K L', 'Step or nudge': '← → ↑ ↓', 'Range in / out': 'I / O', 'Fit / 100%': '0 / 1', Zoom: '− / +', 'Quick A/B': 'S', 'Show marks': 'M', 'Undo / redo': '⌘/Ctrl (⇧) Z', 'Mute / unmute': '⇧ M', 'Theater mode': '⇧ T', Fullscreen: 'F', 'Focus mode': '\\', 'Cancel gesture': 'Esc' } ) as [label, key]}
@@ -98,6 +103,10 @@
 				>
 					<Message />Next open note<span class="spacer"></span>{r.queueItems.length}
 				</Button>{/if}
+			{#if r.aids}
+				<Separator class="hr" />
+				<InspectionTools {r} />
+			{/if}
 			<Separator class="hr"></Separator><span class="kicker">Panels</span>
 			{#each panels as panel}
 				<Label class="line">

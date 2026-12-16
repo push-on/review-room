@@ -43,6 +43,17 @@ With stylus pressure enabled the pen shows its normal width on hover and pressur
 Stroke eraser uses a separate diameter in display pixels, starting at 28 px. **E** still removes
 whole marks. Right-click keeps the contextual menu. Shift during a stroke keeps its original function.
 
+## Framing and grayscale
+
+Open **View and settings → Review aids**. Try **Shift+G** to cycle thirds, centre lines, 5% and
+10% insets, then off. Use **Shift+D** to check the picture in grayscale. Keep the colour of
+review marks, captions and controls. Compare alignment on a reference or paired image, pan and
+zoom, then clear with **Esc**. Difference mode temporarily suspends the aids.
+
+These checks stay in the current workspace. They never alter the source, drafts or exported
+feedback. The margins are visual references. Use the delivery spec for required boundaries.
+Disable them in **Settings → Lab → Review aids**.
+
 ## A one-minute tour
 
 Press **?** for the same five short videos as development, or open [Help](http://127.0.0.1:8767/whats-new).

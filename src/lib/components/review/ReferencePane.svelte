@@ -4,6 +4,7 @@
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.js';
 	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
 	import PictureViewMenu from './PictureViewMenu.svelte';
+	import FrameGuides from './FrameGuides.svelte';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
 	import { ImageTiles } from '#lib/client/image-tiles.js';
 	import { prefs } from '#lib/client/state.svelte.js';
@@ -144,10 +145,11 @@
 			onwheel={wheel}
 		>
 			{#if pyramid}
-				<canvas bind:this={pixels}></canvas>
+				<canvas bind:this={pixels} style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}></canvas>
 			{:else if src}
 				<div
 					class="picture"
+					style:filter={r.aids && r.grayscale ? 'grayscale(1)' : undefined}
 					style:width={view.w * view.scale + 'px'}
 					style:height={view.h * view.scale + 'px'}
 					style:transform={'translate3d(' + (view.width / 2 - view.x * view.scale) + 'px,' + (view.height / 2 - view.y * view.scale) + 'px,0)'}
@@ -178,6 +180,9 @@
 						/>
 					{/if}
 				</div>
+			{/if}
+			{#if r.aids && r.guide !== 'off' && !failed}
+				<FrameGuides guide={r.guide} {view} />
 			{/if}
 			{#if failed}<span class="error" role="alert">
 					Can’t open this reference. Choose another image or video.

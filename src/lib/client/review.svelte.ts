@@ -28,6 +28,7 @@ import { Markup } from './markup.svelte.js';
 import { CanvasNavigation, type NavigationCue } from './navigation.js';
 import { CanvasMotion } from './canvas-motion.js';
 import { lab } from './channel.js';
+import { nextGuide, type Guide } from './review-aids.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -120,6 +121,20 @@ export class Review {
 	double = $derived(this.reference || this.comparing || !!this.external);
 	still = $derived(!!this.left && still(this.left));
 	audio = $derived(this.left?.kind === 'audio');
+	// These inspection aids belong to this open view only. Keep the original
+	// pixels in Difference, shared links, captures and exported feedback.
+	get aids() {
+		return lab && prefs.labAids && !this.audio && !(this.double && this.display === 'difference');
+	}
+	guide = $state<Guide>('off');
+	grayscale = $state(false);
+	get inspecting() {
+		return this.aids && (this.guide !== 'off' || this.grayscale);
+	}
+	clearAids() {
+		this.guide = 'off';
+		this.grayscale = false;
+	}
 	slot = $state<Slot>(0);
 	side = $state<Side>('both');
 	version = $derived(this.slot && this.right ? this.right : this.left);
@@ -998,6 +1013,10 @@ export class Review {
 				return;
 			}
 			if (m.cancel()) return;
+			if (this.inspecting) {
+				this.clearAids();
+				return;
+			}
 			if (m.writing) m.writing = false;
 			else if (m.selected.length) m.selected = [];
 			else if (this.thread) this.thread = '';
@@ -1023,6 +1042,14 @@ export class Review {
 			return;
 		}
 		if (e.altKey) return;
+		if (this.aids && e.shiftKey && (k === 'g' || k === 'd')) {
+			e.preventDefault();
+			if (e.repeat) return;
+			if (k === 'g') this.guide = nextGuide(this.guide);
+			else this.grayscale = !this.grayscale;
+			this.wake();
+			return;
+		}
 		const dx = k === 'arrowleft' ? -1 : k === 'arrowright' ? 1 : 0,
 			dy = k === 'arrowup' ? -1 : k === 'arrowdown' ? 1 : 0;
 		if (m.selected.length && (dx || dy)) {
