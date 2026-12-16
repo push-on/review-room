@@ -30,6 +30,19 @@ See the [canvas trial plan](krita-review.md) for the Krita research and checks.
 The goal is to inspect details with fewer mouse movements while keeping precise placement predictable.
 No momentum is added to audio, playback, drawing, or the timeline.
 
+## Brush preview and sizing
+
+Turn **Settings → Lab → Brush preview and sizing** on or off to compare. It starts on in Lab.
+Pick Pen (**B**), Highlighter (**U**) or Stroke eraser (**X**). Move over the media to see the tip.
+Hold **Shift** before pressing the left mouse button or touching down with the pen. Drag right to
+enlarge, left to shrink. The outline stays where you started and the number matches the toolbar.
+Release to keep the width. **Esc** restores it. The Width slider works with a keyboard or touch.
+
+Pen and Highlighter share the existing picture-relative width. The visible diameter follows zoom.
+With stylus pressure enabled the pen shows its normal width on hover and pressure while drawing.
+Stroke eraser uses a separate diameter in display pixels, starting at 28 px. **E** still removes
+whole marks. Right-click keeps the contextual menu. Shift during a stroke keeps its original function.
+
 ## A one-minute tour
 
 Press **?** for the same five short videos as development, or open [Help](http://127.0.0.1:8767/whats-new).

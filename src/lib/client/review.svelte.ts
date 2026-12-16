@@ -156,7 +156,7 @@ export class Review {
 		(slot) => this.getView(slot),
 		(slot, camera) => this.pan(slot, camera.x, camera.y, camera.scale),
 		(kind) => lab && prefs.motion && !this.reducedMotion && !this.audio && !this.closed && !this.unavailable &&
-			!this.mark.active && !this.gesturing && !app.dialog &&
+			!this.mark.active && !this.mark.sizing && !this.gesturing && !app.dialog &&
 			(kind === 'zoom' ? prefs.labSmoothZoom : prefs.labFlickPan),
 		(active) => (this.moving = active),
 		undefined,
@@ -388,6 +388,7 @@ export class Review {
 		return (
 			!!this.mark.inline ||
 			this.mark.active ||
+			!!this.mark.sizing ||
 			this.moving ||
 			!!this.navigationCue ||
 			this.gesturing ||
@@ -599,7 +600,7 @@ export class Review {
 		};
 	}
 	zoom(factor: number, which: Slot = this.slot, at?: Point) {
-		if (this.navigation.drag || this.gesturing || this.mark.active || factor === 1) return;
+		if (this.navigation.drag || this.gesturing || this.mark.active || this.mark.sizing || factor === 1) return;
 		this.navigation.zoom(which, factor);
 		this.motion.zoom(which, factor, at);
 	}
@@ -964,6 +965,13 @@ export class Review {
 			ctrl = e.ctrlKey || e.metaKey,
 			m = this.mark,
 			p = this.player;
+		if (m.sizing) {
+			if (k === 'escape') {
+				e.preventDefault();
+				m.cancel();
+			}
+			return;
+		}
 		if (
 			(e.target as HTMLElement)?.closest(
 				'[data-slot=slider],[role=combobox],[role=separator],[role=tablist],[data-slot=toggle-group]'

@@ -1,8 +1,11 @@
 <script lang="ts">
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
+	import BrushCursor from './BrushCursor.svelte';
+	import { sizeGesture } from '#lib/client/brush-sizing.js';
+	import { lab } from '#lib/client/channel.js';
 	import { navigationIcon, symbols } from '#lib/client/tool-icons.js';
-	import { prefs } from '#lib/client/state.svelte.js';
+	import { app, prefs } from '#lib/client/state.svelte.js';
 	import { canvasCursor, pointerIntent, wheelFactor } from '#lib/client/navigation.js';
 	import { untrack } from 'svelte';
 	import { findMark } from '#lib/client/geometry.js';
@@ -11,7 +14,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import type { Slot } from '#lib/client/playback.svelte.js';
-	import { drawShapes, paintPin } from '#lib/marks.js';
+	import { drawShapes, paintPin, strokeWidth } from '#lib/marks.js';
 	import { pinLabel, pinsOf, type Point, type Comment } from '#lib/types.js';
 	import { media, userColor } from '#lib/client/util.js';
 	import { ImageTiles } from '#lib/client/image-tiles.js';
@@ -61,22 +64,35 @@
 	);
 	const mode = $derived(m.tool);
 	const cue = $derived(r.navigationCue?.slot === i ? r.navigationCue.icon : null);
-	const cursor = $derived(canvasCursor(mode, cue));
-	let badge = $state<HTMLSpanElement>();
+	let hover = $state.raw<{ at: Point; pressure?: number } | null>(null);
 	let menuOpen = $state(false);
 	let contextAt = $state<Point>([0.5, 0.5]);
 	const Icon = $derived(cue ? navigationIcon(cue) : symbols[mode]);
 	const editing = $derived(m.inline?.slot === i);
 	const canDraw = $derived(!gap && !v.unavailable && !track.error && !m.saving);
+	const sizing = $derived(m.sizing?.slot === i ? m.sizing : null);
+	const onPicture = $derived(hover && hover.at[0] >= x0 && hover.at[0] <= x0 + W &&
+		hover.at[1] >= y0 && hover.at[1] <= y0 + H && hover.at[0] >= 0 && hover.at[0] < view.width &&
+		hover.at[1] >= 0 && hover.at[1] < view.height ? hover.at : null);
+	const tipAt = $derived(m.brushEnabled && !cue && !menuOpen && !app.dialog && canDraw &&
+		!r.animatingCanvas && !r.gesturing && !m.inline && !r.idle
+		? sizing?.at ?? onPicture : null);
+	const diameter = $derived(!tipAt ? 0 : mode === 'trim' ? m.brushWidth :
+		strokeWidth(W, m.brushWidth, mode, m.active && prefs.pressure ? hover?.pressure : undefined));
+	const cursor = $derived(tipAt ? 'none' : canvasCursor(mode, cue));
+	const badgeTransform = $derived.by(() => {
+		if (!onPicture) return '';
+		const [x, y] = onPicture;
+		const gap = Math.max(13, Math.min(64, diameter / 2 + 5));
+		const dx = x + gap + 28 > view.width ? -gap - 24 : gap;
+		const dy = y + gap + 28 > view.height ? -gap - 24 : gap;
+		return 'translate3d(' + Math.round(x + dx) + 'px,' + Math.round(y + dy) + 'px,0)';
+	});
 	function indicate(e: PointerEvent | WheelEvent, x: number, y: number) {
-		if (!badge) return;
-		const visible =
-			!('pointerType' in e && e.pointerType === 'touch') && x >= x0 && x <= x0 + W && y >= y0 && y <= y0 + H;
-		badge.hidden = !visible;
-		if (!visible) return;
-		const xShift = x > view.width - 42 ? -38 : 13;
-		const yShift = y > view.height - 42 ? -38 : 13;
-		badge.style.transform = 'translate3d(' + Math.round(x + xShift) + 'px,' + Math.round(y + yShift) + 'px,0)';
+		const type = 'pointerType' in e ? e.pointerType : 'mouse';
+		hover = type === 'touch' ? null : {
+			at: [x, y], pressure: type === 'pen' && 'pressure' in e ? e.pressure : undefined
+		};
 	}
 	let pixels = $state<HTMLCanvasElement>(),
 		ink = $state<HTMLCanvasElement>(),
@@ -86,6 +102,10 @@
 	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean } | undefined;
 	const fingers = new Map<number, Point>();
 	let pinch: { distance: number; cx: number; cy: number; scale: number } | null = null;
+
+	$effect(() => {
+		if (lab && sizing && (!m.brushEnabled || !canDraw || app.dialog)) m.cancel();
+	});
 
 	$effect(() => {
 		const slot = i;
@@ -201,7 +221,7 @@
 		void view;
 		if (!el) return;
 		const show = m.show && drafting,
-			guide = r.reference && r.display === 'split' && pos;
+			guide = r.reference && r.display === 'split' && !tipAt && pos;
 		const paint = () => {
 			const needed = !!((show && preview) || guide);
 			if (!needed && !hasLive) return;
@@ -247,7 +267,7 @@
 		r.motion.stop();
 		const intent = pointerIntent(e.button, mode);
 		if (e.button === 1) e.preventDefault();
-		if (!canDraw || menuOpen) return;
+		if (!canDraw || menuOpen || m.sizing) return;
 		if (e.button === 2 || e.pointerType === 'touch') contextAt = norm(coords(e));
 		if (intent === 'ignore' || (e.ctrlKey && e.button === 0 && /Mac/.test(navigator.platform))) return;
 		if (m.inline && e.button === 0) {
@@ -291,6 +311,12 @@
 			return;
 		}
 		if (!inside) return;
+		if (m.brushEnabled && sizeGesture(e)) {
+			e.preventDefault();
+			r.cursor = null;
+			m.startSizing(i, e.pointerId, pos, e.clientX);
+			return;
+		}
 		if (!relevant) {
 			if (m.dirty || m.polygon.length) {
 				r.write();
@@ -311,6 +337,13 @@
 	function moved(e: PointerEvent) {
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
+		if (m.sizing) {
+			if (sizing?.id === e.pointerId) {
+				if (e.buttons === 1) m.adjustBrush(e.clientX);
+				else m.cancel();
+			}
+			return;
+		}
 		if (tap?.id === e.pointerId && (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 4 || e.buttons !== 1))
 			tap = undefined;
 		if (fingers.has(e.pointerId)) fingers.set(e.pointerId, pos);
@@ -333,6 +366,15 @@
 	}
 	function release(e: PointerEvent, cancel = false) {
 		if (!fingers.delete(e.pointerId)) return;
+		if (cancel) hover = null;
+		if (sizing?.id === e.pointerId) {
+			if (cancel || e.button !== 0 || e.buttons) m.cancel();
+			else {
+				m.adjustBrush(e.clientX, true);
+				indicate(e, ...coords(e));
+			}
+			return;
+		}
 		if (r.navigation.end(i, e.pointerId, cancel ? undefined : e)) return;
 		if (pinch) {
 			if (fingers.size < 2) {
@@ -360,6 +402,8 @@
 	}
 	function cancelInteraction(slot: Slot) {
 		r.navigation.clear(slot);
+		hover = null;
+		if (m.sizing?.slot === slot) m.cancel();
 		if (pinch) r.gesturing = false;
 		if (fingers.size && m.active) m.cancel();
 		tap = undefined;
@@ -369,7 +413,6 @@
 	function menuChanged(open: boolean) {
 		menuOpen = open;
 		if (!open) return;
-		if (badge) badge.hidden = true;
 		cancelInteraction(i);
 		if (!r.still) r.player.pause();
 		const id = draftMark(contextAt);
@@ -380,7 +423,7 @@
 	}
 	function wheel(e: WheelEvent) {
 		e.preventDefault();
-		if (menuOpen || !e.deltaY) return;
+		if (menuOpen || m.sizing || !e.deltaY) return;
 		const pos = coords(e);
 		indicate(e, pos[0], pos[1]);
 		r.zoom(wheelFactor(e.deltaY, e.deltaMode), i, pos);
@@ -404,7 +447,7 @@
 			onpointerleave={() => {
 				r.cursor = null;
 				r.navigation.hideZoom(i);
-				if (badge) badge.hidden = true;
+				hover = null;
 			}}
 			oncontextmenu={(e) => {
 				if (!canDraw) return;
@@ -429,11 +472,16 @@
 			{#if editing && drafting && m.inline}
 				<CanvasText {m} {x0} {y0} {W} {H} paneWidth={view.width} paneHeight={view.height} />
 			{/if}
+			{#if tipAt}
+				<BrushCursor at={tipAt} {diameter} tip={m.currentStyle} color={m.color}
+					size={sizing?.value} erase={mode === 'trim'} paneWidth={view.width} paneHeight={view.height} />
+			{/if}
 			<span
 				class="tool-pointer"
-				class:quiet={!canDraw || menuOpen || (!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
-				hidden
-				bind:this={badge}
+				class:quiet={!canDraw || menuOpen || !!m.sizing || (!!tipAt && m.active) ||
+					(!cue && (!!m.inline || r.idle || r.player.playing || r.gesturing))}
+				hidden={!onPicture}
+				style:transform={badgeTransform}
 				aria-hidden="true"
 				data-cursor={cue ?? mode}
 				style:--chosen={m.color}

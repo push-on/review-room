@@ -2,6 +2,8 @@
 	import ToolButton from '../app/ToolButton.svelte';
 	import ToolGroup from './ToolGroup.svelte';
 	import { familyOf, groupedTools } from '#lib/client/tool-groups.js';
+	import { hasBrushTip } from '#lib/client/brush-sizing.js';
+	import { lab } from '#lib/client/channel.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -80,6 +82,7 @@
 		side={app.device === 'narrow' ? 'top' : 'right'}
 		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
+			lab && prefs.labBrush && hasBrushTip(t) ? toolNames[t] + ' · Shift-drag to resize' :
 			groupName ? toolNames[t] + ' · Hold for ' + groupName.toLowerCase() : toolNames[t]}
 		shortcut={key}
 		data-tool={t}

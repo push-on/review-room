@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createCanvas } from '@napi-rs/canvas';
+import { reviewBundle } from './fixtures/review-bundle.js';
+import { drawShapes, strokeWidth } from '../src/lib/marks.js';
+import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush-sizing.js';
+
+const { Markup, prefs } = await reviewBundle(true);
+
+test('only an unmodified Shift + primary press on a supported brush can start sizing', () => {
+	const start = { button: 0, buttons: 1, pointerType: 'mouse', shiftKey: true };
+	assert.ok(sizeGesture(start));
+	assert.ok(sizeGesture({ ...start, pointerType: 'pen' }));
+	for (const other of [{ button: 1 }, { button: 2 }, { buttons: 3 }, { pointerType: 'touch' },
+		{ shiftKey: false }, { altKey: true }, { metaKey: true }, { ctrlKey: true }])
+		assert.equal(sizeGesture({ ...start, ...other }), false);
+	for (const tool of ['pen', 'highlight', 'trim']) assert.ok(hasBrushTip(tool));
+	for (const tool of ['select', 'pin', 'eraser', 'line', 'text', 'rect', 'arrow']) assert.ok(!hasBrushTip(tool));
+	assert.equal(adjustedWidth('pen', 2, -100), .5);
+	assert.equal(adjustedWidth('highlight', 2, 500), 24);
+	assert.equal(adjustedWidth('pen', 2, 5), 2.5);
+	assert.equal(adjustedWidth('trim', 28, -300), 4);
+	assert.equal(adjustedWidth('trim', 28, 300), 192);
+});
+
+test('sizing keeps the draft, selected slot, redo stack and last committed width until release', () => {
+	const m = new Markup(() => 16/9);
+	m.choose('pen');
+	m.begin([.3, .4], 800, 450);
+	m.end();
+	m.undo();
+	const before = m.data;
+	m.startSizing(1, 17, [135, 130], 150);
+	m.adjustBrush(200);
+	assert.equal(m.brushWidth, 7);
+	assert.equal(m.size, 2);
+	assert.equal(m.sizing.slot, 1);
+	assert.equal(m.cancel(), true);
+	assert.equal(m.brushWidth, 2);
+	m.startSizing(1, 17, [135, 130], 150);
+	m.adjustBrush(200, true);
+	assert.equal(m.size, 7);
+	assert.equal(m.sizing, null);
+	assert.equal(m.data, before);
+	assert.equal(m.canUndo, false);
+	assert.equal(m.canRedo, true);
+	assert.equal(m.dirty, false);
+	m.begin([.3, .5], 800, 450);
+	m.move([.7, .5], 800, 450, false);
+	m.end();
+	assert.equal(m.data.draw[0].w, 7);
+	m.undo();
+	assert.equal(m.data, before);
+	m.startSizing(0, 42, [0, 0], 0);
+	m.choose('select');
+	assert.equal(m.sizing, null);
+	assert.equal(m.size, 7);
+});
+
+test('stroke eraser width is independent and the cut matches its preview diameter', () => {
+	const m = new Markup(() => 2);
+	m.choose('pen');
+	m.begin([.1, .5], 1000, 500);
+	m.move([.9, .5], 1000, 500, false);
+	m.end();
+	m.choose('trim');
+	m.startSizing(0, 6, [500, 250], 500);
+	m.adjustBrush(532, true);
+	assert.equal(m.brushWidth, 60);
+	m.begin([.5, .5], 1000, 500);
+	m.end();
+	const [a, b] = m.data.draw;
+	assert.ok(Math.abs(1000 * (b.pts[0][0] - a.pts.at(-1)[0]) - 60) < 1e-5);
+	m.undo();
+	assert.equal(m.data.draw.length, 1);
+	m.choose('pen');
+	assert.equal(m.size, 2);
+});
+
+test('the tip matches painted coverage at different scales, tip styles and pen pressures', () => {
+	for (const width of [400, 1000, 1920]) {
+		for (const [tool, pressure, appearance] of [
+			['pen', undefined, 'round'], ['pen', .8, 'flat'], ['pen', .15, 'round'], ['highlight', undefined, 'flat']
+		]) {
+			const canvas = createCanvas(width, 240);
+			const ctx = canvas.getContext('2d');
+			drawShapes(ctx, [{
+				tool, c: '#00ffff', pts: [[.2, .5], [.8, .5]], w: 7, appearance,
+				pressure: pressure == null ? undefined : [pressure, pressure]
+			}], width, 240);
+			const pixels = ctx.getImageData(width / 2, 0, 1, 240).data;
+			const coverage = pixels.filter((value, i) => i % 4 === 3 && value > 0).length;
+			assert.ok(Math.abs(coverage - strokeWidth(width, 7, tool, pressure)) <= 2);
+		}
+	}
+});
+
+test('switching off the trial restores the normal Shift gesture', () => {
+	try {
+		prefs.labBrush = false;
+		const m = new Markup(() => 1);
+		m.choose('pen');
+		m.startSizing(0, 3, [100, 100], 50);
+		assert.equal(m.sizing, null);
+		assert.equal(m.brushEnabled, false);
+	} finally {
+		prefs.labBrush = true;
+	}
+});

@@ -35,6 +35,9 @@
 			</Button>
 			{#if !r.audio}
 				<div class="line">Pan / zoom tool<Kbd>H / Z</Kbd></div>
+				{#if lab && prefs.labBrush}
+					<div class="line">Brush size<Kbd>Shift + drag</Kbd></div>
+				{/if}
 			{/if}
 			{#each Object.entries( { 'Write a note': 'C', 'Previous / next open note': '[   ]', 'Play / pause': 'Space', 'Reverse / pause / play': 'J K L', 'Step or nudge': '← → ↑ ↓', 'Range in / out': 'I / O', 'Fit / 100%': '0 / 1', Zoom: '− / +', 'Quick A/B': 'S', 'Show marks': 'M', 'Undo / redo': '⌘/Ctrl (⇧) Z', 'Mute / unmute': '⇧ M', 'Theater mode': '⇧ T', Fullscreen: 'F', 'Focus mode': '\\', 'Cancel gesture': 'Esc' } ) as [label, key]}
 				<div class="line">{label}<Kbd>{key}</Kbd></div>

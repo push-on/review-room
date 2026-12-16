@@ -5,6 +5,8 @@ import { toast } from 'svelte-sonner';
 import { layoutLabel } from './lettering.js';
 import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
+import { lab } from './channel.js';
+import { adjustedWidth, hasBrushTip } from './brush-sizing.js';
 import { within, COLORS } from './util.js';
 import {
 	uid,
@@ -37,6 +39,12 @@ export class Markup {
 	tool = $state<Mode>('select');
 	color = $state(COLORS[0]);
 	size = $state(2);
+	trimDiameter = $state(28);
+	brushEnabled = $derived(lab && prefs.labBrush && hasBrushTip(this.tool));
+	sizing = $state.raw<{
+		slot: 0 | 1; id: number; at: Point; left: number; initial: number; value: number;
+	} | null>(null);
+	brushWidth = $derived(this.sizing?.value ?? (this.tool === 'trim' ? this.trimDiameter : this.size));
 	opacity = $state(1);
 	fill = $state(false);
 	head = $state<Shape['head']>('end');
@@ -360,8 +368,9 @@ export class Markup {
 	private erase(p: Point, w: number, h: number, partial: boolean) {
 		const id = findMark(p, this.data.draw, this.data.pins, w, h);
 		if (partial) {
+			const radius = this.brushEnabled ? this.trimDiameter / 2 : 14;
 			const draw = this.data.draw.flatMap((s) =>
-				freehand(s) && hit(p, s, w, h, 14) ? trim(s, p, w, h) : [s]
+				freehand(s) && hit(p, s, w, h, radius) ? trim(s, p, w, h, radius) : [s]
 			);
 			if (
 				(draw.length <= 200 && draw.some((s, i) => s !== this.data.draw[i])) ||
@@ -442,9 +451,29 @@ export class Markup {
 			this.select(this.selected.includes(id) ? this.selected.filter((key) => key !== id) : [...this.selected, id]);
 		else if (!this.selected.includes(id)) this.select([id]);
 	}
+	// Sizing lives outside the draft. It cannot create timestamps, dirty the
+	// note, select a comparison side or add a step to the undo history.
+	startSizing(slot: 0 | 1, id: number, at: Point, left: number) {
+		if (!this.brushEnabled || this.active || this.sizing || this.saving) return;
+		const initial = this.brushWidth;
+		this.sizing = { slot, id, at, left, initial, value: initial };
+	}
+	adjustBrush(clientX: number, commit = false) {
+		const drag = this.sizing;
+		if (!drag) return;
+		const value = adjustedWidth(this.tool, drag.initial, clientX - drag.left);
+		if (!commit) {
+			if (value !== drag.value) this.sizing = { ...drag, value };
+			return;
+		}
+		this.sizing = null;
+		if (!this.brushEnabled) return;
+		if (this.tool === 'trim') this.trimDiameter = value;
+		else this.size = value;
+	}
 	begin(p: Point, w: number, h: number, pressure?: number) {
 		const mode = this.tool;
-		if (this.saving || mode === 'select' || mode === 'hand' || mode === 'zoom') return;
+		if (this.sizing || this.saving || mode === 'select' || mode === 'hand' || mode === 'zoom') return;
 		this.show = true;
 		if (mode === 'polygon') {
 			if (this.polygon.length >= 3 && distance(p, this.polygon[0], w, h) < 12) this.finishPolygon();
@@ -508,6 +537,10 @@ export class Markup {
 		this.flush();
 	}
 	cancel() {
+		if (this.sizing) {
+			this.sizing = null;
+			return true;
+		}
 		if (this.step) {
 			this.data = this.step.from;
 			this.selected = this.step.selected;

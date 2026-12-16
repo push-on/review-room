@@ -1,40 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import fs from 'node:fs';
-import { build } from 'vite';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { reviewBundle } from './fixtures/review-bundle.js';
 
-// Exercise the real reactive playback and layout code without opening a browser.
-// Control media time independently of the refresh clock, as on a busy GPU.
-const fixture = {
-	'$app/env': 'export const dev = false;',
-	'$app/navigation': 'export function goto() { throw Error("Unexpected navigation"); }',
-	'svelte-sonner': 'export const toast = { error(message) { throw Error(message); } };',
-	'media-captions': 'export function parseText() {}'
-};
-const compiled = await build({
-	configFile: false,
-	logLevel: 'error',
-	resolve: { alias: { '#lib': path.resolve('src/lib') } },
-	plugins: [
-		{
-			name: 'player-fixture',
-			resolveId: (id) => Object.hasOwn(fixture, id) ? '\0' + id : undefined,
-			load: (id) => id.startsWith('\0') ? fixture[id.slice(1)] : undefined
-		},
-		svelte({ configFile: false })
-	],
-	build: {
-		write: false, minify: false, copyPublicDir: false,
-		lib: { entry: 'scripts/fixtures/player.js', formats: ['es'] },
-		rolldownOptions: { output: { codeSplitting: false } }
-	}
-});
-const { output } = Array.isArray(compiled) ? compiled[0] : compiled;
-const code = output.find((part) => part.isEntry).code + '\n//# sourceURL=player-fixture.js';
-const { Playback, Review, prefs, ImageTiles } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-
+const { Playback, Review, prefs, ImageTiles } = await reviewBundle();
 test('a still can move by fractional pixels without repainting every tile and returns to sharp detail', (t) => {
 	const old = { Image: globalThis.Image, requestAnimationFrame: globalThis.requestAnimationFrame,
 		cancelAnimationFrame: globalThis.cancelAnimationFrame };

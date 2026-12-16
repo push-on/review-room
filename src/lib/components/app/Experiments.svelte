@@ -11,6 +11,7 @@
 	import Tools from '@lucide/svelte/icons/shapes';
 	import Zoom from '@lucide/svelte/icons/zoom-in';
 	import Hand from '@lucide/svelte/icons/hand';
+	import Brush from '@lucide/svelte/icons/brush';
 	import Range from './Range.svelte';
 	function tour() {
 		app.dialog = app.destination = null;
@@ -40,6 +41,17 @@
 		</div>
 	{/if}
 	<p class="fine">Both follow your app and system motion settings.</p>
+</div>
+
+<div class="group-box">
+	<div class="setting">
+		<Label for="lab-brush"><Brush size={17} />Brush preview &amp; sizing</Label>
+		<Switch id="lab-brush" aria-label="Brush preview and sizing" aria-describedby="lab-brush-hint" bind:checked={prefs.labBrush} />
+	</div>
+	<p class="fine" id="lab-brush-hint">
+		Use Pen <Kbd>B</Kbd>, Highlighter <Kbd>U</Kbd> or Stroke eraser <Kbd>X</Kbd>.
+		Hold <Kbd>Shift</Kbd> and drag left to shrink or right to grow. <Kbd>Esc</Kbd> cancels.
+	</p>
 </div>
 
 <div class="group-box">

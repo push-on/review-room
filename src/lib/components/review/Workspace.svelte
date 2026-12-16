@@ -57,7 +57,8 @@
 		!r.audio &&
 			!r.focus &&
 			!r.cinema &&
-			!['hand', 'zoom', 'pin', 'eraser', 'trim'].includes(r.mark.tool) &&
+			!['hand', 'zoom', 'pin', 'eraser'].includes(r.mark.tool) &&
+			(r.mark.tool !== 'trim' || r.mark.brushEnabled) &&
 			(r.mark.tool !== 'select' || r.mark.selected.length > 0) &&
 			r.layout.tools !== 'hidden'
 	);
