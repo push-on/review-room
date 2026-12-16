@@ -4,18 +4,17 @@
 	import TransportMenu from './TransportMenu.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
 	import Palette from '@lucide/svelte/icons/palette';
-	import Native from '@lucide/svelte/icons/scan-search';
 	import { toast } from 'svelte-sonner';
 	import Disclosure from '../app/Disclosure.svelte';
 	import Timer from '@lucide/svelte/icons/timer';
 	import ReviewTools from '@lucide/svelte/icons/pencil-ruler';
 	import Sliders from '@lucide/svelte/icons/sliders-horizontal';
 	import Info from '@lucide/svelte/icons/info';
-	import Screen from '@lucide/svelte/icons/rectangle-horizontal';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import WatchControls from './WatchControls.svelte';
 	import Settings from '@lucide/svelte/icons/settings';
 	import Captions from '@lucide/svelte/icons/captions';
+	import Speech from '@lucide/svelte/icons/file-text';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -87,7 +86,9 @@
 			size="room"
 			variant="ghost"
 			class="scale mono"
-			title="100% · One screen pixel per source pixel"
+			title="Actual pixels · 100% (1)"
+			aria-label={'Zoom ' + percent + '% · Reset to 100%'}
+			aria-keyshortcuts="1"
 			onclick={() => r.native()}
 		>
 			{percent}%
@@ -114,18 +115,20 @@
 		<Fit />
 	</Button>
 {/snippet}
-{#snippet range()}
-	<Button
-		size="room"
-		variant="ghost"
-		class="icon"
-		title="Drag to select a range"
-		aria-label="Range mode"
-		aria-pressed={p.rangeMode}
-		onclick={() => (p.rangeMode = !p.rangeMode)}
-	>
-		<RangeIcon />
-	</Button>
+{#snippet range(withMode = true)}
+	{#if withMode}
+		<Button
+			size="room"
+			variant="ghost"
+			class="icon"
+			title="Drag to select a range"
+			aria-label="Range mode"
+			aria-pressed={p.rangeMode}
+			onclick={() => (p.rangeMode = !p.rangeMode)}
+		>
+			<RangeIcon />
+		</Button>
+	{/if}
 	<Button
 		size="room"
 		variant="ghost"
@@ -146,18 +149,12 @@
 				<Label class="menu-item">
 					<Timer />Speed <Choice label="Speed" bind:value={prefs.rate} options={speedOptions} />
 				</Label>
+				{#if r.owner}
+					<Button size="room" variant="ghost" class="menu-item" onclick={() => { close(); r.open('transcript'); }}>
+						<Speech />Transcript<span class="spacer"></span><span class="fine">Scribe</span>
+					</Button>
+				{/if}
 				{#if !r.audio}
-					<Label class="menu-item">
-						<Screen />Quality <Choice
-							label="Quality"
-							value={r.proxy ? 'proxy' : 'original'}
-							options={[
-								['original', 'Original'],
-								['proxy', '720p proxy']
-							]}
-							onchange={(v) => (r.proxy = v === 'proxy')}
-						/>
-					</Label>
 					<Button
 						size="room"
 						variant="ghost"
@@ -365,15 +362,6 @@
 						{/if}
 						<div class="spacer"></div>
 						{@render zoom()}
-						<ToolButton
-							label="100%"
-							hint="Actual pixels"
-							shortcut="1"
-							class="native"
-							onclick={() => r.native()}
-						>
-							<Native />
-						</ToolButton>
 						<div class="spacer"></div>
 						{#if r.reference && r.display === 'split'}<span class="fine mono coords">
 								{#if r.cursor}{Math.round(r.cursor[0] * view.w)}, {Math.round(r.cursor[1] * view.h)}{/if}
@@ -441,7 +429,7 @@
 							variant="ghost"
 							class="code mono"
 							aria-label="Go to time"
-							title="Go to time"
+							title={'Go to time · ' + clock(p.clock, true) + ' / ' + clock(p.max)}
 							onclick={seek}
 						>
 							{r.audio ? clock(p.clock, true) : tcode(p.clock, r.fps)}
@@ -450,7 +438,7 @@
 						<SpeedControl />
 						<span class="spacer"></span>
 						<div class="group extras">
-							{@render range()}
+							{@render range(!r.visible('tools'))}
 							<Separator orientation="vertical" class="vr"></Separator>
 							<Button
 								size="room"
@@ -669,7 +657,6 @@
 	}
 	@container (max-width:660px) {
 		.extras,
-		.transport :global(.native),
 		.transport :global(.z-step) {
 			display: none;
 		}

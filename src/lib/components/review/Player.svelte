@@ -8,8 +8,7 @@
 	const p = $derived(r.player),
 		track = $derived(p.tracks[i]);
 	const v = $derived(r.versionAt(i));
-	const useProxy = $derived(r.proxy && !r.audio);
-	const src = $derived(media(r.pid, r.aid, useProxy ? 'v' + v.n + '.proxy.mp4' : v.file));
+	const src = $derived(media(r.pid, r.aid, v.file));
 	const peakUrl = $derived(media(r.pid, r.aid, v.peaks || 'v' + v.n + '.peaks.json'));
 	const poster = $derived(v.poster ? media(r.pid, r.aid, v.poster) : undefined);
 	let element = $state<HTMLMediaElement>();
@@ -18,8 +17,7 @@
 			el = element,
 			t = track,
 			player = p,
-			index = i,
-			proxy = useProxy;
+			index = i;
 		void r.retry;
 		if (!el) return;
 		return untrack(() => {
@@ -35,10 +33,6 @@
 			const ready = () => (t.waiting = false);
 			const failed = () => {
 				if (!el.getAttribute('src')) return;
-				if (proxy) {
-					r.proxy = false;
-					return;
-				}
 				t.error = 'This file could not play. Check the source or try another format.';
 				t.waiting = false;
 			};

@@ -51,6 +51,8 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 		assert.ok(names.includes(name), name);
 	for (const name of [
 		'add_video',
+		'get_transcript',
+		'generate_transcript',
 		'list_favorites',
 		'set_favorite',
 		'add_image',
@@ -151,6 +153,9 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	assert.equal((await guest('/api/info')).body.updates, undefined);
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
+	const transcript = '/api/projects/example/assets/absent/transcript';
+	assert.equal((await guest(transcript + '?v=1')).status, 403);
+	assert.equal((await guest(transcript, { action: 'generate', v: 1, consent: true })).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
 	assert.equal((await guest('/api/storage', {
 		action: 'remove', scope: 'project', items: [{ pid: id, rev: store.require(id).rev }],
@@ -191,7 +196,16 @@ test('owner library selects visible cards, trashes, restores and permanently rem
 	assert.match(page, /aria-label="Delete permanently"/);
 	assert.match(page, /data-select-key="batch\/first"/);
 	assert.doesNotMatch(page, /data-select-key="batch\/protected"/);
-	assert.match(await (await get('/')).text(), /aria-label="Select all visible projects"/);
+	const home = await (await get('/')).text();
+	assert.match(home, /aria-label="Select all visible projects"/);
+	for (const view of [home, page]) {
+		const rail = view.match(/<aside[^>]*aria-label="Library navigation"[^>]*>[\s\S]*?<\/aside>/)?.[0];
+		assert.ok(rail);
+		assert.equal(view.match(/aria-label="Settings"/g)?.length, 1);
+		assert.equal(rail.match(/class="[^"]*library-filter/g)?.length, 4);
+		assert.match(rail, /aria-label="Favourites"/);
+		assert.doesNotMatch(rail, />\s*(?:Review Room|All assets|All projects|Needs review|Favourites|Trash|Settings)\s*</);
+	}
 	const remove = () => ({
 		action: 'remove', scope: 'asset', permanent: false,
 		items: ['first', 'second'].map((aid) => ({ pid, aid, rev: store.require(pid).rev }))
@@ -431,7 +445,7 @@ test(
 		for (const r of [image, video, audio, note, list]) assert.ok(!r.isError, r.content[0].text);
 		assert.equal(JSON.parse(list.content[0].text)[0].end, 1.1);
 
-		const { get, post, parse, logs } = await serveFixture(t, fixture);
+		const { base, get, post, parse, logs } = await serveFixture(t, fixture);
 		const pathTo = '/api/projects/studio';
 		await t.test('project navigation stays in the header across media and visual reviews start on Select', async () => {
 			const { assets } = await parse(await get(pathTo));
@@ -475,6 +489,37 @@ test(
 				}
 			}
 		});
+		await t.test('players have a single note action, shared clock and actual-size control', async () => {
+			const read = async (path) => {
+				const response = await get('/p/studio/a/' + path);
+				assert.ok(response.ok);
+				const html = await response.text();
+				assert.equal(html.match(/aria-label="Add note"/g)?.length, 1);
+				const controls = html.match(/<button\b[^>]*>/g) || [];
+				assert.ok(controls.some((tag) => tag.includes('data-tooltip-trigger')));
+				for (const tag of controls) {
+					assert.ok(!/\stitle="/.test(tag), 'A button should not show a second native tooltip');
+					if (/aria-label="(Go to time|Undo|Redo|Close panel|Play|More tools|Add note)"/.test(tag))
+						assert.match(tag, /data-tooltip-trigger/);
+				}
+				return html;
+			};
+			const sound = await read('tone?v=2');
+			assert.equal(sound.match(/aria-label="Go to time"/g)?.length, 1);
+			assert.equal(sound.match(/aria-label="(?:Range mode|Select time range)"/g)?.length, 1);
+			assert.doesNotMatch(sound, /class="mono time\b|class="wave-zoom\b/);
+			const aligned = await read('tone/compare?l=1&r=2&offset=0');
+			assert.doesNotMatch(aligned, /class="mono time\b|aria-label="Monitor audio"/);
+			assert.equal(aligned.match(/aria-label="Listen to v\d+"/g)?.length, 2);
+			const shifted = await read('tone/compare?l=1&r=2&offset=0.25');
+			assert.equal(shifted.match(/class="mono time\b/g)?.length, 2);
+			const still = await read('poster?v=1');
+			assert.equal(still.match(/aria-keyshortcuts="1"/g)?.length, 1);
+			assert.doesNotMatch(still, /aria-label="100%"/);
+			const video = await read('clip?v=1');
+			assert.equal(video.match(/aria-label="Go to time"/g)?.length, 1);
+			assert.equal(video.match(/class="fold\b/g)?.length, 4);
+		});
 		await t.test('revision metadata stays in history and leaves a single video progress bar', async () => {
 			const view = await parse(await get(pathTo + '?asset=clip'));
 			assert.deepEqual(view.assets.find((a) => a.id === 'clip').versions[0].changes, changes);
@@ -499,9 +544,24 @@ test(
 		);
 		const peaks = await parse(await get('/media/studio/tone/v1.peaks.json'));
 		assert.ok(peaks.bands[0].length > 100);
+		const speech = '/api/projects/studio/assets/tone/transcript';
+		const state = await get(speech + '?v=1');
+		assert.equal(state.status, 200);
+		assert.match(state.headers.get('cache-control'), /no-store/);
+		assert.equal((await state.json()).transcript, null);
+		assert.equal((await get(speech)).status, 400);
+		assert.equal((await post(speech, { action: 'generate', v: 1 })).status, 403);
+		assert.equal((await get(speech, {
+			method: 'POST', headers: { origin: base, 'content-type': 'application/json' },
+			body: JSON.stringify({ action: 'generate', v: 1, consent: false })
+		})).status, 400);
+		assert.equal((await get('/media/studio/tone/v1.transcript.json')).status, 404);
 		const proxy = await get('/media/studio/clip/v1.proxy.mp4', { headers: { range: 'bytes=0-20' } });
-		assert.equal(proxy.status, 206, proxy.ok ? '' : await proxy.text());
-		assert.equal((await proxy.arrayBuffer()).byteLength, 21);
+		assert.equal(proxy.status, 404);
+		assert.equal(fs.existsSync(path.join(fixture, 'data', 'projects', 'studio', 'media', 'clip', 'v1.proxy.mp4')), false);
+		const original = await get('/media/studio/clip/v1.mp4', { headers: { range: 'bytes=0-20' } });
+		assert.equal(original.status, 206);
+		assert.deepEqual(Buffer.from(await original.arrayBuffer()), fs.readFileSync(clip).subarray(0, 21));
 
 		const controller = new AbortController();
 		const events = await get('/api/events?project=studio&asset=tone', { signal: controller.signal });

@@ -48,6 +48,7 @@
 </script>
 
 <script lang="ts">
+	import ControlHint from '../tooltip/control-hint.svelte';
 	let {
 		class: className,
 		variant = 'default',
@@ -61,28 +62,32 @@
 	}: ButtonProps = $props();
 </script>
 
-{#if href}
-	<a
-		bind:this={ref}
-		data-slot="button"
-		class={cn(buttonVariants({ variant, size }), className)}
-		href={disabled ? undefined : href}
-		aria-disabled={disabled}
-		role={disabled ? 'link' : undefined}
-		tabindex={disabled ? -1 : undefined}
-		{...restProps}
-	>
-		{@render children?.()}
-	</a>
-{:else}
-	<button
-		bind:this={ref}
-		data-slot="button"
-		class={cn(buttonVariants({ variant, size }), className)}
-		{type}
-		{disabled}
-		{...restProps}
-	>
-		{@render children?.()}
-	</button>
-{/if}
+<ControlHint attributes={restProps}>
+	{#snippet render(attributes)}
+		{#if href}
+			<a
+				bind:this={ref}
+				data-slot="button"
+				class={cn(buttonVariants({ variant, size }), className)}
+				href={disabled ? undefined : href}
+				aria-disabled={disabled}
+				role={disabled ? 'link' : undefined}
+				tabindex={disabled ? -1 : undefined}
+				{...attributes}
+			>
+				{@render children?.()}
+			</a>
+		{:else}
+			<button
+				bind:this={ref}
+				data-slot="button"
+				class={cn(buttonVariants({ variant, size }), className)}
+				{type}
+				{disabled}
+				{...attributes}
+			>
+				{@render children?.()}
+			</button>
+		{/if}
+	{/snippet}
+</ControlHint>

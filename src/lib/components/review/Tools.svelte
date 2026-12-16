@@ -117,16 +117,11 @@
 			>
 				<Range />
 			</Button>
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon"
-				title="Add note (C)"
-				aria-label="Add note"
-				onclick={() => r.write()}
-			>
-				<Note />
-			</Button>
+			{#if !r.rowMounted('transport')}
+				<ToolButton label="Add note" shortcut="C" side={app.device === 'narrow' ? 'top' : 'right'} onclick={() => r.write()}>
+					<Note />
+				</ToolButton>
+			{/if}
 		{:else if grouped}
 			{#each app.device === 'narrow' ? slots.slice(0, 3) : slots as slot (slot.id)}
 				<div>

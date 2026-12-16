@@ -213,7 +213,7 @@ export class Playback {
 				void el.play().catch((e) => {
 					if (this.playing && e.name !== 'AbortError') {
 						this.pause();
-						toast.error('Playback failed. Try the original file or a proxy.');
+						toast.error('Playback failed. Check the source file and browser codec support.');
 					}
 				});
 			}

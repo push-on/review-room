@@ -113,6 +113,8 @@ or the title.
 | `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry and range boundaries |
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
+| `get_transcript` | `project`, `asset`, `version` | read saved timed lines locally for the specified video or audio version |
+| `generate_transcript` | `project`, `asset`, `version`, `consent`, `model?`, `language?`, `speakers?`, `replace?` | send audio to ElevenLabs Scribe only with explicit approval for the upload and possible charges. The MCP process reads `ELEVENLABS_API_KEY`. Never pass credentials through a tool or chat. |
 | `add_image_pair` | `project`, `render`, `reference`, `asset?`, `title?`, `left?`, `right?`, `areas?` | compare equal-size PNGs with optional named crops |
 | `add_reference` | `project`, `asset`, either `reference_asset` with optional `reference_version` or `file` with optional `mode`, `title` and `dry_run` | attach an image or video to all cuts of the reviewed asset and open it in connected reviews |
 | `list_references` | `project`, `asset` | list attachment IDs, pinned versions and availability in selection order |
@@ -327,11 +329,21 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Prefer compact icon buttons to long toolbars of labels. Keep accessible names, hover and focus hints,
   keyboard shortcuts, readable labels in menus and explicit wording on destructive actions. Use restrained
   motion, visible focus and comfortable touch targets. Honour reduced motion.
+- Give icon controls an action label and keep hints current as state changes. The shared shadcn
+  controls use the title or accessible name for a single hover and focus hint. Use ToolButton
+  for extra instructions, placement and shortcut keys. Preserve the underlying control's focus order.
+- Avoid repeated controls within the same view. Keep actions reachable when a panel collapses.
+  Audio uses the clock beside Play. Use waveform clocks when the transport is hidden or compared
+  tracks have different time mappings or lengths. Keep waveform zoom distinct from playback speed.
+- Keep transcripts private to the owner and scoped to an explicit version. Test Scribe with an
+  injected response. Never send review content to a provider during automated tests.
+  Show measured progress where available and a labelled activity bar for work of unknown duration.
 - Use **shadcn-svelte first**. Compose the installed components under `src/lib/components/ui` with the
   existing wrappers in `components/app`. Theme selects, sliders, context menus and dialogs with shared
   tokens. For a missing capability, try a maintained accessible library before a custom implementation.
   Keep canvas rendering, specialised seeking and media decoding separate from general UI controls.
-- The left sidebar on Library and project pages supports Pinned, Collapsed and Auto-hide. Keep the
+- Keep the Library and project sidebar compact and icon-only. Put names, counts and storage details
+  in hover and focus hints. Support Pinned, Collapsed and Auto-hide. Keep the
   header toggle and Ctrl/Cmd+B shortcut reachable, the left-edge reveal available in Auto-hide and
   the mobile navigation independent of the desktop preference. Remember the choice across reloads.
 - Let people pin, auto-hide and hide panels. Remember separate layouts for desktop, tablet and phone.
@@ -343,10 +355,13 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 ### Player and annotation behaviour
 
 - Keep a YouTube-style bottom overlay with hover thumbnails, pull-up precision seeking, time entry,
-  volume, speed, quality, captions, theater and fullscreen. Keep speed **on the player** for video and
+  volume, speed, captions, theater and fullscreen. Keep speed **on the player** for video and
   audio. Plus and minus step through 0.25×–4×. Click the rate to reset. In compact mode tap the rate
   to speed up and return to 1× after 4×. The shortcuts are `<`, `>` and `Shift+R` for reset.
 - Keep one progress bar with comment markers above the playback controls for a single video.
+  Play the original file in review and comparison views. Never generate a playback copy.
+  Keep hover previews in memory, scoped to the current source. Never seek the main player on hover.
+  Reuse its decoded frames during drags. Keep tool group indicators at 6px with larger hit areas.
   Use one solid colour for the played portion and dot, with a neutral unplayed rail. Keep the picture
   and controls stationary on play, pause and auto-hide. Pause at the actual media time.
   Put timed revision entries in the searchable **Changes** panel. Keep the player free of stacked

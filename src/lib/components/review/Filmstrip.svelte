@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import FileActions from '../app/FileActions.svelte';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
@@ -55,30 +56,34 @@
 			{@const duration = !still(v) && v.dur ? ' · ' + clock(v.dur) : ''}
 			<Context.Root>
 				<Context.Trigger class="contents" disabled={!prefs.labContext}>
-					<a
-						aria-current={a.id === r.aid ? 'page' : undefined}
-						href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
-						title={a.title}
-						aria-label={a.title + ' v' + v.n + duration}
-					>
-						<span class="thumb">
-							{#if v.poster && !v.unavailable}<img
-									loading="lazy"
-									decoding="async"
-									src={media(r.pid, a.id, v.poster)}
-									alt=""
-								/>
-							{:else if v.kind === 'audio'}<Music />{:else if still(v)}<Image />{:else}<Video />{/if}
-						</span>
-						<span class="text">
-							<strong class="cut">{a.title}</strong>
-							<span class="fine mono">
-								<MediaIcon kind={kindOf(v)} filename={v.name} small />v{v.n}{duration}{#if a.open}<Comment
-										size={12}
-									/>{a.open}{/if}
-							</span>
-						</span>
-					</a>
+					<ControlHint attributes={{ title: a.title }}>
+						{#snippet render(attributes)}
+							<a
+								aria-current={a.id === r.aid ? 'page' : undefined}
+								href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
+								{...attributes}
+								aria-label={a.title + ' v' + v.n + duration}
+							>
+								<span class="thumb">
+									{#if v.poster && !v.unavailable}<img
+											loading="lazy"
+											decoding="async"
+											src={media(r.pid, a.id, v.poster)}
+											alt=""
+										/>
+									{:else if v.kind === 'audio'}<Music />{:else if still(v)}<Image />{:else}<Video />{/if}
+								</span>
+								<span class="text">
+									<strong class="cut">{a.title}</strong>
+									<span class="fine mono">
+										<MediaIcon kind={kindOf(v)} filename={v.name} small />v{v.n}{duration}{#if a.open}<Comment
+												size={12}
+											/>{a.open}{/if}
+									</span>
+								</span>
+							</a>
+						{/snippet}
+					</ControlHint>
 				</Context.Trigger>
 				{#if prefs.labContext}
 					<Context.Content class="pop room-context" collisionPadding={8} preventScroll={false}>

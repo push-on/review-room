@@ -31,7 +31,7 @@ import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
 export type Display = 'split' | 'wipe' | 'blink' | 'difference';
 type Camera = { x: number; y: number; scale: number };
-type Tab = 'notes' | 'changes' | 'details';
+type Tab = 'notes' | 'changes' | 'transcript' | 'details';
 type Filter = 'all' | 'open' | 'resolved';
 export const shortcuts: Partial<Record<string, Mode>> = {
 	v: 'select',
@@ -184,7 +184,6 @@ export class Review {
 	areas = $derived(this.version?.pair?.areas || this.version?.image?.areas || []);
 	cursor = $state<Point | null>(null);
 	retry = $state(0);
-	proxy = $state(false);
 	theater = $state(false);
 	cinema = $derived(!this.audio && !this.still && (this.theater || this.full));
 	get overlay() {
@@ -329,7 +328,6 @@ export class Review {
 		};
 	}
 	init() {
-		this.proxy = prefs.playback === 'proxy' && !this.audio && !this.still;
 		if (this.unavailable) return;
 		this.loadDraft();
 		const query = this.query;
@@ -446,7 +444,7 @@ export class Review {
 				)
 			)
 				return;
-			if (panel === 'notes' && this.queue) return;
+			if (panel === 'notes' && (this.queue || this.tab === 'transcript')) return;
 			// Keep the thumbnails stationary as the pointer moves from the rail to a project item.
 			if (panel === 'tools' && this.visible('filmstrip') && app.device !== 'narrow') return;
 			this.toggle(panel, false);

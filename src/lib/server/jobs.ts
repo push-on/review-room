@@ -1,6 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { HttpError, defaultRoot } from './core.js';
+import { transcribing } from './transcript.js';
 
 type Task = {
 	payload: Record<string, unknown>;
@@ -13,7 +14,7 @@ const slots = new Set<Slot>();
 const pending: Task[] = [];
 // The launcher must also wait for media work that outlives a disconnected client.
 (globalThis as typeof globalThis & { __rrJobsBusy?: () => boolean }).__rrJobsBusy =
-	() => pending.length > 0 || [...slots].some((slot) => !!slot.current);
+	() => transcribing() || pending.length > 0 || [...slots].some((slot) => !!slot.current);
 type Render = { controller: AbortController; clients: number; result: Promise<Uint8Array | undefined> };
 const rendering = new Map<string, Render>();
 
@@ -77,7 +78,7 @@ export function job<T = unknown>(payload: Record<string, unknown>, signal?: Abor
 	});
 }
 
-/** One in-flight render per tile, waveform or proxy, including concurrent range requests. */
+/** One in-flight render per tile or waveform, including concurrent range requests. */
 export async function representation(pid: string, aid: string, name: string, signal: AbortSignal) {
 	const key = pid + '/' + aid + '/' + name;
 	let entry = rendering.get(key);

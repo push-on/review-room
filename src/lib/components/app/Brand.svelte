@@ -1,19 +1,18 @@
 <script lang="ts">
+	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { badge, channel, lab } from '#lib/client/channel.js';
 	let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<a
-	class="wordmark"
-	class:compact
-	href="/"
-	aria-label={lab ? 'Review Room experimental library' : 'Review Room library'}
-	title={channel ? 'Review Room · ' + channel + ' library' : 'Review Room'}
->
-	<img src="/icon.svg" alt="" width="30" height="30" />
-	{#if badge}<span class="dev" class:lab aria-hidden="true">{badge}</span>{/if}
-	{#if !compact}<span>Review Room</span>{/if}
-</a>
+<ControlHint attributes={{ title: channel ? 'Review Room · ' + channel + ' library' : 'Review Room library' }}>
+	{#snippet render(attributes)}
+		<a class="wordmark" class:compact href="/" {...attributes} aria-label={lab ? 'Review Room experimental library' : 'Review Room library'}>
+			<img src="/icon.svg" alt="" width="30" height="30" />
+			{#if badge}<span class="dev" class:lab aria-hidden="true">{badge}</span>{/if}
+			{#if !compact}<span>Review Room</span>{/if}
+		</a>
+	{/snippet}
+</ControlHint>
 
 <style>
 	.wordmark {

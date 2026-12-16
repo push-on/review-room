@@ -131,15 +131,17 @@
 			</Segments>
 			{#if !r.still}
 				<Separator orientation="vertical" class="vr"></Separator>
-				<div class="target" title="Monitor audio"><Volume size={16} /></div>
-				<Segments
-					label="Monitor audio"
-					value={String(p.sound)}
-					onchange={(v) => (p.sound = v === '1' ? 1 : 0)}
-				>
-					<Segment value="0" title={'Sound from v' + r.left.n} aria-label="Sound A">A</Segment>
-					<Segment value="1" title={'Sound from v' + r.right!.n} aria-label="Sound B">B</Segment>
-				</Segments>
+				{#if !r.audio}
+					<div class="target" title="Monitor audio"><Volume size={16} /></div>
+					<Segments
+						label="Monitor audio"
+						value={String(p.sound)}
+						onchange={(v) => (p.sound = v === '1' ? 1 : 0)}
+					>
+						<Segment value="0" title={'Sound from v' + r.left.n} aria-label="Sound A">A</Segment>
+						<Segment value="1" title={'Sound from v' + r.right!.n} aria-label="Sound B">B</Segment>
+					</Segments>
+				{/if}
 				<Menu label="Time alignment" class="btn mini" width={264}>
 					{#snippet trigger()}<Timer />{p.aligned
 							? 'Cut list'
@@ -213,19 +215,16 @@
 				</span>{/snippet}
 			{#snippet children()}{@render content()}{/snippet}
 		</Menu>
-		{#if r.display === 'blink' || r.audio}
+		{#if !r.audio && r.display === 'blink'}
 			<Button
 				size="room"
 				variant="ghost"
 				class="icon"
 				title="Switch A/B"
 				aria-label="Switch A/B"
-				onclick={() => {
-					if (r.audio) p.sound = p.sound ? 0 : 1;
-					else r.blink = r.blink ? 0 : 1;
-				}}
+				onclick={() => (r.blink = r.blink ? 0 : 1)}
 			>
-				{(r.audio ? p.sound : r.blink) ? 'B' : 'A'}
+				{r.blink ? 'B' : 'A'}
 			</Button>
 		{/if}
 	</div>

@@ -233,16 +233,6 @@
 						<Label class="setting">
 							Volume<Range label="Volume" bind:value={prefs.volume} format={volumeLabel} />
 						</Label>
-						<Label class="setting">
-							Video quality<Choice
-								label="Video quality"
-								bind:value={prefs.playback}
-								options={[
-									['original', 'Original'],
-									['proxy', '720p proxy']
-								]}
-							/>
-						</Label>
 						<Label class="setting toggler">
 							Show waveform under video<Switch bind:checked={prefs.wave} />
 						</Label>

@@ -8,7 +8,6 @@
 	import { clock, tcode } from '#lib/client/util.js';
 	import { volumeLabel } from '#lib/client/options.js';
 	import type { Review } from '#lib/client/review.svelte.js';
-	import Menu from '../app/Menu.svelte';
 	import Range from '../app/Range.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
 	import PinToggle from './PinToggle.svelte';
@@ -25,7 +24,6 @@
 	import Panels from '@lucide/svelte/icons/panels-top-left';
 	import Captions from '@lucide/svelte/icons/captions';
 	import Note from '@lucide/svelte/icons/message-square-plus';
-	import Check from '@lucide/svelte/icons/check';
 
 	let {
 		r,
@@ -38,13 +36,6 @@
 	const track = $derived(p.tracks[r.slot]);
 	const muted = $derived(prefs.muted || !prefs.volume);
 	const atEnd = $derived(!p.playing && p.clock >= p.max - 0.001);
-	const quality = $derived(r.version.h && r.version.w ? Math.min(r.version.h, r.version.w) : 0);
-	const proxyHeight = $derived(
-		quality
-			? Math.floor((quality * Math.min(1, 1280 / (r.version.w || 1280), 720 / (r.version.h || 720))) / 2) * 2
-			: 720
-	);
-
 	function toggleMute() {
 		prefs.muted = !muted;
 		if (!prefs.volume) prefs.volume = 60;
@@ -109,38 +100,6 @@
 		<div class="pin-control"><PinToggle panel="transport" /></div>
 	</div>
 	<div class="cluster screen">
-		<div class="resolution">
-			<Menu label="Video quality" class="quality" width={226}>
-				{#snippet trigger()}{r.proxy ? proxyHeight + 'p' : quality ? quality + 'p' : 'Original'}{/snippet}
-				{#snippet children(close)}
-					<span class="kicker">Video quality</span>
-					<Button
-						variant="ghost"
-						size="room"
-						class={'menu-item' + (!r.proxy ? ' chosen' : '')}
-						onclick={() => {
-							r.proxy = false;
-							close();
-						}}
-					>
-						Original {quality ? quality + 'p' : ''}<span class="spacer"></span>{#if !r.proxy}<Check
-							/>{/if}
-					</Button>
-					<Button
-						variant="ghost"
-						size="room"
-						class={'menu-item' + (r.proxy ? ' chosen' : '')}
-						onclick={() => {
-							r.proxy = true;
-							close();
-						}}
-					>
-						Proxy · up to 720p<span class="spacer"></span>{#if r.proxy}<Check />{/if}
-					</Button>
-					<p class="fine">A proxy uses the library cache. The original stays untouched.</p>
-				{/snippet}
-			</Menu>
-		</div>
 		<div class="caption-toggle">
 			<ToolButton
 				label="Captions"
@@ -213,7 +172,6 @@
 		padding: 1px 5px;
 	}
 	.watch :global(.icon),
-	.watch :global(.quality),
 	.watch :global(.timestamp) {
 		border-radius: 99px;
 		background: none;
@@ -245,13 +203,6 @@
 	.watch :global(.cc svg) {
 		width: 24px;
 		height: 24px;
-	}
-	.watch :global(.quality) {
-		font-size: 12px;
-		font-weight: 650;
-		letter-spacing: -0.012em;
-		width: auto;
-		padding: 0 11px;
 	}
 	.watch :global(.timestamp) {
 		font-size: 13px;
@@ -328,9 +279,6 @@
 	:global(.watch-overlay) .watch :global(.cc[aria-pressed='true']) {
 		box-shadow: inset 0 -3px var(--video-track);
 	}
-	p {
-		padding: 7px 9px;
-	}
 	@container (max-width:1070px) {
 		.volume-wrap:is(:hover, :focus-within) .level {
 			width: 78px;
@@ -350,8 +298,7 @@
 		}
 	}
 	@container (max-width:866px) {
-		.span-controls,
-		.resolution {
+		.span-controls {
 			display: none;
 		}
 		.volume-wrap .level {

@@ -779,10 +779,10 @@ input[type='range'] {
 	color: var(--poster);
 	stroke-width: 2.2;
 }
-.library [data-media].menu-item svg {
+.library .type-filter svg {
 	color: var(--media);
 }
-.library [data-media].menu-item.chosen {
+.library .type-filter[aria-pressed='true'] {
 	color: var(--media);
 	background: color-mix(in srgb, var(--media) 13%, transparent);
 }
@@ -828,16 +828,24 @@ input[type='range'] {
 }
 .room-tip {
 	z-index: 155;
+	max-width: min(300px, calc(100vw - 24px));
+	overflow-wrap: anywhere;
+	white-space: normal;
 	box-shadow: var(--fade);
 	font-weight: 560;
 	line-height: 1.5;
 	pointer-events: none;
 }
 .room-tip kbd {
+	flex: none;
 	color: inherit;
 	background: color-mix(in srgb, currentColor 15%, transparent);
 	height: 18px;
 	border: none;
+}
+button:disabled[data-tooltip-trigger] {
+	pointer-events: auto;
+	cursor: not-allowed;
 }
 .pop .menu-item .pick {
 	margin-left: auto;

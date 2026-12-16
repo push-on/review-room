@@ -12,7 +12,7 @@
 	size="room"
 	variant="ghost"
 	class="icon small"
-	title={label}
+	title={fixed ? label + ' · Allow auto-hide' : label + ' · Keep visible'}
 	aria-label={label}
 	aria-pressed={fixed}
 	onclick={() => togglePin(panel)}

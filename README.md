@@ -41,9 +41,9 @@ reviewroom add artwork.webp mix.wav --project "Launch" --copy
 reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Trimmed the intro"
 ```
 
-- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Use the quality menu for an on-demand proxy up to 720p.
-- **Images** accept PNG, JPEG and WebP. Inspect at 100%, zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
-- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Review a waveform, set a range, loop it and switch between mixes. Stereo tracks can be checked one channel at a time.
+- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Playback, comparisons and hover previews read the original file. Use **Link in place** on stable exports to avoid a library copy at import.
+- **Images** accept PNG, JPEG and WebP. Click the zoom percentage or press **1** for actual pixels. Zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
+- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. For A/B, use the headphone buttons to switch mixes. Tracks with different timings show individual clocks. Stereo tracks can be checked one channel at a time.
 
 For an aligned image reference, use two PNGs with matching dimensions. The reference stays distinct from revision history.
 
@@ -76,9 +76,13 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 ## Review
 
+**Transcript** · Open an audio or video version and choose the document icon in the review panel or **Playback options → Transcript**. Enter your ElevenLabs API key for this tab or start the server with `ELEVENLABS_API_KEY` set. Use **Generate transcript** to send only that version’s audio to [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert). This requires FFmpeg, an internet connection and access to the paid API. Leave language blank for automatic detection or enter a code like `en` or `bn`.
+
+You can close the panel and return while Scribe works. Cancel stops local processing, though a submitted request may still cost credits. Search the saved text, click a line to seek, or use **Now** to find the current passage. Download TXT, SRT or WebVTT, copy the text or show it as captions on video. Each transcript stays with its version, including in Trash. Guests cannot open transcripts.
+
 The video player shows one progress bar with comment markers above the playback controls. Open **Changes** to search the edit history and jump to a specific revision or time.
 
-Hover the timeline for a thumbnail. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
+Hover the timeline for a thumbnail. Recent frames stay briefly in memory for quick repeat previews. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
@@ -149,7 +153,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 
 Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
-**Library sidebar** works on the Projects page and inside each project. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin beside the logo for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
+**Library sidebar** uses icons on the Projects page and inside each project. Hover or focus an icon for its name, count or storage details. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin at the bottom for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 
 ## Select and delete
 

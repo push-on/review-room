@@ -26,6 +26,7 @@ export const layouts = (device: Device) =>
 	}) as Record<Panel, Position> & { width: number };
 export const REVIEWER = 'Reviewer';
 export const app = $state({
+	libraryTasks: [] as { label: string }[],
 	crumbs: [] as { label: string; href?: string }[],
 	dialog: null as SettingsTab | null,
 	destination: null as Target | null,
@@ -63,8 +64,7 @@ export const prefs = $state({
 	recent: [] as string[],
 	stamps: ['Align', 'Remove', 'Move up'],
 	presets: [] as { tool: Mode; color: string; size: number; opacity: number; fill: boolean; font: number }[],
-	fit: 'fit' as 'fit' | 'native',
-	playback: 'original' as 'original' | 'proxy'
+	fit: 'fit' as 'fit' | 'native'
 });
 
 export function settings(tab: SettingsTab = 'appearance', target: Target | null = null) {

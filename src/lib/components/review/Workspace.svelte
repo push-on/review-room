@@ -373,8 +373,8 @@
 											<Message />
 										</Button>
 									{/if}
-									{#if r.queue && !notes}
-										<div class="small-queue float" data-chrome="queue">
+									{#if r.queue && (!notes || r.tab !== 'notes')}
+										<div class="small-queue float" class:no-header={!headerSlot} data-chrome="queue">
 											<Button
 												size="room"
 												variant="ghost"
@@ -799,6 +799,9 @@
 		display: none;
 		top: 7px;
 		right: 8px;
+	}
+	.room .small-queue.no-header {
+		display: flex;
 	}
 	.missing {
 		display: grid;

@@ -11,13 +11,13 @@
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import MediaIcon from './MediaIcon.svelte';
 	import FileActions from './FileActions.svelte';
-	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
 	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
+	import TaskProgress from './TaskProgress.svelte';
+	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { prompts } from '#lib/client/prompts.svelte.js';
 	import SelectAll from '@lucide/svelte/icons/square-dashed-mouse-pointer';
-	import Selected from '@lucide/svelte/icons/square-check';
 	import Shredder from '@lucide/svelte/icons/shredder';
 	import Working from '@lucide/svelte/icons/loader-circle';
 	import Segments from '../app/Segments.svelte';
@@ -181,7 +181,12 @@
 			)
 	);
 	const openCount = $derived(all.reduce((n, item) => n + item.open, 0));
-	const percent = $derived(meter && meter.limit ? (meter.used / meter.limit) * 100 : 0);
+	const nearLimit = $derived(!!meter?.limit && (meter.used / meter.limit) * 100 >= meter.warning);
+	const space = $derived(meter
+		? (nearLimit ? 'Near limit · ' : '') + bytes(meter.used) +
+			(meter.limit ? ' of ' + bytes(meter.limit) : ' used') + ' · ' + bytes(meter.free) + ' free on drive'
+		: '');
+	const trashSize = $derived(meter ? bytes(meter.trash) : '');
 	const queue = $derived(project?.queue?.[0]);
 	let selection = $state.raw(new Set<string>());
 	let anchor = '';
@@ -248,6 +253,7 @@
 	let timeout: ReturnType<typeof setTimeout>;
 	const narrow = $derived(app.device === 'narrow');
 	const auto = $derived(!narrow && prefs.librarySidebar === 'auto');
+	const settingsInRail = $derived(!narrow && prefs.librarySidebar === 'pinned');
 	const sidebarOpen = $derived(narrow || prefs.librarySidebar === 'pinned' || (auto && peek));
 	const toggleLabel = $derived(sidebarOpen ? 'Collapse library sidebar' : 'Open library sidebar');
 	onDestroy(() => clearTimeout(timeout));
@@ -262,7 +268,7 @@
 		if (open)
 			void tick().then(() =>
 				sidebar
-					?.querySelector<HTMLElement>('[aria-pressed="true"].menu-item')
+					?.querySelector<HTMLElement>('.library-filter[aria-pressed="true"]')
 					?.focus({ preventScroll: true })
 			);
 		else trigger?.focus({ preventScroll: true });
@@ -365,98 +371,94 @@
 				onpointerleave={leave}
 			>
 				<div class="sidebar-head">
-					<Brand compact={auto} />
-					<div class="sidebar-actions desktop-only">
-						<ToolButton
-							class="small"
-							label={auto ? 'Pin library sidebar' : 'Auto-hide library sidebar'}
-							side="bottom"
-							onclick={togglePin}
-						>
-							{#if auto}<Pin />{:else}<Unpin />{/if}
-						</ToolButton>
-						{#if auto}<ToolButton
-								class="small"
-								label="Close library sidebar"
-								side="bottom"
-								onclick={() => showSidebar(false)}
-							>
-								<X />
-							</ToolButton>{/if}
-					</div>
+					<Brand compact={!narrow} />
 				</div>
-				<div class="navset">
-					<span class="kicker">{project ? 'Project' : 'Library'}</span>
+				<div class="navset" role="group" aria-label={project ? 'Asset filters' : 'Project filters'}>
 					{#each buckets as bucket, i}
-						<Button
-							size="room"
-							variant="ghost"
-							class={'menu-item' + (i === group ? ' chosen' : '')}
+						{@const label = i === 0 && project ? 'All assets' : bucket.name}
+						{@const count = i === 2 ? openCount : all.filter((row) => filter(row, i)).length}
+						<ToolButton
+							class="library-filter"
+							{label}
+							hint={label + ' · ' + count}
+							aria-description={String(count)}
 							aria-pressed={i === group}
+							side={narrow ? 'bottom' : 'right'}
 							onclick={() => {
 								clear();
 								group = i;
 							}}
 						>
-							<bucket.icon class={'library-icon tone-' + i} />{i === 0 && project
-								? 'All assets'
-								: bucket.name}
-							<span class="count">
-								{i === 2 ? openCount : all.filter((row) => filter(row, i)).length}
-							</span>
-						</Button>
+							<bucket.icon class={'tone-' + i} />
+						</ToolButton>
 					{/each}
 				</div>
 				{#if project}
-					<div class="navset desktop-only">
-						<span class="kicker">Media</span>
+					<div class="navset desktop-only" role="group" aria-label="Media filters">
 						{#each ['video', 'image', 'audio'] as k}
 							{@const Icon = icons[k as Kind]}
-							<Button
+							<ToolButton
+								class="type-filter"
 								data-media={k}
-								size="room"
-								variant="ghost"
-								class={'menu-item' + (type === k ? ' chosen' : '')}
+								label={kinds[k as Kind]}
+								aria-pressed={type === k}
+								side="right"
 								onclick={() => (type = type === k ? '' : k)}
 							>
-								<Icon />{kinds[k as Kind]}
-							</Button>
+								<Icon />
+							</ToolButton>
 						{/each}
 					</div>
 				{/if}
-				<div class="spacer"></div>
-				{#if owner && meter}
-					<Button
-						size="room"
-						variant="ghost"
-						class={'quota' + (!!meter.limit && percent >= meter.warning ? ' warn' : '')}
-						onclick={() => settings('storage')}
-						title="Manage storage"
+				<div class="spacer desktop-only"></div>
+				<div class="navset desktop-only" role="group" aria-label="Library controls">
+					{#if owner}
+						<ToolButton
+							class={nearLimit ? 'quota warn' : 'quota'}
+							label="Storage"
+							hint={space ? 'Storage · ' + space : 'Storage'}
+							aria-description={space || undefined}
+							side="right"
+							onclick={() => settings('storage')}
+						>
+							<Drive />
+						</ToolButton>
+						<ToolButton
+							label="Trash"
+							hint={trashSize ? 'Trash · ' + trashSize : 'Trash'}
+							aria-description={trashSize || undefined}
+							side="right"
+							onclick={() => settings('trash')}
+						>
+							<Trash />
+						</ToolButton>
+					{/if}
+					{#if settingsInRail}
+						<ToolButton label="Settings" side="right" onclick={() => settings()}>
+							<Gear />
+						</ToolButton>
+					{/if}
+				</div>
+				<div class="navset desktop-only" role="group" aria-label="Sidebar controls">
+					<ToolButton
+						label={auto ? 'Pin library sidebar' : 'Auto-hide library sidebar'}
+						side="right"
+						onclick={togglePin}
 					>
-						<div><Drive /><b>Storage</b><Arrow /></div>
-						{#if meter.limit}<Progress
-								class="meter"
-								aria-label="Library storage used"
-								value={Math.min(100, percent)}
-							/>{/if}
-						<span>{bytes(meter.used)} {meter.limit ? 'of ' + bytes(meter.limit) : 'used'}</span>
-						<small>{bytes(meter.free)} free on drive</small>
-					</Button>
-					<Button
-						size="room"
-						variant="ghost"
-						class="menu-item desktop-only"
-						onclick={() => settings('trash')}
-					>
-						<Trash />Trash <span class="count">{bytes(meter.trash)}</span>
-					</Button>
-				{/if}
-				<Button size="room" variant="ghost" class="menu-item desktop-only" onclick={() => settings()}>
-					<Gear />Settings
-				</Button>
+						{#if auto}<Pin />{:else}<Unpin />{/if}
+					</ToolButton>
+					{#if auto}
+						<ToolButton label="Close library sidebar" shortcut="Esc" side="right" onclick={() => showSidebar(false)}>
+							<X />
+						</ToolButton>
+					{/if}
+				</div>
 			</aside>
 		</Collapsible.Content>
 		<main use:marquee class:selectable={owner} class:dragging={box !== null}>
+			{#if app.libraryTasks.length}
+				<div class="library-progress"><TaskProgress label={app.libraryTasks[0].label} delay={240} /></div>
+			{/if}
 			<header>
 				<Collapsible.Trigger
 					bind:ref={trigger}
@@ -467,10 +469,9 @@
 				>
 					{#if sidebarOpen}<CloseSidebar />{:else}<OpenSidebar />{/if}
 				</Collapsible.Trigger>
-				<a href="/" class="crumb" aria-label="Project library">
-					<Back />{project ? 'Projects' : 'Library'}
-				</a>
-				{#if project}<Arrow class="sep" /><span class="cut">{project.title}</span>{/if}
+				{#if project}
+					<a href="/" class="crumb" aria-label="Project library"><Back />Projects</a>
+				{/if}
 				<div class="spacer"></div>
 				<Label class="field search">
 					<Search class="symbol" /><Input
@@ -508,16 +509,9 @@
 					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
 					<Help />
 				</Button>
-				<Button
-					size="room"
-					variant="ghost"
-					class="icon"
-					title="Settings"
-					aria-label="Settings"
-					onclick={() => settings()}
-				>
-					<Gear />
-				</Button>
+				{#if !settingsInRail}
+					<ToolButton label="Settings" side="bottom" onclick={() => settings()}><Gear /></ToolButton>
+				{/if}
 			</header>
 			<section class="content">
 				<div class="topline">
@@ -585,19 +579,22 @@
 					{#if owner && shown.length}
 						<div class="bulk" role="group" aria-label="Selection" aria-busy={removing}>
 							<span class="sr-only" role="status">{chosen.length} selected</span>
-							{#if chosen.length}
+							{#if chosen.length && !full}
 								<Button variant="ghost" size="room" class="icon clear-picks" disabled={removing}
 									aria-label="Clear selection" title="Clear selection · Esc" aria-keyshortcuts="Escape"
 									onclick={() => select(new Set())}>
 									{chosen.length}<span>selected</span><X />
 								</Button>
 							{/if}
-							<ToolButton label={full ? 'Deselect all' : 'Select all visible ' + (project ? 'assets' : 'projects')}
+							<ToolButton class={full ? 'clear-picks' : ''}
+								label={full ? 'Clear selection' : 'Select all visible ' + (project ? 'assets' : 'projects')}
 								hint={full ? 'Deselect all' : 'Select all visible · drag to select a group'}
 								shortcut={full ? 'Esc' : 'Ctrl / ⌘ A'} aria-pressed={full}
 								aria-keyshortcuts={full ? 'Escape' : 'Control+A Meta+A'}
 								disabled={removing || !order.length} onclick={() => full ? select(new Set()) : selectAll()}>
-								{#if removing}<Working class="working" />{:else if full}<Selected />{:else}<SelectAll />{/if}
+								{#if removing}<Working class="working" />{:else if full}
+									{chosen.length}<span>selected</span><X />
+								{:else}<SelectAll />{/if}
 							</ToolButton>
 							<span class="divider"></span>
 							<ToolButton label="Move to Trash" shortcut="Del" aria-keyshortcuts="Delete"
@@ -703,14 +700,16 @@
 											}}
 											onCheckedChange={() => toggle(item)} />
 									{/if}
-									{#if item.open}<a
-											class="open-count"
-											href={item.first || item.href}
-											title="Jump to open notes"
-											aria-label={item.open + (item.open === 1 ? ' open note in ' : ' open notes in ') + item.label}
-										>
-											<Note />{item.open}
-										</a>{/if}
+									{#if item.open}
+										<ControlHint attributes={{ title: 'Jump to open notes' }}>
+											{#snippet render(attributes)}
+												<a class="open-count" href={item.first || item.href} {...attributes}
+													aria-label={item.open + (item.open === 1 ? ' open note in ' : ' open notes in ') + item.label}>
+													<Note />{item.open}
+												</a>
+											{/snippet}
+										</ControlHint>
+									{/if}
 									<div class="actions">
 										<Button
 											size="room"
@@ -858,6 +857,21 @@
 {/if}
 
 <style>
+	.library-progress {
+		position: fixed;
+		z-index: 60;
+		top: 12px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(280px, 88vw);
+		pointer-events: none;
+	}
+	.library-progress :global(.task) {
+		background: var(--lift);
+		box-shadow: var(--fade);
+		padding: 10px 14px;
+		border-radius: 10px;
+	}
 	:global(.library-trigger) {
 		display: contents;
 	}
@@ -866,7 +880,7 @@
 		color: var(--poster);
 	}
 	.library {
-		--sidebar-size: 220px;
+		--sidebar-size: 60px;
 		position: relative;
 		overflow: hidden;
 		height: 100dvh;
@@ -874,22 +888,74 @@
 	}
 	aside {
 		display: flex;
+		align-items: center;
 		flex-direction: column;
-		gap: 4px;
-		padding: 22px 14px 16px;
+		gap: 10px;
+		padding: 10px 0 12px;
 		border-right: 1px solid var(--edge);
 		background: var(--shelf);
 		overflow: auto;
-	}
-	.sidebar-head,
-	.sidebar-actions {
-		display: flex;
-		align-items: center;
+		scrollbar-width: none;
 	}
 	.sidebar-head {
-		justify-content: space-between;
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+	}
+	.navset {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		flex: none;
 		gap: 4px;
-		margin: 0 0 16px 6px;
+	}
+	.navset + .navset::before {
+		content: '';
+		width: 26px;
+		height: 1px;
+		margin-bottom: 6px;
+		background: var(--edge2);
+	}
+	.navset :global(.icon) {
+		width: 40px;
+		min-height: 40px;
+		border-radius: 11px;
+	}
+	.navset :global(.icon[aria-pressed='true']) {
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--media, var(--iris)) 27%, transparent);
+	}
+	.navset :global(.quota.warn) {
+		position: relative;
+	}
+	.navset :global(.quota.warn)::after {
+		content: '';
+		position: absolute;
+		top: 5px;
+		right: 5px;
+		width: 6px;
+		height: 6px;
+		background: var(--amber);
+		border-radius: 50%;
+		box-shadow: 0 0 0 2px var(--shelf);
+	}
+	@media (pointer: coarse), (max-width: 767px) {
+		.navset :global(.icon) {
+			width: 44px;
+			min-height: 44px;
+		}
+	}
+	@media (min-width: 768px) and (max-height: 650px) and (pointer: fine) {
+		aside {
+			gap: 5px;
+			padding-block: 6px;
+		}
+		.navset {
+			gap: 2px;
+		}
+		.navset :global(.icon) {
+			width: 36px;
+			min-height: 36px;
+		}
 	}
 	@media (min-width: 768px) {
 		.library :global(.sidebar-shell) {
@@ -942,105 +1008,20 @@
 		header :global(.sidebar-toggle) {
 			margin-left: -6px;
 		}
-		.sidebar-head :global(.wordmark) {
-			font-size: 16px;
-			gap: 8px;
-		}
 		.sidebar-head :global(.wordmark img) {
-			width: 27px;
-			height: 27px;
+			width: 28px;
+			height: 28px;
 		}
-	}
-	@media (min-width: 768px) and (max-width: 970px) {
-		.sidebar-head {
-			margin-left: 1px;
+		/* Keep the development and Lab colour badges on the compact logo. */
+		.sidebar-head :global(.wordmark .dev) {
+			font-size: 0;
+			padding: 0;
+			width: 8px;
+			height: 8px;
+			bottom: -2px;
+			border-radius: 50%;
+			box-shadow: 0 0 0 2px var(--shelf);
 		}
-		.sidebar-head :global(.wordmark) {
-			font-size: 15px;
-			gap: 5px;
-		}
-		.sidebar-head :global(.wordmark img) {
-			width: 24px;
-			height: 24px;
-		}
-	}
-	aside :global(.menu-item) {
-		font-size: 13px;
-		min-height: 38px;
-		color: var(--second);
-		padding-inline: 12px;
-		gap: 11px;
-	}
-	aside :global(.menu-item) :global(svg) {
-		width: 17px;
-		height: 17px;
-	}
-	aside :global(.menu-item.chosen) {
-		color: var(--iris);
-		font-weight: 610;
-	}
-	.navset {
-		display: grid;
-		gap: 3px;
-		margin: 10px 0;
-	}
-	.navset .kicker {
-		margin: 0 12px 6px;
-	}
-	.count {
-		font-size: 11px;
-		font-variant-numeric: tabular-nums;
-		margin-left: auto;
-		opacity: 0.86;
-	}
-	.library :global(.quota) {
-		justify-content: stretch;
-		white-space: normal;
-		padding: 14px;
-		margin-bottom: 8px;
-		text-align: left;
-		font-size: 12px;
-		display: grid;
-		gap: 3px;
-		border: 1px solid var(--edge);
-		border-radius: 13px;
-	}
-	.library :global(.quota:hover) {
-		background: var(--hover);
-	}
-	.library :global(.quota.warn) {
-		color: var(--amber);
-	}
-	.library :global(.quota div:first-child) {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 6px;
-		font-size: 13px;
-	}
-	.library :global(.quota div svg:last-child) {
-		margin-left: auto;
-		width: 14px;
-		color: var(--hint);
-	}
-	.library :global(.quota small) {
-		font-size: 11px;
-		color: var(--hint);
-	}
-	.library :global(.meter) {
-		background: var(--edge2);
-		border-radius: 4px;
-		overflow: hidden;
-		height: 5px;
-		margin: 4px 0;
-	}
-	.library :global(.meter [data-slot='progress-indicator']) {
-		background: var(--iris);
-		display: block;
-		height: 100%;
-	}
-	.library :global(.warn [data-slot='progress-indicator']) {
-		background: var(--amber);
 	}
 	main {
 		overflow: auto;
@@ -1066,10 +1047,6 @@
 		gap: 12px;
 		color: var(--second);
 		font-weight: 510;
-	}
-	header :global(.sep) {
-		width: 13px;
-		color: var(--hint);
 	}
 	.crumb {
 		flex-shrink: 0;
@@ -1464,9 +1441,6 @@
 		}
 	}
 	@media (max-width: 970px) {
-		.library {
-			--sidebar-size: 196px;
-		}
 		.list-meta {
 			display: none;
 		}
@@ -1480,39 +1454,23 @@
 			overflow: auto;
 		}
 		aside {
-			position: relative;
-			display: flex;
-			flex-direction: column;
+			align-items: stretch;
 			padding: calc(12px + env(safe-area-inset-top)) 14px 0;
 			gap: 8px;
 			overflow: visible;
 			background: var(--paper);
 			border: none;
 		}
-		.sidebar-head {
-			margin: 4px 0 10px;
-		}
 		.library :global(.desktop-only),
-		.kicker,
-		.library :global(.quota),
 		.crumb,
-		header .cut,
-		header :global(.sep),
 		:global(kbd) {
 			display: none;
 		}
 		.navset {
-			display: flex;
-			max-width: 100%;
-			overflow: auto;
-			margin: 0;
-			padding-bottom: 4px;
-		}
-		.navset :global(.menu-item) {
-			width: auto;
-			min-height: 44px;
-			font-size: 12px;
-			padding: 6px 10px;
+			flex-direction: row;
+			justify-content: space-around;
+			gap: 4px;
+			margin-bottom: 6px;
 		}
 		.library :global(.mobile) {
 			display: inline-flex;
