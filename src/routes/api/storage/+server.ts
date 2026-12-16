@@ -28,6 +28,7 @@ export const POST = route(async (e) => {
 	needOwner(e);
 	guardWrite(e);
 	const d = await body(e);
+	if (d.action === 'remove') return json(await job({ type: 'remove', request: d }));
 	const current = settings(store.root);
 	const options = (d.options || {}) as Record<string, unknown>;
 	if (typeof options !== 'object' || Array.isArray(options)) throw new HttpError(400, 'Invalid settings');

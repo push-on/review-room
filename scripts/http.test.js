@@ -139,16 +139,24 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 			let body = '';
 			res.setEncoding('utf8');
 			res.on('data', (chunk) => { body += chunk; });
-			res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(body) }));
+			res.on('end', () => resolve({ status: res.statusCode, body: route.startsWith('/api/') ? JSON.parse(body) : body }));
 		});
 		req.on('error', reject);
 		req.end(data && JSON.stringify(data));
 	});
 	assert.equal((await guest('/api/info')).body.role, 'guest');
+	const library = await guest('/');
+	assert.equal(library.status, 200);
+	assert.doesNotMatch(library.body, /aria-label="(Selection|Move to Trash|Delete permanently)"/);
 	assert.equal((await guest('/api/info')).body.updates, undefined);
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
+	assert.equal((await guest('/api/storage', {
+		action: 'remove', scope: 'project', items: [{ pid: id, rev: store.require(id).rev }],
+		permanent: true, confirm: 'permanently-delete'
+	})).status, 403);
+	assert.ok(store.load(id));
 	for (const action of ['reveal', 'copy-path']) {
 		const result = await guest('/api/projects/example/assets/absent/local-file', {
 			action, side: 'render', version: 1
@@ -157,6 +165,58 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 		assert.match(result.body.error, /only the owner/);
 	}
 	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
+});
+
+test('owner library selects visible cards, trashes, restores and permanently removes a precise batch', {
+	skip: !fs.existsSync('build/index.js'), timeout: 20000
+}, async (t) => {
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-select-'));
+	const { parse, post, get } = await serveFixture(t, fixture);
+	const data = path.join(fixture, 'data');
+	assert.equal((await parse(await get('/api/storage'))).root, data);
+	const store = new Store(data);
+	const pid = store.create('Batch').id;
+	store.edit(pid, (p) => {
+		for (const id of ['first', 'second', 'protected', 'hidden']) {
+			p.assets.push({ id, title: id, created: p.created, versions: [
+				{ n: 1, status: 'needs-review', name: id, file: 'v1.mp4', size: 12, created: p.created, keep: id === 'protected' }
+			] });
+		}
+	});
+	const note = store.addComment(pid, { asset: 'first', text: 'keep the thread', t: 0 });
+	store.patchComment(pid, note.id, { reply: 'still here' });
+	const page = await (await get('/p/' + pid)).text();
+	assert.match(page, /aria-label="Select all visible assets"/);
+	assert.match(page, /aria-label="Move to Trash"/);
+	assert.match(page, /aria-label="Delete permanently"/);
+	assert.match(page, /data-select-key="batch\/first"/);
+	assert.doesNotMatch(page, /data-select-key="batch\/protected"/);
+	assert.match(await (await get('/')).text(), /aria-label="Select all visible projects"/);
+	const remove = () => ({
+		action: 'remove', scope: 'asset', permanent: false,
+		items: ['first', 'second'].map((aid) => ({ pid, aid, rev: store.require(pid).rev }))
+	});
+	const url = '/api/storage';
+	const crossSite = await get(url, { method: 'POST', body: JSON.stringify(remove()),
+		headers: { 'content-type': 'application/json', origin: 'https://example.org' } });
+	assert.equal(crossSite.status, 403);
+	assert.equal((await post(url, { ...remove(), permanent: true })).status, 400);
+	const result = await parse(await post(url, remove()));
+	assert.equal(result.trash.length, 2);
+	assert.equal(result.freed, 0);
+	assert.deepEqual(result.failures, []);
+	assert.deepEqual(store.require(pid).assets.map((a) => a.id), ['protected', 'hidden']);
+	assert.equal(store.require(pid).comments.length, 0);
+	assert.equal((await parse(await post(url, { action: 'restore', items: result.trash }))).done, 2);
+	assert.equal(store.require(pid).comments[0].replies[0].text, 'still here');
+	const batch = { ...remove(), permanent: true, confirm: 'permanently-delete' };
+	const final = await parse(await post(url, batch));
+	assert.equal(final.removed.length, 2);
+	assert.ok(final.freed > 0);
+	assert.equal((await parse(await get(url))).trash.length, 0);
+	assert.deepEqual(store.require(pid).assets.map((a) => a.id), ['protected', 'hidden']);
+	assert.equal(store.require(pid).comments.length, 0);
+	assert.equal((await parse(await post(url, batch))).removed.length, 0);
 });
 
 test('owner walkthrough links stay local and file actions reject invalid requests before launch', {

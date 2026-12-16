@@ -296,6 +296,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
 | GET | `/api/events[?project=<p>]` | full project changes. Add `&asset=<a>` to receive revisioned patches |
 | GET | `/api/storage` | owner-only library inventory and policy |
+| POST | `/api/storage` | Owner library selection uses `action: "remove"`, scope `asset` or `project`, exact items with `pid`, `rev` and an `aid` for assets, and a `permanent` boolean. Permanent removal requires explicit confirmation. |
 | GET | `/media/<p>/<a>/v<n>.<ext>` | media with Range support |
 
 ---
@@ -393,6 +394,11 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   including in the project grid, filmstrip and file details.
 
 ### Storage and verification
+
+- Keep the owner selection controls in both grid and list layouts. Drag or Ctrl/Cmd+A selects visible
+  unprotected cards. Keep text editing shortcuts local to inputs. Delete moves the selection to Trash
+  with Undo. Shift+Delete always asks before permanently deleting the exact selection. Skip changed
+  projects, keep linked originals intact and preserve unrelated Trash entries.
 
 - Explain managed copies and offer link-in-place for stable local files. Linked originals are read-only.
   Keep import limits, cache budget, free-space reserve, manual Trash, restore, protection and cleanup

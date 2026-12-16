@@ -115,6 +115,10 @@ export type Summary = {
 	id: string;
 	title: string;
 	updated: string;
+	rev: number;
+	versions: number;
+	notes: number;
+	protectedMedia: boolean;
 	assets: number;
 	pairs?: number;
 	open: number;
@@ -149,5 +153,6 @@ export type Settings = {
 	purgeSince: number;
 };
 export type Target = { pid: string; aid?: string; v?: number };
+export type RemovalResult = ReturnType<typeof import('./server/retention.js').removeSelection>;
 export type Inventory = ReturnType<typeof import('./server/retention.js').inventory>;
 export type StorageRow = Inventory['rows'][number];
