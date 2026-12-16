@@ -34,7 +34,7 @@ test(
 	(t) => {
 		const { dir, store, pid, add, sample } = workspace(t);
 		const original = sample('render.mp4', 'testsrc2=size=320x180:duration=1', '-c:v', 'libx264');
-		saveSettings(store, { mode: 'link' });
+		assert.equal(inventory(store).policy.mode, 'link');
 		const { asset } = add(original);
 		const media = path.join(store.pdir(pid), 'media', asset);
 		assert.ok(!fs.existsSync(path.join(media, 'v1.mp4')));
@@ -49,10 +49,11 @@ test(
 		const moved = path.join(dir, 'moved.mp4');
 		relink(store, pid, asset, 1, moved);
 		assert.equal(locate(store, pid, asset, 'v1.mp4').file, moved);
-		const id = moveToTrash(store, { pid, aid: asset });
+		assert.throws(() => moveToTrash(store, { pid, aid: asset }), /whole projects/);
+		const id = moveToTrash(store, { pid });
 		restore(store, id);
 		assert.equal(locate(store, pid, asset, 'v1.mp4').file, moved);
-		purge(store, store.trash(pid, asset));
+		purge(store, moveToTrash(store, { pid }));
 		assert.ok(fs.statSync(moved).size > 0);
 	}
 );
@@ -77,9 +78,10 @@ test('time ranges, waveform generation, revision history and status survive audi
 		changes: [{ kind: 'music', from: 0.2, text: 'quieter' }],
 		addresses: [note.id]
 	});
-	const id = store.trash(pid, asset, 2);
-	assert.equal(add(m4a, { asset }).v, 3);
+	assert.throws(() => store.trash(pid, asset, 2), /whole projects/);
+	const id = moveToTrash(store, { pid });
 	restore(store, id);
+	assert.equal(add(m4a, { asset }).v, 3);
 	const p = store.require(pid);
 	assert.deepEqual(
 		p.assets[0].versions.map((v) => v.n),
@@ -155,17 +157,19 @@ test(
 	}
 );
 
-test('identical managed references reuse physical files and outlive independent removals', requiresMedia, (t) => {
+test('identical managed references reuse physical files and outlive another project', requiresMedia, (t) => {
 	const { store, pid, sample } = workspace(t);
 	const a = sample('a.png', 'color=white:s=160x90', '-frames:v', '1');
 	const b = sample('b.png', 'color=blue:s=160x90', '-frames:v', '1');
+	saveSettings(store, { mode: 'copy' });
 	const { asset } = store.addPair(pid, a, b);
-	store.addPair(pid, a, b, { asset });
+	const sibling = store.create('Another project').id;
+	const other = store.addPair(sibling, a, b).asset;
 	const p1 = locate(store, pid, asset, 'v1.reference.png').file,
-		p2 = locate(store, pid, asset, 'v2.reference.png').file;
+		p2 = locate(store, sibling, other, 'v1.reference.png').file;
 	const stats = inventory(store);
 	const preview1 = locate(store, pid, asset, 'v1.reference.0.0.png').file;
-	const preview2 = locate(store, pid, asset, 'v2.reference.0.0.png').file;
+	const preview2 = locate(store, sibling, other, 'v1.reference.0.0.png').file;
 	if (fs.statSync(p1).nlink > 1) {
 		assert.equal(fs.statSync(p1).ino, fs.statSync(p2).ino);
 		assert.equal(fs.statSync(preview1).ino, fs.statSync(preview2).ino);
@@ -173,11 +177,11 @@ test('identical managed references reuse physical files and outlive independent 
 		assert.ok(stats.evictable >= fs.statSync(preview1).size);
 		clearCache(store);
 		generate(store, pid, asset, 'v1.reference.0.0.png');
-		generate(store, pid, asset, 'v2.reference.0.0.png');
+		generate(store, sibling, other, 'v1.reference.0.0.png');
 		assert.equal(fs.statSync(preview1).ino, fs.statSync(preview2).ino);
 		assert.equal(stats.bytes.media, fs.statSync(a).size + fs.statSync(b).size);
 	}
-	const id = store.trash(pid, asset, 1);
+	const id = moveToTrash(store, { pid });
 	purge(store, id);
 	assert.deepEqual(fs.readFileSync(p2), fs.readFileSync(b));
 	assert.ok(fs.existsSync(a));
@@ -186,7 +190,7 @@ test('identical managed references reuse physical files and outlive independent 
 test('a failed over-cap import leaves no staging files and no partial version', requiresMedia, (t) => {
 	const { dir, store, pid, add, sample } = workspace(t);
 	const source = sample('waiting.wav', 'sine=duration=1');
-	saveSettings(store, { limitGB: 0.00001 });
+	saveSettings(store, { limitGB: 0.00001, mode: 'copy' });
 	assert.throws(() => add(source), /space/);
 	assert.deepEqual(store.require(pid).assets, []);
 	assert.ok(fs.existsSync(path.join(dir, 'waiting.wav')));
@@ -257,7 +261,7 @@ test(
 		assert.equal(pinned.eligible, false);
 		assert.ok(!pinned.whole);
 		assert.throws(
-			() => moveToTrash(store, { pid, aid: source, v: 1 }, Date.now() + 60 * 86400000, { busy: new Set() }),
+			() => moveToTrash(store, { pid }, Date.now() + 60 * 86400000, { busy: new Set() }),
 			/eligible/
 		);
 		const moved = path.join(dir, 'moved.png');
@@ -269,8 +273,9 @@ test(
 		assert.deepEqual(selection().references, [initial]);
 		relink(store, pid, source, 1, moved);
 		assert.equal(store.listReferences(pid, target)[0].available, true);
-		const id = moveToTrash(store, { pid, aid: source, v: 1 });
-		assert.equal(store.listReferences(pid, target)[0].available, false);
+		assert.throws(() => moveToTrash(store, { pid, aid: source, v: 1 }), /whole projects/);
+		const id = moveToTrash(store, { pid });
+		assert.ok(!store.load(pid));
 		restore(store, id);
 		assert.equal(store.listReferences(pid, target)[0].available, true);
 		assert.equal(store.findComment(comment.id).c.text, 'Keep this source note');

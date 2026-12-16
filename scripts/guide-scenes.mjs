@@ -1,5 +1,5 @@
 // Silent, reproducible lessons. All names, notes and paths below are fictional.
-export const guideIcons = 'move scaling rotate-cw grip-horizontal ratio zoom-in grid-3x3 contrast ruler hand panel-left panel-top pin pin-off circle-question-mark search layout-grid list image audio-lines gallery-horizontal trash-2 trash archive-restore hard-drive shield-check settings play pause volume-2 minus plus repeat maximize captions file-text download languages mic check-check send reply paperclip list-filter circle-x circle-check x arrow-left arrow-right square-split-horizontal columns-2 eye-off panels-top-left file-plus-2 chevrons-left-right keyboard text-cursor circle-pause refresh-cw save sliders-horizontal highlighter clapperboard rectangle-horizontal clock-3 circle-arrow-left file-image file-audio file-video audio-waveform panels-left-bottom pencil-ruler percent scan grid-2x2 crop rotate-ccw'.split(' ');
+export const guideIcons = 'folder-open move scaling rotate-cw grip-horizontal ratio zoom-in grid-3x3 contrast ruler hand panel-left panel-top pin pin-off circle-question-mark search layout-grid list image audio-lines gallery-horizontal trash-2 trash archive-restore hard-drive shield-check settings play pause volume-2 minus plus repeat maximize captions file-text download languages mic check-check send reply paperclip list-filter circle-x circle-check x arrow-left arrow-right square-split-horizontal columns-2 eye-off panels-top-left file-plus-2 chevrons-left-right keyboard text-cursor circle-pause refresh-cw save sliders-horizontal highlighter clapperboard rectangle-horizontal clock-3 circle-arrow-left file-image file-audio file-video audio-waveform panels-left-bottom pencil-ruler percent scan grid-2x2 crop rotate-ccw'.split(' ');
 
 export function guideScenes(ui) {
 	const { c, logo, rect, windowBox, icon, label, pointer, advance, hint, row,
@@ -243,24 +243,28 @@ export function guideScenes(ui) {
 		c.drawImage(logo,19,18,32,32);
 		['folder','clock-3','message-square','star','hard-drive','trash-2','settings'].forEach((i,k) =>
 			chip(35,k<4?105+52*k:429+52*(k-4),i,i === opts.active));
-		label('Projects    /    Shoreline',103,36,20);
+		label(opts.projects?'Projects':'Projects    /    Shoreline',103,36,20);
 		rect(553,15,369,43,11,well,edge);
 		icon('search',578,37,19);
-		label(opts.search || 'Search assets',600,37,18,opts.search?paper:muted);
+		label(opts.search || (opts.projects?'Search projects':'Search assets'),600,37,18,opts.search?paper:muted);
 		icon('settings',975,37,23);
 		rect(70,71,954,1,0,edge);
-		label(opts.heading || 'Shoreline',110,124,32,paper,720);
+		label(opts.heading || (opts.projects?'All projects':'Shoreline'),110,124,32,paper,720);
 		if (opts.bulk) {
 			label(opts.bulk + ' selected',675,127,18,cyan);
 			chip(854,126,'trash-2',true); icon('trash',926,126,24,rose);
 		}
-		button(111,167,163,opts.filter || 'All media',false,opts.filter ? 'film':'layout-grid');
-		button(286,167,149,'All statuses');
+		if (!opts.projects) {
+			chip(359,126,'folder-open',opts.open);
+			chip(411,126,'ellipsis',opts.storage);
+		}
+		if (!opts.projects) button(111,167,163,opts.filter || 'All media',false,opts.filter ? 'film':'layout-grid');
+		if (!opts.projects) button(286,167,149,'All statuses');
 		chip(904,189,'layout-grid',!opts.list);
 		chip(953,189,'list',opts.list);
 	}
 	function cards(bg, opts={}) {
-		const names = ['Coastline','Blue hour','Headland'];
+		const names = opts.projects ? ['Shoreline','Bayside','Headland'] : ['Coastline','Blue hour','Headland'];
 		const icons = ['film','image','audio-lines'];
 		for (let i=0; i<(opts.count??3); ++i) {
 			const x = opts.list ? 110 : 110+297*i;
@@ -277,13 +281,14 @@ export function guideScenes(ui) {
 			} else image(bg,x+5,y+5,opts.list?118:266,opts.list?74:153,12,1+i*.52);
 			const left = opts.list ? x+141:x+17;
 			const top = opts.list ? y+28:y+186;
-			if (!opts.list) {
+			if (!opts.list && !opts.projects) {
 				rect(x+13,y+14,74,34,9,'#090b12cc');
 				icon(icons[i],x+32,y+31,18,i===0?rose:cyan);
 				label('v'+(i===0?2:1),x+49,y+31,16);
 			}
-			label(names[i],left,top,21,paper,670);
-			label(i===1?'Approved':'Needs review',left,top+29,16,muted);
+			if(opts.projects) icon('folder',left+10,top,20,cyan);
+			label(names[i],left+(opts.projects?29:0),top,21,paper,670);
+			label(opts.projects ? (3+i)+' assets' : i===1?'Approved':'Needs review',left,top+29,16,muted);
 			icon('ellipsis',x+w-26,top,22);
 			if (selected || (opts.star && !i)) {
 				ring(x+w-31,y+32,17,tint,tint);
@@ -309,18 +314,18 @@ export function guideScenes(ui) {
 		if(t>.82 && !picked) {
 			windowBox(282,293,264,117);
 			row(282,326,264,'star','Add to favourites',true);
-			row(282,379,264,'trash-2','Move to Trash');
+			row(282,379,264,'hard-drive','Manage storage');
 		}
 		click(t,[[.82,360,427],[2.16,380,326],[4.22,38,260]],[478,305]);
 	};
 	stages.bulk=(t,bg)=>{
 		const a=ease(t,.66,2.28), selected=t>2.72?3:t>=1.78?2:0;
-		library(bg,{active:'folder',bulk:selected});
-		cards(bg,{selected});
+		library(bg,{projects:true,active:'folder',bulk:selected});
+		cards(bg,{projects:true,selected});
 		if(t>=.66&&t<2.37) rect(93,224,634*a,271*a,4,'#28d9f626',cyan);
 		if(t>=2.6&&t<3.66) key('Ctrl  +  A',403,506);
 		if(t>=3.74&&t<4.82)hint('Move to Trash',687,163);
-		if(t>=4.84)hint('Delete permanently',732,163);
+		if(t>=4.84)hint('Delete permanently',648,163);
 		pointer(t,[[0,98,155],[.66,93,224],[2.28,727,495],[2.62,727,495],[3.71,854,126],[4.27,854,126],[4.86,926,126]],[.66,2.3]);
 	};
 	function preferences(bg, active) {
@@ -333,7 +338,7 @@ export function guideScenes(ui) {
 		icon('x',889,90,21);
 	}
 	stages.restore=(t,bg)=>{
-		if(t<1.06) {library(bg);cards(bg,{count:2});}
+		if(t<1.06) {library(bg,{projects:true});cards(bg,{count:2,projects:true});}
 		else {
 			preferences(bg,3);
 			label('Trash',359,116,29,paper,700);
@@ -342,12 +347,12 @@ export function guideScenes(ui) {
 				image(bg,418,196,112,73,9);
 				rect(374,220,26,26,6,t>2.35?tint:null,t>2.35?cyan:muted);
 				if(t>2.35)icon('check',387,233,20,cyan);
-				label('Coastline',551,218,22);
-				label('Video   ·   v2',551,250,18,muted);
+				label('Seascape',551,218,22);
+				label('Project   ·   3 assets   ·   8 notes',551,250,18,muted);
 				button(735,314,150,'Restore',t>2.35);
 			} else {
 				icon('circle-check',603,258,50,cyan);
-				label('Restored',555,321,23);
+				label('Project restored',513,321,23);
 			}
 		}
 		click(t,[[1.06,34,480],[2.35,384,234],[4.34,800,339]],[237,362]);
@@ -356,8 +361,8 @@ export function guideScenes(ui) {
 		preferences(bg,t<4.17?1:2);
 		if (t<4.17) {
 			label('Import and storage limits',356,119,26,paper,700);
-			['Managed copy','Link in place'].forEach((s,i) => {
-				const on = i === Number(t>1.03);
+			['Save a snapshot','Link in place'].forEach((s,i) => {
+				const on = i === 1;
 				rect(359+260*i,169,245,63,13,on?tint:well,on?cyan:edge);
 				icon(i?'link-2':'copy',391+260*i,201,22,on?cyan:muted);
 				label(s,415+260*i,201,21);
@@ -365,15 +370,84 @@ export function guideScenes(ui) {
 			label('Library limit',360,302,21);
 			rect(708,277,155,52,12,well,t>1.83?cyan:edge);
 			label(t>1.83?typed('50',t,1.87,2.3)+' GB':'0 GB',732,303,20);
-			button(697,388,165,'Save limits',true);
+			button(692,388,177,'Save settings',true);
 			if(t>3.15)icon('check',652,412,25,cyan);
 		} else {
 			label('Cleanup',359,119,28,paper,690);
-			label('Older than',362,212,20);button(708,188,147,'30 days');
+			label('Inactive projects',362,212,20);button(708,188,147,'30 days');
 			label('Preview cleanup',360,324,21);
 			icon('eye',830,324,26,cyan);
 		}
 		click(t,[[1.03,719,204],[1.83,756,304],[3.15,775,412],[4.17,236,284]],[450,278]);
+	};
+	stages['open-original']=(t,bg)=>{
+		const choose = .97, open = 3.49, finish = 4.00;
+		if (t < finish) {
+			library(bg,{active:'folder',open:t>.48});
+			cards(bg,{count:2});
+			if (t>.47 && t<choose) hint('Open original',325,163);
+			if (t>=choose) {
+				const enter=ease(t,choose,choose+.18);
+				rect(0,0,1024,576,0,'rgba(5,7,11,'+enter*.7+')');
+				c.save(); c.translate(0,16*(1-enter)); c.globalAlpha=enter;
+				windowBox(202,116,620,348);
+				icon('folder',251,166,28,cyan);
+				label('Exports',282,166,25,paper,680);
+				rect(232,211,559,130,12,t>=2.01?tint:well,t>=2.01?cyan:edge);
+				image(bg,248,227,174,98,7,1+.055*ease(t,choose,open));
+				label('Reef_v03.mp4',449,257,23,paper,620);
+				label('Video  ·  1920 × 1080',449,293,18,muted);
+				button(639,376,151,'Open',t>2.01);
+				c.restore();
+			}
+		}
+		if(t>=open) {
+			const a=ease(t,open,finish);
+			if (a<1) image(bg,248*(1-a),lerp(227,62,a),lerp(174,1024,a),lerp(98,514,a),7*(1-a),1.055);
+			else {
+				frame(bg,{title:'Reef_v03',version:1,zoom:1.055+.035*ease(t,finish,6)});
+				const offset=12*(1-ease(t,finish,finish+.27));
+				rect(329,467+offset,366,54,13,'#111317f2',edge);
+				icon('link-2',361,494+offset,22,cyan);
+				label('Linked · original stays in place',388,494+offset,19,paper,590);
+			}
+		}
+		click(t,[[choose,358,126],[2.01,380,298],[open,720,402]],[828,318]);
+	};
+	stages['find-originals']=(t,bg)=>{
+		const view=.87, pick=2.13, scan=3.16, link=4.46;
+		if (t<view) {
+			library(bg,{active:'folder',storage:t>.3});
+			cards(bg);
+			if(t>.38)hint('Project storage',417,163);
+		} else {
+			preferences(bg,1);
+			label('Project storage',358,117,25,paper,670);
+			icon('link-2',371,186,23,cyan);
+			label('Shoreline',396,186,24,paper,680);
+			if(t<pick) {
+				label('Check your export folder for exact matches.',359,256,20,muted);
+				button(359,319,223,'Find originals',false,'folder-search');
+			} else if(t<scan) {
+				icon('folder',373,254,24,muted);
+				label('Checking exports',398,254,20);
+				rect(363,302,472,5,3,well);
+				rect(363,302,472*ease(t,pick,scan),5,3,cyan);
+			} else if(t<link) {
+				label('Exact match',360,246,19,cyan);
+				label('Coastline  ·  v2',360,296,21);
+				label('1.2 GB',768,296,21,muted);
+				button(357,368,211,'Link matches',true);
+			} else {
+				const offset=8*(1-ease(t,link,link+.25));
+				icon('circle-check',375,251+offset,25,cyan);
+				label('Original linked',400,251+offset,22,paper,650);
+				label('Check playback before freeing space.',362,304+offset,20,muted);
+				button(359,367+offset,219,'Restore snapshots');
+				button(590,367+offset,185,'Free 1.2 GB');
+			}
+		}
+		pointer(t,[[0,215,311],[view,411,126],[1.13,411,126],[pick,479,346],[2.44,479,346],[3.28,569,294],[link,475,390],[4.74,475,390],[6,656,447]],[view,pick,link]);
 	};
 	stages.protect=(t,bg)=>{
 		frame(bg,{active:t<.79?'':'message-square'});

@@ -177,6 +177,22 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	}
 	assert.deepEqual((await parse(await get('/api/favorites?state=1'))).keys, [id]);
 
+	for (const url of ['/api/local-media', '/api/originals']) {
+		const forged = { action: 'pick', pid: 'example', path: 'not-a-real-source' };
+		assert.equal((await guest(url, forged)).status, 403);
+		assert.equal((await post(url, forged)).status, 403);
+		const attempt = (origin, site, body) => get(url, {
+			method: 'POST', headers: { 'content-type': 'application/json', origin, 'sec-fetch-site': site },
+			body: JSON.stringify(body)
+		});
+		assert.equal((await attempt('http://different.invalid', 'same-origin', forged)).status, 403);
+		assert.equal((await attempt(base, 'cross-site', forged)).status, 403);
+		assert.equal((await attempt(base, 'same-origin', forged)).status, 400);
+		const action = url.endsWith('local-media') ? 'open' : 'link';
+		const expired = { action, pid: 'example', rev: store.require('example').rev, ticket: 'unknown' };
+		if (action === 'open') { delete expired.rev; expired.mode = 'link'; }
+		assert.equal((await attempt(base, 'same-origin', expired)).status, 409);
+	}
 	const drop = '/api/local-paths';
 	assert.equal((await guest(drop, {files:[]})).status, 403);
 	assert.equal((await post(drop, {files:[]})).status, 403);
@@ -219,7 +235,7 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	assert.doesNotMatch(welcome, /localPaths|PrivateFolder/);
 });
 
-test('owner library selects visible cards, trashes, restores and permanently removes a precise batch', {
+test('owner can only remove whole projects, stale asset endpoints fail without changing reviews', {
 	skip: !fs.existsSync('build/index.js'), timeout: 20000
 }, async (t) => {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-select-'));
@@ -238,13 +254,12 @@ test('owner library selects visible cards, trashes, restores and permanently rem
 	const note = store.addComment(pid, { asset: 'first', text: 'keep the thread', t: 0 });
 	store.patchComment(pid, note.id, { reply: 'still here' });
 	const page = await (await get('/p/' + pid)).text();
-	assert.match(page, /aria-label="Select all visible assets"/);
-	assert.match(page, /aria-label="Move to Trash"/);
-	assert.match(page, /aria-label="Delete permanently"/);
-	assert.match(page, /data-select-key="batch\/first"/);
-	assert.doesNotMatch(page, /data-select-key="batch\/protected"/);
+	assert.doesNotMatch(page, /aria-label="(?:Select all visible assets|Move to Trash|Delete permanently)"|data-select-key=/);
+	assert.match(page, /aria-label="Open original"/);
 	const home = await (await get('/')).text();
 	assert.match(home, /aria-label="Select all visible projects"/);
+	assert.match(home, /aria-label="Move to Trash"/);
+	assert.match(home, /aria-label="Delete permanently"/);
 	for (const view of [home, page]) {
 		const rail = view.match(/<aside[^>]*aria-label="Library navigation"[^>]*>[\s\S]*?<\/aside>/)?.[0];
 		assert.ok(rail);
@@ -261,22 +276,35 @@ test('owner library selects visible cards, trashes, restores and permanently rem
 	const crossSite = await get(url, { method: 'POST', body: JSON.stringify(remove()),
 		headers: { 'content-type': 'application/json', origin: 'https://example.org' } });
 	assert.equal(crossSite.status, 403);
-	assert.equal((await post(url, { ...remove(), permanent: true })).status, 400);
-	const result = await parse(await post(url, remove()));
+	assert.equal((await post(url, remove())).status, 403);
+	assert.equal((await post(url, { ...remove(), permanent: true, confirm: 'permanently-delete' })).status, 403);
+	for (const suffix of ['', '?v=1']) {
+		assert.equal((await get('/api/projects/' + pid + '/assets/first' + suffix,
+			{ method: 'DELETE', headers: { 'content-type': 'application/json' } })).status, 403);
+	}
+	assert.equal((await post(url, { action: 'trash', items: [{pid,rev:store.require(pid).rev}, {pid,aid:'first'}] })).status, 403);
+	assert.equal(store.require(pid).assets.length, 4);
+	assert.equal((await parse(await get(url))).trash.length, 0);
+	const other = store.create('Second').id;
+	const makeBatch = () => ({ action: 'remove', scope: 'project', permanent: false,
+		items: [pid, other].map((id) => ({pid:id, rev:store.require(id).rev})) });
+	assert.equal((await post(url, { ...makeBatch(), permanent: true })).status, 400);
+	store.edit(pid, (p) => { p.assets[2].versions[0].keep = false; });
+	const result = await parse(await post(url, makeBatch()));
 	assert.equal(result.trash.length, 2);
 	assert.equal(result.freed, 0);
 	assert.deepEqual(result.failures, []);
-	assert.deepEqual(store.require(pid).assets.map((a) => a.id), ['protected', 'hidden']);
-	assert.equal(store.require(pid).comments.length, 0);
+	assert.equal(store.load(pid), null);
+	assert.equal(store.load(other), null);
 	assert.equal((await parse(await post(url, { action: 'restore', items: result.trash }))).done, 2);
 	assert.equal(store.require(pid).comments[0].replies[0].text, 'still here');
-	const batch = { ...remove(), permanent: true, confirm: 'permanently-delete' };
+	const batch = { ...makeBatch(), permanent: true, confirm: 'permanently-delete' };
 	const final = await parse(await post(url, batch));
 	assert.equal(final.removed.length, 2);
 	assert.ok(final.freed > 0);
 	assert.equal((await parse(await get(url))).trash.length, 0);
-	assert.deepEqual(store.require(pid).assets.map((a) => a.id), ['protected', 'hidden']);
-	assert.equal(store.require(pid).comments.length, 0);
+	assert.equal(store.load(pid), null);
+	assert.equal(store.load(other), null);
 	assert.equal((await parse(await post(url, batch))).removed.length, 0);
 });
 
@@ -483,7 +511,7 @@ test(
 			{ kind: 'music', from: 0.2, to: 0.8, text: 'Adjust music' }
 		];
 		const [image, video, audio, note, list] = mcp([
-			['add_image', { file: poster, project: 'Studio' }],
+				['add_image', { file: poster, project: 'Studio', mode: 'copy' }],
 			['add_video', { file: clip, project: 'Studio', changes }],
 			['add_audio', { file, project: 'Studio', asset: 'tone', summary: 'Second pass' }],
 			['add_comment', { asset: 'tone', project: 'Studio', t: 0.5, end: 1.1, text: 'test' }],
@@ -885,11 +913,15 @@ test(
 		);
 		await parse(await save({ cleanup: false, limitGB: 0.00001 }));
 		const upload = () =>
-			get(pathTo + '/upload?name=alternate.wav', {
+			get(pathTo + '/upload?mode=copy&name=alternate.wav', {
 				method: 'POST',
 				body: fs.readFileSync(file),
 				headers: { 'content-type': 'audio/wav' }
 			});
+		const implicit = await get(pathTo + '/upload?name=alternate.wav', {
+			method: 'POST', body: fs.readFileSync(file), headers: { 'content-type': 'audio/wav' }
+		});
+		assert.equal(implicit.status, 400);
 		assert.equal((await upload()).status, 507);
 		await parse(await save({ limitGB: 0, mode: 'link' }));
 		const incoming = await parse(await upload());
@@ -898,7 +930,9 @@ test(
 		assert.equal(report.rows.find((r) => r.aid === 'alternate').linked, false);
 		assert.equal(report.bytes.temporary, 0);
 		const target = { pid: 'studio', aid: 'tone', v: 2 };
-		assert.equal((await parse(await store({ action: 'trash', items: [target] }))).done, 1);
+		assert.equal((await store({ action: 'trash', items: [target] })).status, 403);
+		const currentProject = report.projects.find((p) => p.pid === target.pid);
+		assert.equal((await parse(await store({ action: 'trash', items: [{pid:target.pid, rev:currentProject.rev}] }))).done, 1);
 		const { trash } = await parse(await get('/api/storage'));
 		assert.equal(trash.length, 1);
 		assert.equal((await store({ action: 'purge', items: [trash[0].id] })).status, 400);

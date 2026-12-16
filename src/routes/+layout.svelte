@@ -11,7 +11,12 @@
 	import { app, prefs, settings, usePreferences } from '#lib/client/state.svelte.js';
 	import { typing } from '#lib/client/util.js';
 	import Prompts from '#lib/components/app/Prompts.svelte';
-	import Settings from '#lib/components/app/Settings.svelte';
+	import { toast } from 'svelte-sonner';
+	function unavailable(_node: HTMLElement) {
+		app.localRequest = null;
+		app.dialog = null;
+		toast.error('This panel could not load. Refresh and try again.');
+	}
 	let { children, data } = $props();
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
 	onMount(interfaceMotion);
@@ -21,7 +26,7 @@
 	});
 	function help(e: KeyboardEvent) {
 		if (e.key !== '?' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented ||
-			e.isComposing || typing(e) || app.dialog || document.querySelector('[role="dialog"], [role="alertdialog"]') ||
+			e.isComposing || typing(e) || app.dialog || app.localRequest || document.querySelector('[role="dialog"], [role="alertdialog"]') ||
 			location.pathname === '/whats-new') return;
 		e.preventDefault();
 		settings('help');
@@ -50,7 +55,18 @@
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
 	{#if app.dialog}
-		<Settings owner={data.role === 'owner'} version={data.version} />
+		{#await import('#lib/components/app/Settings.svelte') then { default: Settings }}
+			<Settings owner={data.role === 'owner'} version={data.version} />
+		{:catch}
+			<span hidden use:unavailable></span>
+		{/await}
+	{/if}
+	{#if data.role === 'owner' && app.localRequest}
+		{#await import('#lib/components/app/LocalMedia.svelte') then { default: LocalMedia }}
+			<LocalMedia request={app.localRequest} />
+		{:catch}
+			<span hidden use:unavailable></span>
+		{/await}
 	{/if}
 	<Prompts />
 </Tooltip.Provider>

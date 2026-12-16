@@ -41,6 +41,9 @@
 	import Circle from '@lucide/svelte/icons/circle-check';
 	import More from '@lucide/svelte/icons/ellipsis';
 	import Edit from '@lucide/svelte/icons/pencil';
+	import AddVersion from '@lucide/svelte/icons/file-plus-2';
+	import Reconnect from '@lucide/svelte/icons/link-2';
+	import Drive from '@lucide/svelte/icons/hard-drive';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import Download from '@lucide/svelte/icons/download';
 	import Shield from '@lucide/svelte/icons/shield-check';
@@ -144,13 +147,6 @@
 	function dropNote(data: FileDrop) {
 		if (r.layout.notes !== 'pinned' || app.device === 'narrow') r.toggle('notes', false);
 		void r.linkFiles(data);
-	}
-	function copyCommand(reference = false) {
-		const verb = v.pair
-			? 'add-pair "updated.png" "reference.png"'
-			: 'add "new-version' + v.file.slice(v.file.lastIndexOf('.')) + '"';
-		const command = reference ? 'relink "' + v.name.replace(/["$`]/g, '') + '" --version ' + v.n : verb;
-		void r.copy('reviewroom ' + command + ' --project ' + r.pid + ' --asset ' + r.aid);
 	}
 </script>
 
@@ -551,7 +547,7 @@
 						onchange={(s) => r.status(s as Status)}
 					/>
 				</Label>
-				{#each Object.entries( { Storage: v.linked ? 'Linked' : 'Managed copy', Size: bytes(v.size), Dimensions: size, Duration: !r.still && v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: !r.still && v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
+				{#each Object.entries( { Storage: v.linked ? v.recoveryCopy ? 'Original · backup kept' : 'Original · read-only link' : 'Snapshot', Size: bytes(v.size), Dimensions: size, Duration: !r.still && v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: !r.still && v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
 					{#if value}<div class="line"><span>{name}</span><strong>{value}</strong></div>{/if}
 				{/each}
 				{#if !v.unavailable}
@@ -562,7 +558,7 @@
 						href={media(r.pid, r.aid, v.file)}
 						download={v.name}
 					>
-						<Download />Download original
+						<Download />{v.linked ? 'Download original' : 'Download snapshot'}
 					</Button>
 					{#if v.pair}<Button
 							variant="ghost"
@@ -579,17 +575,19 @@
 				</Button>
 				{#if r.owner}
 					<Separator class="hr"></Separator>
-					<Button size="room" variant="ghost" class="menu-item" onclick={() => copyCommand()}>
-						<Copy />Copy new version command
+					<Button size="room" variant="ghost" class="menu-item" onclick={() => r.chooseVersion()}>
+						<AddVersion />Add version
 					</Button>
-					{#if v.linked}<Button
-							size="room"
-							variant="ghost"
-							class="menu-item"
-							onclick={() => copyCommand(true)}
-						>
-							<Copy />Copy relink command
-						</Button>{/if}
+					{#if v.linked}
+						<Button size="room" variant="ghost" class="menu-item" onclick={() => r.chooseVersion(v)}>
+							<Reconnect />{v.pair ? 'Relink render' : 'Relink original'}
+						</Button>
+						{#if v.pair}
+							<Button size="room" variant="ghost" class="menu-item" onclick={() => r.chooseVersion(v, true)}>
+								<Reconnect />Relink reference
+							</Button>
+						{/if}
+					{/if}
 					<Button
 						size="room"
 						variant="ghost"
@@ -605,11 +603,11 @@
 					</Button>
 					<Button
 						size="room"
-						variant="destructive"
-						class="menu-item danger"
+						variant="ghost"
+						class="menu-item"
 						onclick={() => settings('storage', target)}
 					>
-						<Trash />Manage storage & Trash
+						<Drive />Storage details
 					</Button>
 				{/if}
 			</div>

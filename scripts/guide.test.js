@@ -8,7 +8,7 @@ test('Help lists each finished lesson once and only shows local actions to owner
 	assert.deepEqual(lessons.map(({id}) => id + '.webm').sort(), files);
 	assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
 	for (const l of lessons) assert.match(l.id, /^[a-z0-9-]+$/);
-	assert.equal(videoGuide(true).length, 53);
+	assert.equal(videoGuide(true).length, 55);
 	for (const owner of [false, true]) {
 		const page = videoGuide(owner);
 		assert.equal(page.some(l => l.id === 'dock'), true);
@@ -16,6 +16,7 @@ test('Help lists each finished lesson once and only shows local actions to owner
 			assert.equal(page.some(l => l.id === id), true);
 		assert.equal(page.some(l => l.id === 'file-path'), owner);
 		assert.equal(page.some(l => l.id === 'scribe'), owner);
+		for (const id of ['open-original', 'find-originals', 'bulk']) assert.equal(page.some(l => l.id === id), owner);
 		assert.ok(page.some(l => l.id === 'seek'));
 		const duration = page.length * lessonSeconds;
 		const steps = guideSteps(duration);
@@ -44,5 +45,7 @@ test('lesson search matches topics and alternate terms, including multiple words
 	assert.deepEqual(results('snap pins'), ['snap-shapes']);
 	assert.deepEqual(results('move box'), ['move-shapes']);
 	assert.ok(results('add comment').includes('add-note'));
+	assert.deepEqual(results('duplicate recovery'), ['find-originals']);
+	assert.deepEqual(results('picker read only'), ['open-original']);
 	assert.equal(lessonTime(238.9),'3:58');
 });

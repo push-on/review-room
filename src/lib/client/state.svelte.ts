@@ -26,7 +26,17 @@ export const layouts = (device: Device) =>
 		width: 344
 	}) as Record<Panel, Position> & { width: number };
 export const REVIEWER = 'Reviewer';
+export type LocalRequest = {
+	pid?: string;
+	project?: string;
+	asset?: string;
+	referenceFor?: string;
+	options?: boolean;
+	relink?: { version: number; reference?: boolean; connected?: () => void };
+	files?: { name: string; size: number; lastModified: number }[];
+};
 export const app = $state({
+	localRequest: null as LocalRequest | null,
 	libraryTasks: [] as { label: string }[],
 	crumbs: [] as { label: string; href?: string }[],
 	dialog: null as SettingsTab | null,

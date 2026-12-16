@@ -9,6 +9,19 @@ import { scan, settings, validate, evict, reapJobs } from './space.js';
 /** @typedef {ReturnType<typeof scan>} Scan */
 /** @typedef {ReturnType<typeof settings>} Policy */
 const DAY = 86400000;
+export const PROJECTS_ONLY = 'Only whole projects can be removed. Original files stay on disk.';
+
+/** Reject stale clients and partial selections before any files move.
+ * @param {Target & {rev?: number}} target */
+export function requireProject(target) {
+	if (!target || typeof target !== 'object' || Array.isArray(target) ||
+		Object.keys(target).some((key) => key !== 'pid' && key !== 'rev') ||
+		target.aid !== undefined || target.v !== undefined)
+		throw new HttpError(403, PROJECTS_ONLY);
+	guard(target);
+	if (target.rev !== undefined && (!Number.isSafeInteger(target.rev) || target.rev < 0))
+		throw new HttpError(400, 'Invalid project revision');
+}
 const ITEM = /^[0-9a-f]{20}$/;
 const LEGACY = /^\d{4}-\d\d-\d\d-\d\d-\d\d-\d\d-[a-z0-9-]+$/;
 
@@ -85,7 +98,7 @@ export function evaluate(p, cfg, busy, time) {
 			const last = events.reduce((a, b) => Math.max(a, b), -Infinity);
 			activity.push(last);
 			const protectedBy = p.keep ? 'project' : a.keep ? 'asset' : v.keep ? 'version' : '';
-			const skip = protectedBy
+			const skip = v.recoveryCopy ? 'Recovery copy pending' : protectedBy
 				? 'Protected ' + protectedBy
 				: referenced.has(aid + '/' + v.n)
 					? 'Attached reference'
@@ -98,7 +111,9 @@ export function evaluate(p, cfg, busy, time) {
 								: !Number.isFinite(last)
 									? 'Unknown activity'
 									: '';
-			const due = next && !skip ? last + cfg.days * DAY : null;
+			// Version activity still contributes to project eligibility. A version
+			// is never a removal candidate on its own.
+			const due = null;
 			const target = { pid, aid, v: v.n };
 			rows.push({
 				...target,
@@ -109,6 +124,7 @@ export function evaluate(p, cfg, busy, time) {
 				status: v.status,
 				kind: v.pair ? 'pair' : v.kind || 'video',
 				linked: !!v.linked,
+				recoveryCopy: !!v.recoveryCopy,
 				sourceBytes: v.size,
 				protectedBy,
 				keep: !!v.keep,
@@ -120,7 +136,7 @@ export function evaluate(p, cfg, busy, time) {
 				latest: !next,
 				skip,
 				due,
-				eligible: due !== null && due <= time
+				eligible: false
 			});
 		}
 	}
@@ -151,8 +167,9 @@ function binList(store, info, cfg, time) {
 		const legacy = LEGACY.test(id);
 		if (legacy ? !m.asset || !Array.isArray(m.comments) : m.format !== 3 || m.id !== id) continue;
 		const date = legacy ? null : m.removed;
+		const whole = !legacy && m.whole === true;
 		const due =
-			!legacy && cfg.purge && cfg.purgeSince && date >= cfg.purgeSince && m.phase === 'stored'
+			whole && cfg.purge && cfg.purgeSince && date >= cfg.purgeSince && m.phase === 'stored'
 				? date + cfg.trashDays * DAY
 				: null;
 		const names = legacy
@@ -162,12 +179,13 @@ function binList(store, info, cfg, time) {
 			: m.assets.flatMap((/** @type {any} */ a) =>
 					a.versions.map(
 						(/** @type {any} */ v) =>
-							`${a.title} · v${v.n} · ${v.name}${v.linked ? ' (link only)' : ''}`
+							`${a.title} · v${v.n} · ${v.name}${v.linked ? v.recoveryCopy ? ' (linked with backup)' : ' (link only)' : ''}`
 					)
 				);
 		items.push({
 			id,
 			legacy,
+			whole,
 			title: legacy ? m.asset.title || id : m.title,
 			project: m.project?.title || '',
 			date,
@@ -191,7 +209,7 @@ export function inventory(store, active = [], changes = {}, time = Date.now()) {
 	const busy = new Set([...info.active, ...active, ...liveReviews(store.root)]);
 	const rows = [],
 		projects = [];
-	/** @type {Target[]} */
+	/** @type {(Target & {rev:number})[]} */
 	const candidates = [];
 	for (const pid of store.ids()) {
 		const p = store.load(pid);
@@ -208,11 +226,11 @@ export function inventory(store, active = [], changes = {}, time = Date.now()) {
 				whole: data.eligible,
 				projectDue: data.due
 			});
-			if (!data.eligible && row.eligible) candidates.push({ pid, aid: row.aid, v: row.v });
 		}
 		projects.push({
 			pid,
 			title: p.title,
+			rev: p.rev || 0,
 			keep: !!p.keep,
 			mode: p.mode || '',
 			bytes,
@@ -220,7 +238,7 @@ export function inventory(store, active = [], changes = {}, time = Date.now()) {
 			skip: data.blocked,
 			eligible: data.eligible
 		});
-		if (data.eligible) candidates.push({ pid });
+		if (data.eligible) candidates.push({ pid, rev: p.rev || 0 });
 	}
 	return {
 		root: store.root,
@@ -243,11 +261,11 @@ export function inventory(store, active = [], changes = {}, time = Date.now()) {
  * @param {any} v */
 function files(v) {
 	const names =
-		v.linked && !v.pair && v.kind !== 'image'
+		v.linked && !v.recoveryCopy && !v.pair && v.kind !== 'image'
 			? []
 			: [v.pair ? `v${v.n}.pair` : v.kind === 'image' ? `v${v.n}.image` : v.file];
 	if (v.poster && !v.pair && v.kind !== 'image') names.push(v.poster);
-	if (v.linked) names.push(`v${v.n}.link.json`);
+	names.push(`v${v.n}.link.json`); // Also cover a recovery switch interrupted before metadata commit.
 	names.push(`v${v.n}.peaks.json`, `v${v.n}.proxy.mp4`, `v${v.n}.transcript.json`);
 	return names;
 }
@@ -311,8 +329,8 @@ export function recoverLibrary(store) {
 
 /** @param {Store} store @param {Target & {rev?:number}} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 export function moveToTrash(store, target, time = Date.now(), automatic) {
-	guard(target);
-	const { pid, aid, v } = target;
+	requireProject(target);
+	const { pid } = target;
 	return withLock(path.join(store.root, '.lock'), () => {
 		const p = store.require(pid);
 		if (target.rev !== undefined && (p.rev || 0) !== target.rev)
@@ -330,7 +348,7 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 			if (automatic.daily && !policy.cleanup) throw new HttpError(409, 'Cleanup was disabled');
 			if (liveReviews(store.root).has(pid)) throw new HttpError(409, 'A review just opened');
 			const current = evaluate(p, policy, automatic.busy, time);
-			if (aid ? !current.rows.find((r) => r.key === keyOf(target))?.eligible : !current.eligible)
+			if (!current.eligible)
 				throw new HttpError(409, 'No longer eligible for cleanup');
 		}
 		const assets = [];
@@ -338,8 +356,7 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 		const moves = [];
 		if (p.keep) throw new HttpError(409, 'Remove project protection first');
 		for (const a of p.assets) {
-			if (aid && a.id !== aid) continue;
-			const versions = a.versions.filter((/** @type {any} */ x) => !v || v === x.n);
+			const versions = a.versions;
 			if (!versions.length) continue;
 			if (a.keep || versions.some((/** @type {any} */ x) => x.keep))
 				throw new HttpError(409, 'Remove protection first');
@@ -360,14 +377,10 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 					if (stat) moves.push({ aid: a.id, name });
 				}
 			}
-			a.versions = a.versions.filter((/** @type {any} */ x) => v && v !== x.n);
 		}
-		if (aid && !assets.length) throw new HttpError(404, 'No such asset or version');
 		const id = newId() + newId(),
 			dir = trashPath(store, id);
-		const comments = p.comments.filter(
-			(/** @type {any} */ c) => (!aid || c.asset === aid) && (!v || c.v === v)
-		);
+		const comments = p.comments;
 		const m = {
 			format: 3,
 			id,
@@ -379,13 +392,13 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 			assets,
 			comments,
 			project: { title: p.title, created: p.created },
-			whole: !aid,
-			title: aid ? assets[0].title + (v ? ` · v${v}` : '') : p.title
+			whole: true,
+			title: p.title
 		};
 		p.reserved = [...new Set([...(p.reserved || []), ...assets.map((a) => a.id)])];
-		p.assets = p.assets.filter((/** @type {any} */ a) => a.versions.length);
-		p.comments = p.comments.filter((/** @type {any} */ c) => !comments.includes(c));
-		if (!aid) p.archived = id;
+		p.assets = [];
+		p.comments = [];
+		p.archived = id;
 		p.lastTransfer = m.token;
 		fs.mkdirSync(dir, { recursive: true });
 		writeJSON(path.join(dir, 'removed.json'), m);
@@ -405,25 +418,18 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
  * @param {Store} store
  * @param {{scope:'asset'|'project',items:(Target & {rev:number})[], permanent:boolean, confirm?:string}} request */
 export function removeSelection(store, { scope, items, permanent, confirm }) {
-	if (!['asset', 'project'].includes(scope) || typeof permanent !== 'boolean' || !Array.isArray(items) || !items.length)
-		throw new HttpError(400, 'Select assets or projects first');
+	if (scope !== 'project') throw new HttpError(403, PROJECTS_ONLY);
+	if (typeof permanent !== 'boolean' || !Array.isArray(items) || !items.length)
+		throw new HttpError(400, 'Select projects first');
 	if (permanent && confirm !== 'permanently-delete')
 		throw new HttpError(400, 'Confirm permanent deletion');
 	const keys = new Set();
-	/** @type {Map<string, number>} */
-	const revisions = new Map();
-	// Check the whole payload before touching the first item. A missing asset ID
-	// must never promote a card selection into removal of the parent project.
+	// Validate every target before changing the first project in a batch.
 	for (const item of items) {
-		if (!item || item.v !== undefined || (scope === 'asset') !== (item.aid !== undefined) ||
-			!Number.isSafeInteger(item.rev) || item.rev < 0)
-			throw new HttpError(400, 'Invalid library selection');
-		guard(item);
-		const key = keyOf(item);
-		if (keys.has(key) || (scope === 'asset' && (item.pid !== items[0].pid || item.rev !== items[0].rev)))
-			throw new HttpError(400, 'Select each item once in the current view');
-		keys.add(key);
-		revisions.set(item.pid, item.rev);
+		requireProject(item);
+		if (item.rev === undefined || keys.has(item.pid))
+			throw new HttpError(400, 'Select each project once with its current revision');
+		keys.add(item.pid);
 	}
 	/** @type {string[]} */
 	const removed = [], trash = [];
@@ -432,10 +438,8 @@ export function removeSelection(store, { scope, items, permanent, confirm }) {
 	let freed = 0, pending = 0;
 	for (const item of items) {
 		const key = keyOf(item);
-		const rev = revisions.get(item.pid) ?? item.rev;
 		try {
-			const id = moveToTrash(store, { ...item, rev });
-			revisions.set(item.pid, rev + 1);
+			const id = moveToTrash(store, item);
 			removed.push(key);
 			if (!permanent) trash.push(id);
 			else freed += purge(store, id);
@@ -527,10 +531,10 @@ export function purge(store, id, time) {
 				: m.format !== 3 || m.id !== id || !['stored', 'purging'].includes(m.phase))
 		)
 			throw new HttpError(409, 'Unrecognised or incomplete Trash entry');
+		if (legacy || m.whole !== true) throw new HttpError(403, PROJECTS_ONLY);
 		if (time !== undefined) {
 			const cfg = settings(store.root);
 			if (
-				legacy ||
 				!cfg.purge ||
 				!cfg.purgeSince ||
 				!(m.removed >= cfg.purgeSince) ||
@@ -549,9 +553,7 @@ export function purge(store, id, time) {
 				if (f === file) continue;
 				const rel = path.relative(dir, f).split(path.sep).join('/');
 				if (child.isDirectory()) {
-					const expected = legacy
-						? /^(media|(?:media\/)?v\d+\.pair)$/.test(rel)
-						: rel === 'files' ||
+					const expected = rel === 'files' ||
 							[...allowed].some(
 								(name) =>
 									name.startsWith(rel + '/') || (name === rel && /\.(image|pair)$/.test(rel))
@@ -567,11 +569,7 @@ export function purge(store, id, time) {
 				}
 				const parts = rel.split('/');
 				const base = parts.slice(0, 3).join('/');
-				const known = legacy
-					? /^(media\/)?v\d+\.(mp4|mov|webm|m4v|jpg|pair\/(poster\.jpg|(render|reference)(\.\d+\.\d+)?\.png))$/.test(
-							rel
-						)
-					: allowed.has(base) &&
+				const known = allowed.has(base) &&
 						(base === rel ||
 							(parts.length === 4 &&
 								/\.(pair|image)$/.test(base) &&

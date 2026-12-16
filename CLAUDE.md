@@ -33,8 +33,10 @@ Keep each revision on the same asset and leave raw sources private unless the us
 - Keep store, file, media, quota and retention rules in plain JavaScript under `src/lib/server` for CLI, MCP
   and web use. Run expensive media work through the server job queue. Keep generated caches disposable.
 - The owner requires a loopback client and host. Guests need the share key. Preserve same-origin write checks.
-  Treat linked sources as read-only. Managed removal moves to Trash. Only explicit owner policy or confirmation
-  can permanently delete reviews. Keep host paths out of reviewer responses.
+  Link stable original exports by default. Use a snapshot only when deliberately selected. Treat originals as
+  read-only. Only whole projects can move to Trash or be permanently removed. Preserve partial Trash for
+  restore and keep host paths out of reviewer responses. Never release recovery copies without a separate
+  project confirmation and fresh content verification.
 - Verify `npm run check`, `npm run build` and `npm test`. Use an isolated `REVIEWROOM_DATA` folder for
   browser, CLI, MCP, storage and recovery tests. Check marks, replies, resolution, seeking, range notes,
   comparison, version switches and responsive controls. Use `npm run release -- --dry-run` to verify packaging.

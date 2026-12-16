@@ -97,6 +97,17 @@ export function needOwner(e: RequestEvent) {
 	if (e.locals.role !== 'owner') throw new HttpError(403, 'only the owner can do this');
 }
 
+/** Local file selection is available to an owner on this origin only. */
+export function localWrite(e: RequestEvent) {
+	needOwner(e);
+	guardWrite(e);
+	const headers = e.request.headers;
+	const origin = headers.get('origin'), site = headers.get('sec-fetch-site');
+	if (!origin || (site && site !== 'same-origin') ||
+		(origin !== 'http://' + headers.get('host') && origin !== e.url.origin))
+		throw new HttpError(403, 'Open the local Review Room tab on this computer.');
+}
+
 export async function body(e: RequestEvent) {
 	let d: unknown;
 	try {

@@ -655,6 +655,23 @@ export class Review {
 		if (this.queue) url.searchParams.set('queue', '1');
 		void goto(url, { shallow: true, replace: true, reset: false });
 	}
+	chooseVersion(relink?: Version, reference = false) {
+		if (!this.owner || app.localRequest) return;
+		app.localRequest = {
+			pid: this.pid, project: this.project.title, asset: this.aid,
+			relink: relink ? { version: relink.n, reference, connected: () => void this.retrySource() } : undefined
+		};
+	}
+	async retrySource() {
+		try {
+			// A drive can reconnect without changing the review revision.
+			const fresh = await api<Project>('GET', '/api/projects/' + this.pid + '?asset=' + this.aid);
+			if (fresh.rev >= this.project.rev) this.project = fresh;
+			this.retry++;
+		} catch (error) {
+			toast.error(errorText(error));
+		}
+	}
 	versionAt(which: Slot) {
 		return which && this.right ? this.right : this.left;
 	}

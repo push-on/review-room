@@ -141,7 +141,7 @@ for (const video of [false, true]) test('Scribe sends only audio and stores vers
 	const job = startTranscript(store, target, options, stub);
 	assert.ok(transcribing());
 	assert.throws(() => startTranscript(store, target, options, stub), /Already/);
-	assert.throws(() => moveToTrash(store, { pid, aid }), /progress/);
+		assert.throws(() => moveToTrash(store, { pid }), /progress/);
 	assert.equal(transcriptStatus(store, target).task.percent, 0);
 	await job.done;
 	assert.equal(job.state.stage, 'done', job.state.error);
@@ -166,8 +166,8 @@ for (const video of [false, true]) test('Scribe sends only audio and stores vers
 	clearCache(store);
 	store.addMedia(pid, file, path.basename(file), { asset: aid });
 	assert.equal(transcriptStatus(store, { ...target, v: 2 }).transcript, null);
-	const id = moveToTrash(store, target);
-	assert.throws(() => transcriptStatus(store, target), /version/);
+		const id = moveToTrash(store, { pid });
+		assert.throws(() => transcriptStatus(store, target), /Project not found/);
 	restore(store, id);
 	assert.deepEqual(transcriptStatus(store, target).transcript, result.transcript);
 	const fail = startTranscript(store, target, { ...options, replace: true },

@@ -34,10 +34,10 @@ const entries = [
 	["Playback", "pause-hide", "Hide the player", "Let the video controls fade. Move the pointer or press Tab to bring them back. Pin to keep them visible.", "auto hide pause idle pin playback", false],
 	["Library", "browse", "Find an asset", "Search the project, filter by media or status, then switch between grid and list.", "view sort library search image audio video", false],
 	["Library", "stars", "Favourites", "Star a file and open Favourites in the library to find it again.", "favorite starred fav bookmark", true],
-	["Library", "bulk", "Select and remove", "Drag around files or press Ctrl + A. Trash is recoverable. Permanent deletion needs confirmation.", "delete permanently multiple selection marquee restore", true],
-	["Library", "restore", "Restore from Trash", "Open Trash, select the items you want back and choose Restore.", "undo deletion recover versions", true],
-	["Library", "storage", "Storage and cleanup", "Choose linked or copied media, set storage limits and preview cleanup before enabling it.", "disk limit cache days automatic linked file SSD retention", true],
-	["Library", "protect", "Protect a version", "Open Details and protect a version you want to keep during cleanup.", "lock shield keep version retention details", true],
+	["Library", "bulk", "Remove projects", "In Projects, drag across projects or press Ctrl + A. Trash keeps feedback for restore. Originals stay in place.", "delete permanently multiple selection marquee restore", true],
+	["Library", "restore", "Restore from Trash", "Select a project in Trash and choose Restore. Older individual reviews can also be restored.", "undo deletion recover versions", true],
+	["Library", "storage", "Storage and cleanup", "Link originals by default. Set limits and preview inactive projects before scheduling cleanup.", "disk limit cache days automatic linked file SSD retention", true],
+	["Library", "protect", "Protect a version", "Protect a version in Details to keep its project out of cleanup.", "lock shield keep version retention details", true],
 	["Library", "layout", "Personalise the room", "Set the theme and accent in Settings. Pin panels or let them hide from the layout menu.", "dark light cyan theme appearance settings shortcut auto-hide sidebar", false],
 	["Playback", "seek", "Seek precisely", "Hover the timeline for a preview. Click to seek and use the arrow keys to step through frames.", "scrub frame timestamp keyboard player video seek", false],
 	["Playback", "speed", "Playback speed", "Use the speed buttons or Shift + comma and period. Shift + R resets to 1×.", "fast slow speed rate player keyboard", false],
@@ -62,7 +62,9 @@ const entries = [
 	["Feedback", "reply", "Reply and resolve", "Reply to the note, verify the fix, then mark it resolved. Use Resolved to reopen it.", "comments thread feedback review resolve answer", false],
 	["Feedback", "queue", "Review open notes", "Press Shift + ] to start the open-note queue. Use the arrows to move from note to note.", "previous next queue keyboard unresolved", false],
 	["Feedback", "decision", "Approve or reject", "Change the current version’s status in the header. The red X rejects it in one click.", "status approval needs review rejected decision", false],
-	["Feedback", "copy-link", "Copy a view link", "Choose the frame, then copy the view link. It opens the same view for people with access.", "time link share copy view url collaboration", false]
+	["Feedback", "copy-link", "Copy a view link", "Choose the frame, then copy the view link. It opens the same view for people with access.", "time link share copy view url collaboration", false],
+	["Library", "open-original", "Open original", "Choose Open original in a project to link your export. Shift-click for snapshot options. Give each revision a separate filename.", "source link in place file read only picker import new media", true],
+	["Library", "find-originals", "Match existing snapshots", "Open project storage and choose Find originals. Link exact matches and check playback before freeing recovery copies.", "reclaim disk space duplicate storage convert backup restore originals", true]
 ];
 
 export const lessons = entries.map(([topic, id, name, hint, keywords, owner]) => ({

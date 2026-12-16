@@ -15,7 +15,7 @@
 	import { findMark } from '#lib/client/geometry.js';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.js';
 	import PictureMenu from './PictureMenu.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import SourceRecovery from './SourceRecovery.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import type { Slot } from '#lib/client/playback.svelte.js';
 	import { drawShapes, paintPin, strokeWidth } from '#lib/marks.js';
@@ -153,7 +153,7 @@
 			w = v.w!,
 			h = v.h!;
 		void r.retry;
-		if (!pixels || !py) return;
+		if (!pixels || !py || v.unavailable) return;
 		status = 'loading';
 		const tiles = new ImageTiles(pixels, { base, w, h, tile: py.tile, levels: py.levels }, (s) => (status = s));
 		renderer = tiles;
@@ -636,13 +636,7 @@
 					<strong>
 						{v.unavailable ? 'Source missing or changed' : track.error || 'Could not load this area'}
 					</strong>
-					{#if v.linked}<span>Reconnect the original file from Details.</span>{/if}
-					<div>
-						<Button size="room" variant="secondary" class="btn" onclick={() => r.retry++}>Retry</Button>
-						<Button size="room" variant="secondary" class="btn" onclick={() => r.open('details')}>
-							Details
-						</Button>
-					</div>
+					<SourceRecovery {r} {i} />
 				</div>
 			{:else if r.still ? status === 'loading' : track.waiting}
 				<div class="loading">

@@ -22,7 +22,7 @@ export const defaults = {
 	cacheGB: 0,
 	freeGB: 0,
 	warning: 80,
-	mode: 'copy',
+	mode: 'link',
 	cleanup: false,
 	inactive: false,
 	days: 30,
@@ -36,6 +36,8 @@ export const GB = 1_000_000_000;
 export function settings(root) {
 	const saved = readJSON(managed(root, 'settings.json'), {});
 	const cfg = validate(defaults, saved);
+	// An old version-only schedule must never become a project deletion rule.
+	if (!cfg.inactive) cfg.cleanup = false;
 	// Missing or incomplete opt-in records must never age out pre-existing Trash.
 	if (cfg.purge && (!Number.isSafeInteger(saved.purgeSince) || saved.purgeSince <= 0)) cfg.purge = false;
 	cfg.purgeSince = cfg.purge ? saved.purgeSince : 0;

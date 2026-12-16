@@ -1,6 +1,6 @@
 import { invalidateAll } from '$app/navigation';
 import { toast } from 'svelte-sonner';
-import type { Project, RemovalResult, Target } from '#lib/types.js';
+import type { RemovalResult, Target } from '#lib/types.js';
 import { app, settings } from './state.svelte.js';
 import { api, bytes, errorText } from './util.js';
 import { confirmAction } from './prompts.svelte.js';
@@ -44,32 +44,24 @@ async function undo(ids: string[]) {
 }
 
 /** Keep the exact targets shown at confirmation, even if a live update arrives. */
-export async function removeCards(project: Project | undefined, cards: LibraryCard[], permanent: boolean) {
-	const scope = project ? 'asset' : 'project';
+export async function removeProjects(cards: LibraryCard[], permanent: boolean) {
+	const scope = 'project';
+	if (!cards.length || cards.some((c) => c.locked || c.target.aid !== undefined || c.target.v !== undefined)) return [];
 	const items = cards.map((c) => ({ ...c.target, rev: c.rev }));
-	if (!items.length || cards.some((c) => c.locked)) return [];
-	const ids = new Set(items.map((item) => item.aid));
-	const referenced = project?.assets.some((a) =>
-		!ids.has(a.id) && a.references?.some((ref) => ids.has(ref.asset))
+	const count = amount(items.length, scope);
+	const names = cards.slice(0, 2).map((card) => '“' +
+		(card.label.length > 46 ? card.label.slice(0, 45) + '…' : card.label) + '”');
+	const titles = names.join(', ') + (cards.length > 2 ? ' and ' + (cards.length - 2) + ' more' : '');
+	const versions = amount(cards.reduce((n, c) => n + c.versions, 0), 'version');
+	const notes = amount(cards.reduce((n, c) => n + c.notes, 0), 'note');
+	const message = titles + '. ' + versions + ', ' + notes + ', replies and any stored snapshots ' +
+		(permanent ? 'will be deleted permanently. This cannot be undone.' : 'will move to Trash.') +
+		' Original files stay where they are.';
+	const yes = await confirmAction(
+		permanent ? 'Delete ' + count + ' permanently?' : 'Move ' + count + ' to Trash?',
+		message, permanent ? 'Delete permanently' : 'Move to Trash'
 	);
-	if (permanent || !project || referenced) {
-		const count = amount(items.length, scope);
-		const names = cards.slice(0, 2).map((card) => '“' +
-			(card.label.length > 46 ? card.label.slice(0, 45) + '…' : card.label) + '”');
-		const titles = names.join(', ') + (cards.length > 2 ? ' and ' + (cards.length - 2) + ' more' : '');
-		const versions = amount(cards.reduce((n, c) => n + c.versions, 0), 'version');
-		const notes = amount(cards.reduce((n, c) => n + c.notes, 0), 'note');
-		const warning = referenced ? ' Other reviews will lose access to a selected reference.' : '';
-		const message = titles + '. ' + versions + ', ' + notes + ' and their replies ' +
-			(permanent ? 'will be deleted. This cannot be undone.' : 'will move to Trash.') +
-			warning + ' Linked originals stay on disk.';
-		const yes = await confirmAction(
-			permanent ? 'Delete ' + count + ' permanently?' : 'Move ' + count + ' to Trash?',
-			message, permanent ? 'Delete permanently' : 'Move to Trash'
-		);
-		if (!yes) return [];
-	}
-
+	if (!yes) return [];
 	try {
 		const result = await send<RemovalResult>('remove', {
 			items, scope, permanent, confirm: permanent ? 'permanently-delete' : undefined

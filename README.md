@@ -33,11 +33,11 @@ Use the CLI or MCP on the host. This example adds three pieces to one project an
 
 ```sh
 reviewroom add film.mp4 --project "Launch" --title "Film" --link
-reviewroom add artwork.webp mix.wav --project "Launch" --copy
+reviewroom add artwork.webp mix.wav --project "Launch" --link
 reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Trimmed the intro"
 ```
 
-- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Playback, comparisons and hover previews read the original file. Use **Link in place** on stable exports to avoid a library copy at import.
+- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Playback, comparisons and hover previews read the original file. Stable local exports link in place by default.
 - **Images** accept PNG, JPEG and WebP. Click the zoom percentage or press **1** for actual pixels. Zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
 - **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. For A/B, use the headphone buttons to switch mixes. Tracks with different timings show individual clocks. Stereo tracks can be checked one channel at a time.
 
@@ -88,7 +88,7 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 53 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
+Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 55 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
 **Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
 
@@ -110,7 +110,7 @@ Click **↔ v2** beside the version picker to show the indicated version. Click 
 
 Click the red **Reject** icon in the top bar to mark just the current version **Rejected**. Use **Undo** in the notification or the return arrow in its place to restore the previous status. Rejection keeps the file and its notes. Filter the project by **Rejected** to find those reviews.
 
-**Reference** in the top bar opens a separate image or video comparison. Search another asset in this project by name or version, or choose **Open image or video** for a local file. Project references appear in recent selections and in copied view links. Local files stay in this review until you leave or reload. They are never uploaded or copied into the library.
+**Reference** in the top bar opens a separate image or video comparison. Search another asset in this project by name or version, or choose **Open image or video** for a local file. Project references appear in recent selections and in copied view links. Temporary references stay in this review until you leave or reload. The owner can also choose **Pin original** to register a stable export across versions.
 
 To share a reference across all cuts, use the pin beside a project image or video. **Attached references** lists the exact versions. New attachments appear in open reviews after the current edit. Closing the comparison hides it for you. Detaching it removes it from the review and keeps the source. Only the owner can attach or detach sources.
 
@@ -169,32 +169,37 @@ Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** 
 
 **Library sidebar** uses icons on the Projects page and inside each project. Hover or focus an icon for its name, count or storage details. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin at the bottom for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
 
-## Select and delete
+## Remove projects
 
-In Projects or inside a project, drag a box around cards or rows. On touch screens, tap the checkboxes.
+On the Projects page, drag a box around project cards or rows. On touch screens, tap the checkboxes.
 Only the local owner sees these controls. Protected items stay in place.
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl+A or ⌘A | Select all visible, unprotected items. Search and filters limit the selection. |
-| Ctrl-click or ⌘-click | Toggle an item. Once a selection exists, a plain click also toggles. |
+| Ctrl+A or ⌘A | Select all visible, unprotected projects. Search and filters limit the selection. |
+| Ctrl-click or ⌘-click | Toggle a project. Once a selection exists, a plain click also toggles. |
 | Shift-click | Select a range in the current sort order. |
 | Esc | Cancel a drag or clear the selection. |
 | Delete | Move to Trash. Choose **Undo** right away or restore later from **Settings → Trash**. |
 | Shift+Delete | Review the selection and confirm **Delete permanently**. |
 
-The bin and shredder buttons above the grid perform the same actions. Removing an asset includes all
-its versions, notes and replies. A project includes all its assets. Linked originals stay on disk.
+The bin and shredder buttons above the grid perform the same actions. Only whole projects can be removed. A project includes all its assets, versions, notes and replies. Linked originals stay on disk.
 Deleting permanently cannot be undone and leaves earlier Trash entries alone.
+
+## Link original media
+
+Use one stable filename per cut, such as `Reef_v01.mp4` and `Reef_v02.mp4`. In the asset menu choose **Add version** to keep notes and history together. If you move a file, choose **Details → Relink original**. Review Room checks the contents. An edited export belongs in a new version. If you overwrite the only copy outside Review Room, the old picture cannot be recovered from its notes.
+
+The host file picker works on Windows and macOS. Linux desktops need Zenity. Use the CLI with `--link` on a headless host. The browser receives a temporary handle to your selection. It cannot send an arbitrary path. Raw HTTP uploads require an explicit snapshot request.
 
 ## Control SSD usage
 
 **Settings → Storage** shows where the library lives, what occupies the drive and how much space is free. These policies apply to all imports into that library. Only the owner can change them.
 
-1. **Avoid new duplicates.** Use **Link in place** for stable local exports. It reads the original at its existing path and keeps only records and generated previews. Choose **Managed copy** for a snapshot if an export may be overwritten or removed. Copies are the initial default. Override this per project or file. Browser uploads always copy.
+1. **Open original** links local media in place by default. Pick files with the folder icon or drop them on the project. An ambiguous drop offers the file picker. Shift-click the icon to choose **Save a snapshot** when an export will be overwritten or you need to work with a drive disconnected. The app shows the copy size before saving. File choices override project and library settings.
 2. **Set limits.** Choose a library cap, cache budget, drive free-space reserve and warning percentage. Zero disables a size limit. Trash and temporary imports count toward usage. Review Room can evict generated cache first, then decline a new copy if it still cannot fit. You can continue writing notes.
-3. **Remove manually.** Select projects, assets or versions and move them to Trash. The shield protects a selection. Restore brings back version links, notes and drawings. Permanent deletion removes the selected review history and managed files. Shared files survive until the last reference is removed. Linked originals are never deleted.
-4. **Automate deliberately.** In **Settings → Cleanup**, preview the rule, then save it. The suggested 30 days run from supersession or later review activity. Cleanup skips attached references, approvals, protected items, open notes and active work. Including entire inactive projects is a separate choice. Checks run on startup and daily while the server runs.
+3. **Recover existing space.** Close reviews of the project. In **Project storage → Find originals** choose an export folder. Review Room compares file contents and skips ambiguous matches. Choose **Link matches** to try the originals while keeping the snapshots. Check playback, then return to project storage to **Restore snapshots** or free the verified copies. This last step is permanent and requires confirmation. The original files, review links and feedback stay intact.
+4. **Remove whole projects only.** Use the shield to protect work. In **Settings → Cleanup**, preview your rule before enabling it. The suggested 30 days count from the last review activity. Cleanup skips projects with attached references, approvals, protected items, open notes or active work. Automatic cleanup is off by default. Old single-item Trash entries remain available for restore.
 5. **Reclaim space.** Moving to Trash alone frees no space. Automatic permanent deletion is a separate opt-in for future Trash entries. With a 30-day inactivity rule and seven days in Trash, the earliest automatic reclamation is day 37. Existing Trash stays excluded when you enable the rule.
 
 ```sh

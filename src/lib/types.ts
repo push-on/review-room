@@ -70,6 +70,7 @@ export type Version = {
 	fps?: number;
 	poster?: string;
 	linked?: boolean;
+	recoveryCopy?: boolean;
 	keep?: boolean;
 	activity?: string;
 	codec?: string;

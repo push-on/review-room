@@ -198,6 +198,7 @@ function addMedia(project, files, options = {}, kind) {
 	const reference = kind === 'pair' ? options.reference : undefined;
 	if (kind === 'pair' && !reference) throw new HttpError(400, 'Specify both the render and reference');
 	const mode = options.link ? 'link' : options.copy ? 'copy' : options.mode;
+	if (mode !== undefined && !['link', 'copy'].includes(mode)) throw new HttpError(400, 'Choose link or copy');
 	const o = {
 		mode,
 		reference: reference ? path.resolve(reference) : undefined,
@@ -398,7 +399,7 @@ const revisionFields = {
 	mode: {
 		type: 'string',
 		enum: ['copy', 'link'],
-		description: 'Local registration only. A link depends on a stable source.'
+		description: 'Defaults to a read-only link unless the project or library requests snapshots. Use stable, versioned paths. Choose copy only for a deliberate snapshot.'
 	},
 	summary: { type: 'string' },
 	addresses: {

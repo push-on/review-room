@@ -2,7 +2,7 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The owner guide has 53 silent, six-second chapters. Search a task, filter by topic or use
+The owner guide has 55 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
 
@@ -21,6 +21,11 @@ Other clips cover custom edges, grouped Pen tools, Ctrl-drag and the toolbar not
 See the local file drop in `/whats-new?lesson=file-path` and offline transcripts in
 `/whats-new?lesson=scribe`. The [review tools guide](review-tools.md) explains how the social
 presets fit a picture and how to make precise adjustments.
+
+Open `/whats-new?lesson=open-original` to see how to link a new export from disk.
+Use `/whats-new?lesson=find-originals` for matching existing snapshots in a project.
+The project removal and restore lessons use whole projects. Linking and removing a
+project leave original files in their folders.
 
 ## Footage
 

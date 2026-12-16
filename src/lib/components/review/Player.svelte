@@ -8,9 +8,9 @@
 	const p = $derived(r.player),
 		track = $derived(p.tracks[i]);
 	const v = $derived(r.versionAt(i));
-	const src = $derived(media(r.pid, r.aid, v.file));
+	const src = $derived(v.unavailable ? undefined : media(r.pid, r.aid, v.file));
 	const peakUrl = $derived(media(r.pid, r.aid, v.peaks || 'v' + v.n + '.peaks.json'));
-	const poster = $derived(v.poster ? media(r.pid, r.aid, v.poster) : undefined);
+	const poster = $derived(!v.unavailable && v.poster ? media(r.pid, r.aid, v.poster) : undefined);
 	let element = $state<HTMLMediaElement>();
 	$effect(() => {
 		const file = src,
@@ -19,7 +19,7 @@
 			player = p,
 			index = i;
 		void r.retry;
-		if (!el) return;
+		if (!el || !file) return;
 		return untrack(() => {
 			t.el = el;
 			t.waiting = true;
@@ -61,7 +61,7 @@
 		const t = track,
 			file = peakUrl;
 		void r.retry;
-		if (!r.audio && (!prefs.wave || (!v.peaks && v.kind === 'video'))) return;
+		if (v.unavailable || (!r.audio && (!prefs.wave || (!v.peaks && v.kind === 'video')))) return;
 		const controller = new AbortController();
 		t.peakError = '';
 		fetch(file, { signal: controller.signal })

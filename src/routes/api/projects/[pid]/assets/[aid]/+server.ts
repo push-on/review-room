@@ -1,4 +1,6 @@
 import { json } from '@sveltejs/kit';
+import { PROJECTS_ONLY } from '#lib/server/retention.js';
+import { HttpError } from '#lib/server/core.js';
 import { store, route, guardWrite, needOwner, body } from '#lib/server/app.js';
 
 // {title} (owner) and/or {status, v}
@@ -21,10 +23,9 @@ export const PATCH = route(async (e) => {
 	return json(store.require(e.params.pid!));
 });
 
-// moves the asset (or ?v=N, one version) to data/trash
+// Older clients may still send an asset or version removal.
 export const DELETE = route((e) => {
 	needOwner(e);
 	guardWrite(e);
-	store.trash(e.params.pid!, e.params.aid!, e.url.searchParams.get('v'));
-	return json(store.require(e.params.pid!));
+	throw new HttpError(403, PROJECTS_ONLY);
 });

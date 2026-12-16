@@ -92,8 +92,8 @@ export function writeJSON(file, value) {
 	}
 }
 
-/** @param {string} file */
-export function digest(file) {
+/** @param {string} file @param {(n:number)=>void} [progress] */
+export function digest(file, progress) {
 	const hash = crypto.createHash('sha256'),
 		chunk = Buffer.allocUnsafe(1024 * 1024);
 	const fd = fs.openSync(file, 'r');
@@ -102,6 +102,7 @@ export function digest(file) {
 			const n = fs.readSync(fd, chunk, 0, chunk.length, null);
 			if (!n) break;
 			hash.update(chunk.subarray(0, n));
+			progress?.(n);
 		}
 	} finally {
 		fs.closeSync(fd);
@@ -154,16 +155,21 @@ export function discard(root, area, id) {
 	fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
 }
 
-/** A stable, private sidecar records where a linked review lives. Only the CLI/MCP
- * can register it. Never serialise it into project.json or a response.
- * @param {string} root @param {string} source */
-export function fingerprint(root, source) {
+/** A stable, private sidecar records where a linked review lives. Registration is local to
+ * the host, through its picker, CLI or MCP. Never serialise it into project.json or a response.
+ * @param {string} root @param {string} source @param {(n:number)=>void} [progress] */
+export function fingerprint(root, source, progress) {
 	const file = fs.realpathSync(source);
 	const rel = path.relative(fs.realpathSync(root), file);
 	if (!rel || (!rel.startsWith('..' + path.sep) && !path.isAbsolute(rel))) {
 		throw new HttpError(400, 'Linked sources must be outside the Review Room data folder');
 	}
-	const stat = fs.statSync(file);
+	return inspectFile(file, progress);
+}
+
+/** @param {string} file @param {(n:number)=>void} [progress] */
+export function inspectFile(file, progress) {
+	const stat = fs.lstatSync(file);
 	if (!stat.isFile()) throw new HttpError(400, 'Choose a regular media file');
 	const record = {
 		file,
@@ -172,7 +178,7 @@ export function fingerprint(root, source) {
 		ctime: stat.ctimeMs,
 		ino: stat.ino,
 		dev: stat.dev,
-		hash: digest(file)
+		hash: digest(file, progress)
 	};
 	checkLink(record);
 	return record;

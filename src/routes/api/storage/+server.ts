@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import { active, body, guardWrite, needOwner, route, store } from '#lib/server/app.js';
-import { job } from '#lib/server/jobs.js';
+import { job, sidebarMeter } from '#lib/server/jobs.js';
 import { HttpError, newId } from '#lib/server/core.js';
-import { protect, saveSettings } from '#lib/server/retention.js';
+import { protect, saveSettings, requireProject } from '#lib/server/retention.js';
 import { settings, validate } from '#lib/server/space.js';
 import type { Inventory, Target } from '#lib/types.js';
 
@@ -16,12 +16,9 @@ async function inspect(policy?: Record<string, unknown>) {
 export const GET = route(async (e) => {
 	needOwner(e);
 	if (e.url.searchParams.has('settings')) return json(settings(store.root));
-	const report = await inspect();
-	if (e.url.searchParams.has('meter')) {
-		const { used, free, policy, bytes } = report;
-		return json({ used, free, limit: policy.limitGB * 1e9, warning: policy.warning, trash: bytes.trash });
-	}
-	return json(report, { headers: { 'cache-control': 'no-store' } });
+	if (e.url.searchParams.has('meter'))
+		return json(await sidebarMeter.read(), { headers: { 'cache-control': 'no-store' } });
+	return json(await inspect(), { headers: { 'cache-control': 'no-store' } });
 });
 
 export const POST = route(async (e) => {
@@ -56,7 +53,11 @@ export const POST = route(async (e) => {
 		) {
 			throw new HttpError(409, 'Preview this cleanup policy before continuing');
 		}
-		if (d.action === 'save') return json(saveSettings(store, options));
+		if (d.action === 'save') {
+			const saved = saveSettings(store, options);
+			sidebarMeter.reset();
+			return json(saved);
+		}
 		if (changed) throw new HttpError(409, 'Save these settings first, then preview again.');
 		previews.delete(String(d.token));
 		return json(
@@ -90,6 +91,12 @@ export const POST = route(async (e) => {
 		throw new HttpError(400, 'Select items first');
 	if (d.action === 'purge' && d.confirm !== 'permanently-delete')
 		throw new HttpError(400, 'Confirm permanent deletion');
+	if (d.action === 'trash') {
+		for (const target of d.items) {
+			requireProject(target);
+			if (target.rev === undefined) throw new HttpError(400, 'Select the current project revision');
+		}
+	}
 	const failures: string[] = [];
 	let freed = 0,
 		done = 0;
