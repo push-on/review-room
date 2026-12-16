@@ -457,7 +457,11 @@ async function render(id, source, offset, scene) {
 	const bytes = Buffer.concat(frames),
 		size = 960 * 514 * 4;
 	if ((await decoded)[0] !== 0 || bytes.length !== framesOfStock * size) throw Error('Clip too short: ' + id);
+	// Serve the existing lesson until the encoder has closed the replacement.
 	const file = path.join(dest, id + '.webm');
+	const cache = path.resolve('.svelte-kit/help-render');
+	fs.mkdirSync(cache, { recursive: true });
+	const pending = path.join(cache, id + '-' + process.pid + '.webm');
 	const encode = launch([
 		'-f',
 		'rawvideo',
@@ -491,7 +495,7 @@ async function render(id, source, offset, scene) {
 		'3',
 		'-deadline',
 		'good',
-		file
+		pending
 	]);
 	const encoded = once(encode, 'close');
 	for (let i = 0; i < fps * seconds; i++) {
@@ -509,6 +513,7 @@ async function render(id, source, offset, scene) {
 	}
 	encode.stdin.end();
 	if ((await encoded)[0] !== 0) throw Error('Encoding failed: ' + id);
+	fs.renameSync(pending, file);
 	console.log(id, fs.statSync(file).size);
 }
 await render('find-file', bay, 2, fileScene);

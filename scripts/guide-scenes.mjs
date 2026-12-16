@@ -844,7 +844,7 @@ export function guideScenes(ui) {
 			c.lineWidth=5; c.strokeStyle='#42e4dc'; c.stroke();
 			c.restore();
 			rect(x,62,1080*k,514,0,null,'#ffffffdf');
-			if(t>=1.32) hint('Instagram  ·  9:16',688,103);
+			if(t>=1.32) hint('Social - Vertical posts',675,103);
 		}
 		c.save();
 		c.shadowColor='#061121';c.shadowBlur=7;
@@ -858,6 +858,29 @@ export function guideScenes(ui) {
 		if(on&&t<1.5) safeStrip(0);
 		pointer(t,[[0,206,339],[.74,39,407],[1.17,39,407],[1.73,471,492],[2.07,471,492],
 			[2.47,497,430],[2.53,497,430],[4.2,497,323],[4.44,497,323],[5.46,770,355]],[.74,1.73,2.53,4.2]);
+	};
+	stages['social-ads']=(t,bg)=>{
+		frame(bg);
+		const w=514*9/16,x=(1024-w)/2;
+		if(t>=1.9){
+			insetPreview({x,y:62,w,h:514},[.14,.06,.35,.06]);
+			rect(x,62,w,514,0,null,'#ffffffdf');
+			hint('Social ads',692,103);
+		}
+		palette(t>=1.9?'ratio':'mouse-pointer-2');
+		if(t>=.74&&t<1.9){
+			safeStrip(-1,t>=1.12?1:-1);
+			if(t>=1.12)hint('Social ads',139,347);
+		}
+		const y=lerp(427,329,ease(t,3.05,4.53));
+		c.save();c.shadowColor='#07101f';c.shadowBlur=9;
+		label('Low tide',438,y,38,paper,760);c.restore();
+		if(t>2.45) {
+			rect(425,y-32,174,64,5,null,y>362?rose:cyan);
+			chip(512,y-61,'move',true,20);
+		}
+		pointer(t,[[0,194,292],[.56,39,407],[.88,39,407],[1.24,98,367],[1.9,98,367],
+			[2.45,524,430],[2.64,524,430],[3.05,512,366],[4.53,512,268],[4.92,512,268],[5.65,715,343]],[1.9,2.45,3.05,4.53]);
 	};
 	stages['custom-margins']=(t,bg)=>{
 		frame(bg);
@@ -876,36 +899,94 @@ export function guideScenes(ui) {
 		pointer(t,[[0,181,301],[.55,39,407],[.96,39,407],[1.28,98,447],[1.64,98,447],[1.92,98,447],
 			[2.52,188,446],[4.04,247,446],[4.33,247,446],[4.94,317,215],[5.69,645,409]],[1.64,2.52,4.04,4.94]);
 	};
-	stages.rulers=(t,bg)=>{
+	// The ruler occupies the gutter. Only the actual guides cross the frame.
+	const film = {x:152, y:105, w:800, h:450, rail:30};
+	function board(bg, percent=false, active='ruler') {
+		const {x,y,w,h,rail}=film;
 		frame(bg);
-		const open=t>=.73&&t<2.66, on=t>=.73, third=t>=2.66;
-		if(on) {
-			rect(0,62,1024,29,0,'#080a0ded');
-			rect(0,91,29,485,0,'#080a0ded');
-			for(let i=0;i<50;i++){
-				const x=20.48*i,y=62+20.56*i, big=i%5===0;
-				line([[x,91],[x,big?81:85]],'#ffffffdb',1.3);
-				if(i>1&&y<576)line([[29,y],[big?19:23,y]],'#ffffffdb',1.3);
-				if(i && big){
-					label(String(i*20),x+6,76,13);
-					if(y<576){
-						c.save();c.translate(13,y-5);c.rotate(-Math.PI/2);label(String(i*20),0,0,13);c.restore();
+		rect(0,62,1024,514,0,'#0d0d0f');
+		image(bg,x,y,w,h);
+		rect(x-rail,y-rail,w+rail,rail,0,'#1b1d22');
+		rect(x-rail,y,rail,h,0,'#1b1d22');
+		label(percent?'%':'px',x-23,y-15,14,cyan);
+		for(const horizontal of [true,false]){
+			const span=horizontal?w:h, pixels=horizontal?1920:1080;
+			const interval=percent?span/(horizontal?50:25):span*40/pixels;
+			for(let i=0;i*interval<=span;i++){
+				const pos=i*interval,big=i%5===0;
+				const value=percent?Math.round(100*pos/span)+'%':String(i*40);
+				if(horizontal){
+					line([[x+pos,y],[x+pos,y-(big?10:5)]],muted,1.2);
+					if(big&&pos<w-39)label(value,x+pos+4,y-15,13,muted);
+				} else {
+					line([[x,y+pos],[x-(big?10:5),y+pos]],muted,1.2);
+					if(i&&big) {
+						c.save();c.translate(x-17,y+pos-5);c.rotate(-Math.PI/2);
+						label(value,0,0,13,muted);c.restore();
 					}
 				}
 			}
-			label('px',6,76,14,cyan);
 		}
-		if (third) for(const n of [1/3,2/3]){
-			line([[1024*n,91],[1024*n,576]],'#ffffffd9',1.5);
-			line([[29,62+514*n],[1024,62+514*n]],'#ffffffd9',1.5);
+		palette(active);
+	}
+	function putGuide(vertical, pos, active=false) {
+		const {x,y,w,h}=film;
+		if(pos<(vertical?x:y))return;
+		const segment=vertical?[[pos,y],[pos,y+h]]:[[x,pos],[x+w,pos]];
+		line(segment,'#00203399',4);line(segment,active?'#9cffff':cyan,2);
+		c.save();
+		if(vertical)c.translate(pos,y);
+		else {c.translate(x,pos);c.rotate(-Math.PI/2);}
+		if(active){
+			const n=Math.round((pos-(vertical?x:y))*(vertical?1920/w:1080/h));
+			rect(-38,-29,76,28,6,tint);
+			label(n+' px',-29,-15,15,'#c2faff',680);
+		} else {
+			c.fillStyle=cyan;
+			c.beginPath();c.moveTo(-6,-9);c.lineTo(0,0);c.lineTo(6,-9);c.fill();
 		}
-		palette(on?'ruler':'mouse-pointer-2');
-		if(open) {
-			strip(['ruler','percent','grid-3x3','grid-2x2','drafting-compass','contrast'],338,0,t>1.65?2:-1);
-			if(t>1.65)hint('Rule of thirds',139,398);
+		c.restore();
+	}
+	stages.rulers=(t,bg)=>{
+		if(t<.62) { frame(bg);palette('mouse-pointer-2'); }
+		else board(bg);
+		if(t>=.62&&t<1.13)strip(['ruler','percent','grid-3x3','grid-2x2','drafting-compass','contrast'],338,0);
+		if(t>=1.42&&t<1.9) {
+			rect(866,77,82,26,5,tint);label('Drag ↓',880,90,15,cyan);
 		}
-		pointer(t,[[0,241,174],[.73,39,447],[1.26,39,447],[1.87,98,418],[2.66,98,418],
-			[3.65,433,290],[5.3,668,396]],[.73,2.66]);
+		if(t>=1.9) putGuide(false,lerp(90,255,ease(t,1.9,2.9)),t<3.23);
+		if(t>=3.63&&t<4.04) {
+			c.save();c.translate(137,506);c.rotate(-Math.PI/2);
+			rect(-42,-13,84,26,5,tint);label('Drag',-19,0,15,cyan);c.restore();
+		}
+		if(t>=4.04)putGuide(true,lerp(137,552,ease(t,4.04,5.14)),t<5.49);
+		pointer(t,[[0,206,337],[.62,39,447],[.88,39,447],[1.55,464,90],[1.9,464,90],
+			[2.9,464,255],[3.17,464,255],[3.74,137,380],[4.04,137,380],
+			[5.14,552,380],[5.35,552,380],[5.86,704,437]],[.62,1.9,2.9,4.04,5.14]);
+	};
+	stages['move-guides']=(t,bg)=>{
+		board(bg,false,'mouse-pointer-2');
+		const yy=lerp(255,405,ease(t,1.49,2.66));
+		const xx=lerp(552,137,ease(t,3.92,5.02));
+		putGuide(false,yy,t>1.18&&t<3.01);
+		putGuide(true,xx,t>3.58);
+		pointer(t,[[0,167,214],[.47,39,127],[.75,39,127],[1.23,365,255],[1.49,365,255],
+			[2.66,365,405],[2.94,365,405],[3.61,552,315],[3.92,552,315],[5.02,137,315],
+			[5.3,137,315],[5.94,348,275]],[.47,1.49,2.66,3.92,5.02]);
+	};
+	stages['ruler-grids']=(t,bg)=>{
+		const {x,y,w,h}=film;
+		board(bg,t>=1.19);
+		if(t>=2.86&&t<4.32) {
+			strip(['ruler','percent','grid-3x3','grid-2x2','drafting-compass','contrast'],338,1,t>3.52?2:-1);
+			if(t>3.52)hint('Rule of thirds',139,398);
+		}
+		if(t>=4.32)for(const n of [1/3,2/3]){
+			line([[x+w*n,y],[x+w*n,y+h]],'#ffffffec',1.5);
+			line([[x,y+h*n],[x+w,y+h*n]],'#ffffffec',1.5);
+		}
+		pointer(t,[[0,440,274],[.82,137,90],[1.19,137,90],[1.6,137,90],[2.65,39,447],[3.16,39,447],
+			[3.6,98,418],[4.32,98,418],[4.56,98,418],[5.71,583,292]],[1.19,4.32]);
 	};
 	stages['pen-tools'] = (t,bg)=>{
 		frame(bg);

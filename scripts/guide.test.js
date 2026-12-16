@@ -12,7 +12,7 @@ test('Help lists each finished lesson once and keeps owner tools and Lab trials 
 		for (const owner of [false, true]) {
 			const page = videoGuide(lab, owner);
 			assert.equal(page.some(l => l.id === 'dock'), lab);
-			for (const id of ['instagram','custom-margins','rulers','pen-tools','straight-pen','add-note'])
+			for (const id of ['instagram','social-ads','custom-margins','rulers','move-guides','ruler-grids','pen-tools','straight-pen','add-note'])
 				assert.equal(page.some(l => l.id === id), lab);
 			assert.equal(page.some(l => l.id === 'file-path'), owner);
 			assert.equal(page.some(l => l.id === 'scribe'), owner);
@@ -35,6 +35,10 @@ test('lesson search matches topics and alternate terms, including multiple words
 	assert.ok(results('hover shape').includes('tool-groups'));
 	assert.deepEqual(results('ctrl straight'), ['straight-pen']);
 	assert.ok(results('ruler pixels').includes('rulers'));
+	assert.ok(results('drag horizontal').includes('rulers'));
+	assert.ok(results('remove guides').includes('move-guides'));
+	assert.ok(results('ruler percentages').includes('ruler-grids'));
+	assert.ok(results('social ads').includes('social-ads'));
 	assert.ok(results('add comment').includes('add-note'));
 	assert.equal(lessonTime(238.9),'3:58');
 });

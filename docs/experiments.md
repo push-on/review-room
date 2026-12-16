@@ -46,16 +46,24 @@ whole marks. Right-click keeps the contextual menu. Shift during a stroke keeps 
 
 ## Framing and grayscale
 
-Click **Safe zones** for the [Narratives Instagram frame](http://127.0.0.1:8767/whats-new?lesson=instagram).
-Hover to choose [safe margins](http://127.0.0.1:8767/whats-new?lesson=guides), Instagram ads or custom edges.
-Click **[Rulers](http://127.0.0.1:8767/whats-new?lesson=rulers)** independently. Hover for units, grids,
-measurement and grayscale. A hidden toolbar moves these options to **View and settings**.
+Click **Safe zones** for [Social - Vertical posts](http://127.0.0.1:8767/whats-new?lesson=instagram).
+Hover to choose [Social ads](http://127.0.0.1:8767/whats-new?lesson=social-ads),
+[safe margins](http://127.0.0.1:8767/whats-new?lesson=guides) or **Custom** to change each edge.
 
-Use **Custom** to change each edge or link them to the top value. Rulers show the original
-coordinates in pixels or percentages. Try **Shift+G** to cycle thirds, centre lines, your
+Click **Rulers** to show the bars and measurements outside the picture.
+[Drag down from the top or right from the left](http://127.0.0.1:8767/whats-new?lesson=rulers)
+to add a horizontal or vertical guide. Hold **Shift** to snap to 5% steps.
+With **Select**, [drag a guide to move it](http://127.0.0.1:8767/whats-new?lesson=move-guides)
+or pull it back past the edge to remove it. **Esc** cancels a drag. Click **Rulers** again
+to hide the guides. The browser remembers them per asset across versions. To remove all of
+them from this asset, choose **Rulers → Clear custom guides**.
+
+Click the corner to [switch between pixels and percentages](http://127.0.0.1:8767/whats-new?lesson=ruler-grids).
+Hover **Rulers** for grids, measurement and grayscale. A hidden toolbar moves these options to
+**View and settings**. Try **Shift+G** to cycle thirds, centre lines, your
 chosen margins, then off. **Shift+D** checks grayscale while review marks stay in colour.
 Pan and zoom on a reference or paired image, then clear with **Esc**. Difference mode
-temporarily suspends the aids. [Instagram placement notes](lab-workspace.md#instagram-preset)
+temporarily suspends the aids. [Social placement notes](lab-workspace.md#social-presets)
 explain the ad-safe preset.
 
 These checks stay in the current workspace. They never alter the source, drafts or exported

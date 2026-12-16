@@ -11,8 +11,10 @@
 | Middle drag, release while moving | Glide. Tune distance in **Settings → Lab**. Pause before release to stop in place. |
 | **B**, **U** or **X**, then hold **Shift** and drag horizontally | Preview the pen, highlighter or stroke eraser. Right grows the tip, left shrinks it. Release to commit or use **Esc** to cancel. |
 | **Shift+G** or **Shift+D** | Cycle framing guides or toggle grayscale. |
-| Click **Safe zones** | Check the Narratives Instagram frame. Hover for ad framing and custom margins. |
-| Click **Rulers** | Toggle measurement strips. Hover for grids, units, sampling and grayscale. |
+| Click **Safe zones** | Check **Social - Vertical posts**. Hover for **Social ads** and custom margins. |
+| Click **Rulers** | Show the strips outside the frame. Hover for grids, units, sampling and grayscale. |
+| Drag from a ruler | Pull down from the top for a horizontal guide or right from the left for a vertical guide. Hold **Shift** to snap every 5%. |
+| Use **Select** on a guide | Drag to move it. Pull it back past the picture edge to remove it. |
 | **B** then **Ctrl+drag** | Make a straight pen stroke. Add Shift to constrain the angle. |
 | **V** then **Alt+drag** or **Alt+click** | Measure distance and angle or estimate the displayed media colour. Click the result to copy it. |
 
