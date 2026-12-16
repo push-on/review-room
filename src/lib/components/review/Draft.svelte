@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { toast } from 'svelte-sonner';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import { localDrop } from '#lib/client/path-drops.js';
 	import { arrive } from '#lib/client/ui-motion.js';
@@ -23,6 +24,26 @@
 	function note(i: number, value: string) {
 		m.change({ pins: d.pins.map((q, j) => (j === i ? { ...q, note: value } : q)) });
 	}
+	$effect(() => {
+		const target = m.undoTarget;
+		if (!target || r.closed || r.linking === 'note') return;
+		const dismiss = () => m.dismissUndo(target);
+		const id = toast(target.edit ? 'Draft replaced' : 'Draft discarded', {
+			duration: 6000,
+			onDismiss: dismiss,
+			onAutoClose: dismiss,
+			action: {
+				label: 'Undo',
+				onClick: () => {
+					if (!r.closed && r.linking !== 'note' && m.undoTarget === target) m.undo();
+				}
+			}
+		});
+		return () => {
+			dismiss();
+			toast.dismiss(id);
+		};
+	});
 </script>
 
 {#if (m.dirty || m.writing) && !m.active && !m.inline}

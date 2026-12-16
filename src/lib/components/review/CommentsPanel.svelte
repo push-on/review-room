@@ -94,13 +94,13 @@
 			);
 		}
 	});
-	async function edit(c: Comment) {
+	function edit(c: Comment) {
 		if ((c.v !== r.left.n && c.v !== r.right?.n) || (r.comparing && c.side === 'reference')) {
 			r.select(c);
 			return;
 		}
 		r.select(c);
-		if (await r.mark.edit(c)) compose();
+		if (r.mark.edit(c)) compose();
 	}
 	function compose() {
 		if (r.layout.notes !== 'pinned' || app.device === 'narrow') r.toggle('notes', false);

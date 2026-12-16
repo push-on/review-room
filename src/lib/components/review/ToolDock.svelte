@@ -82,8 +82,9 @@
 </script>
 
 <svelte:window onblur={() => cancel()} onkeydowncapture={key} />
+<!-- A global outro would keep the entire player alive underneath the next page. -->
 <div class="reach" bind:clientWidth={width} bind:clientHeight={height}
-	transition:flyPanel|global={isRow() ? 'top' : 'left'}>
+	transition:flyPanel={isRow() ? 'top' : 'left'}>
 	{#if preview}
 		<span class="snap left" class:active={preview.dock === 'left'}></span>
 		<span class="snap top" class:active={preview.dock === 'top'}></span>

@@ -52,7 +52,9 @@
 		view = $derived(r.getView(r.slot));
 	const percent = $derived(Math.round(view.dpr * view.scale * 1000) / 10);
 	const captionTrack = $derived(p.tracks[r.slot]);
-	const directTranscript = $derived(r.owner && !r.still && r.width >= (r.audio ? 940 : 880));
+	// An open notes panel can narrow the audio controls without resizing the waveform.
+	let rowWidth = $state(0);
+	const directTranscript = $derived(r.owner && !r.still && (r.audio ? rowWidth >= 940 : r.width >= 880));
 	const transcriptOpen = $derived(r.visible('notes') && r.tab === 'transcript');
 	let captionInput = $state<HTMLInputElement | null>(null);
 	const step = (n: number) => p.step(n, r.fps);
@@ -359,7 +361,7 @@
 				/>
 				<WatchControls {r} {seek} {range} {options} {transcript} openCaptions={() => captionInput?.click()} />
 			{:else}
-				<div class="row">
+				<div class="row" bind:clientWidth={rowWidth}>
 					{#if r.still}
 						{#if r.areas.length}
 							<Choice
@@ -559,8 +561,8 @@
 	}
 	.row {
 		min-width: 0;
-		overflow: auto;
-		scrollbar-width: none;
+		/* The volume readout extends above the controls. Only scroll once it is hidden. */
+		overflow: visible;
 	}
 	.lane {
 		font-size: 11px;
@@ -662,6 +664,14 @@
 		color: var(--iris);
 	}
 	@container (max-width:760px) {
+		.row {
+			overflow-x: auto;
+			scrollbar-width: none;
+			/* Keep the keyboard outline inside the scrollport without moving the controls. */
+			padding: 4px;
+			margin: -4px;
+			scroll-padding: 4px;
+		}
 		.extras :global(.volume),
 		.coords,
 		.total {
@@ -686,6 +696,13 @@
 			display: none;
 		}
 	}
+	@media (pointer: coarse) {
+		@container (max-width:940px) {
+			/* Leave space for the 44px touch targets beside the volume control. */
+			.row { gap: 2px; }
+			.total { display: none; }
+		}
+	}
 	@media (max-width: 767px) {
 		.transport {
 			padding: 4px;
@@ -705,7 +722,7 @@
 	}
 	@media (max-height: 600px) {
 		.transport {
-			padding-block: 3px;
+			padding-block: 4px;
 			gap: 2px;
 		}
 	}

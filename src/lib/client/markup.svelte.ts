@@ -6,7 +6,6 @@ import { layoutLabel } from './lettering.js';
 import { transformLabel, type LabelAction } from './label-gesture.js';
 import type { SmartSnap } from './smart-snap.svelte.js';
 import { SelectionDrag } from './selection-drag.js';
-import { confirmAction } from './prompts.svelte.js';
 import { prefs } from './state.svelte.js';
 import { lab } from './channel.js';
 import { adjustedWidth, hasBrushTip, penWidth, eraserWidth } from './brush-sizing.js';
@@ -36,10 +35,12 @@ export type Draft = {
 	revision?: string;
 };
 const fresh = (): Draft => ({ text: '', draw: [], pins: [] });
+// Only whole-draft changes restore the editor and playhead. Ordinary mark edits stay in place.
+type Snapshot = { data: Draft; writing?: boolean };
 type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: string[]; straight: boolean };
 
 export class Markup {
-	constructor(private aspect: () => number) {}
+	constructor(private aspect: () => number, private onRestore?: () => void) {}
 	tool = $state<Mode>('select');
 	color = $state(COLORS[0]);
 	size = $state(2);
@@ -97,8 +98,13 @@ export class Markup {
 		const value = this.tool === 'select' ? this.selectedShapes[0]?.appearance : prefs.labStyles[menu.id];
 		return value && menu.choices.includes(value) ? value : menu.choices[0];
 	});
-	private undoSteps = $state.raw<Draft[]>([]);
-	private redoSteps = $state.raw<Draft[]>([]);
+	private undoSteps = $state.raw<Snapshot[]>([]);
+	private redoSteps = $state.raw<Snapshot[]>([]);
+	private replacement = $state.raw<Draft | null>(null);
+	undoTarget = $derived(
+		this.replacement === this.data && !this.active && !this.inline && !this.sizing &&
+		!this.saving && !this.polygon.length ? this.replacement : null
+	);
 	canUndo = $derived(!!this.undoSteps.length || !!this.polygon.length);
 	canRedo = $derived(!!this.redoSteps.length);
 	private key = '';
@@ -142,30 +148,42 @@ export class Markup {
 			/* Ignore an older or unreadable draft. */
 		}
 	}
-	resetHistory() {
+	private resetComposer() {
 		this.draftSession++;
+		this.replacement = null;
 		this.inline = null;
 		this.beforeProperty = undefined;
 		this.selected = [];
-		this.undoSteps = [];
-		this.redoSteps = [];
 		this.writing = false;
 		this.polygon = [];
 		this.preview = null;
 	}
-	async discard() {
-		const key = this.key;
-		if (
-			this.dirty &&
-			!(await confirmAction(
-				'Discard draft?',
-				'Your unsent text, drawings, pins and file links will be removed.',
-				'Discard'
-			))
-		)
-			return false;
-		if (key !== this.key || this.saving) return false;
-		return this.clear();
+	private resetHistory() {
+		this.resetComposer();
+		this.undoSteps = [];
+		this.redoSteps = [];
+	}
+	private replaceDraft(next: Draft) {
+		if (this.saving) return false;
+		this.finishText();
+		this.cancel();
+		const from = this.data, writing = this.writing, dirty = this.dirty;
+		this.resetComposer();
+		this.data = next;
+		this.writing = !!next.edit;
+		if (dirty || (next.edit && this.canUndo)) {
+			// Keep earlier discards reachable when another note is opened.
+			this.record(from, writing);
+			if (dirty) this.replacement = next;
+		} else if (next.edit) this.redoSteps = [];
+		this.flush();
+		return true;
+	}
+	discard() {
+		return this.replaceDraft(fresh());
+	}
+	dismissUndo(target: Draft) {
+		if (this.replacement === target) this.replacement = null;
 	}
 	clear() {
 		this.cancel();
@@ -174,13 +192,13 @@ export class Markup {
 		this.flush();
 		return true;
 	}
-	async edit(c: Comment) {
+	edit(c: Comment) {
+		if (this.saving) return false;
 		if (this.data.edit === c.id) {
 			this.writing = true;
 			return true;
 		}
-		if (!(await this.discard())) return false;
-		this.data = {
+		this.replaceDraft({
 			edit: c.id,
 			text: c.text,
 			localPaths: c.localPaths?.slice(),
@@ -189,10 +207,8 @@ export class Markup {
 			start: c.t,
 			end: c.end,
 			revision: c.edited || c.created
-		};
-		this.writing = true;
+		});
 		this.choose('select');
-		this.flush();
 		return true;
 	}
 	choose(mode: Mode) {
@@ -207,16 +223,23 @@ export class Markup {
 		if (this.data.start == null) this.data = { ...this.data, start, end };
 	}
 	change(patch: Partial<Draft>) {
-		this.data = { ...this.data, ...patch };
+		const from = this.data;
+		this.data = { ...from, ...patch };
+		if ('text' in patch || 'pins' in patch) {
+			// Typing has native undo. Keep the new text separate from an earlier discard.
+			if (this.undoSteps.at(-1)?.writing !== undefined) return this.record(from);
+			if (this.canRedo) this.redoSteps = [];
+		}
 		this.storeLater();
 	}
 	setPaths(localPaths: string[]) {
 		if (!this.saving) this.apply({ localPaths });
 	}
-	private record(from: Draft) {
+	private record(from: Draft, writing?: boolean) {
 		if (from === this.data) return;
-		this.undoSteps = [...this.undoSteps.slice(-59), from];
+		this.undoSteps = [...this.undoSteps.slice(-59), { data: from, writing }];
 		this.redoSteps = [];
+		this.replacement = null;
 		this.storeLater();
 	}
 	private apply(patch: Partial<Draft>) {
@@ -224,7 +247,20 @@ export class Markup {
 		this.data = { ...from, ...patch };
 		this.record(from);
 	}
+	private restore(item: Snapshot) {
+		const inverse = { data: this.data, writing: item.writing === undefined ? undefined : this.writing };
+		this.selected = [];
+		this.data = item.data;
+		if (item.writing !== undefined) {
+			this.resetComposer();
+			this.writing = item.writing;
+			this.flush();
+			if (this.dirty) this.onRestore?.();
+		} else this.storeLater();
+		return inverse;
+	}
 	undo() {
+		if (this.saving || this.active || this.inline || this.sizing) return;
 		if (this.polygon.length) {
 			this.polygon = this.polygon.slice(0, -1);
 			this.preview = this.polygon.length ? this.shape('polygon', this.polygon) : null;
@@ -232,21 +268,16 @@ export class Markup {
 		}
 		const item = this.undoSteps.at(-1);
 		if (item) {
-			this.redoSteps = [...this.redoSteps, this.data];
+			this.redoSteps = [...this.redoSteps, this.restore(item)];
 			this.undoSteps = this.undoSteps.slice(0, -1);
-			this.data = item;
-			this.selected = [];
-			this.storeLater();
 		}
 	}
 	redo() {
+		if (this.saving || this.active || this.inline || this.sizing) return;
 		const item = this.redoSteps.at(-1);
 		if (item) {
-			this.undoSteps = [...this.undoSteps, this.data];
+			this.undoSteps = [...this.undoSteps, this.restore(item)];
 			this.redoSteps = this.redoSteps.slice(0, -1);
-			this.data = item;
-			this.selected = [];
-			this.storeLater();
 		}
 	}
 	private styleShape(shape: Shape, patch: Partial<Shape>) {

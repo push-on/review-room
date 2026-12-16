@@ -1,7 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parse } from 'svelte/compiler';
 import { toolPosition, dropTools } from '../src/lib/client/tool-dock.js';
 import { reviewBundle } from './fixtures/review-bundle.js';
+
+test('a toolbar outro belongs to its visibility toggle and cannot hold the player over the library', () => {
+	const component = name => readFileSync('src/lib/components/' + name + '.svelte', 'utf8');
+	const { fragment } = parse(component('review/ToolDock'), { modern: true });
+	const dock = fragment.nodes.find(n => n.type === 'RegularElement' && n.name === 'div');
+	const fly = dock.attributes.find(a => a.type === 'TransitionDirective' && a.name === 'flyPanel');
+	assert.ok(fly.intro && fly.outro, 'keep both directions of toolbar auto-hide');
+	// A global transition also runs when the entire route is removed. Svelte
+	// then delays disposal of the video, keyboard handlers and review stream.
+	assert.ok(!fly.modifiers.includes('global'));
+	assert.match(component('app/Library'), /\.library\s*\{[^}]*background:\s*var\(--paper\)/);
+});
 
 test('dock targets, Shift override and a rail the full height of the pane', () => {
 	assert.equal(dropTools(4, 230, 820, 420).dock, 'left');

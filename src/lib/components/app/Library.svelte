@@ -884,6 +884,7 @@
 	.library {
 		--sidebar-size: 60px;
 		position: relative;
+		background: var(--paper);
 		overflow: hidden;
 		height: 100dvh;
 		font-size: 13px;

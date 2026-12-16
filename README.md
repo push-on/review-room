@@ -106,6 +106,8 @@ Click **Rulers** and drag from either scale to place a guide. Press **Q** to tog
 
 **Text** · Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
 
+**Discard draft** clears the unsent note immediately. Click **Undo** or press **Ctrl + Z** (**⌘ + Z** on Mac) outside a text field to restore its text, marks, pins, file links and time range. Undo stays available after the message disappears. Posting, reloading or switching the review target clears that history.
+
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
 Click the red **Reject** icon in the top bar to mark just the current version **Rejected**. Use **Undo** in the notification or the return arrow in its place to restore the previous status. Rejection keeps the file and its notes. Filter the project by **Rejected** to find those reviews.
