@@ -50,9 +50,7 @@
 	{@render children(open || held)}
 	<Dropdown.Root bind:open>
 		<Dropdown.Trigger class="family-corner" aria-label={family.name} title={family.name}>
-			<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">
-				<path fill="currentColor" d="M1 9 9 1v8z" />
-			</svg>
+			<span class="fold" aria-hidden="true"></span>
 		</Dropdown.Trigger>
 		<Dropdown.Content
 			class="pop tool-flyout"
@@ -93,10 +91,18 @@
 		justify-content: flex-end;
 		width: 16px;
 		height: 16px;
-		padding: 0 3px 3px 0;
+		padding: 0 4px 4px 0;
 		border-radius: 6px;
 		color: var(--hint);
 		cursor: pointer;
+	}
+	/* Separate the small group indicator from the mouse and touch target sizes. */
+	.fold {
+		width: 6px;
+		height: 6px;
+		flex: none;
+		background: currentColor;
+		clip-path: polygon(100% 0, 100% 100%, 0 100%);
 	}
 	.family :global(.family-corner:is(:hover, :focus-visible, [data-state='open'])) {
 		color: var(--iris);

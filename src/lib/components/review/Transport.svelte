@@ -153,7 +153,7 @@
 							value={r.proxy ? 'proxy' : 'original'}
 							options={[
 								['original', 'Original'],
-								['proxy', '720p proxy']
+								['proxy', 'Proxy · up to 720p']
 							]}
 							onchange={(v) => (r.proxy = v === 'proxy')}
 						/>

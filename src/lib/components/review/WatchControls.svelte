@@ -137,7 +137,7 @@
 					>
 						Proxy · up to 720p<span class="spacer"></span>{#if r.proxy}<Check />{/if}
 					</Button>
-					<p class="fine">A proxy uses the library cache. The original stays untouched.</p>
+					<p class="fine">If playback stutters, Proxy saves a smaller copy in the library cache. Your original stays untouched.</p>
 				{/snippet}
 			</Menu>
 		</div>

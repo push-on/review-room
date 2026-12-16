@@ -358,8 +358,8 @@
 				{/each}
 			</div>
 			{#if slim}<span class="dot" style:left={within(playPos, 0, 100) + '%'}></span>{/if}
-			{#if !large && over != null && w > 4}
-				<SeekPreview {r} {i} time={over} x={(pct(over) * w) / 100} width={w} {fine} />
+			{#if !large && w > 4}
+				<SeekPreview {r} {i} time={over} x={over == null ? 0 : (pct(over) * w) / 100} width={w} {fine} />
 			{/if}
 			{#if over != null && large}
 				<span class="over" style:left={within(pct(over), 9, 91) + '%'}>{clock(over, true)}</span>

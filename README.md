@@ -37,7 +37,7 @@ reviewroom add artwork.webp mix.wav --project "Launch" --copy
 reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Trimmed the intro"
 ```
 
-- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Use the quality menu for an on-demand proxy up to 720p.
+- **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Choose **Original** for fine detail. If playback stutters, **Proxy** makes a smaller copy up to 720p in the library cache. The first conversion takes time and uses disk space. The original stays untouched.
 - **Images** accept PNG, JPEG and WebP. Inspect at 100%, zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
 - **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Review a waveform, set a range, loop it and switch between mixes. Stereo tracks can be checked one channel at a time.
 
@@ -74,7 +74,7 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 The video player shows one progress bar with comment markers above the playback controls. Open **Changes** to search the edit history and jump to a specific revision or time.
 
-Hover the timeline for a thumbnail. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
+Hover the timeline for a thumbnail. Recent frames stay briefly in memory for quick repeat previews. Drag up while scrubbing for eight times finer control, or click the time display to enter a precise position. **CC** reads a local WebVTT or SRT file for the current player. Captions stay in the browser.
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
