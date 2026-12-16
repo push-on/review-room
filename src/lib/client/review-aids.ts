@@ -8,7 +8,7 @@ export type Guide = (typeof guides)[number];
 export const nextGuide = (guide: Guide) => guides[(guides.indexOf(guide) + 1) % guides.length];
 
 export type Grid = Exclude<Guide, 'margins'>;
-export const presets = ['both', 'action', 'title', 'instagram', 'custom'] as const;
+export const presets = ['narratives', 'instagram', 'both', 'action', 'title', 'custom'] as const;
 export type SafePreset = (typeof presets)[number];
 export const crops = ['original', '9:16', '4:5', '1:1', '16:9'] as const;
 type Crop = (typeof crops)[number];
@@ -16,6 +16,7 @@ export const sides = ['top', 'right', 'bottom', 'left'] as const;
 export type Side = (typeof sides)[number];
 export type Insets = Record<Side, number>;
 export type GuideSettings = {
+	layout: 2;
 	preset: SafePreset;
 	custom: Insets;
 	crop: Crop;
@@ -35,7 +36,8 @@ export function guideSettings(saved?: Partial<GuideSettings> | null): GuideSetti
 	const custom = uniform(10);
 	for (const side of sides) custom[side] = percent(saved?.custom?.[side], 10, 49);
 	return {
-		preset: saved?.preset && presets.includes(saved.preset) ? saved.preset : 'both',
+		layout: 2,
+		preset: saved?.preset && presets.includes(saved.preset) ? saved.preset : 'narratives',
 		custom,
 		crop: saved?.crop && crops.includes(saved.crop) ? saved.crop : 'original',
 		dim: percent(saved?.dim, 28, 80),
@@ -53,6 +55,7 @@ export function setMargin(options: GuideSettings, side: Side, value: number) {
 
 // Approximate Reels and Stories ad-safe insets. See docs/lab-workspace.md.
 const instagram: Insets = { top: 14, right: 6, bottom: 35, left: 6 };
+export const verticalPreset = (preset: SafePreset) => preset === 'narratives' || preset === 'instagram';
 function safeInsets({ preset, custom }: GuideSettings) {
 	if (preset === 'instagram') return [instagram];
 	if (preset === 'custom') return [custom];
@@ -83,24 +86,34 @@ function inset(box: Area, pads: Insets): Area {
 }
 const rect = ({x,y,w,h}: Area) => `M${x} ${y}H${x+w}V${y+h}H${x}Z`;
 
+// Trace the supplied Narratives 1080 × 1920 guide in source space. The
+// lower-right cutout keeps review text clear of the social controls.
+function shortForm(box: Area) {
+	const sx = box.w / 1080, sy = box.h / 1920;
+	const x = (px: number) => box.x + sx * px, y = (px: number) => box.y + sy * px;
+	const path = `M${x(68)} ${y(243)}H${x(986)}V${y(859)}A${97*sx} ${97*sy} 0 0 0 ${x(889)} ${y(956)}V${y(1533)}H${x(68)}Z`;
+	return { path, bounds: { x:x(68), y:y(243), w:918*sx, h:1290*sy } };
+}
+
 // Project paths in pane coordinates. Nothing here touches the media or markup canvas.
 export function guideGeometry(view: PictureView, grid: Grid, margins: boolean, settings: GuideSettings) {
 	const source = frame(view);
-	const box = margins ? cropArea(source, settings.preset === 'instagram' ? '9:16' : settings.crop) : source;
-	const safe = margins ? safeInsets(settings).map(pads => inset(box, pads)) : [];
+	const box = margins ? cropArea(source, verticalPreset(settings.preset) ? '9:16' : settings.crop) : source;
+	const template = margins && settings.preset === 'narratives' ? shortForm(box) : null;
+	const safe = template ? [template.bounds] : margins ? safeInsets(settings).map(pads => inset(box, pads)) : [];
 	const positions = grid === 'off' ? [] : grid === 'centre' ? [.5] : [1/3, 2/3];
 	const {x,y,w,h} = box;
 	return {
 		box, safe,
 		cropPath: box.w < source.w || box.h < source.h ? rect(box) : '',
-		shadePath: margins ? rect(source) + ' ' + rect(safe[0]) : '',
-		marginPath: safe.map(rect).join(' '),
+		shadePath: margins ? rect(source) + ' ' + (template?.path ?? rect(safe[0])) : '',
+		marginPath: template?.path ?? safe.map(rect).join(' '),
 		gridPath: positions.map(p => `M${x+p*w} ${y}v${h}M${x} ${y+p*h}h${w}`).join(' ')
 	};
 }
 
 export function guidePath(guide: Guide, view: PictureView) {
-	const geometry = guideGeometry(view, guide === 'margins' ? 'off' : guide, guide === 'margins', guideSettings());
+	const geometry = guideGeometry(view, guide === 'margins' ? 'off' : guide, guide === 'margins', guideSettings({preset:'both'}));
 	return geometry.gridPath || geometry.marginPath;
 }
 

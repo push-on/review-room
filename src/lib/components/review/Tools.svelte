@@ -80,12 +80,12 @@
 	{@const key = toolKey(t)}
 	<ToolButton
 		class="tool"
-		side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
+		side={app.device === 'narrow' || (lab && groupName) ? 'top' : horizontal ? 'bottom' : 'right'}
 		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
 			lab && t === 'pen' ? 'Pen · Ctrl-drag for a straight line' + (prefs.labBrush ? ' · ' + prefs.labSizeKey + '-drag to resize' : '') :
 			lab && prefs.labBrush && hasBrushTip(t) ? toolNames[t] + ' · ' + prefs.labSizeKey + '-drag to resize' :
-			groupName ? toolNames[t] + ' · Hold for ' + groupName.toLowerCase() : toolNames[t]}
+			groupName ? toolNames[t] + (lab ? ' · Hover or click for ' : ' · Hold for ') + groupName.toLowerCase() : toolNames[t]}
 		shortcut={key}
 		data-tool={t}
 		aria-pressed={m.tool === t}
@@ -97,7 +97,7 @@
 		{/if}
 	</ToolButton>
 {/snippet}
-<div class="rail" class:audio={r.audio} class:horizontal>
+<div class="rail" class:audio={r.audio} class:horizontal class:split-aids={r.aids}>
 	<div class="tool-list">
 		{#if r.audio}
 			<Button
@@ -384,6 +384,10 @@
 	}
 	@media (max-width: 767px) {
 		.rail > :global(.icon) { flex: none; }
+		/* Keep the first touch targets reachable when the two guide tools
+		   and fixed actions together exceed the phone width. */
+		.rail.split-aids { justify-content: flex-start; }
+		.rail.split-aids .tool-list { flex: 0 0 132px; }
 		.tool-list { min-width: 44px; }
 		.rail,
 		.tool-list {

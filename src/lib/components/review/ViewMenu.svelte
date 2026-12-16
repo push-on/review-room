@@ -7,7 +7,7 @@
 	import Choice from '../app/Choice.svelte';
 	import { panelOptions } from '#lib/client/options.js';
 	import Menu from '../app/Menu.svelte';
-	import InspectionTools from './InspectionTools.svelte';
+	import GuideTool from './GuideTool.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import { panels, panelNames, prefs, settings, resetLayout } from '#lib/client/state.svelte.js';
 	import Sliders from '@lucide/svelte/icons/panels-top-left';
@@ -19,6 +19,7 @@
 	import Link from '@lucide/svelte/icons/link-2';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
 	import Flask from '@lucide/svelte/icons/flask-conical';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import { lab } from '#lib/client/channel.js';
 	import Message from '@lucide/svelte/icons/message-square';
 	import X from '@lucide/svelte/icons/x';
@@ -108,7 +109,12 @@
 				</Button>{/if}
 			{#if r.aids && !r.visible('tools')}
 				<Separator class="hr" />
-				<InspectionTools {r} {close} />
+				<div class="line"><GuideTool {r} horizontal /></div>
+			{/if}
+			{#if r.inspecting}
+				<Button size="room" variant="ghost" class="menu-item" onclick={() => { r.clearAids(); close(); }}>
+					<EyeOff />Clear review aids<span class="spacer"></span><Kbd>Esc</Kbd>
+				</Button>
 			{/if}
 			<Separator class="hr"></Separator><span class="kicker">Panels</span>
 			{#each panels as panel}

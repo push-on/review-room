@@ -46,10 +46,10 @@ whole marks. Right-click keeps the contextual menu. Shift during a stroke keeps 
 
 ## Framing and grayscale
 
-Click **Guides** on the drawing toolbar to show or hide your last combination. Hold it,
-right-click or click the corner for [safe margins](http://127.0.0.1:8767/whats-new?lesson=guides),
-[Instagram](http://127.0.0.1:8767/whats-new?lesson=instagram), custom edges, crop previews
-and rulers. A hidden toolbar moves these options to **View and settings**.
+Click **Safe zones** for the [Narratives Instagram frame](http://127.0.0.1:8767/whats-new?lesson=instagram).
+Hover to choose [safe margins](http://127.0.0.1:8767/whats-new?lesson=guides), Instagram ads or custom edges.
+Click **[Rulers](http://127.0.0.1:8767/whats-new?lesson=rulers)** independently. Hover for units, grids,
+measurement and grayscale. A hidden toolbar moves these options to **View and settings**.
 
 Use **Custom** to change each edge or link them to the top value. Rulers show the original
 coordinates in pixels or percentages. Try **Shift+G** to cycle thirds, centre lines, your
@@ -73,7 +73,7 @@ The ≈ symbol marks an estimate from the displayed image tile or decoded video 
 preview. Compression, scaling and colour management can affect it. Transparent pixels include alpha.
 No screen capture, upload or clipboard access occurs on sampling.
 
-For touch or a keyboard without Alt, open **Guides → Measure or sample colour**.
+For touch or a keyboard without Alt, open **Rulers → Measure or sample colour**.
 Click or drag once, then continue with the original tool. Dismiss the readout with **Esc** or **×**.
 Disable both gestures in **Settings → Lab → Review aids**.
 
@@ -161,7 +161,8 @@ off for the original context menu. Keep it if the usual actions take fewer steps
 
 ## Trial 3 · Grouped drawing tools
 
-With **Grouped drawing tools** on, use a corner triangle, hold the icon or right-click it.
+With **Grouped drawing tools** on, hover over an icon to see its tools without changing selection.
+Click to use it and show its group. The corner triangle, long press and right-click also open the strip.
 Choose **Highlighter**, **Arrow** or **Line** under Pen, **Ellipse** or **Polygon** under Rectangle
 and **Stroke eraser** under Eraser. The last choice stays in the same slot. Keyboard shortcuts and
 the **All tools and favourites** menu still reach individual tools.

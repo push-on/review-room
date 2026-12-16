@@ -78,7 +78,7 @@
 		<Switch id="lab-aids" aria-label="Review aids" aria-describedby="lab-aids-hint" bind:checked={prefs.labAids} />
 	</div>
 	<p class="fine" id="lab-aids-hint">
-		Hold Guides for safe margins, Instagram, crops and rulers. Cycle grids with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
+		Click Safe zones for Instagram or Rulers for measurements. Hover either for more options. Cycle grids with <Kbd>⇧ G</Kbd>, check grayscale with <Kbd>⇧ D</Kbd>
 		and clear with <Kbd>Esc</Kbd>.
 		In Select, <Kbd>Alt</Kbd> + click samples a colour. Drag with <Kbd>Alt</Kbd> to measure.
 	</p>
@@ -97,7 +97,7 @@
 		<Label for="lab-groups"><Tools size={17} />Grouped drawing tools</Label>
 		<Switch id="lab-groups" aria-label="Grouped drawing tools" aria-describedby="lab-groups-hint" bind:checked={prefs.labGroups} />
 	</div>
-	<p class="fine" id="lab-groups-hint">Hold Pen for Highlighter, Arrow or Line. Use <Kbd>Ctrl</Kbd> + drag for a straight pen stroke.</p>
+	<p class="fine" id="lab-groups-hint">Click or hover over Pen for Highlighter, Arrow or Line. Use <Kbd>Ctrl</Kbd> + drag for a straight pen stroke.</p>
 </div>
 
 <div class="group-box">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { arrive } from '#lib/client/ui-motion.js';
 	import { guideGeometry, guideSettings, rulerTicks, type Guide, type Grid,
 		type GuideSettings, type PictureView } from '#lib/client/review-aids.js';
 	let { guide, view, grid, showRulers = false, settings = guideSettings() }: {
@@ -18,14 +19,19 @@
 	{/if}
 {/snippet}
 
-<svg aria-hidden="true" width="100%" height="100%" fill="none" data-guide={guide}
+<svg aria-hidden="true" width="100%" height="100%" fill="none" data-guide={guide} use:arrive={'guides'}
 	data-preset={guide === 'margins' ? settings.preset : undefined} data-grid={lines}>
 	{#if geo.shadePath && settings.dim}
 		<path d={geo.shadePath} fill="black" fill-opacity={settings.dim / 100} fill-rule="evenodd" />
 	{/if}
 	{@render line(geo.cropPath)}
 	{@render line(geo.gridPath)}
-	{@render line(geo.marginPath, '6 4')}
+	{#if geo.marginPath && settings.preset === 'narratives'}
+		<path d={geo.marginPath} stroke="#071417" stroke-opacity=".46" stroke-width="3" />
+		<path d={geo.marginPath} stroke="#42e4dc" stroke-opacity=".96" stroke-width="1.5" />
+	{:else}
+		{@render line(geo.marginPath, '6 4')}
+	{/if}
 	{#if rulers && rulers.x.to - rulers.x.from > 32 && rulers.y.to - rulers.y.from > 32}
 		{@const a = rulers.x}
 		{@const b = rulers.y}

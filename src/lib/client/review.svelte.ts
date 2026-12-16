@@ -132,7 +132,6 @@ export class Review {
 	grid = $state<Grid>('off');
 	margins = $state(false);
 	rulers = $state(false);
-	private lastGuides = { grid: 'off' as Grid, margins: true, rulers: false };
 	get guide(): Guide {
 		return this.margins ? 'margins' : this.grid;
 	}
@@ -143,16 +142,8 @@ export class Review {
 	get guided() {
 		return this.guide !== 'off' || this.rulers;
 	}
-	toggleGuides() {
-		if (this.guided) {
-			this.lastGuides = { grid: this.grid, margins: this.margins, rulers: this.rulers };
-			this.guide = 'off';
-			this.rulers = false;
-		} else {
-			this.grid = this.lastGuides.grid;
-			this.margins = this.lastGuides.margins;
-			this.rulers = this.lastGuides.rulers;
-		}
+	toggleAid(name: 'margins' | 'rulers') {
+		if (this.aids) this[name] = !this[name];
 	}
 	grayscale = $state(false);
 	probe = new FrameProbe();
@@ -163,7 +154,8 @@ export class Review {
 		return this.aids && (this.guided || this.grayscale || this.probe.active);
 	}
 	clearAids() {
-		if (this.guided) this.toggleGuides();
+		this.guide = 'off';
+		this.rulers = false;
 		this.grayscale = false;
 		this.probe.clear();
 	}
@@ -550,6 +542,12 @@ export class Review {
 		clearTimeout(this.leaving[panel]);
 		if (this.layout[panel] !== 'auto' || !prefs.autoHide) return;
 		this.leaving[panel] = setTimeout(() => {
+			// The tool strip is portalled. Its own pointerleave never reaches the
+			// dock, so resume auto-hide after the reviewer finishes with the strip.
+			if (lab && panel === 'tools' && document.querySelector('[data-tool-flyout]')) {
+				this.leave(panel);
+				return;
+			}
 			if (
 				this.layout[panel] !== 'auto' ||
 				!prefs.autoHide ||
@@ -1110,8 +1108,12 @@ export class Review {
 			this.unavailable ||
 			app.dialog ||
 			e.defaultPrevented ||
+			// Browsing a compact tool strip with the mouse shouldn't block playback
+			// or drawing shortcuts. Focused tools and settings keep their own keys.
+			(e.target instanceof Element && e.target.closest('[data-tool-flyout]')) ||
+			(e.key === 'Escape' && document.querySelector('[data-tool-flyout]')) ||
 			document.querySelector(
-				'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog]'
+				'[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content]:not([data-tool-flyout]),[data-slot=select-content],[role=alertdialog],[role=dialog]:not([data-tool-flyout]),[data-tool-flyout] [data-advanced]'
 			)
 		)
 			return;

@@ -131,7 +131,10 @@ export function usePreferences(library: string, owner: boolean) {
 		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
 	}
 	if (prefs.labSizeKey !== 'Alt') prefs.labSizeKey = 'Shift';
-	prefs.labGuides = guideSettings(prefs.labGuides);
+	// Before the split every visit saved "both", even with no choice made.
+	const previous = prefs.labGuides;
+	prefs.labGuides = guideSettings(previous.layout !== 2 && previous.preset === 'both'
+		? { ...previous, preset: 'narratives' } : previous);
 	if (!['left', 'top', 'float'].includes(prefs.labDock)) prefs.labDock = 'left';
 	resize();
 	window.addEventListener('resize', resize);

@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCanvas } from '@napi-rs/canvas';
+import { createCanvas, Path2D } from '@napi-rs/canvas';
 import { reviewBundle } from './fixtures/review-bundle.js';
 import { drawShapes, strokeWidth } from '../src/lib/marks.js';
 import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush-sizing.js';
 
-const { Markup, prefs, guidePath, guideSettings, guideGeometry, setMargin, rulerTicks,
+const { Markup, Review, prefs, guidePath, guideSettings, guideGeometry, setMargin, rulerTicks,
 	nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe } =
 	await reviewBundle(true);
 
@@ -215,6 +215,55 @@ test('guides follow the source frame through fit, letterboxing, pan and high DPI
 	assert.equal(guidePath(guide, v), '');
 });
 
+test('Safe zones and Rulers toggle independently and never change the draft or chosen grid', () => {
+	for (const kind of ['image','video','audio']) {
+		const project = { id: 'p', assets: [{ id: 'a', versions: [{ kind, dur: 30, n: 1 }] }], comments: [] };
+		const r = new Review(project, 'a', true, new URLSearchParams(), false);
+		assert.equal(r.guided, false);
+		r.toggleAid('margins');
+		assert.equal(r.margins, kind !== 'audio');
+		assert.equal(r.rulers, false);
+		r.toggleAid('rulers');
+		if (kind === 'audio') {
+			assert.equal(r.guided, false);
+			continue;
+		}
+		assert.ok(r.margins && r.rulers);
+		r.grid = 'thirds';
+		r.toggleAid('margins');
+		assert.equal(r.guide, 'thirds');
+		assert.ok(r.rulers);
+		r.toggleAid('rulers');
+		assert.ok(!r.margins && !r.rulers && r.grid === 'thirds');
+		r.toggleAid('rulers');
+		r.clearAids();
+		assert.equal(r.guided, false);
+		assert.equal(r.mark.dirty, false);
+	}
+});
+
+test('the one-click Narratives safe zone preserves the rounded control cutout and clears the picture', () => {
+	const view = { width:1080, height:1920, x:540, y:960, w:1080, h:1920, scale:1, dpr:2 };
+	const settings = guideSettings();
+	assert.equal(settings.preset, 'narratives');
+	const geo = guideGeometry(view, 'off', true, settings);
+	assert.deepEqual(geo.safe, [{x:68, y:243, w:918, h:1290}]);
+	assert.equal(geo.cropPath, '');
+	const ctx = createCanvas(1080,1920).getContext('2d');
+	const safe = new Path2D(geo.marginPath);
+	const shade = new Path2D(geo.shadePath);
+	for (const [x,y,inside] of [[68.5,243.5,true],[980,857,true],[896,918,true],[935,945,false],
+		[898,1500,false],[887,1532,true],[300,1534,false],[65,500,false],[540,960,true]]) {
+		assert.equal(ctx.isPointInPath(safe,x,y), inside, 'safe at ' + [x,y]);
+		assert.equal(ctx.isPointInPath(shade,x,y,'evenodd'), !inside, 'shade at ' + [x,y]);
+	}
+	const wide = { ...view, width:1920, height:1080, x:960, y:540, w:1920, h:1080 };
+	const crop = guideGeometry(wide, 'centre', true, settings);
+	assert.deepEqual(crop.box, {x:656.25, y:0, w:607.5, h:1080});
+	assert.equal(crop.safe[0].x, 656.25 + 68 * 1080 / 1920);
+	assert.equal(guideGeometry(wide, 'off', false, settings).shadePath, '');
+});
+
 test('Instagram frames the central vertical crop and keeps the safe area inside the source', () => {
 	const v = { width:1080, height:1920, x:540, y:960, w:1080, h:1920, scale:1, dpr:2 };
 	const settings = guideSettings({preset:'instagram',crop:'1:1'});
@@ -227,7 +276,7 @@ test('Instagram frames the central vertical crop and keeps the safe area inside 
 	assert.ok(cropPath);
 	assert.deepEqual(box,{x:656.25, y:0,w:607.5,h:1080});
 	assert.deepEqual(safe,[{x:692.7,y:151.2,w:534.6,h:550.8}]);
-	for (const preset of ['action','title','both','custom','instagram']) {
+	for (const preset of ['action','title','both','custom','instagram','narratives']) {
 		for(const crop of ['original','9:16','4:5','1:1','16:9']) {
 			const options = guideSettings({preset,crop});
 			const geo=guideGeometry({...v,x:720,scale:2},'thirds',true,options);

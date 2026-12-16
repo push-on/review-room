@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onDestroy, type Snippet } from 'svelte';
-	let { label, open = $bindable(false), children, flyout }: {
+	let { label, open = $bindable(false), children, flyout, quick = false }: {
 		label: string;
 		open?: boolean;
+		quick?: boolean;
 		children: Snippet<[boolean]>;
 		flyout: Snippet<[Snippet]>;
 	} = $props();
@@ -38,7 +39,7 @@
 		open = true;
 	}}
 >
-	{@render children(open || held)}
+	{@render children(held || (open && !quick))}
 
 	{#snippet corner()}<span class="fold" aria-hidden="true"></span>{/snippet}
 	{@render flyout(corner)}

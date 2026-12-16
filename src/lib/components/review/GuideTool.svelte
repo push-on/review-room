@@ -1,43 +1,34 @@
 <script lang="ts">
-	import * as Popover from '#lib/components/ui/popover/index.js';
-	import { app } from '#lib/client/state.svelte.js';
+	import { app, prefs } from '#lib/client/state.svelte.js';
 	import type { Review } from '#lib/client/review.svelte.js';
-	import Guides from '@lucide/svelte/icons/ratio';
+	import Safe from '@lucide/svelte/icons/ratio';
+	import Ruler from '@lucide/svelte/icons/ruler';
+	import QuickTools from './QuickTools.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
-	import ToolSlot from './ToolSlot.svelte';
 	import InspectionTools from './InspectionTools.svelte';
 
-	let { r, horizontal }: { r: Review; horizontal: boolean } = $props();
-	let open = $state(false);
-	const side = $derived(app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right');
+	let { r, horizontal = false }: { r: Review; horizontal?: boolean } = $props();
+	const side = $derived(app.device !== 'narrow' && horizontal ? 'left' : 'top');
+	const names = { narratives: 'Instagram · Narratives', instagram: 'Instagram ads', both: '5% and 10%', action: '5% action', title: '10% title', custom: 'Custom' };
 </script>
 
-<ToolSlot label="Guides" bind:open>
+<QuickTools label="Safe zone presets" {horizontal}>
 	{#snippet children(held)}
-		<ToolButton class="tool" label="Toggle guides" {side} shortcut="⇧ G"
-			hint="Guides · Click to toggle · Hold or right-click for safe margins and rulers"
-			aria-pressed={r.guided} onclick={(e) => { if (!held || e.detail === 0) r.toggleGuides(); }}>
-			<Guides />
+		<ToolButton class="tool" label="Safe zones" {side} aria-pressed={r.margins}
+			hint={'Safe zones · ' + names[prefs.labGuides.preset]}
+			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('margins'); }}>
+			<Safe />
 		</ToolButton>
 	{/snippet}
-	{#snippet flyout(corner)}
-		<Popover.Root bind:open>
-			<Popover.Trigger class="family-corner" aria-label="Safe margins and rulers" title="Safe margins and rulers">
-				{@render corner()}
-			</Popover.Trigger>
-			<Popover.Content aria-label="Guides" class="pop guides-menu" {side} sideOffset={8}
-				align="center" collisionPadding={10} preventScroll={false}>
-				<InspectionTools {r} close={() => (open = false)} />
-			</Popover.Content>
-		</Popover.Root>
+	{#snippet items(close)}<InspectionTools {r} {close} kind="safe" {horizontal} />{/snippet}
+</QuickTools>
+<QuickTools label="Ruler and grid options" {horizontal}>
+	{#snippet children(held)}
+		<ToolButton class="tool" label="Rulers" {side} aria-pressed={r.rulers}
+			hint="Rulers · Grids and measurement"
+			onclick={(e) => { if (!held || e.detail === 0) r.toggleAid('rulers'); }}>
+			<Ruler />
+		</ToolButton>
 	{/snippet}
-</ToolSlot>
-
-<style>
-	:global(.pop.guides-menu) {
-		width: min(306px, calc(100vw - 20px));
-		max-height: min(calc(100dvh - 20px), var(--bits-popover-content-available-height, 100dvh));
-		overflow: auto;
-		overscroll-behavior: contain;
-	}
-</style>
+	{#snippet items(close)}<InspectionTools {r} {close} kind="rulers" {horizontal} />{/snippet}
+</QuickTools>

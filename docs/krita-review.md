@@ -11,12 +11,13 @@
 | Middle drag, release while moving | Glide. Tune distance in **Settings → Lab**. Pause before release to stop in place. |
 | **B**, **U** or **X**, then hold **Shift** and drag horizontally | Preview the pen, highlighter or stroke eraser. Right grows the tip, left shrinks it. Release to commit or use **Esc** to cancel. |
 | **Shift+G** or **Shift+D** | Cycle framing guides or toggle grayscale. |
-| Hold **Guides** | Combine safe margins, Instagram ad framing, grids and pixel or percentage rulers. |
+| Click **Safe zones** | Check the Narratives Instagram frame. Hover for ad framing and custom margins. |
+| Click **Rulers** | Toggle measurement strips. Hover for grids, units, sampling and grayscale. |
 | **B** then **Ctrl+drag** | Make a straight pen stroke. Add Shift to constrain the angle. |
 | **V** then **Alt+drag** or **Alt+click** | Measure distance and angle or estimate the displayed media colour. Click the result to copy it. |
 
 The [Lab settings](experiments.md#brush-preview-and-sizing) let you disable the experiments.
-Use a still or pause the video to measure distance or sample colour. On touchscreens choose **Guides → Measure or sample colour**.
+Use a still or pause the video to measure distance or sample colour. On touchscreens choose **Rulers → Measure or sample colour**.
 
 ## Trial order
 
