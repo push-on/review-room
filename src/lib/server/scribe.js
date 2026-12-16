@@ -43,11 +43,14 @@ export function phrases(payload, duration, speakers) {
 /** @param {string} input @param {string} output @param {number} duration @param {number} limit
  * @param {AbortSignal} signal @param {(percent:number)=>void} progress */
 export function extractAudio(input, output, duration, limit, signal, progress) {
+	const codec = output.endsWith('.pcm') ? ['-c:a', 'pcm_s16le', '-f', 's16le']
+		: output.endsWith('.wav') ? ['-c:a', 'pcm_s16le', '-f', 'wav']
+		: ['-c:a', 'libmp3lame', '-b:a', '64k'];
 	return new Promise((resolve, reject) => {
 		const child = spawn('ffmpeg', [
 			'-nostdin', '-v', 'error', '-threads', '2', '-protocol_whitelist', 'file,pipe', '-i', input,
 			'-map', '0:a:0', '-vn', '-sn', '-dn', '-map_metadata', '-1', '-map_chapters', '-1',
-			'-ac', '1', '-ar', '16000', '-c:a', 'libmp3lame', '-b:a', '64k',
+			'-ac', '1', '-ar', '16000', ...codec,
 			'-fs', String(limit), '-nostats', '-progress', 'pipe:1', output
 		], { windowsHide: true, signal, stdio: ['ignore', 'pipe', 'ignore'] });
 		let pending = '', failed = false;

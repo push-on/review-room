@@ -430,8 +430,8 @@ const TOOLS = [
 	...['get_transcript', 'generate_transcript'].map((name) => ({
 		name,
 		description: name === 'get_transcript'
-			? 'Read the saved local timed transcript for an explicit audio or video version. Never uploads.'
-			: 'Only with explicit user approval, send extracted audio to ElevenLabs Scribe and save a transcript for this version. API charges may apply. Uses ELEVENLABS_API_KEY on the MCP host. Never supply a key as a tool argument.',
+			? 'Read saved timed lines and available offline Scribe models for an explicit video or audio version. Never uploads or installs.'
+			: 'With explicit approval, transcribe one version. Use provider local for installed push-on/Scribe, no upload. Never install via MCP. Only use cloud providers with explicit permission to send audio and incur charges. ElevenLabs uses ELEVENLABS_API_KEY. Deepgram and Gemini use Scribe keys. Never pass a key as an argument.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -441,9 +441,10 @@ const TOOLS = [
 				...(name === 'generate_transcript' ? {
 					consent: { type: 'boolean', const: true },
 					replace: { type: 'boolean', description: 'Replace a saved transcript on success' },
-					model: { type: 'string', enum: ['scribe_v2', 'scribe_v3'] },
+					provider: { type: 'string', enum: ['local', 'elevenlabs', 'deepgram', 'gemini'], description: 'Choose explicitly. Defaults to elevenlabs for compatibility.' },
+					model: { type: 'string', enum: ['fast', 'accurate', 'scribe_v2', 'scribe_v3'], description: 'Local fast (Canary) or accurate (Parakeet). For ElevenLabs use scribe_v2 or scribe_v3. Omit for Deepgram and Gemini.' },
 					language: { type: 'string', description: 'Optional ISO language code' },
-					speakers: { type: 'boolean' }
+					speakers: { type: 'boolean', description: 'ElevenLabs only' }
 				} : {})
 			},
 			required: ['project', 'asset', 'version', ...(name === 'generate_transcript' ? ['consent'] : [])],
@@ -730,8 +731,8 @@ function callTool(name, a) {
 			if (!project) throw new HttpError(404, 'Project not found');
 			const target = { pid: project.id, aid: a.asset, v: a.version };
 			const read = () => {
-				const { transcript, task } = transcriptStatus(S, target);
-				const result = { ...target, transcript, task };
+				const { transcript, task, app } = transcriptStatus(S, target);
+				const result = { ...target, transcript, task, app };
 				return { ...text(JSON.stringify(result)), structuredContent: result };
 			};
 			if (name === 'get_transcript') return read();
@@ -849,7 +850,7 @@ function mcp() {
 							'For favs, favourites or starred images, call list_favorites with kind="image" first. Add include_paths=true if you need the original files. Only use set_favorite when explicitly asked to change a star. ' +
 							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
 							'Use add_reference to pin an image or video to an existing review across versions, list_references to see attachments, and remove_reference to detach by ID. Prefer a project asset. Only register approved files. ' +
-							'Use get_transcript for saved speech. Only use generate_transcript after explicit permission to send audio to ElevenLabs and incur possible charges. Never ask for an API key in chat. ' +
+							'Use get_transcript for saved speech and installed Scribe models. Use generate_transcript with provider local for requested offline speech. Never install via MCP. Cloud transcription requires explicit permission for audio upload and possible charges. Never ask for a key in chat. ' +
 							'Use list_comments with structured for full geometry or time ranges. Read every pin and reply. Inspect visual notes with get_frame and audio notes at their time or range. Coordinates are 0-1 fractions from the top left. ' +
 							'Fix the source and register the next version with the same project and asset. Check it, reply with what changed, resolve only verified fixes and set_status needs-review. See AGENTS.md for the full workflow.'
 					});

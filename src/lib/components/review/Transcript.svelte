@@ -17,6 +17,9 @@
 	import Retry from '@lucide/svelte/icons/refresh-cw';
 	import Close from '@lucide/svelte/icons/x';
 	import Search from '@lucide/svelte/icons/search';
+	import Local from '@lucide/svelte/icons/monitor';
+	import Keys from '@lucide/svelte/icons/key-round';
+	import { confirmAction } from '#lib/client/prompts.svelte.js';
 	import Choice from '../app/Choice.svelte';
 	import Menu from '../app/Menu.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
@@ -27,11 +30,18 @@
 
 	type Format = 'txt' | 'vtt' | 'srt';
 	type Line = { start: number; end: number; text: string; speaker?: string };
-	type Result = { lines: Line[]; model: string; language: string };
+	type Provider = 'elevenlabs' | 'local' | 'deepgram' | 'gemini';
+	const names = { elevenlabs: 'ElevenLabs', local: 'Scribe · Offline', deepgram: 'Deepgram', gemini: 'Gemini' };
+	const stages: Record<string, string> = {
+		downloading: 'Downloading Scribe', installing: 'Installing Scribe', verifying: 'Verifying files',
+		preparing: 'Preparing audio', saving: 'Saving transcript'
+	};
+	type Result = { lines: Line[]; model: string; language: string; provider?: Provider };
 	type State = {
 		configured: boolean;
+		app?: { installed: boolean; installable: boolean; fast: boolean; accurate: boolean; downloadBytes: number; installedBytes: number };
 		transcript: Result | null;
-		task: { id: string; stage: string; percent: number | null; started: number; error?: string } | null;
+		task: { id: string; stage: string; provider?: Provider; percent: number | null; started: number; error?: string } | null;
 	};
 	let { r }: { r: Review } = $props();
 	const v = $derived(r.version);
@@ -39,13 +49,27 @@
 	let status = $state.raw<State>();
 	let error = $state(''), query = $state(''), setup = $state(false), busy = $state(false);
 	let model = $state('scribe_v2'), language = $state(''), speakers = $state(false), key = $state(sessionKey);
+	let provider = $state<Provider>('elevenlabs');
+	let localModel = $state('fast'), localLanguage = $state('en');
+	const offer = $derived(status?.app);
+	const local = $derived(provider === 'local');
+	const apiProvider = $derived(provider === 'elevenlabs');
+	const install = $derived(local && !!offer?.installable);
+	const downloadLabel = $derived(Math.ceil((offer?.downloadBytes || 0) / 1e6) + ' MB');
+	const providers = $derived.by(() => {
+		const items: [Provider, string][] = [];
+		if (offer?.fast || offer?.accurate || offer?.installable) items.push(['local', names.local]);
+		items.push(['elevenlabs', 'ElevenLabs API']);
+		if (offer?.installed) items.push(['deepgram', 'Scribe · Deepgram'], ['gemini', 'Scribe · Gemini']);
+		return items;
+	});
 	let manuallySet = $state(false);
 	let timer: ReturnType<typeof setTimeout>, mounted = false, cap = $state(100);
 	let elapsed = $state(0);
 	let list = $state<HTMLDivElement>();
 	const saved = $derived(status?.transcript);
 	const job = $derived(status?.task && !status.task.error ? status.task : null);
-	const needsKey = $derived(manuallySet || !status?.configured);
+	const needsKey = $derived(apiProvider && (manuallySet || !status?.configured));
 	const lines = $derived(saved?.lines || []);
 	const search = $derived(query.trim().toLowerCase());
 	const matches = $derived(search ? lines.filter((line) =>
@@ -62,7 +86,16 @@
 	function accept(next: State) {
 		if (!mounted) return;
 		const finished = !!job && !next.task && next.transcript;
+		const initial = !status;
 		status = next;
+		if (initial) {
+			const previous = next.task?.provider ?? next.transcript?.provider;
+			provider = previous && providers.some(([id]) => id === previous) ? previous :
+				offer?.fast || offer?.accurate || (offer?.installable && !next.configured && !key)
+					? 'local' : 'elevenlabs';
+			localModel = offer?.accurate && !(offer.fast && next.transcript?.model === 'fast') ? 'accurate' : 'fast';
+			if (next.transcript?.model === 'scribe_v3') model = 'scribe_v3';
+		}
 		if (job) {
 			elapsed = Math.max(0, (Date.now() - job.started) / 1000);
 			timer = setTimeout(refresh, document.hidden ? 3500 : 850);
@@ -82,19 +115,38 @@
 	}
 	async function submit(cancel = false) {
 		if (busy) return;
+		const version = v.n;
+		if (!cancel && install) {
+			const ok = await confirmAction('Install Scribe and transcribe v' + version + '?',
+				'Download ' + downloadLabel + ' from GitHub and npm for this Windows account. ' +
+				'Setup needs 435 MB free and keeps ' + Math.ceil((offer?.installedBytes ?? 0) / 1e6) +
+				' MB. After verification, Canary will transcribe this version offline.' +
+				(saved ? ' This replaces the saved transcript only on success.' : ''), 'Install and generate', 'primary');
+			if (!ok || !mounted || version !== v.n || !install) return;
+		}
 		clearTimeout(timer);
 		error = '';
 		busy = true;
 		try {
 			const data = cancel ? { action: 'cancel', v: v.n, id: job?.id } : {
-				action: 'generate', v: v.n, consent: true, replace: !!saved, model, speakers,
-				language: language.trim().toLowerCase(), apiKey: needsKey ? key.trim() : undefined
+				action: install ? 'install-and-generate' : 'generate', v: version, consent: true, replace: !!saved,
+				install: install || undefined, provider, model: local ? localModel : apiProvider ? model : undefined,
+				speakers: apiProvider ? speakers : undefined,
+				language: local ? (localModel === 'fast' ? localLanguage : '') : language.trim().toLowerCase(),
+				apiKey: needsKey ? key.trim() : undefined
 			};
 			const next = await api<State>('POST', endpoint, data);
 			if (!cancel && needsKey) sessionKey = key.trim();
 			setup = false;
 			accept(next);
 		} catch (e) { error = errorText(e); }
+		finally { busy = false; }
+	}
+	async function manageKeys() {
+		if (busy) return;
+		busy = true;
+		try { await api('POST', endpoint, { action: 'keys', v: v.n }); }
+		catch (e) { error = errorText(e); }
 		finally { busy = false; }
 	}
 	function file(type: Format) {
@@ -125,7 +177,9 @@
 <div class="transcript">
 	<div class="bar">
 		<strong>v{v.n}</strong>
-		<span class="fine cut">{saved ? 'Scribe · ' + (saved.language || 'Auto') : 'ElevenLabs Scribe'}</span>
+		<span class="fine cut">{saved && !setup
+			? names[saved.provider ?? 'elevenlabs'] + (saved.language ? ' · ' + saved.language : '')
+			: 'Transcript'}</span>
 		<span class="spacer"></span>
 		{#if saved && !setup}
 			{#if !r.audio}
@@ -155,11 +209,13 @@
 	{/if}
 	{#if job}
 		<div class="work">
-			<TaskProgress label={job.stage === 'preparing' ? 'Preparing audio' : job.stage === 'saving' ? 'Saving transcript' : 'Transcribing with Scribe'} percent={job.percent} />
+			<TaskProgress label={stages[job.stage] ?? (job.provider === 'local' ? 'Transcribing offline' :
+				'Transcribing with ' + names[job.provider ?? 'elevenlabs'])} percent={job.percent} />
 			<div class="bar"><span class="fine mono">{clock(Math.floor(elapsed))}</span><span class="spacer"></span>
 				<Button size="sm" variant="outline" disabled={busy} onclick={() => submit(true)}>Cancel</Button>
 			</div>
-			<p class="fine">You can close this panel while Scribe works. Cancelling may still use credits.</p>
+			<p class="fine">You can close this panel while Scribe works.
+				{job.provider === 'local' ? 'Audio stays on this PC.' : 'Cancelling may still use credits.'}</p>
 		</div>
 	{:else if !status}
 		{#if !error}<div class="work"><TaskProgress label="Checking transcript" delay={240} /></div>{/if}
@@ -168,15 +224,37 @@
 			{#if disabled}
 				<p>{v.unavailable ? 'Reconnect the source to generate a transcript.' : 'A playable audio track is required.'}</p>
 			{:else}
-				<div class="row"><Label>Model</Label>
-					<Choice label="Scribe model" bind:value={model} options={[['scribe_v2','Scribe v2'],['scribe_v3','Scribe v3']]} />
-				</div>
-				<div class="row"><Label for="scribe-language">Language</Label>
-					<Input id="scribe-language" placeholder="Auto · en, bn…" maxlength={3} pattern={'[a-zA-Z]{2,3}'} class="lang" autocomplete="off" bind:value={language} />
-				</div>
-				<div class="row"><Label for="scribe-speakers">Label speakers</Label>
-					<Switch id="scribe-speakers" bind:checked={speakers} />
-				</div>
+				{#if providers.length > 1}
+					<div class="row provider"><Label>Service</Label>
+						<Choice label="Transcription service" bind:value={provider} options={providers} />
+					</div>
+				{/if}
+				{#if local}
+					{#if offer?.fast && offer.accurate}
+						<div class="row"><Label>Model</Label>
+							<Choice label="Offline model" bind:value={localModel}
+								options={[['accurate','Parakeet'],['fast','Canary']]} />
+						</div>
+					{/if}
+					{#if localModel === 'fast'}
+						<div class="row"><Label>Language</Label>
+							<Choice label="Canary language" bind:value={localLanguage}
+								options={[['en','English'], ['de','German'], ['es','Spanish'], ['fr','French']]} />
+						</div>
+					{/if}
+				{:else}
+					{#if apiProvider}
+						<div class="row"><Label>Model</Label>
+							<Choice label="Scribe model" bind:value={model} options={[['scribe_v2','Scribe v2'],['scribe_v3','Scribe v3']]} />
+						</div>
+						<div class="row"><Label for="scribe-speakers">Label speakers</Label>
+							<Switch id="scribe-speakers" bind:checked={speakers} />
+						</div>
+					{/if}
+					<div class="row"><Label for="scribe-language">Language</Label>
+						<Input id="scribe-language" placeholder="Auto · en, bn…" maxlength={3} pattern={'[a-zA-Z]{2,3}'} class="lang" autocomplete="off" bind:value={language} />
+					</div>
+				{/if}
 				{#if needsKey}
 					<div class="credential">
 						<Label for="scribe-key">ElevenLabs API key</Label>
@@ -188,15 +266,25 @@
 							{/if}
 						</div>
 					</div>
-				{:else}
+				{:else if apiProvider}
 					<div class="row"><span class="fine">Using server key</span>
 						<Button type="button" variant="ghost" size="xs" onclick={() => { manuallySet = true; }}>Change</Button>
 					</div>
+				{:else if !local}
+					<div class="row"><span class="fine">Uses saved Scribe keys</span>
+						<Button type="button" size="xs" variant="outline" disabled={busy} onclick={manageKeys}><Keys />Manage keys</Button>
+					</div>
 				{/if}
 				<div class="send">
-					<p class="fine">Sends only v{v.n} audio ({clock(v.dur ?? 0)}) to ElevenLabs. API charges may apply.</p>
+					{#if local}
+						<p class="fine local"><Local size={16} />{install ? 'Optional Scribe + Canary · ' + downloadLabel :
+							localModel === 'accurate' ? 'Parakeet · Auto language' : 'Canary · Offline'}</p>
+						<p class="fine">Audio stays on this PC. No API key needed.</p>
+					{:else}
+						<p class="fine">Sends only v{v.n} audio ({clock(v.dur ?? 0)}) to {names[provider]}. API charges may apply.</p>
+					{/if}
 					<Button type="submit" disabled={busy || (needsKey && !key.trim())}>
-						<Speech />{saved ? 'Replace transcript' : 'Generate transcript'}
+						{#if install}<Download />Install Scribe…{:else}<Speech />{saved ? 'Replace transcript' : 'Generate transcript'}{/if}
 					</Button>
 				</div>
 			{/if}
@@ -235,6 +323,8 @@
 	.work { padding: 12px 2px; }
 	.failure { color: var(--red); font-size: 12px; }
 	.row :global(.lang), .row :global(.pick) { width: 136px; }
+	.provider :global(.pick) { width: min(185px, 72%); }
+	.local { display: flex; align-items: center; gap: 6px; color: var(--iris); }
 	.find :global(input) { min-width: 0; flex: 1; }
 	.lines { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 	.lines :global(.phrase) {

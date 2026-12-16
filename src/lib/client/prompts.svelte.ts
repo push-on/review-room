@@ -1,7 +1,7 @@
 type Question = { title: string; message: string; submit: string };
 type Request = Question &
 	(
-		| { type: 'confirm' }
+		| { type: 'confirm'; tone?: 'danger' | 'primary' }
 		| { type: 'text'; initial: string; readOnly?: boolean; limit?: number; multiline?: boolean }
 	);
 type Pending = Request & { resolve: (answer: string | null) => void };
@@ -19,8 +19,8 @@ export function answer(value: string | null) {
 	prompts.current = null;
 	current?.resolve(value);
 }
-export const confirmAction = async (title: string, message: string, submit: string) =>
-	(await request({ type: 'confirm', title, message, submit })) !== null;
+export const confirmAction = async (title: string, message: string, submit: string, tone: 'primary' | 'danger' = 'danger') =>
+	(await request({ type: 'confirm', title, message, submit, tone })) !== null;
 
 export const askText = (
 	title: string,

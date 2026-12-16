@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import { store, route, needOwner, guardWrite, body } from '#lib/server/app.js';
 import { HttpError } from '#lib/server/core.js';
 import { cancelTranscript, startTranscript, transcriptStatus } from '#lib/server/transcript.js';
+import { openScribeKeys } from '#lib/server/scribe-app.js';
 
 const headers = { 'cache-control': 'private, no-store' };
 
@@ -22,11 +23,18 @@ export const POST = route(async (e) => {
 	const data = await body(e);
 	if (typeof data.v !== 'number') throw new HttpError(400, 'Choose a version.');
 	const target = { pid: e.params.pid!, aid: e.params.aid!, v: data.v };
+	if (data.action === 'keys') {
+		const status = transcriptStatus(store, target);
+		await openScribeKeys();
+		return json(status, { headers });
+	}
 	if (data.action === 'cancel') {
 		await cancelTranscript(store, target, data.id);
 		return json(transcriptStatus(store, target), { headers });
 	}
-	if (data.action !== 'generate') throw new HttpError(400, 'Unknown transcript action.');
-	startTranscript(store, target, data);
+	const install = data.action === 'install-and-generate';
+	if (!install && data.action !== 'generate') throw new HttpError(400, 'Unknown transcript action.');
+	if (install && data.install !== true) throw new HttpError(400, 'Confirm the Scribe download first.');
+	startTranscript(store, target, { ...data, install });
 	return json(transcriptStatus(store, target), { status: 202, headers });
 });

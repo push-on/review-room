@@ -28,7 +28,7 @@
 			</Alert.Header>
 			<Alert.Footer>
 				<Alert.Cancel class="btn">Cancel</Alert.Cancel>
-				<Alert.Action class="action danger" onclick={() => answer('yes')}>{pending.submit}</Alert.Action>
+				<Alert.Action class={pending.tone === 'primary' ? 'action' : 'action danger'} onclick={() => answer('yes')}>{pending.submit}</Alert.Action>
 			</Alert.Footer>
 		</Alert.Content>
 	</Alert.Root>
