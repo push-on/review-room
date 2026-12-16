@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
 export default defineConfig(({ mode }) => ({
-	// Let Vite prepare lazy dependencies before the first review. Discovering
-	// these from a running page can force a full reload and lose the draft.
+	// Discovering lazy dependencies while a review is open can trigger a
+	// development reload. Prebundle them without eager loading in the client.
 	optimizeDeps: {
 		include: [
 			'vanilla-colorful/hex-color-picker.js',
 			'@lucide/svelte/icons/moon', '@lucide/svelte/icons/sun',
-			...(mode === 'experimental' ? [
-				'dialkit/svelte', '@lucide/svelte/icons/circle-play', '@lucide/svelte/icons/mouse-pointer-click'
-			] : [])
+			'@lucide/svelte/icons/brush', '@lucide/svelte/icons/circle-play',
+			'@lucide/svelte/icons/layers', '@lucide/svelte/icons/shield',
+			...(mode === 'experimental' ? ['dialkit/svelte', '@lucide/svelte/icons/mouse-pointer-click'] : [])
 		]
 	},
 	// Import jobs create and remove temporary media while the development server is running.

@@ -108,7 +108,7 @@
 			if (pid) projectWrites.dispatchEvent(new Event(pid));
 			if (stopped) return;
 			close();
-			if (href) await goto(href, { invalidateAll: true });
+			if (href) await goto(href, { refreshAll: true });
 			else await invalidateAll();
 		} catch (e) {
 			toast.error(errorText(e));
