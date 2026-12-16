@@ -1,6 +1,6 @@
 /** @typedef {0 | 1} Slot */
 /** @typedef {{x:number,y:number,scale:number}} Camera */
-/** @typedef {Camera & {width:number,height:number,w:number,h:number,dpr:number}} View */
+/** @typedef {Camera & {width:number,height:number,w:number,h:number,dpr:number,alignPixels?:boolean}} View */
 /** @typedef {{clientX:number,clientY:number,timeStamp:number}} Sample */
 /** @typedef {{x:number,y:number}} Vector */
 /** @typedef {{kind:'zoom',slot:Slot,scale:number,dx:number,dy:number,direction:number,last:number,requested:number}
@@ -73,9 +73,16 @@ export class FlickSamples {
 // Cubic ease-out starts at the measured release velocity and finishes with
 // both velocity and acceleration at zero. Shorten each axis before its edge
 // instead of colliding with a hard clamp or stopping the other axis as well.
-/** @param {number} from @param {number} limit @param {number} speed @param {number} ms */
-function coast(from, limit, speed, ms) {
-	const to = Math.max(0, Math.min(limit, from + speed * ms / 3));
+/** @param {number} from @param {number} limit @param {number} speed @param {number} ms
+ * @param {number} pixelScale @param {number} centre */
+function coast(from, limit, speed, ms, pixelScale, centre) {
+	let to = Math.max(0, Math.min(limit, from + speed * ms / 3));
+	// Still tiles return to a sharp integer origin at rest. Land on that origin
+	// as part of the glide so the final frame cannot introduce a half-pixel jump.
+	if (pixelScale && to > 0 && to < limit && Math.abs(to - from) * pixelScale >= 2) {
+		const aligned = (centre - Math.round(centre - to * pixelScale)) / pixelScale;
+		to = Math.max(0, Math.min(limit, aligned));
+	}
 	return { from, to, ms: speed ? 3 * (to - from) / speed : 0 };
 }
 /** @param {Coast} axis @param {number} elapsed */
@@ -133,13 +140,14 @@ export class CanvasMotion {
 	flick(slot, velocity) {
 		if (!this.enabled('flick')) return;
 		this.stop();
-		const { x, y, w, h, scale } = this.read(slot);
+		const { x, y, w, h, scale, width, height, dpr, alignPixels } = this.read(slot);
 		const speed = Math.hypot(velocity.x, velocity.y);
 		if (!speed || !Number.isFinite(speed)) return;
 		const glide = Math.max(60, Math.min(140, this.glide() || 100));
 		const duration = (360 + Math.min(2.4, speed) * 160) * glide / 100;
-		const horizontal = coast(x, w, -velocity.x / scale, duration);
-		const vertical = coast(y, h, -velocity.y / scale, duration);
+		const pixelScale = alignPixels ? scale * dpr : 0;
+		const horizontal = coast(x, w, -velocity.x / scale, duration, pixelScale, width * dpr / 2);
+		const vertical = coast(y, h, -velocity.y / scale, duration, pixelScale, height * dpr / 2);
 		if (!horizontal.ms && !vertical.ms) return;
 		this.motion = { kind: 'flick', slot, x: horizontal, y: vertical, scale, requested: this.timing.now() };
 		this.active(true);

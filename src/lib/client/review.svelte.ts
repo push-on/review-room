@@ -191,7 +191,10 @@ export class Review {
 	moving = $state(false);
 	reducedMotion = false;
 	motion = new CanvasMotion(
-		(slot) => this.getView(slot),
+		(slot) => ({
+			...this.getView(slot),
+			alignPixels: slot && this.external ? !!this.external.version && !this.external.video : this.still
+		}),
 		(slot, camera) => this.pan(slot, camera.x, camera.y, camera.scale),
 		(kind) => lab && prefs.motion && !this.reducedMotion && !this.audio && !this.closed && !this.unavailable &&
 			!this.mark.active && !this.mark.sizing && !this.gesturing && !app.dialog &&
@@ -359,6 +362,7 @@ export class Review {
 			}
 		);
 		const save = () => this.mark.flush();
+		const interrupt = () => this.motion.stop();
 		const resize = () => {
 			this.dpr = window.devicePixelRatio || 1;
 			this.full = !!document.fullscreenElement;
@@ -366,11 +370,14 @@ export class Review {
 		const hide = () => {
 			if (document.hidden) {
 				this.navigation.clear();
+				this.probe.clear();
+				if (this.mark.sizing) this.mark.cancel();
 				save();
 				this.player.pause();
 			}
 		};
 		resize();
+		if (lab) window.addEventListener('pointerdown', interrupt, true);
 		window.addEventListener('resize', resize);
 		window.addEventListener('pagehide', save);
 		document.addEventListener('visibilitychange', hide);
@@ -381,6 +388,7 @@ export class Review {
 			stop();
 			this.navigation.clear();
 			this.player.dispose();
+			if (lab) window.removeEventListener('pointerdown', interrupt, true);
 			window.removeEventListener('resize', resize);
 			window.removeEventListener('pagehide', save);
 			document.removeEventListener('visibilitychange', hide);

@@ -187,6 +187,20 @@ test('the near edge brakes one axis and leaves the other coasting', () => {
 	assert.equal(moving(), false);
 });
 
+test('the last moving still frame lands on the same backing pixels as the sharp stationary image', () => {
+	for (const dpr of [1, 1.25, 1.5, 2]) {
+		const { motion, views, tick, frames } = workspace(.817, dpr);
+		const v = Object.assign(views[0], { alignPixels: true, width: 951, height: 575 });
+		motion.flick(0, { x: 1.55, y: -.41 });
+		tick(1200);
+		assert.equal(frames.size, 0);
+		const dx = (v.width / 2 - v.x * v.scale) * dpr;
+		const dy = (v.height / 2 - v.y * v.scale) * dpr;
+		close(dx, Math.round(dx));
+		close(dy, Math.round(dy));
+	}
+});
+
 test('recent movement matters more than early speed, independent of input batching', () => {
 	const estimate = (step, pause) => {
 		const s = new FlickSamples();
