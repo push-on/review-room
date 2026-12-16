@@ -200,8 +200,8 @@
 					{/if}
 				</div>
 			{/if}
-			{#if r.aids && r.guide !== 'off' && !failed}
-				<FrameGuides guide={r.guide} {view} />
+			{#if r.aids && r.guided && !failed}
+				<FrameGuides {view} guide={r.guide} grid={r.grid} showRulers={r.rulers} settings={prefs.labGuides} />
 			{/if}
 			{#if r.aids && r.probe.active}<ProbeReadout {r} i={1} {view} />{/if}
 			{#if failed}<span class="error" role="alert">

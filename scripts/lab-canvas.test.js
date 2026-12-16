@@ -5,7 +5,8 @@ import { reviewBundle } from './fixtures/review-bundle.js';
 import { drawShapes, strokeWidth } from '../src/lib/marks.js';
 import { adjustedWidth, hasBrushTip, sizeGesture } from '../src/lib/client/brush-sizing.js';
 
-const { Markup, prefs, guidePath, nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe } =
+const { Markup, prefs, guidePath, guideSettings, guideGeometry, setMargin, rulerTicks,
+	nextGuide, measurement, toSource, toScreen, sampleColor, FrameProbe } =
 	await reviewBundle(true);
 
 test('only the chosen modifier and a primary press can start brush sizing', () => {
@@ -159,6 +160,46 @@ test('switching off the trial restores the normal Shift gesture', () => {
 	}
 });
 
+test('Ctrl straightens one pen stroke without changing tools, width, pressure, undo or the next stroke', () => {
+	const before = prefs.pressure;
+	prefs.pressure = true;
+	try {
+		const m = new Markup(() => 16/9);
+		m.choose('pen');
+		m.size = 8;
+		const a = [.2,.3], b = [.8,.6];
+		for (const initial of [true, false]) {
+			m.begin(a,800,450,.4,initial);
+			m.move([.4,.6],800,450,false,.9);
+			m.move([.55,.3],800,450,false,.65,!initial);
+			m.move(b,800,450,false,0);
+			assert.deepEqual(m.preview.pts, [a,b]);
+			m.end();
+			assert.equal(m.tool,'pen');
+			const [line] = m.data.draw;
+			assert.equal(line.w,8);
+			assert.deepEqual(line.pressure,[.4,.65]);
+			assert.deepEqual(line.pts,[a,b]);
+			m.undo(); assert.equal(m.data.draw.length,0);
+			m.redo(); assert.equal(m.data.draw.length,1);
+			m.clear();
+		}
+		m.begin(a,800,450,undefined,true);
+		m.move([.6,.33],800,450,true);
+		assert.equal(m.preview.pts[1][1],a[1]);
+		m.cancel();
+		assert.ok(!m.dirty);
+		m.begin(a,800,450,undefined,true); m.end();
+		assert.deepEqual(m.data.draw[0].pts,[a,a]);
+		m.begin(a,800,450); m.move([.4,.2],800,450,false); m.move(b,800,450,false); m.end();
+		assert.ok(m.data.draw[1].pts.length > 2);
+		m.choose('highlight');
+		m.begin(a,800,450,undefined,true); m.move(b,800,450,false,undefined,true); m.end();
+		assert.equal(m.data.draw[2].tool,'highlight');
+		assert.ok(m.data.draw[2].pts.length > 2);
+	} finally { prefs.pressure = before; }
+});
+
 test('guides follow the source frame through fit, letterboxing, pan and high DPI zoom', () => {
 	const v = { width: 960, height: 540, x: 960, y: 540, w: 1920, h: 1080, scale: .5, dpr: 2 };
 	assert.equal(guidePath('thirds', v), 'M320 0v540M0 180h960 M640 0v540M0 360h960');
@@ -172,6 +213,58 @@ test('guides follow the source frame through fit, letterboxing, pan and high DPI
 		assert.equal(guide, next);
 	}
 	assert.equal(guidePath(guide, v), '');
+});
+
+test('Instagram frames the central vertical crop and keeps the safe area inside the source', () => {
+	const v = { width:1080, height:1920, x:540, y:960, w:1080, h:1920, scale:1, dpr:2 };
+	const settings = guideSettings({preset:'instagram',crop:'1:1'});
+	const vertical = guideGeometry(v, 'centre', true, settings);
+	assert.equal(vertical.cropPath,'');
+	assert.deepEqual(vertical.safe,[{x:64.8,y:268.8,w:950.4,h:979.2}]);
+	assert.equal(vertical.gridPath,'M540 0v1920M0 960h1080');
+	const horizontal = {...v,width:1920,height:1080,x:960,y:540,w:1920,h:1080};
+	const {box, safe, cropPath} = guideGeometry(horizontal, 'thirds', true, settings);
+	assert.ok(cropPath);
+	assert.deepEqual(box,{x:656.25, y:0,w:607.5,h:1080});
+	assert.deepEqual(safe,[{x:692.7,y:151.2,w:534.6,h:550.8}]);
+	for (const preset of ['action','title','both','custom','instagram']) {
+		for(const crop of ['original','9:16','4:5','1:1','16:9']) {
+			const options = guideSettings({preset,crop});
+			const geo=guideGeometry({...v,x:720,scale:2},'thirds',true,options);
+			assert.equal(geo.safe.length, preset === 'both' ? 2 : 1);
+			assert.ok(geo.gridPath && geo.shadePath && geo.marginPath);
+			for (const s of geo.safe) {
+				assert.ok(s.x >= geo.box.x && s.y >= geo.box.y);
+				assert.ok(s.x+s.w <= geo.box.x+geo.box.w && s.y+s.h <= geo.box.y+geo.box.h);
+			}
+		}
+	}
+});
+
+test('custom edges and rulers follow the visible original through pan and high zoom', () => {
+	const settings = guideSettings({preset:'custom', custom:{left:25, top:-1, right:NaN, bottom:300}});
+	assert.deepEqual(settings.custom,{left:25, top:0, right:10, bottom:49});
+	settings.linked = true;
+	setMargin(settings,'bottom', 13);
+	assert.deepEqual(Object.values(settings.custom), [13,13,13,13]);
+	settings.linked = false;
+	setMargin(settings,'left',9);
+	const v={width:1000,height:500,x:500,y:250,w:1000,h:500,scale:1,dpr:1};
+	assert.deepEqual(guideGeometry(v,'off',true,settings).safe,[{x:90,y:65,w:780,h:370}]);
+	assert.equal(guideGeometry(v,'thirds',false,settings).marginPath,'');
+	assert.deepEqual(guideSettings({preset:'old',units:'bad',dim:null,crop:'bad'}),guideSettings());
+	const pixels = rulerTicks(v,'px'), pct = rulerTicks(v,'%');
+	assert.ok(pixels.x.ticks.some(t=>t.at===500 && t.label==='500'));
+	assert.ok(pct.x.ticks.some(t=>t.at===500 && t.label==='50%'));
+	for (const scale of [.1,.25,1,4,64,200,2048]) {
+		const a = rulerTicks({...v,scale,x:820},'px');
+		for (const axis of [a.x,a.y]) {
+			assert.ok(axis.ticks.every(t => t.at>=axis.from && t.at<=axis.to));
+			assert.ok(axis.ticks.length <= 100);
+			const labels=axis.ticks.filter(t=>t.label);
+			assert.equal(labels.length,new Set(labels.map(t=>t.label)).size);
+		}
+	}
 });
 
 test('ruler distance and angle are measured in source pixels and can be reprojected', () => {

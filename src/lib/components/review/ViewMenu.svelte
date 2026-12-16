@@ -26,7 +26,7 @@
 	let keys = $state(false);
 </script>
 
-<Menu label="View and settings" class="icon" width={304} active={r.inspecting}>
+<Menu label="View and settings" class="icon" width={304} active={r.inspecting && !r.visible('tools')}>
 	{#snippet trigger()}<Sliders />{/snippet}
 	{#snippet children(close)}
 		{#if keys}
@@ -35,6 +35,7 @@
 			</Button>
 			{#if !r.audio}
 				<div class="line">Pan / zoom tool<Kbd>H / Z</Kbd></div>
+				{#if lab}<div class="line">Straight pen stroke<Kbd>Ctrl + drag</Kbd></div>{/if}
 				{#if lab && prefs.labBrush}
 					<div class="line">Brush size<Kbd>{prefs.labSizeKey} + drag</Kbd></div>
 					<div class="line">Step brush size<Kbd>Alt + [ / ]</Kbd></div>
@@ -105,7 +106,7 @@
 				>
 					<Message />Next open note<span class="spacer"></span>{r.queueItems.length}
 				</Button>{/if}
-			{#if r.aids}
+			{#if r.aids && !r.visible('tools')}
 				<Separator class="hr" />
 				<InspectionTools {r} {close} />
 			{/if}

@@ -358,7 +358,7 @@
 			else m.startText(i, p, W, H, label);
 			return;
 		}
-		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined);
+		m.begin(p, W, H, e.pointerType === 'pen' ? e.pressure : undefined, e.ctrlKey || e.metaKey);
 	}
 	function moved(e: PointerEvent) {
 		if (m.labelDrag) {
@@ -397,7 +397,7 @@
 			const camera = r.navigation.move(i, e);
 			if (camera) r.pan(i, camera.x, camera.y, camera.scale);
 		} else if (fingers.has(e.pointerId) && m.active) {
-			m.move(norm(pos), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+			m.move(norm(pos), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined, e.ctrlKey || e.metaKey);
 		} else if (r.reference && r.display === 'split' && !m.active) r.cursor = norm(pos);
 	}
 	function release(e: PointerEvent, cancel = false) {
@@ -441,7 +441,7 @@
 		if (m.active) {
 			if (cancel) m.cancel();
 			else {
-				m.move(norm(coords(e)), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined);
+				m.move(norm(coords(e)), W, H, e.shiftKey, e.pointerType === 'pen' ? e.pressure : undefined, e.ctrlKey || e.metaKey);
 				m.end();
 			}
 		}
@@ -514,8 +514,8 @@
 					<Player {r} {i} />
 				</div>
 			{/if}
-			{#if r.aids && r.guide !== 'off' && !gap && !v.unavailable && !track.error}
-				<FrameGuides guide={r.guide} {view} />
+			{#if r.aids && r.guided && !gap && !v.unavailable && !track.error}
+				<FrameGuides {view} guide={r.guide} grid={r.grid} showRulers={r.rulers} settings={prefs.labGuides} />
 			{/if}
 			<canvas bind:this={ink}></canvas>
 			<canvas bind:this={live}></canvas>

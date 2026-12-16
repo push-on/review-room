@@ -25,7 +25,7 @@
 	import Up from '@lucide/svelte/icons/chevron-up';
 	import Range from '@lucide/svelte/icons/between-vertical-start';
 	import Note from '@lucide/svelte/icons/message-square-plus';
-	import Margins from '@lucide/svelte/icons/ratio';
+	import GuideTool from './GuideTool.svelte';
 	let { r, horizontal = false }: { r: Review; horizontal?: boolean } = $props();
 	const m = $derived(r.mark),
 		p = $derived(r.player);
@@ -58,11 +58,11 @@
 	const grouped = $derived(prefs.labGroups);
 	const slots = $derived(groupedTools(
 		app.device === 'narrow' ? [m.tool, ...favorite, 'select', 'pen', 'text', ...railTools] : ordered,
-		m.tool, prefs.labMembers
+		m.tool, prefs.labMembers, lab
 	));
 	$effect(() => {
 		if (!grouped || r.audio) return;
-		const first = familyOf(m.tool)?.members[0];
+		const first = familyOf(m.tool, lab)?.members[0];
 		if (first && prefs.labMembers[first] !== m.tool) prefs.labMembers[first] = m.tool;
 	});
 	const toolKey = (t: Mode) =>
@@ -83,6 +83,7 @@
 		side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
 		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
+			lab && t === 'pen' ? 'Pen · Ctrl-drag for a straight line' + (prefs.labBrush ? ' · ' + prefs.labSizeKey + '-drag to resize' : '') :
 			lab && prefs.labBrush && hasBrushTip(t) ? toolNames[t] + ' · ' + prefs.labSizeKey + '-drag to resize' :
 			groupName ? toolNames[t] + ' · Hold for ' + groupName.toLowerCase() : toolNames[t]}
 		shortcut={key}
@@ -121,17 +122,12 @@
 			>
 				<Range />
 			</Button>
-			{#if !r.rowMounted('transport')}
-				<ToolButton label="Add note" shortcut="C" side={app.device === 'narrow' ? 'top' : 'right'} onclick={() => r.write()}>
-					<Note />
-				</ToolButton>
-			{/if}
 		{:else if grouped}
 			{#each app.device === 'narrow' ? slots.slice(0, 3) : slots as slot (slot.id)}
 				<div>
 					{#if slot.family}
 						{@const family = slot.family}
-						<ToolGroup {family} tool={slot.tool} {toolKey} choose={(t) => m.choose(t)}>
+						<ToolGroup {family} tool={slot.tool} {toolKey} {horizontal} choose={(t) => m.choose(t)}>
 							{#snippet children(held)}{@render tool(slot.tool, held, family.name)}{/snippet}
 						</ToolGroup>
 					{:else}
@@ -145,16 +141,15 @@
 			{/each}
 		{/if}
 	</div>
+	{#if r.noteOnRail}
+		<ToolButton class="tool" label="Add note" shortcut="C"
+			side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
+			onclick={() => r.write()}>
+			<Note />{#if showKeys}<Kbd class="tool-key" aria-hidden="true">C</Kbd>{/if}
+		</ToolButton>
+	{/if}
 	{#if !r.audio}
-		{#if r.aids}
-			<ToolButton class="tool" label="5% and 10% margins" shortcut="⇧ G"
-				hint="Safe margins · Shift + G cycles frame guides"
-				side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
-				aria-pressed={r.guide === 'margins'}
-				onclick={() => (r.guide = r.guide === 'margins' ? 'off' : 'margins')}>
-				<Margins />
-			</ToolButton>
-		{/if}
+		{#if r.aids}<GuideTool {r} {horizontal} />{/if}
 		<Menu label="All tools and favourites" align="left" width={262}>
 			{#snippet trigger()}<More />{/snippet}
 			{#snippet children(close)}

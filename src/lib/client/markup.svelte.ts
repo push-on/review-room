@@ -34,7 +34,7 @@ export type Draft = {
 	revision?: string;
 };
 const fresh = (): Draft => ({ text: '', draw: [], pins: [] });
-type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: string[] };
+type Step = { from: Draft; start: Point; shape?: Shape; mode: Mode; selected: string[]; straight: boolean };
 
 export class Markup {
 	constructor(private aspect: () => number) {}
@@ -538,7 +538,7 @@ export class Markup {
 		if (this.tool === 'trim') this.trimDiameter = value;
 		else this.size = value;
 	}
-	begin(p: Point, w: number, h: number, pressure?: number) {
+	begin(p: Point, w: number, h: number, pressure?: number, straight = false) {
 		const mode = this.tool;
 		if (this.sizing || this.saving || mode === 'select' || mode === 'hand' || mode === 'zoom') return;
 		this.show = true;
@@ -555,7 +555,7 @@ export class Markup {
 			toast.error('A note can have up to 20 pins.');
 			return;
 		}
-		this.step = { from: this.data, start: p, mode, selected: this.selected };
+		this.step = { from: this.data, start: p, mode, selected: this.selected, straight: lab && mode === 'pen' && straight };
 		this.active = true;
 		if (mode === 'eraser' || mode === 'trim') this.erase(p, w, h, mode === 'trim');
 		else if (mode === 'pin') {
@@ -569,7 +569,7 @@ export class Markup {
 			this.preview = shape;
 		}
 	}
-	move(p: Point, w: number, h: number, shift: boolean, pressure?: number) {
+	move(p: Point, w: number, h: number, shift: boolean, pressure?: number, straight = false) {
 		const g = this.step;
 		if (!g) return;
 		if (g.mode === 'pin') {
@@ -580,7 +580,15 @@ export class Markup {
 		} else if (g.mode === 'eraser' || g.mode === 'trim') this.erase(p, w, h, g.mode === 'trim');
 		else if (g.shape) {
 			const s = g.shape;
-			if (freehand(s)) {
+			// Ctrl can also straighten an in-progress pen stroke. Latch until
+			// pointer-up so releasing Ctrl first cannot leave a small hook.
+			if (lab && s.tool === 'pen' && straight) g.straight = true;
+			if (g.straight) {
+				const end = shift ? constrain(g.start, p, w, h, true) : p;
+				s.pts = [g.start, distance(g.start, end, w, h) < 1 ? g.start : end];
+				// Pen devices usually report zero pressure on the final event.
+				if (s.pressure) s.pressure = [s.pressure[0], pressure || s.pressure.at(-1) || .5];
+			} else if (freehand(s)) {
 				if (distance(s.pts.at(-1)!, p, w, h) < 1) return;
 				if (s.pts.length === 4000) {
 					s.pts = s.pts.filter((_, i) => i % 2 === 0);

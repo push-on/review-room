@@ -3,5 +3,5 @@ export { Review } from '#lib/client/review.svelte.js';
 export { prefs } from '#lib/client/state.svelte.js';
 export { ImageTiles } from '#lib/client/image-tiles.js';
 export { Markup } from '#lib/client/markup.svelte.js';
-export { guidePath, nextGuide, measurement, toSource, toScreen, sampleColor } from '#lib/client/review-aids.js';
+export { guidePath, guideSettings, guideGeometry, rulerTicks, setMargin, nextGuide, measurement, toSource, toScreen, sampleColor } from '#lib/client/review-aids.js';
 export { FrameProbe } from '#lib/client/frame-probe.svelte.js';

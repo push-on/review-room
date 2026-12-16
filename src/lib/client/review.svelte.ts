@@ -30,7 +30,7 @@ import { Markup } from './markup.svelte.js';
 import { CanvasNavigation, type NavigationCue } from './navigation.js';
 import { CanvasMotion } from './canvas-motion.js';
 import { lab } from './channel.js';
-import { nextGuide, type Guide } from './review-aids.js';
+import { nextGuide, type Grid, type Guide } from './review-aids.js';
 import { FrameProbe } from './frame-probe.svelte.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
@@ -129,17 +129,41 @@ export class Review {
 	get aids() {
 		return lab && prefs.labAids && !this.audio && !(this.double && this.display === 'difference');
 	}
-	guide = $state<Guide>('off');
+	grid = $state<Grid>('off');
+	margins = $state(false);
+	rulers = $state(false);
+	private lastGuides = { grid: 'off' as Grid, margins: true, rulers: false };
+	get guide(): Guide {
+		return this.margins ? 'margins' : this.grid;
+	}
+	set guide(next: Guide) {
+		this.margins = next === 'margins';
+		this.grid = next === 'margins' ? 'off' : next;
+	}
+	get guided() {
+		return this.guide !== 'off' || this.rulers;
+	}
+	toggleGuides() {
+		if (this.guided) {
+			this.lastGuides = { grid: this.grid, margins: this.margins, rulers: this.rulers };
+			this.guide = 'off';
+			this.rulers = false;
+		} else {
+			this.grid = this.lastGuides.grid;
+			this.margins = this.lastGuides.margins;
+			this.rulers = this.lastGuides.rulers;
+		}
+	}
 	grayscale = $state(false);
 	probe = new FrameProbe();
 	get probing() {
 		return this.aids && (this.probe.armed || this.probe.dragging);
 	}
 	get inspecting() {
-		return this.aids && (this.guide !== 'off' || this.grayscale || this.probe.active);
+		return this.aids && (this.guided || this.grayscale || this.probe.active);
 	}
 	clearAids() {
-		this.guide = 'off';
+		if (this.guided) this.toggleGuides();
 		this.grayscale = false;
 		this.probe.clear();
 	}
@@ -459,6 +483,9 @@ export class Review {
 		if (this.cinema) return panel === 'transport';
 		const state = this.layout[panel];
 		return state === 'pinned' || (state === 'auto' && !this.focus);
+	}
+	get noteOnRail() {
+		return this.visible('tools') && (lab || (this.audio && !this.rowMounted('transport')));
 	}
 	visible(panel: Panel) {
 		const state = this.layout[panel];

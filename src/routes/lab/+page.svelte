@@ -77,9 +77,9 @@
 	let copied = $state('');
 	let last = $state<Partial<Record<Mode, Mode>>>({});
 	const grouped = $derived(step === older + 1);
-	const group = $derived(grouped ? familyOf(tool) : undefined);
+	const group = $derived(grouped ? familyOf(tool, true) : undefined);
 	const menu = $derived(!grouped ? styleMenu(tool) : undefined);
-	const slots = $derived(groupedTools(tools, tool, last));
+	const slots = $derived(groupedTools(tools, tool, last, true));
 	const target = $derived(group?.members.find((item) => item !== tool));
 	const desired = $derived(menu?.choices[step === older + 2 ? 2 : 1]);
 	const done = $derived(!playing && (lesson ? progress >= 1 : step === chapters.length - 1 && phase === 3));
@@ -137,7 +137,7 @@
 		copy = false;
 	}
 	function member(mode: Mode) {
-		const family = familyOf(mode);
+		const family = familyOf(mode, true);
 		if (family) last[family.members[0]] = mode;
 		tool = mode;
 	}

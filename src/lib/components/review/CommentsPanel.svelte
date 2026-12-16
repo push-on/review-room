@@ -426,11 +426,13 @@
 						Show more
 					</Button>{/if}
 			</div>
-			<div class="foot" use:localDrop={r.owner ? dropNote : undefined}>
-				<Button size="room" variant="secondary" class="btn" onclick={compose}>
-					<Note />{r.mark.dirty ? 'Continue draft' : 'Add note'}<span class="spacer"></span><Kbd>C</Kbd>
-				</Button>
-			</div>
+			{#if !r.noteOnRail || app.device === 'narrow'}
+				<div class="foot" use:localDrop={r.owner ? dropNote : undefined}>
+					<Button size="room" variant="secondary" class="btn" onclick={compose}>
+						<Note />{r.mark.dirty ? 'Continue draft' : 'Add note'}<span class="spacer"></span><Kbd>C</Kbd>
+					</Button>
+				</div>
+			{/if}
 		</Tabs.Content>
 		<Tabs.Content class="review-tab" value="changes">
 			<div class="history-filters">

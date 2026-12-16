@@ -60,7 +60,9 @@
 			</Menu.Item>{/if}
 	{/if}
 	<Menu.Separator />
-	<Menu.Item onSelect={() => r.write()}><Note />Add note<Menu.Shortcut>C</Menu.Shortcut></Menu.Item>
+	{#if !r.noteOnRail}
+		<Menu.Item onSelect={() => r.write()}><Note />Add note<Menu.Shortcut>C</Menu.Shortcut></Menu.Item>
+	{/if}
 	{#if !r.cinema}
 		<Menu.Item onSelect={() => r.toggle('filmstrip', !r.visible('filmstrip'))}>
 			<Frames />{r.visible('filmstrip') ? 'Hide filmstrip' : 'Show filmstrip'}

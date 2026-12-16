@@ -7,22 +7,28 @@ export const families = [
 	{ name: 'Erasers', members: ['eraser', 'trim'] }
 ];
 
-/** @param {Mode} tool */
-export function familyOf(tool) {
-	return families.find((family) => family.members.includes(tool));
+/** @type {typeof families} */
+const compact = [
+	{ name: 'Pen tools', members: [...families[0].members, ...families[1].members] },
+	...families.slice(2)
+];
+
+/** @param {Mode} tool @param {boolean} [mergePen] */
+export function familyOf(tool, mergePen = false) {
+	return (mergePen ? compact : families).find((family) => family.members.includes(tool));
 }
 
 /** The first favourite in a family positions the entire slot. A keyboard
  * selection always wins over the remembered member.
- * @param {Mode[]} order @param {Mode} active @param {Partial<Record<Mode,Mode>>} saved
+ * @param {Mode[]} order @param {Mode} active @param {Partial<Record<Mode,Mode>>} saved @param {boolean} [mergePen]
  */
-export function groupedTools(order, active, saved) {
+export function groupedTools(order, active, saved, mergePen = false) {
 	const seen = new Set();
 	/** @type {{id: Mode, tool: Mode, family?: {name:string, members:Mode[]}}[]} */
 	const slots = [];
 	for (const tool of order) {
 		if (tool === 'hand' || tool === 'zoom') continue;
-		const family = familyOf(tool);
+		const family = familyOf(tool, mergePen);
 		const id = family?.members[0] ?? tool;
 		if (seen.has(id)) continue;
 		seen.add(id);

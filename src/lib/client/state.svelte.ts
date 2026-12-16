@@ -1,6 +1,7 @@
 import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
+import { guideSettings } from './review-aids.js';
 
 export type SettingsTab = 'appearance' | 'playback' | 'lab' | 'help' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
@@ -50,6 +51,7 @@ export const prefs = $state({
 	labToolRow: false,
 	labHidePaused: true,
 	labAids: true,
+	labGuides: guideSettings(),
 	// These two shipped in development. Existing Lab preferences still take precedence.
 	labContext: true,
 	labGroups: true,
@@ -91,6 +93,7 @@ export function resetLayout() {
 	prefs.labToolX = .25;
 	prefs.labToolY = .4;
 	prefs.labToolRow = false;
+	prefs.labGuides = guideSettings();
 	prefs.autoHide = true;
 }
 export function switchFavorite<T extends string>(list: T[], id: T) {
@@ -128,6 +131,7 @@ export function usePreferences(library: string, owner: boolean) {
 		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
 	}
 	if (prefs.labSizeKey !== 'Alt') prefs.labSizeKey = 'Shift';
+	prefs.labGuides = guideSettings(prefs.labGuides);
 	if (!['left', 'top', 'float'].includes(prefs.labDock)) prefs.labDock = 'left';
 	resize();
 	window.addEventListener('resize', resize);
