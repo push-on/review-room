@@ -5,6 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
 export default defineConfig({
+	// Discovering lazy dependencies while a review is open can trigger a
+	// development reload. Prebundle them without eager loading in the client.
+	optimizeDeps: {
+		include: [
+			'vanilla-colorful/hex-color-picker.js',
+			'@lucide/svelte/icons/moon', '@lucide/svelte/icons/sun',
+			'@lucide/svelte/icons/brush', '@lucide/svelte/icons/circle-play',
+			'@lucide/svelte/icons/layers', '@lucide/svelte/icons/shield'
+		]
+	},
 	// Import jobs create and remove temporary media while the development server is running.
 	server: { watch: { ignored: [normalizePath(fileURLToPath(new URL('./data', import.meta.url))) + '/**'] } },
 	plugins: [
