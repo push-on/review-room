@@ -11,6 +11,14 @@
 	import MediaIcon from './MediaIcon.svelte';
 	import FileActions from './FileActions.svelte';
 	import { Progress } from '#lib/components/ui/progress/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
+	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
+	import { prompts } from '#lib/client/prompts.svelte.js';
+	import SelectAll from '@lucide/svelte/icons/square-dashed-mouse-pointer';
+	import Selected from '@lucide/svelte/icons/square-check';
+	import Shredder from '@lucide/svelte/icons/shredder';
+	import Working from '@lucide/svelte/icons/loader-circle';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -31,7 +39,6 @@
 		type Project,
 		type Version,
 		type Summary,
-		type Target,
 		type Status
 	} from '#lib/types.js';
 	import Brand from './Brand.svelte';
@@ -62,19 +69,16 @@
 	import X from '@lucide/svelte/icons/x';
 
 	let { owner, projects = [], project }: { owner: boolean; projects?: Summary[]; project?: Project } = $props();
-	type Entry = {
+	type Entry = LibraryCard & {
 		href: string;
-		label: string;
 		detail: string;
 		open: number;
 		first?: string;
 		poster?: string | null;
-		favorite: string;
 		updated: string;
 		size: number;
 		needs: number;
 		kind: Kind;
-		target: Target;
 		status?: Status;
 		version?: number;
 		source?: Version;
@@ -102,6 +106,10 @@
 		if (!project)
 			return projects.map((p) => ({
 				label: p.title,
+				rev: p.rev || 0,
+				versions: p.versions,
+				notes: p.notes,
+				locked: !!p.keep || p.protectedMedia,
 				href: '/p/' + p.id,
 				open: p.open,
 				first: p.first,
@@ -122,6 +130,10 @@
 			const href = '/p/' + p.id + '/a/' + a.id;
 			return {
 				label: a.title,
+				rev: p.rev || 0,
+				versions: a.versions.length,
+				notes: a.notes || 0,
+				locked: !!(a.keep || p.keep || a.versions.some((version) => version.keep)),
 				href,
 				open: a.open || 0,
 				first: note ? href + '?v=' + note.v + '&c=' + note.id + '&queue=1' : '',
@@ -170,6 +182,56 @@
 	const openCount = $derived(all.reduce((n, item) => n + item.open, 0));
 	const percent = $derived(meter && meter.limit ? (meter.used / meter.limit) * 100 : 0);
 	const queue = $derived(project?.queue?.[0]);
+	let selection = $state.raw(new Set<string>());
+	let anchor = '';
+	let box = $state.raw<Box | null>(null);
+	let removing = $state(false);
+	const order = $derived(owner ? shown.filter((item) => !item.locked).map((item) => item.favorite) : []);
+	const chosen = $derived(shown.filter((item) => !item.locked && selection.has(item.favorite)));
+	const full = $derived(order.length > 0 && chosen.length === order.length);
+	// Filtering, a live edit or changing projects must never leave hidden targets selected.
+	$effect(() => {
+		if (!order.includes(anchor)) anchor = '';
+		if (selection.size !== chosen.length) selection = new Set(chosen.map((item) => item.favorite));
+	});
+	function select(keys: Set<string>) {
+		selection = keys;
+		anchor = keys.values().next().value || '';
+	}
+	function selectAll() {
+		select(new Set(order));
+		if (shown.length > order.length) toast.info((shown.length - order.length) + ' protected · skipped');
+	}
+	function toggle(item: Entry, event?: MouseEvent) {
+		if (!owner || removing || item.locked) return;
+		selection = pick(order, selection, anchor, item.favorite, !!event?.shiftKey, !!(event?.ctrlKey || event?.metaKey));
+		if (!event?.shiftKey || !anchor) anchor = item.favorite;
+	}
+	function openOrSelect(event: MouseEvent, item: Entry) {
+		if (!owner || event.button !== 0) return;
+		if (!selection.size && !event.ctrlKey && !event.metaKey && !event.shiftKey && !removing) return;
+		event.preventDefault();
+		if (item.locked) toast.info('Protected from deletion. Manage protection in Storage.');
+		else toggle(item, event);
+	}
+	const marquee = (node: HTMLElement) => dragSelect(node, {
+		read: () => owner && order.length && !removing && !app.dialog && !prompts.current ? selection : null,
+		paint: (rect, ids) => {
+			box = rect;
+			if (rect) selection = ids;
+			else select(ids);
+		}
+	});
+	async function remove(permanent: boolean, cards = chosen) {
+		if (!owner || removing || box || !cards.length) return;
+		removing = true;
+		try {
+			const removed = new Set(await removeCards(project, cards, permanent));
+			if (removed.size) select(new Set([...selection].filter((key) => !removed.has(key))));
+		} finally {
+			removing = false;
+		}
+	}
 	$effect(() => {
 		void app.generation;
 		void projects;
@@ -235,7 +297,25 @@
 			peek = false;
 	}
 	function keys(e: KeyboardEvent) {
-		if (app.dialog || typing(e) || e.defaultPrevented || e.isComposing) return;
+		if (app.dialog || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
+			document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+		if (owner && !e.altKey && !removing) {
+			if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'a') {
+				e.preventDefault();
+				if (!e.repeat) selectAll();
+				return;
+			}
+			if (chosen.length && e.key === 'Escape') {
+				e.preventDefault();
+				select(new Set());
+				return;
+			}
+			if (chosen.length && e.key === 'Delete' && !e.ctrlKey && !e.metaKey) {
+				e.preventDefault();
+				if (!e.repeat) void remove(e.shiftKey);
+				return;
+			}
+		}
 		if (!narrow && !e.altKey && !e.shiftKey && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
 			e.preventDefault();
 			if (!e.repeat) showSidebar(!sidebarOpen);
@@ -375,7 +455,7 @@
 				</Button>
 			</aside>
 		</Collapsible.Content>
-		<main>
+		<main use:marquee class:selectable={owner} class:dragging={box !== null}>
 			<header>
 				<Collapsible.Trigger
 					bind:ref={trigger}
@@ -488,6 +568,34 @@
 						</span>
 					{/if}
 					<div class="spacer"></div>
+					{#if owner && shown.length}
+						<div class="bulk" role="group" aria-label="Selection" aria-busy={removing}>
+							<span class="sr-only" role="status">{chosen.length} selected</span>
+							{#if chosen.length}
+								<Button variant="ghost" size="room" class="icon clear-picks" disabled={removing}
+									aria-label="Clear selection" title="Clear selection · Esc" aria-keyshortcuts="Escape"
+									onclick={() => select(new Set())}>
+									{chosen.length}<span>selected</span><X />
+								</Button>
+							{/if}
+							<ToolButton label={full ? 'Deselect all' : 'Select all visible ' + (project ? 'assets' : 'projects')}
+								hint={full ? 'Deselect all' : 'Select all visible · drag to select a group'}
+								shortcut={full ? 'Esc' : 'Ctrl / ⌘ A'} aria-pressed={full}
+								aria-keyshortcuts={full ? 'Escape' : 'Control+A Meta+A'}
+								disabled={removing || !order.length} onclick={() => full ? select(new Set()) : selectAll()}>
+								{#if removing}<Working class="working" />{:else if full}<Selected />{:else}<SelectAll />{/if}
+							</ToolButton>
+							<span class="divider"></span>
+							<ToolButton label="Move to Trash" shortcut="Del" aria-keyshortcuts="Delete"
+								disabled={removing || !chosen.length} onclick={() => remove(false)}>
+								<Trash />
+							</ToolButton>
+							<ToolButton label="Delete permanently" class="permanent" shortcut="Shift Del"
+								aria-keyshortcuts="Shift+Delete" disabled={removing || !chosen.length} onclick={() => remove(true)}>
+								<Shredder />
+							</ToolButton>
+						</div>
+					{/if}
 					<Menu label="Sort by" class="btn sort">
 						{#snippet trigger()}<Sort /><span>{sort}</span>{/snippet}
 						{#snippet children(close)}
@@ -516,17 +624,20 @@
 						<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
 					</Segments>
 				</div>
-				<div class="collection" class:rows={!prefs.grid}>
+				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0}>
 					{#each shown as item (item.favorite)}
+						{@const checked = !item.locked && selection.has(item.favorite)}
 						{@const KindIcon = icons[item.kind]}
 						{@const star = prefs.favorites.includes(item.favorite)}
 						<Context.Root>
 							<Context.Trigger class="library-trigger">
-								<article data-media={item.kind} class:row={!prefs.grid}>
-									<a href={item.href} class="item" aria-label={item.label}>
+								<article data-media={item.kind} class:row={!prefs.grid} class:checked
+									data-select-key={owner && !item.locked ? item.favorite : undefined}>
+									<a href={item.href} class="item" aria-label={item.label} draggable={owner ? false : undefined}
+										onclick={(event) => openOrSelect(event, item)}>
 										<div class="poster" class:sound={item.kind === 'audio'}>
 											{#if item.poster}
-												<img loading="lazy" decoding="async" src={item.poster} alt="" />
+												<img loading="lazy" decoding="async" src={item.poster} alt="" draggable={owner ? false : undefined} />
 											{:else if item.missing}<Alert />
 											{:else}<KindIcon />{/if}
 											{#if project && item.version}<span class="tag version">
@@ -547,7 +658,7 @@
 											<div class="name">
 												{#if !project}<Folder />{/if}
 												<strong class="cut">{item.label}</strong>
-												{#if item.keep}<Shield />{/if}
+												{#if item.locked}<Shield aria-label="Protected from deletion" />{/if}
 												{#if item.linked}<Link />{/if}
 											</div>
 											<div class="info">
@@ -567,6 +678,17 @@
 												<span>{item.linked ? 'Linked · ' : ''}{bytes(item.size)}</span>
 											</span>{/if}
 									</a>
+									{#if owner && !item.locked}
+										<Checkbox class="card-check" {checked} disabled={removing}
+											aria-label={'Select ' + item.label}
+											onclick={(event) => {
+												if (event.shiftKey) {
+													event.preventDefault();
+													toggle(item, event);
+												}
+											}}
+											onCheckedChange={() => toggle(item)} />
+									{/if}
 									{#if item.open}<a
 											class="open-count"
 											href={item.first || item.href}
@@ -643,13 +765,13 @@
 														size="room"
 														variant="destructive"
 														class="menu-item danger"
-														disabled={!!item.keep}
+														disabled={item.locked || removing}
 														onclick={() => {
 															close();
-															settings('storage', item.target);
+															void remove(false, [item]);
 														}}
 													>
-														<Trash />Move to Trash…
+														<Trash />Move to Trash
 													</Button>
 												{/if}
 											{/snippet}
@@ -680,10 +802,10 @@
 									</Context.Item>
 									<Context.Item
 										variant="destructive"
-										disabled={!!item.keep || !!project?.keep}
-										onSelect={() => settings('storage', item.target)}
+										disabled={item.locked || removing}
+										onSelect={() => remove(false, selection.has(item.favorite) ? chosen : [item])}
 									>
-										<Trash />Move to Trash…
+										<Trash />{checked && chosen.length > 1 ? 'Move ' + chosen.length + ' to Trash' : 'Move to Trash'}
 									</Context.Item>
 								{/if}
 							</Context.Content>
@@ -715,6 +837,11 @@
 		</main>
 	</div>
 </Collapsible.Root>
+
+{#if box}
+	<div class="marquee" aria-hidden="true" style:left={box.left + 'px'} style:top={box.top + 'px'}
+		style:width={box.width + 'px'} style:height={box.height + 'px'}></div>
+{/if}
 
 <style>
 	:global(.library-trigger) {
@@ -949,6 +1076,7 @@
 		border-radius: 5px;
 	}
 	.content {
+		container: library / inline-size;
 		max-width: 1750px;
 		margin: auto;
 		padding: clamp(24px, 3vw, 54px);
@@ -983,8 +1111,48 @@
 		font-size: 12px;
 	}
 	.toolbar {
-		margin-bottom: 22px;
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		background: var(--paper);
+		padding-block: 8px;
+		margin: -8px 0 14px;
 		flex-wrap: wrap;
+	}
+	.bulk {
+		display: flex;
+		align-items: center;
+		flex: none;
+		gap: 2px;
+	}
+	.bulk .divider {
+		height: 16px;
+		width: 1px;
+		background: var(--edge2);
+		margin-inline: 3px;
+	}
+	.bulk :global(.clear-picks) {
+		width: auto;
+		padding: 0 9px;
+		gap: 4px;
+		color: var(--iris);
+		background: var(--tint);
+		font-variant-numeric: tabular-nums;
+	}
+	.bulk :global(.clear-picks svg) {
+		width: 14px;
+	}
+	.bulk :global(.permanent:not(:disabled)) {
+		color: var(--red);
+	}
+	.bulk :global(.permanent:hover:not(:disabled)) {
+		background: color-mix(in srgb, var(--red) 12%, transparent);
+	}
+	.bulk :global(.working) {
+		animation: rotate 1s linear infinite;
+	}
+	@keyframes rotate {
+		to { transform: rotate(360deg); }
 	}
 	.middot {
 		margin: 0 4px;
@@ -999,6 +1167,7 @@
 		gap: 22px 18px;
 	}
 	article {
+		container-type: inline-size;
 		min-width: 0;
 		position: relative;
 		background: var(--shelf);
@@ -1012,6 +1181,66 @@
 	article:hover {
 		border-color: var(--edge2);
 		background: var(--well);
+	}
+	.selectable .collection,
+	.dragging {
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.selectable .item,
+	.selectable img {
+		-webkit-user-drag: none;
+	}
+	.dragging,
+	.dragging .item {
+		cursor: crosshair;
+	}
+	.marquee {
+		position: fixed;
+		z-index: 6;
+		pointer-events: none;
+		border-radius: 3px;
+		border: 1px solid var(--iris);
+		background: var(--tint);
+	}
+	.collection article.checked {
+		border-color: var(--iris);
+		background: color-mix(in srgb, var(--iris) 10%, var(--shelf));
+	}
+	.collection article.checked::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		border: 1px solid var(--iris);
+		border-radius: inherit;
+	}
+	.collection :global(.card-check) {
+		position: absolute;
+		top: calc(56.25cqw - 32px);
+		left: 11px;
+		width: 21px;
+		height: 21px;
+		border: 1px solid #ffffffb3;
+		border-radius: 6px;
+		color: white;
+		background: #121219c9;
+		transition: opacity var(--quick), background var(--quick);
+	}
+	.collection :global(.card-check[data-state='checked']) {
+		background: var(--solid);
+		border-color: white;
+	}
+	.row :global(.card-check) {
+		top: 50%;
+		transform: translateY(-50%);
+		left: 16px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.collection:not(.picking) article:not(:hover):not(:focus-within) :global(.card-check) {
+			opacity: 0;
+			pointer-events: none;
+		}
 	}
 	.item {
 		display: block;
@@ -1329,6 +1558,65 @@
 		.open-count {
 			min-height: 40px;
 			min-width: 44px;
+		}
+		main {
+			overflow: visible;
+		}
+		.toolbar :global(.icon) {
+			min-height: 44px;
+			min-width: 40px;
+		}
+	}
+	@container library (max-width: 760px) {
+		.bulk :global(.clear-picks span) {
+			display: none;
+		}
+		.toolbar > .muted {
+			flex-basis: 100%;
+		}
+	}
+	@container library (max-width: 640px) {
+		.toolbar > .spacer {
+			display: none;
+		}
+		.toolbar :global(.pick) {
+			flex: 1 1 45%;
+			max-width: calc(50% - 4px);
+		}
+		.bulk {
+			margin-right: auto;
+		}
+		.toolbar :global(.sort) {
+			margin-left: auto;
+		}
+	}
+	@container library (max-width: 410px) {
+		.toolbar :global(.sort span) {
+			display: none;
+		}
+		.toolbar :global(.sort) {
+			min-width: 36px;
+			padding-inline: 5px;
+		}
+		.bulk {
+			gap: 0;
+		}
+		.bulk :global(.clear-picks) {
+			padding-inline: 4px;
+		}
+	}
+	@container library (max-width: 350px) {
+		.toolbar {
+			gap: 4px;
+		}
+		.bulk .divider {
+			display: none;
+		}
+		.toolbar .bulk :global(.icon) {
+			min-width: 36px;
+		}
+		.bulk :global(.clear-picks svg) {
+			display: none;
 		}
 	}
 </style>

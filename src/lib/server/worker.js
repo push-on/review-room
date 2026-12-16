@@ -4,7 +4,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { Store, HttpError } from './core.js';
 import { generate } from './media.js';
 import { reserve } from './space.js';
-import { inventory, cleanup, clearCache, recoverLibrary, moveToTrash, purge, restore } from './retention.js';
+import { inventory, cleanup, clearCache, recoverLibrary, moveToTrash, removeSelection, purge, restore } from './retention.js';
 
 const store = new Store(workerData.root);
 /** @param {any} job */
@@ -26,6 +26,8 @@ function run(job) {
 			return clearCache(store);
 		case 'trash':
 			return moveToTrash(store, job.target);
+		case 'remove':
+			return removeSelection(store, job.request);
 		case 'purge':
 			return purge(store, job.id);
 		case 'restore':

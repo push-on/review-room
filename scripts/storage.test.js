@@ -7,6 +7,7 @@ import { Store } from '../src/lib/server/core.js';
 import {
 	inventory,
 	moveToTrash,
+	removeSelection,
 	protect,
 	restore,
 	purge,
@@ -34,6 +35,80 @@ function fixture(t, number = 3) {
 	store.edit(pid, (p) => p.assets.push({ id: aid, title: 'Test videos', created: p.created, versions }));
 	return { store, pid, aid, media, dir, target: { pid, aid, v: 1 } };
 }
+
+test('permanent removal uses only fresh Trash IDs and leaves linked originals and old Trash alone', (t) => {
+	const { store, pid, aid, target, dir, media } = fixture(t);
+	const old = moveToTrash(store, target);
+	const original = path.join(path.dirname(dir), path.basename(dir) + '.mp4');
+	fs.writeFileSync(original, 'original');
+	t.after(() => fs.unlinkSync(original));
+	const linked = path.join(store.pdir(pid), 'media', 'linked');
+	fs.mkdirSync(linked);
+	fs.writeFileSync(path.join(linked, 'v1.link.json'), JSON.stringify({ path: original }));
+	store.edit(pid, (p) => {
+		p.assets.push(
+			{ id: 'linked', title: 'Linked', versions: [{ n: 1, linked: true, file: 'v1.mp4', name: 'External' }] },
+			{ id: 'missing', title: 'Missing', versions: [{ n: 1, linked: true, file: 'v1.mp4', name: 'Gone' }] }
+		);
+	});
+	const note = store.addComment(pid, { asset: aid, v: 2, t: 0, text: 'note' });
+	store.patchComment(pid, note.id, { reply: 'reply' });
+	const rev = store.require(pid).rev;
+	const items = [aid, 'linked', 'missing'].map((aid) => ({ pid, aid, rev }));
+	const request = { scope: 'asset', items, permanent: true };
+	assert.throws(() => removeSelection(store, request), /Confirm permanent deletion/);
+	assert.equal(store.require(pid).rev, rev);
+	const result = removeSelection(store, { ...request, confirm: 'permanently-delete' });
+	assert.deepEqual(result.failures, []);
+	assert.deepEqual(result.removed, [pid + '/' + aid, pid + '/linked', pid + '/missing']);
+	assert.equal(result.trash.length, 0);
+	assert.ok(result.freed >= 5000);
+	assert.equal(fs.existsSync(path.join(media, 'v2.mp4')), false);
+	assert.equal(fs.existsSync(path.join(linked, 'v1.link.json')), false);
+	assert.equal(fs.readFileSync(original, 'utf8'), 'original');
+	assert.equal(store.require(pid).comments.length, 0);
+	assert.deepEqual(inventory(store).trash.map((entry) => entry.id), [old]);
+	restore(store, old);
+	assert.deepEqual(store.require(pid).assets[0].versions.map((v) => v.n), [1]);
+});
+
+test('invalid selection scope, duplicate keys and stale confirmation cannot remove a newer review', (t) => {
+	const { store, pid, aid } = fixture(t);
+	const rev = store.require(pid).rev;
+	const item = { pid, aid, rev };
+	const remove = (items) => removeSelection(store, { scope: 'asset', items, permanent: false });
+	for (const invalid of [null, {}, { pid, rev }, { pid, aid }, { ...item, v: 2 }, item,
+		{ ...item, aid: '../other' }, { ...item, pid: 'other' }, { ...item, aid: 'next', rev: rev + 1 }])
+		assert.throws(() => remove([item, invalid]), { code: 400 });
+	assert.equal(store.require(pid).rev, rev);
+	store.addComment(pid, { asset: aid, v: 1, text: 'arrived during confirmation', t: 0 });
+	const result = removeSelection(store, {
+		scope: 'asset', items: [item], permanent: true, confirm: 'permanently-delete'
+	});
+	assert.deepEqual(result.removed, []);
+	assert.match(result.failures[0].message, /project changed/);
+	assert.equal(store.require(pid).comments.length, 1);
+	assert.equal(inventory(store).trash.length, 0);
+});
+
+test('multi-project Trash skips inherited protection and its undo restores only completed moves', (t) => {
+	const { store, pid, target } = fixture(t);
+	const other = store.create('Second project');
+	protect(store, target, true);
+	const summary = store.summary(store.require(pid));
+	assert.equal(summary.protectedMedia, true);
+	assert.equal(summary.versions, 3);
+	const items = [pid, other.id].map((pid) => ({ pid, rev: store.require(pid).rev }));
+	const result = removeSelection(store, { scope: 'project', items, permanent: false });
+	assert.deepEqual(result.removed, [other.id]);
+	assert.equal(result.failures[0].key, pid);
+	assert.match(result.failures[0].message, /protection/);
+	assert.equal(result.trash.length, 1);
+	assert.equal(store.load(other.id), null);
+	assert.equal(store.require(pid).assets.length, 1);
+	restore(store, result.trash[0]);
+	assert.equal(store.require(other.id).title, other.title);
+});
 
 test('moving a version preserves its complete record, marks and thread while later uploads continue', (t) => {
 	const { store, pid, aid, media, target } = fixture(t);
