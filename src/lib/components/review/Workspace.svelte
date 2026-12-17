@@ -213,7 +213,7 @@
 {:else}
 	<main
 		class="room"
-		data-review-player={!r.comparing && !r.external && !r.left.unavailable && !r.cameras[0] && r.detail < 0
+		data-review-player={!r.comparing && (!r.external || stagger) && !r.left.unavailable && !r.cameras[0] && r.detail < 0
 			? r.pid + '/' + r.aid : undefined}
 		data-version={r.left.n}
 		class:review-video={reviewVideo}

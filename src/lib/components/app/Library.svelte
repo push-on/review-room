@@ -52,7 +52,7 @@
 	import Help from '@lucide/svelte/icons/circle-question-mark';
 	import Grid from '@lucide/svelte/icons/layout-grid';
 	import List from '@lucide/svelte/icons/list';
-	import Open from '@lucide/svelte/icons/folder-open';
+	import AddMedia from '@lucide/svelte/icons/file-plus';
 	import AddVersion from '@lucide/svelte/icons/file-plus-2';
 	import Snapshot from '@lucide/svelte/icons/archive';
 	import Folder from '@lucide/svelte/icons/folder';
@@ -553,7 +553,7 @@
 							<ToolButton label="Open original" disabled={!!app.localRequest} side="bottom"
 								hint="Open original · Shift-click for storage options"
 								onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
-								<Open />
+								<AddMedia />
 							</ToolButton>
 						{/if}
 						{#if owner && project}
@@ -900,7 +900,7 @@
 								{#if owner}
 									<Button variant="default" size="room" class="action" aria-label="Open original" disabled={!!app.localRequest}
 										onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
-										<Open />Open original
+										<AddMedia />Open original
 									</Button>
 								{/if}
 							{:else}
