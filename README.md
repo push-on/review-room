@@ -88,7 +88,7 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Click a card to open a review. **Back to project** restores the search, filters, scroll position and keyboard focus. Turn off **Settings → Review → Open from card** for an immediate switch. System reduced motion also skips the transition.
+Each project has a folder icon and a cover showing up to four recent assets. Click the cover to expand its tiles into the project. Click an asset to open its review. Going back restores search, filters, scroll position and keyboard focus. Turn off **Settings → Review → Open from card** for an immediate switch. System reduced motion also skips both transitions.
 
 Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 56 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 

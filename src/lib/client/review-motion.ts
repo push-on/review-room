@@ -24,6 +24,7 @@ type Endpoint = { rect: Box; node: HTMLElement };
 type Flight = { key: string; photo: HTMLElement; stop: () => void };
 
 let bookmark: Grid | undefined;
+let library: Grid | undefined;
 let original: Picture | undefined;
 let running: Flight | undefined;
 let pending: (() => void) | undefined;
@@ -33,15 +34,18 @@ const scroller = () => document.querySelector<HTMLElement>(innerWidth < 768 ? '.
 const item = (key: string) => document.querySelector<HTMLAnchorElement>('[data-review-card="' + CSS.escape(key) + '"]');
 
 export function saveGrid(state: Omit<Grid, 'offset'>) {
-	bookmark = { ...state, offset: scroller()?.scrollTop || 0 };
+	const grid = { ...state, offset: scroller()?.scrollTop || 0 };
+	if (state.pid) bookmark = grid;
+	else library = grid;
 }
 export function savedGrid(pid: string) {
+	if (!pid) return library;
 	return bookmark?.pid === pid ? bookmark : undefined;
 }
-function focusCard(key: string, offset: number) {
+function focusCard(key: string, offset: number, project = false) {
 	const list = scroller();
 	if (list) list.scrollTop = offset;
-	const card = item(key);
+	const card = project ? projectCard(key) : item(key);
 	if (!card) return;
 	card.focus({ preventScroll: true });
 	const box = card.getBoundingClientRect();
@@ -185,6 +189,80 @@ export function stopTravel() {
 	running?.stop();
 }
 
+const projectCard = (pid: string) =>
+	document.querySelector<HTMLElement>('[data-project-card="' + CSS.escape(pid) + '"]');
+
+// A project transition connects the same assets on each side of navigation.
+// Record geometry only; never retain a page or start a media decoder.
+function projectBoxes(pid: string, cover: boolean) {
+	const boxes = new Map<string, DOMRect>();
+	const icon = document.querySelector('[data-project-icon="' + CSS.escape(pid) + '"]');
+	if (icon) boxes.set('', icon.getBoundingClientRect());
+	const cards = cover ? projectCard(pid)?.querySelectorAll<HTMLElement>('[data-preview-asset]')
+		: document.querySelectorAll<HTMLElement>('[data-review-card]');
+	for (const card of cards || []) {
+		const id = card.dataset.previewAsset ?? card.dataset.reviewCard?.split('/')[1];
+		const node = cover ? card : card.querySelector('.poster');
+		if (!id || !node) continue;
+		const rect = node.getBoundingClientRect();
+		if (rect.top >= innerHeight) break;
+		if (inView(rect, innerWidth, innerHeight)) boxes.set(id, rect);
+		if (boxes.size >= 5) break;
+	}
+	return boxes;
+}
+
+function projectTravel(pid: string, opening: boolean) {
+	const start = allowed() ? projectBoxes(pid, opening) : null;
+	return () => {
+		if (!opening) {
+			suppressHints();
+			if (library) focusCard(pid, library.offset, true);
+			library = undefined;
+		}
+		if (!start?.size || !allowed()) return;
+		const duration = opening ? defaults.open : defaults.back;
+		const options = { duration, easing: 'cubic-bezier(.2,.86,.22,1)' };
+		const animations: Animation[] = [];
+		const card = projectCard(pid);
+		const icon = document.querySelector<HTMLElement>('[data-project-icon="' + CSS.escape(pid) + '"]');
+		const content = opening ? document.querySelector('.library .collection') : card?.closest('article');
+		if (!content || !icon) return;
+		const moves: { node: Element; from: DOMRect; to: DOMRect }[] = [];
+		for (const [id, from] of start) {
+			const node = !id ? icon : opening ? item(pid + '/' + id)?.closest('article')
+				: card?.querySelector('[data-preview-asset="' + CSS.escape(id) + '"]');
+			if (!node) continue;
+			const to = (id && opening ? node.querySelector('.poster') : node)?.getBoundingClientRect();
+			if (to && inView(to, innerWidth, innerHeight) && inView(from, innerWidth, innerHeight))
+				moves.push({ node, from, to });
+		}
+		animations.push(content.animate([{ opacity: .24 }, { opacity: 1 }], { ...options, duration: duration * .8 }));
+		for (const { node, from, to } of moves) {
+			// Returning tiles are clipped inside the folder, so settle locally.
+			const local = !opening && node !== icon;
+			const scale = local ? 1.12 : Math.min(1.35, from.width / to.width);
+			const x = local ? 0 : from.left - to.left;
+			const y = local ? 0 : from.top - to.top;
+			animations.push(node.animate([
+				{ transformOrigin: '0 0', transform: 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')', opacity: .4 },
+				{ transformOrigin: '0 0', transform: 'none', opacity: 1 }
+			], options));
+		}
+		const cancel = () => {
+			for (const animation of animations) animation.cancel();
+			if (pending === cancel) pending = undefined;
+		};
+		pending = cancel;
+		animations.at(-1)!.onfinish = cancel;
+	};
+}
+
+function suppressHints() {
+	document.documentElement.dataset.reviewReturn = '';
+	window.addEventListener('pointermove', pointerMoved, { passive: true, capture: true });
+}
+
 function allowHints() {
 	if (!document.documentElement.hasAttribute('data-review-return')) return;
 	delete document.documentElement.dataset.reviewReturn;
@@ -207,6 +285,9 @@ export function navigateReview({ from, to }: OnNavigate) {
 	stopTravel();
 	if (!opening && !closing) {
 		if (!same) { bookmark = undefined; original = undefined; }
+		if (from?.route.id === '/' && b?.pid && !b.aid) return projectTravel(b.pid, true);
+		if (to?.route.id === '/' && a?.pid && !a.aid) return projectTravel(a.pid, false);
+		if (!same) library = undefined;
 		return;
 	}
 	const offset = closing && a?.pid ? savedGrid(a.pid)?.offset : undefined;
@@ -217,10 +298,7 @@ export function navigateReview({ from, to }: OnNavigate) {
 	return () => {
 		// Back can put a different control under a stationary pointer. Do not
 		// show an unsolicited tooltip, including when travel is disabled.
-		if (closing) {
-			document.documentElement.dataset.reviewReturn = '';
-			window.addEventListener('pointermove', pointerMoved, { passive: true, capture: true });
-		}
+		if (closing) suppressHints();
 		if (closing && offset !== undefined) {
 			bookmark = undefined;
 			focusCard(key, offset);
@@ -261,6 +339,7 @@ export function watchTravel() {
 		allowHints();
 		stopTravel();
 		bookmark = undefined;
+		library = undefined;
 		original = undefined;
 	};
 }

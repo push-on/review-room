@@ -19,7 +19,7 @@
 		<Label for="card-motion"><Expand size={17} />Open from card</Label>
 		<Switch id="card-motion" aria-label="Open from card" aria-describedby="card-motion-hint" bind:checked={prefs.cardMotion} />
 	</div>
-	<p class="fine" id="card-motion-hint">Animate the picture as you open a review or go back. Your search and scroll position stay put either way.</p>
+	<p class="fine" id="card-motion-hint">Animate projects and reviews when opening or returning. Search and scroll position are preserved either way.</p>
 </div>
 <div class="group-box">
 	<div class="setting">

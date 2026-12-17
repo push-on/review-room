@@ -38,7 +38,8 @@ thumbnail search. If the current MCP client predates this tool, run
 
 ## Opening and returning to reviews
 
-Keep the card transition in **Settings → Review → Open from card**. Animate only the existing
+Use a folder icon and up to four recent assets for project covers. Never start a player for a cover.
+Keep project and asset transitions in **Settings → Review → Open from card**. Animate only the existing
 thumbnail or symbolic waveform and release the player on exit. Preserve keyboard focus and filters
 with or without motion. Keep the DialKit editor, experimental launcher and demo workspace in Lab.
 

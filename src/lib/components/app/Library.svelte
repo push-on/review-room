@@ -56,6 +56,8 @@
 	import AddVersion from '@lucide/svelte/icons/file-plus-2';
 	import Snapshot from '@lucide/svelte/icons/archive';
 	import Folder from '@lucide/svelte/icons/folder';
+	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import ProjectCover from './ProjectCover.svelte';
 	import Clock from '@lucide/svelte/icons/clock-3';
 	import Star from '@lucide/svelte/icons/star';
 	import Note from '@lucide/svelte/icons/message-square';
@@ -83,6 +85,7 @@
 		open: number;
 		first?: string;
 		poster?: string | null;
+		preview?: Summary['preview'];
 		updated: string;
 		size: number;
 		needs: number;
@@ -104,15 +107,15 @@
 	];
 	let meter = $state<{ used: number; free: number; limit: number; warning: number; trash: number }>();
 	let search = $state<HTMLInputElement | null>(null);
-	const prior = untrack(() => project ? savedGrid(project.id) : undefined);
+	const prior = untrack(() => savedGrid(project?.id ?? ''));
 	let query = $state(prior?.query ?? ''),
 		sort = $state(prior?.sort ?? 'Recent'),
 		type = $state(prior?.type ?? ''),
 		status = $state(prior?.status ?? ''),
 		group = $state(prior?.group ?? 0);
 	onNavigate(({ to }) => {
-		if (project && to?.params?.pid === project.id && to.params.aid)
-			saveGrid({ pid: project.id, query, sort, type, status, group });
+		if (project ? to?.params?.pid === project.id && to.params.aid : to?.params?.pid && !to.params.aid)
+			saveGrid({ pid: project?.id ?? '', query, sort, type, status, group });
 	});
 	const title = $derived(project?.title || ['Projects', 'Needs review', 'Open notes', 'Favourites'][group]);
 	const all = $derived.by((): Entry[] => {
@@ -126,7 +129,7 @@
 				href: '/p/' + p.id,
 				open: p.open,
 				first: p.first,
-				poster: p.poster,
+				preview: p.preview,
 				updated: p.updated,
 				detail: `${p.assets} ${p.assets === 1 ? 'asset' : 'assets'}`,
 				favorite: p.id,
@@ -543,6 +546,7 @@
 							>
 								<Back />
 							</Button>{/if}
+						{#if project}<span class="folder-icon" data-project-icon={project.id}><FolderOpen aria-hidden="true" /></span>{/if}
 						<h1 title={title}>{title}</h1>
 						<span class="total">{shown.length}</span>
 						{#if owner && all.length}
@@ -670,12 +674,15 @@
 									data-select-key={selectable && !item.locked ? item.favorite : undefined}>
 									<a href={item.href} class="item" aria-label={item.label} draggable={selectable ? false : undefined}
 										data-review-card={project ? item.favorite : undefined}
+										data-project-card={!project ? item.favorite : undefined}
 										data-kind={item.kind} data-version={item.version}
 										data-w={item.source?.w} data-h={item.source?.h}
 										data-offline={item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? '' : undefined}
 										onclick={(event) => openOrSelect(event, item)}>
 										<div class="poster" class:sound={item.kind === 'audio'}>
-											{#if item.poster}
+											{#if !project}
+												<ProjectCover tiles={item.preview} />
+											{:else if item.poster}
 												<img loading="lazy" decoding="async" src={item.poster} alt="" draggable={owner ? false : undefined} />
 											{:else if item.missing}<Alert />
 											{:else if project && item.kind === 'audio'}
@@ -697,7 +704,7 @@
 										</div>
 										<div class="copy">
 											<div class="name">
-												{#if !project}<Folder />{/if}
+												{#if !project}<span class="folder-icon" data-project-icon={item.favorite}><Folder aria-hidden="true" /></span>{/if}
 												<strong class="cut">{item.label}</strong>
 												{#if item.locked}<Shield aria-label="Protected from deletion" />{/if}
 												{#if item.source && owner}
@@ -1324,8 +1331,10 @@
 		stroke-width: 1.4;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.card-motion [data-review-card] .poster { transition: scale 145ms cubic-bezier(.2,.82,.25,1); }
-		.card-motion [data-review-card]:active .poster { scale: var(--press-scale); transition-duration: 80ms; }
+		.card-motion .item .poster { transition: scale 145ms cubic-bezier(.2,.82,.25,1); }
+		.card-motion .item:active .poster { scale: var(--press-scale); transition-duration: 80ms; }
+		.card-motion [data-project-card]:hover .folder-icon { transform: translateY(-1px) rotate(-6deg); }
+		.card-motion .folder-icon { transition: transform 160ms var(--curve); }
 	}
 	.poster.sound .wave-cover { width: 100%; height: 68%; color: var(--iris); stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
 	.sound {
@@ -1386,6 +1395,21 @@
 	.name :global(svg) {
 		width: 15px;
 		color: var(--second);
+	}
+	.folder-icon {
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: 19px;
+		height: 19px;
+	}
+	.heading .folder-icon { width: clamp(24px, 2.5vw, 34px); height: auto; aspect-ratio: 1; }
+	.library .folder-icon :global(svg) {
+		width: 100%;
+		height: 100%;
+		color: var(--iris);
+		fill: color-mix(in srgb, var(--iris) 20%, transparent);
+		stroke-width: 1.8;
 	}
 	.info {
 		font-size: 12px;
