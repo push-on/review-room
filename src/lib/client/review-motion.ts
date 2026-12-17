@@ -1,6 +1,7 @@
 import type { OnNavigate } from '$app/navigation';
 import { prefersReducedMotion } from 'svelte/motion';
 import { prefs } from './state.svelte.js';
+import { arrive } from './ui-motion.js';
 import { fitPicture, posterPicture, inView, defaults, transform, wavePath, type Box } from './motion-profile.js';
 
 type Grid = {
@@ -173,7 +174,9 @@ function present(p: Picture, start: Box, end: Endpoint, opening: boolean, interr
 			hidden.cancel();
 			for (const { node, mask } of chrome) {
 				mask.cancel();
-				if (node.isConnected) animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 64 });
+				if (!node.isConnected) continue;
+				if (node.dataset.dock === 'left') arrive(node, 'dock');
+				else animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 64 });
 			}
 			const fade = animate(photo, [{ opacity: 1 }, { opacity: 0 }], { duration: opening ? 66 : 42, fill: 'both' });
 			fade.onfinish = flight.stop;

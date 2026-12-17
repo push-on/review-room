@@ -4,7 +4,10 @@ import { prefersReducedMotion } from 'svelte/motion';
 
 type Engine = typeof import('gsap').gsap;
 type Surface = HTMLElement | SVGElement;
-type Entrance = 'menu' | 'note' | 'draft' | 'panel' | 'tools' | 'guides' | 'page';
+type Entrance = 'menu' | 'note' | 'draft' | 'panel' | 'tools' | 'guides' | 'page' | 'dock';
+// Clear the 48px rail, its inset and the edge of its shadow.
+const dockOffset = -64;
+const dockDuration = 260;
 let gsap: Engine | undefined;
 let loading: Promise<void> | undefined;
 const loadEngine = () => import('gsap');
@@ -64,8 +67,8 @@ function animate(node: Surface, start: number, end: number, seconds: number,
 function enter(node: Surface, kind: Entrance) {
 	if (!enabled()) return;
 	if (!gsap) { void prepareMotion(); return; }
-	const duration = kind === 'menu' || kind === 'guides' ? .14 : kind === 'note' ? .15 : .17;
-	const dx = kind === 'panel' ? 10 : kind === 'tools' ? -5 : 0;
+	const duration = kind === 'dock' ? dockDuration / 1000 : kind === 'menu' || kind === 'guides' ? .14 : kind === 'note' ? .15 : .17;
+	const dx = kind === 'dock' ? dockOffset : kind === 'panel' ? 10 : kind === 'tools' ? -5 : 0;
 	const dy = kind === 'draft' ? 7 : kind === 'note' || kind === 'page' ? 4 : kind === 'menu' ? 3 : 0;
 	const from = kind === 'note' || kind === 'page' ? .55 : 0;
 	animate(node, 0, 1, duration, t => {
@@ -164,13 +167,13 @@ export function slideSidebar(node: HTMLElement, shown: boolean | null) {
 
 // Svelte retains a transient overlay during its exit. Never retain an in-flow
 // panel that would delay a resize of the actual media area.
-export function flyPanel(node: HTMLElement, edge: 'left'|'right'|'top', {direction}: {direction:'in'|'out'|'both'}) {
+export function flyPanel(node: HTMLElement, edge: 'left'|'right'|'top'|'float', {direction}: {direction:'in'|'out'|'both'}) {
 	if (!enabled() || !gsap || !node.animate) return { duration: 0 };
-	const dx = edge === 'right' ? 14 : edge === 'left' ? -10 : 0;
+	const dx = edge === 'right' ? 14 : edge === 'left' ? dockOffset : edge === 'float' ? -10 : 0;
 	const dy = edge === 'top' ? -8 : 0;
 	return {
-		duration: direction === 'out' ? 125 : 165,
-		easing: gsap.parseEase('power2.out'),
+		duration: edge === 'left' ? dockDuration : direction === 'out' ? 125 : 165,
+		easing: gsap.parseEase(edge === 'left' ? 'power1.inOut' : 'power2.out'),
 		css: (t: number) => `opacity:${t}; translate:${dx*(1-t)}px ${dy*(1-t)}px`
 	};
 }
