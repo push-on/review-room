@@ -704,7 +704,12 @@
 										</div>
 										<div class="copy">
 											<div class="name">
-												{#if !project}<span class="folder-icon" data-project-icon={item.favorite}><Folder aria-hidden="true" /></span>{/if}
+												{#if !project}
+													<span class="folder-icon" data-project-icon={item.favorite} aria-hidden="true">
+														<Folder />
+														<FolderOpen />
+													</span>
+												{/if}
 												<strong class="cut">{item.label}</strong>
 												{#if item.locked}<Shield aria-label="Protected from deletion" />{/if}
 												{#if item.source && owner}
@@ -1333,8 +1338,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.card-motion .item .poster { transition: scale 145ms cubic-bezier(.2,.82,.25,1); }
 		.card-motion .item:active .poster { scale: var(--press-scale); transition-duration: 80ms; }
-		.card-motion [data-project-card]:hover .folder-icon { transform: translateY(-1px) rotate(-6deg); }
-		.card-motion .folder-icon { transition: transform 160ms var(--curve); }
+		.card-motion [data-project-card] .folder-icon :global(svg) { transition: opacity 120ms var(--curve); }
 	}
 	.poster.sound .wave-cover { width: 100%; height: 68%; color: var(--iris); stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
 	.sound {
@@ -1404,7 +1408,11 @@
 		height: 19px;
 	}
 	.heading .folder-icon { width: clamp(24px, 2.5vw, 34px); height: auto; aspect-ratio: 1; }
+	[data-project-card] .folder-icon :global(svg:last-child) { opacity: 0; }
+	[data-project-card]:is(:hover, :focus-visible) .folder-icon :global(svg:first-child) { opacity: 0; }
+	[data-project-card]:is(:hover, :focus-visible) .folder-icon :global(svg:last-child) { opacity: 1; }
 	.library .folder-icon :global(svg) {
+		grid-area: 1 / 1;
 		width: 100%;
 		height: 100%;
 		color: var(--iris);
