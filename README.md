@@ -216,6 +216,10 @@ A dry run estimates source bytes before any image reuse or preview generation. I
 
 ## Share a review
 
+**Phone on the same Wi-Fi** · In a source checkout, run **Start Phone Review.cmd** on Windows or `npm run phone` after installing dependencies and building. The guest listener uses one private network address alongside the usual desktop server. If prompted, select an address with `npm run phone -- <IP>`. Use a trusted network. This is local HTTP and anyone with the private link on the network can browse and comment on the whole library.
+
+Scan the terminal QR code or copy the full link including `?key=…` into Safari or Chrome. Each browser needs the full link once. A scanner or chat app may have a separate sign-in. The browser remembers access for 30 days. Keep the PC awake. Press Ctrl+C in the phone window to stop sharing without closing the desktop server.
+
 `reviewroom serve --share` prints a guest link for your network. Anyone with the link can browse and comment on this library. Keep it private. Use `reviewroom key --new` to rotate the key. Normal startup listens only on this machine.
 
 ## Develop
