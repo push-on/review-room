@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import { localDrop } from '#lib/client/path-drops.js';
 	import { arrive } from '#lib/client/ui-motion.js';
@@ -16,7 +16,7 @@
 	import Note from '@lucide/svelte/icons/message-square-plus';
 	import Minus from '@lucide/svelte/icons/minus';
 	import X from '@lucide/svelte/icons/x';
-	let { r }: { r: Review } = $props();
+	let { r, docked = false, visible = true }: { r: Review; docked?: boolean; visible?: boolean } = $props();
 	const m = $derived(r.mark),
 		d = $derived(m.data);
 	const count = $derived(d.draw.length + d.pins.length);
@@ -25,6 +25,7 @@
 		m.change({ pins: d.pins.map((q, j) => (j === i ? { ...q, note: value } : q)) });
 	}
 	$effect(() => {
+		if (docked) return;
 		const target = m.undoTarget;
 		if (!target || r.closed || r.linking === 'note') return;
 		const dismiss = () => m.dismissUndo(target);
@@ -46,8 +47,8 @@
 	});
 </script>
 
-{#if (m.dirty || m.writing) && !m.active && !m.inline}
-	<div class="draft" data-compose data-chrome="draft" class:expanded={m.writing} use:arrive={'draft'}
+{#if visible && (m.dirty || m.writing) && !m.active && !m.inline}
+	<div class="draft" class:docked data-compose data-chrome="draft" class:expanded={m.writing} use:arrive={'draft'}
 		use:localDrop={r.owner ? (input) => r.linkFiles(input) : undefined}>
 		{#if m.writing}
 			<div class="top">
@@ -80,7 +81,7 @@
 			</div>
 			<Textarea
 				id="comment-draft"
-				rows={3}
+				rows={docked ? 2 : 3}
 				class="field"
 				aria-label="Note"
 				placeholder={r.owner ? 'Leave feedback or drop files to link…' : 'Leave feedback…'}
@@ -252,4 +253,20 @@
 			padding: 8px;
 		}
 	}
+	.draft.docked {
+		position: relative;
+		inset: auto;
+		transform: none;
+		width: 100%;
+		max-width: none;
+		box-shadow: none;
+		border-radius: 12px;
+		max-height: min(40dvh, 320px);
+		overflow: auto;
+		padding: 8px;
+	}
+	.docked .top, .docked .bottom { flex-wrap: wrap; gap: 4px; }
+	.docked .top b { font-size: 12px; }
+	.docked :global(textarea.field) { min-height: 60px; }
+	.docked:focus-within { border-color: var(--iris); }
 </style>

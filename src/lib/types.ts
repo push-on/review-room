@@ -114,6 +114,7 @@ export type Project = {
 	queue?: Pick<Comment, 'id' | 'asset' | 'v' | 't'>[];
 };
 export type Summary = {
+	preview?: { id: string; kind: Kind; poster: string | null }[];
 	id: string;
 	title: string;
 	updated: string;

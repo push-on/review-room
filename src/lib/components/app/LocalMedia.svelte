@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { beforeNavigate, goto, invalidateAll } from '$app/navigation';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import { app, type LocalRequest } from '#lib/client/state.svelte.js';
 	import { api, bytes, errorText, projectWrites } from '#lib/client/util.js';
 	import type { Kind } from '#lib/types.js';

@@ -1,5 +1,5 @@
 import { invalidateAll } from '$app/navigation';
-import { toast } from 'svelte-sonner';
+import { toast } from '#lib/client/notices.js';
 import type { RemovalResult, Target } from '#lib/types.js';
 import { app, settings } from './state.svelte.js';
 import { api, bytes, errorText } from './util.js';

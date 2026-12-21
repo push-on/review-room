@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { frameIndex } from '#lib/client/note-index.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
 	import LabelGrips from './LabelGrips.svelte';
@@ -51,16 +52,12 @@
 					(!c.side || c.side === 'both' || c.side === (r.reference && i ? 'reference' : 'render'))
 			)
 	);
-	const key = $derived.by(() => {
-		if (r.still) return '*';
+	const atFrame = $derived(frameIndex(eligible, v.fps || 30));
+	const visible = $derived.by(() => {
+		if (r.still) return eligible;
 		const t = r.player.at(i);
-		if (t == null) return '';
-		return eligible
-			.filter((c) => (c.end ? t >= c.t - 0.001 && t <= c.end : Math.abs(t - c.t) < 0.65 / (v.fps || 30)))
-			.map((c) => c.id)
-			.join(',');
+		return t == null ? [] : atFrame(t);
 	});
-	const visible = $derived(key === '*' ? eligible : eligible.filter((c) => key.includes(c.id)));
 	const drafting = $derived(
 		relevant &&
 			(r.still ||
@@ -202,8 +199,7 @@
 		hasInk = needed;
 		const ctx = canvas(ink);
 		if (!needed) return;
-		const order = r.notesFor(v.n);
-		for (const c of visible) note(ctx, c, order.indexOf(c) + 1);
+		for (const c of visible) note(ctx, c, r.num(c));
 		if (!drafting) return;
 		drawShapes(ctx, editing ? m.data.draw.filter((s) => s.id !== m.inline?.id) : m.data.draw, W, H);
 		m.data.pins.forEach((q, j) =>

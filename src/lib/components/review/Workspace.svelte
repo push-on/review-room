@@ -119,6 +119,31 @@
 	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
+	// iOS can pan the visual viewport without resizing the layout viewport.
+	// Follow it only while typing in Notes, never on pinch zoom.
+	function fitKeyboard(room: HTMLElement) {
+		const viewport = window.visualViewport;
+		if (!viewport) return;
+		function update() {
+			const editing = viewport?.scale === 1 && room.querySelector('.notes :is(input,textarea):focus');
+			if (editing && viewport && viewport.height < innerHeight - 60) {
+				room.style.height = viewport.height + 'px';
+				room.style.top = viewport.offsetTop + 'px';
+				room.classList.add('keyboard');
+			} else {
+				room.style.removeProperty('height');
+				room.style.removeProperty('top');
+				room.classList.remove('keyboard');
+			}
+		}
+		const controller = new AbortController();
+		const options = { signal: controller.signal };
+		viewport.addEventListener('resize', update, options);
+		viewport.addEventListener('scroll', update, options);
+		room.addEventListener('focusin', update, options);
+		room.addEventListener('focusout', update, options);
+		return { destroy: () => controller.abort() };
+	}
 	// An inspection is valid only for the same frame, comparison and tool.
 	$effect(() => {
 		void r.aids;
@@ -212,8 +237,8 @@
 	</main>
 {:else}
 	<main
-		class="room"
-		data-review-player={lab && !r.comparing && !r.external && !r.left.unavailable && !r.cameras[0] && r.detail < 0
+		class="room" use:fitKeyboard
+		data-review-player={lab && !r.comparing && (!r.external || stagger) && !r.left.unavailable && !r.cameras[0] && r.detail < 0
 			? r.pid + '/' + r.aid : undefined}
 		data-version={lab ? r.left.n : undefined}
 		class:review-video={reviewVideo}
@@ -265,6 +290,7 @@
 			class="work"
 			bind:clientWidth={workWidth}
 			class:overlaid
+			class:sheet={notes && narrow}
 			class:poptools={tools && narrow && r.layout.tools === 'auto'}
 		>
 			{#if tools && !movable}
@@ -451,7 +477,7 @@
 										</div>
 									{/if}
 								{/if}
-								{#if !r.focus}<Draft {r} />{/if}
+								{#if !r.focus}<Draft {r} visible={!(notes && r.tab === 'notes')} />{/if}
 							</div>
 							{#if transportSlot}
 								<div
@@ -937,7 +963,7 @@
 			left: 0;
 			top: auto;
 			width: 100%;
-			height: min(66dvh, calc(100% - 30px));
+			height: var(--sheet-height, 56dvh);
 			border-radius: 16px 16px 0 0;
 			overflow: hidden;
 			border: 1px solid var(--edge);
@@ -963,5 +989,19 @@
 		.properties {
 			max-height: 44px;
 		}
+	}
+	@media (max-width: 767px) {
+		.work.sheet {
+			--sheet-height: 56dvh;
+			padding-bottom: 56dvh;
+		}
+		.room:global(.keyboard) .work.sheet { --sheet-height: 100%; padding-bottom: 0; }
+	}
+	@media (max-width: 767px) and (max-height: 540px) and (orientation: portrait) {
+		.work.sheet { --sheet-height: 100%; padding-bottom: 0; }
+	}
+	@media (max-height: 500px) and (orientation: landscape) {
+		.work.sheet { padding-bottom: 0; }
+		.notes.temporary { top: 0; left: auto; width: min(var(--panel), 56vw); height: 100%; }
 	}
 </style>

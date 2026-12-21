@@ -66,6 +66,13 @@ workspace and the four canvas lessons on /lab before promoting individual trials
   Bring approved features into development without the experimental launcher, switches or sample
   library. Keep development and experiments available after a promotion to main.
 
+## Opening and returning to reviews
+
+Use a folder icon and up to four recent assets for project covers. Never start a player for a cover.
+Keep project and asset transitions in **Settings → Review → Open from card**. Animate only the existing
+thumbnail or symbolic waveform and release the player on exit. Preserve keyboard focus and filters
+with or without motion. Keep the DialKit editor, experimental launcher and demo workspace in Lab.
+
 ## 1. Connect
 
 ### Installing for a user
@@ -360,6 +367,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Give icon controls an action label and keep hints current as state changes. The shared shadcn
   controls use the title or accessible name for a single hover and focus hint. Use ToolButton
   for extra instructions, placement and shortcut keys. Preserve the underlying control's focus order.
+- Send transient feedback through `#lib/client/notices.js`. Use a single icon in the top bar
+  with details on demand and one-click Undo. Never place a banner over media, move controls,
+  reveal hidden panels, change focus or interrupt playback to announce a result.
 - Avoid repeated controls within the same view. Keep actions reachable when a panel collapses.
   Audio uses the clock beside Play. Use waveform clocks when the transport is hidden or compared
   tracks have different time mappings or lengths. Keep waveform zoom distinct from playback speed.

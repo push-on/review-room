@@ -95,6 +95,7 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 Press **?** or open **Settings → Help** to search 56 six-second videos. Jump to a chapter or drag the progress bar.
 Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
+Each project has a folder icon and a cover showing up to four recent assets. Click the cover to expand its tiles into the project. Click an asset to open its review. Going back restores search, filters, scroll position and keyboard focus. Turn off **Settings → Lab → Open from card** for an immediate switch. System reduced motion also skips both transitions.
 
 **Tools** · Hover or click the whole tool button. Right-click, long-press or press Down Arrow on a focused tool to browse without activating it. Each group remembers its last tool. Turn on **Settings → Lab → Drawing tool shortcuts** to show keys beside the icons.
 
@@ -106,7 +107,9 @@ Click **Rulers** and drag from either scale to place a guide. Press **Q** to tog
 
 **Text** · Press **T** and click the frame or image to type directly on it. Use **Enter** to finish, **Shift + Enter** for a new line or **Esc** to cancel. To edit an existing text mark, click it with **T** or right-click it and choose **Edit text**. Drafts stay local until posted.
 
-**Discard draft** clears the unsent note immediately. Click **Undo** or press **Ctrl + Z** (**⌘ + Z** on Mac) outside a text field to restore its text, marks, pins, file links and time range. Undo stays available after the message disappears. Posting, reloading or switching the review target clears that history.
+**Notifications** appear as a small icon in the top bar. On smaller screens the icon briefly takes the place of the file type. A check confirms success. Hover, focus or tap the check or alert for details. A curved arrow runs **Undo** with one click. Hidden controls stay hidden during playback.
+
+**Discard draft** clears the unsent note immediately. Click the **Undo** arrow or press **Ctrl + Z** (**⌘ + Z** on Mac) outside a text field to restore its text, marks, pins, file links and time range. Keyboard Undo stays available after the arrow disappears. Posting, reloading or switching the review target clears that history.
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
@@ -209,6 +212,10 @@ reviewroom relink moved-film.mp4 --project launch --asset film --version 1
 A dry run estimates source bytes before any image reuse or preview generation. If a linked file moves, relink the identical contents. A changed export belongs in a new version. To move the managed library, stop writers and use `reviewroom relocate --to <new-folder>` with a new destination outside the existing library. The command copies and verifies the files. Point all clients at the new folder with `--data`. The old folder remains untouched.
 
 ## Share a review
+
+**Phone on the same Wi-Fi** · In a source checkout, run **Start Phone Review.cmd** on Windows or `npm run phone` after installing dependencies and building. The guest listener uses one private network address alongside the usual desktop server. If prompted, select an address with `npm run phone -- <IP>`. Use a trusted network. This is local HTTP and anyone with the private link on the network can browse and comment on the whole library.
+
+Scan the terminal QR code or copy the full link including `?key=…` into Safari or Chrome. Each browser needs the full link once. A scanner or chat app may have a separate sign-in. The browser remembers access for 30 days. Keep the PC awake. Press Ctrl+C in the phone window to stop sharing without closing the desktop server.
 
 `reviewroom serve --share` prints a guest link for your network. Anyone with the link can browse and comment on this library. Keep it private. Use `reviewroom key --new` to rotate the key. Normal startup listens only on this machine.
 

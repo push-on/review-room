@@ -1,4 +1,5 @@
 export { Playback } from '#lib/client/playback.svelte.js';
+export { toast, notice, holdNotice, useNotice } from '#lib/client/notices.js';
 export { Review } from '#lib/client/review.svelte.js';
 export { prefs } from '#lib/client/state.svelte.js';
 export { ImageTiles } from '#lib/client/image-tiles.js';

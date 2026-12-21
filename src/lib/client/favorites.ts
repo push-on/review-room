@@ -1,4 +1,4 @@
-import { toast } from 'svelte-sonner';
+import { toast } from '#lib/client/notices.js';
 import { api } from './util.js';
 
 type State = { revision: number; keys: string[] };

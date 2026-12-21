@@ -5,7 +5,7 @@
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
 	import type { AttachedReference } from '#lib/types.js';
 	import { app } from '#lib/client/state.svelte.js';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
 	import Missing from '@lucide/svelte/icons/file-question-mark';

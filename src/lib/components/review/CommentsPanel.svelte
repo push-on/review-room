@@ -1,4 +1,8 @@
 <script lang="ts">
+	import Draft from './Draft.svelte';
+	import { noteText, rowAt } from '#lib/client/note-index.js';
+	import Sort from '@lucide/svelte/icons/arrow-down-wide-narrow';
+	import Reply from '@lucide/svelte/icons/reply';
 	import { matchesVersion } from '#lib/version-search.js';
 	import { arrive, changePage } from '#lib/client/ui-motion.js';
 	import { stamp } from '#lib/client/util.js';
@@ -29,7 +33,7 @@
 	import { statusOptions } from '#lib/client/options.js';
 	import { confirmAction } from '#lib/client/prompts.svelte.js';
 	import { tick, untrack } from 'svelte';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
 	import { app, prefs, protect, settings } from '#lib/client/state.svelte.js';
@@ -69,7 +73,6 @@
 			(c) => (r.allVersions || c.v === r.left.n || c.v === r.right?.n) && (!r.author || c.author === r.author)
 		)
 	);
-	const shown = $derived(list.filter((c) => r.filter === 'all' || r.filter === c.status));
 	const authors = $derived([...new Set(r.notes.map((c) => c.author))]);
 	const versions = $derived([...r.asset.versions].reverse());
 	const v = $derived(r.version);
@@ -89,21 +92,93 @@
 				matchesVersion(ver, STATUS[ver.status], historyQuery, stamp(Date.parse(ver.created)))
 		)
 	);
-	let cap = $state(60);
-
+	let feed = $state<HTMLDivElement>();
+	let top = $state(untrack(() => r.feedTop)), height = $state(600);
+	let revision = $state(0);
+	let searching = $state(untrack(() => !!r.noteQuery));
+	const term = $derived(r.noteQuery.trim().toLowerCase());
+	const text = $derived(new Map(r.notes.map(c => [c.id, noteText(c)])));
+	const shown = $derived.by(() => {
+		const rows = list.filter(c => (r.filter === 'all' || r.filter === c.status) &&
+			(!term || text.get(c.id)?.includes(term)));
+		if (r.newestNotes) rows.sort((a,b) => b.created.localeCompare(a.created));
+		return rows;
+	});
+	const parent = $derived(r.thread ? r.notes.find(c => c.id === r.thread) : undefined);
+	const writing = $derived(r.mark.writing || r.mark.dirty);
+	const offsets = $derived.by(() => {
+		void revision;
+		const result = [0];
+		for (const c of shown) result.push(result[result.length - 1] + (r.rowHeights.get(c.id) ?? 158));
+		return result;
+	});
+	const first = $derived(Math.max(0, rowAt(offsets, top) - 3));
+	const limit = $derived(Math.min(shown.length, rowAt(offsets, top + height) + 5));
+	// Keep the focused row mounted while scrolling. Neighbours are rendered
+	// ahead of the viewport so Tab can move through the full conversation.
+	let focused = $state('');
+	const rows = $derived.by(() => {
+		const indices = Array.from({ length: limit - first }, (_, i) => i + first);
+		const at = focused ? shown.findIndex(c => c.id === focused) : -1;
+		if (at >= 0 && at < first) indices.unshift(at);
+		if (at >= limit && at >= 0) indices.push(at);
+		return indices.map((i,j) => ({
+			c: shown[i], i, gap: offsets[i] - offsets[j ? indices[j - 1] + 1 : 0]
+		}));
+	});
+	function measure(node: HTMLElement, id: string) {
+		const observer = new ResizeObserver(() => {
+			const h = node.offsetHeight;
+			if (h && r.rowHeights.get(id) !== h) {
+				r.rowHeights.set(id, h);
+				revision++;
+			}
+		});
+		observer.observe(node);
+		return { destroy: () => observer.disconnect() };
+	}
+	function moveFeed(y: number) {
+		if (!feed) return;
+		top = r.feedTop = Math.max(0, y);
+		feed.scrollTop = top;
+	}
+	function search() {
+		searching = !searching;
+		if (searching) void tick().then(() => document.getElementById('find-notes')?.focus());
+		else {
+			r.noteQuery = '';
+			document.getElementById('search-notes')?.focus();
+		}
+	}
 	$effect(() => {
-		if (!r.lastFocused) return;
-		const id = r.lastFocused,
-			index = shown.findIndex((c) => c.id === id);
-		if (index >= 0) {
-			if (index >= cap) cap = index + 25;
-			void tick().then(() =>
-				document
-					.querySelector('[data-comment="' + CSS.escape(id) + '"]')
-					?.scrollIntoView({ block: 'nearest' })
-			);
+		if (!feed) return;
+		feed.scrollTop = r.feedTop;
+	});
+	let previous = untrack(() => [r.filter, r.author, r.allVersions, r.newestNotes, term].join('|'));
+	$effect(() => {
+		const next = [r.filter, r.author, r.allVersions, r.newestNotes, term].join('|');
+		if (previous !== next) {
+			previous = next;
+			untrack(() => moveFeed(0));
 		}
 	});
+	$effect(() => {
+		void r.focusRequest;
+		const id = r.lastFocused;
+		if (!id || !feed) return;
+		untrack(() => {
+			const index = shown.findIndex(c => c.id === id);
+			if (index < 0) return;
+			if (index < first || index >= limit) moveFeed(offsets[index]);
+			void tick().then(() => {
+				feed?.querySelector('[data-comment="' + CSS.escape(id) + '"]')?.scrollIntoView({ block: 'nearest' });
+			});
+		});
+	});
+	function collapseReply(c: Comment) {
+		r.thread = '';
+		void tick().then(() => feed?.querySelector<HTMLButtonElement>('[data-comment="' + CSS.escape(c.id) + '"] .reply-link')?.focus({preventScroll:true}));
+	}
 	function edit(c: Comment) {
 		if ((c.v !== r.left.n && c.v !== r.right?.n) || (r.comparing && c.side === 'reference')) {
 			r.select(c);
@@ -113,7 +188,6 @@
 		if (r.mark.edit(c)) compose();
 	}
 	function compose() {
-		if (r.layout.notes !== 'pinned' || app.device === 'narrow') r.toggle('notes', false);
 		r.write();
 	}
 	async function protection() {
@@ -128,12 +202,12 @@
 	async function reply(c: Comment) {
 		if (r.sendingReply || r.linking) return;
 		if (r.thread === c.id) {
-			r.thread = '';
+			collapseReply(c);
 			return;
 		}
 		if (
 			(r.reply || r.replyPaths.length) &&
-			r.thread !== c.id &&
+			r.replyTarget !== c.id &&
 			!(await confirmAction(
 				'Discard reply?',
 				'Your unsent reply will be lost when you switch notes.',
@@ -141,9 +215,13 @@
 			))
 		)
 			return;
-		r.reply = '';
-		r.replyPaths = [];
-		r.linkHint = null;
+		if (r.replyTarget !== c.id) {
+			r.reply = '';
+			r.replyPaths = [];
+			r.linkHint = null;
+		}
+		r.mark.writing = false;
+		r.replyTarget = c.id;
 		r.thread = c.id;
 		void tick().then(() => document.getElementById('reply')?.focus());
 	}
@@ -152,7 +230,6 @@
 		if (r.thread === c.id) await r.linkFiles(data, c.id);
 	}
 	function dropNote(data: FileDrop) {
-		if (r.layout.notes !== 'pinned' || app.device === 'narrow') r.toggle('notes', false);
 		void r.linkFiles(data);
 	}
 </script>
@@ -194,9 +271,15 @@
 					<Segment value="resolved">Resolved</Segment>
 				</Segments>
 				<span class="spacer"></span>
-				<Menu label="Filter notes and marks" active={!!(r.author || r.allVersions)} class="icon small">
+				<Button size="room" variant="ghost" class="icon small" id="search-notes" aria-label="Search notes"
+					aria-expanded={searching} aria-pressed={!!term} onclick={search}><Search /></Button>
+				<Menu label="Filter notes and marks" active={!!(r.author || r.allVersions || r.newestNotes)} class="icon small">
 					{#snippet trigger()}<Filter />{/snippet}
 					{#snippet children(close)}
+						<Button size="room" variant="ghost" class="menu-item" aria-pressed={r.newestNotes}
+							onclick={() => {r.newestNotes = !r.newestNotes;close();}}>
+							<Sort />{r.newestNotes ? 'Sort by timecode' : 'Newest first'}
+						</Button>
 						<Label class="menu-item"><Checkbox bind:checked={r.allVersions} />All versions</Label>
 						<Separator class="hr"></Separator>
 						<span class="kicker">Notes and marks by</span>
@@ -216,6 +299,14 @@
 					{/snippet}
 				</Menu>
 			</div>
+			{#if searching}
+				<div class="find" use:arrive={'note'}>
+					<Input class="field" id="find-notes" aria-label="Search feedback" placeholder="Find notes, replies or pins"
+						bind:value={r.noteQuery} onkeydown={(e) => {if (e.key === 'Escape') search();}} />
+					<span class="fine mono" role="status">{shown.length}</span>
+					<Button size="room" variant="ghost" class="icon small" aria-label="Close search" onclick={search}><X /></Button>
+				</div>
+			{/if}
 			{#if r.queue || r.queueItems.length}
 				{@const queueLabel = r.queueItems.length
 					? 'Project queue · ' + (r.index >= 0
@@ -253,13 +344,19 @@
 					</Button>
 				</div>
 			{/if}
-			<div class="scroll" role="feed" aria-label="Feedback" use:localDrop={r.owner ? dropNote : undefined}>
-				{#each shown.slice(0, cap) as c (c.id)}
+			<div class="scroll" role="feed" bind:this={feed} bind:clientHeight={height}
+				onscroll={(e) => { top = r.feedTop = e.currentTarget.scrollTop; }}
+				onfocusin={(e) => { focused = (e.target as HTMLElement).closest('article')?.dataset.comment || ''; }}
+				onfocusout={() => { focused = ''; }} aria-label="Feedback" use:localDrop={r.owner ? dropNote : undefined}>
+				{#each rows as {c, i, gap} (c.id)}
+					{#if gap}<div aria-hidden="true" style:height={gap+'px'}></div>{/if}
 					{@const n = r.num(c)}
 					{@const pins = pinsOf(c)}
 					{@const fixes = versions.filter((v) => v.addresses?.includes(c.id))}
 					<article
-						data-comment={c.id}
+						data-comment={c.id} use:measure={c.id}
+						aria-posinset={i+1} aria-setsize={shown.length}
+						class:resolved={c.status === 'resolved'} class:responding={r.thread === c.id}
 						use:newFeedback={c.id}
 						use:localDrop={r.owner ? (input) => dropReply(c, input) : undefined}
 						class:active={r.comment === c.id}
@@ -283,6 +380,17 @@
 							>
 								<Circle />
 							</Button>
+							{#if r.owner}
+								{@const busy = r.mark.data.edit === c.id || (r.replyTarget === c.id &&
+									(r.reply.trim() || r.replyPaths.length || r.sendingReply || r.linking === c.id))}
+								<Button size="room" variant="ghost" class="icon small delete-note"
+									aria-label={'Delete note ' + n}
+									title={busy ? 'Finish editing or replying first' : 'Delete note and replies'}
+									disabled={!!busy || r.deleting.includes(c.id)}
+									onclick={() => void r.deleteNote(c)}>
+									<Trash />
+								</Button>
+							{/if}
 							<Menu label={'Actions for note ' + n} class="icon small">
 								{#snippet trigger()}<More />{/snippet}
 								{#snippet children(close)}
@@ -310,22 +418,12 @@
 											<Edit />Edit note and marks
 										</Button>
 									{/if}
-									{#if r.owner}<Button
-											size="room"
-											variant="destructive"
-											class="menu-item danger"
-											onclick={() => {
-												close();
-												void r.change(c, null);
-											}}
-										>
-											<Trash />Delete note
-										</Button>{/if}
+
 								{/snippet}
 							</Menu>
 						</div>
-						<Button size="room" variant="ghost" class="body" onclick={() => r.select(c)}>
-							<span class="meta mono">
+						<Button size="room" variant="ghost" class="body" onclick={() => r.select(c, undefined, 'feed')}>
+							<span class="meta mono stamp">
 								#{n} · v{c.v}{r.still
 									? ''
 									: ' · ' +
@@ -342,7 +440,7 @@
 						</Button>
 						{#if r.owner}<LocalFiles paths={c.localPaths} />{/if}
 						{#each pins as pin, j}
-							<Button size="room" variant="ghost" class="pin" onclick={() => r.select(c, j)}>
+							<Button size="room" variant="ghost" class="pin" onclick={() => r.select(c, j, 'feed')}>
 								<b>{pinLabel(n, j, pins.length)}</b>{pin.note || 'Show pin'}
 							</Button>
 						{/each}
@@ -370,75 +468,75 @@
 								{#if r.owner}<LocalFiles paths={rep.localPaths} />{/if}
 							</div>
 						{/each}
-						{#if r.thread === c.id}
-							<form
-								use:arrive={'draft'}
-								onsubmit={(e) => {
-									e.preventDefault();
-									void r.sendReply(c);
-								}}
-							>
-								<Input
-									class="field"
-									id="reply"
-									type="text"
-									bind:value={r.reply}
-									disabled={r.sendingReply}
-									maxlength={5000}
-									aria-label="Reply"
-									placeholder={r.owner ? 'Reply or drop files…' : 'Write a reply…'}
-								/>
-								{#if r.owner}<LinkFile add={(input) => dropReply(c, input)} />{/if}
-								<Button
-									size="room"
-									variant="default"
-									type="submit"
-									class="action mini"
-									aria-label="Post reply"
-									disabled={r.sendingReply || !!r.linking || (!r.reply.trim() && !r.replyPaths.length)}
-								>
-									<Arrow />
-								</Button>
-							</form>
-							{#if r.owner}
-								{#if r.linking === c.id}
-									<TaskProgress label="Finding local paths…" delay={200} />
-								{:else if r.linkHint?.target === c.id}
-									<p class="fine" role="status">{r.linkHint.text}</p>
-								{/if}
-								<LocalFiles paths={r.replyPaths} remove={r.sendingReply ? undefined :
-									(file) => { r.replyPaths = r.replyPaths.filter((path) => path !== file); }} />
-							{/if}
-						{:else}
-							<Button size="room" variant="ghost" class="reply-link" onclick={() => reply(c)}>
-								Reply
-							</Button>
-						{/if}
+						<Button size="room" variant="ghost" class="reply-link" aria-expanded={r.thread === c.id}
+							onclick={() => reply(c)}><Reply />{r.replyTarget === c.id && (r.reply || r.replyPaths.length) ? 'Continue reply' : 'Reply'}</Button>
 					</article>
 				{:else}
-					<div class="empty">
+					<div class="empty" use:arrive={'note'}>
 						<Note /><b>{list.length ? 'No matching notes' : 'No notes here yet'}</b>
 						<span class="fine">
 							{list.length ? 'Check your filters.' : r.owner ? 'Press C or drop files to link them.' : 'Press C to leave feedback.'}
 						</span>
 					</div>
 				{/each}
-				{#if shown.length > cap}<Button
-						size="room"
-						variant="secondary"
-						class="btn more"
-						onclick={() => (cap += 60)}
-					>
-						Show more
-					</Button>{/if}
+				{#if rows.length}<div aria-hidden="true" style:height={(offsets[shown.length]-offsets[rows[rows.length-1].i+1])+'px'}></div>{/if}
 			</div>
-			{#if !r.noteOnRail || app.device === 'narrow'}
-				<div class="foot" use:localDrop={r.owner ? dropNote : undefined}>
-					<Button size="room" variant="secondary" class="btn" onclick={compose}>
-						<Note />{r.mark.dirty ? 'Continue draft' : 'Add note'}<span class="spacer"></span><Kbd>C</Kbd>
+			<div class="foot" use:localDrop={r.owner && !writing ? (input) => parent ? dropReply(parent,input) : dropNote(input) : undefined}>
+				{#if parent && !r.mark.writing}
+					{@const c = parent}
+					<div class="reply-to">
+						<Reply /><b class="cut">Reply to {c.author} · #{r.num(c)}</b><span class="spacer"></span>
+						<Button size="room" variant="ghost" class="icon small" aria-label="Minimise reply"
+							disabled={r.sendingReply || !!r.linking} onclick={() => collapseReply(c)}><X /></Button>
+					</div>
+					<form
+						use:arrive={'draft'}
+						onsubmit={(e) => {
+							e.preventDefault();
+							void r.sendReply(c);
+						}}
+					>
+						<Input
+							class="field"
+							id="reply"
+									onkeydown={(e) => { if (e.key === 'Escape' && !r.sendingReply && !r.linking) collapseReply(c); }}
+							type="text"
+							bind:value={r.reply}
+							disabled={r.sendingReply}
+							maxlength={5000}
+							aria-label="Reply"
+							placeholder={r.owner ? 'Reply or drop files…' : 'Write a reply…'}
+						/>
+						{#if r.owner}<LinkFile add={(input) => dropReply(c, input)} />{/if}
+						<Button
+							size="room"
+							variant="default"
+							type="submit"
+							class="action mini"
+							aria-label="Post reply"
+							disabled={r.sendingReply || !!r.linking || (!r.reply.trim() && !r.replyPaths.length)}
+						>
+							<Arrow />
+						</Button>
+					</form>
+					{#if r.owner}
+						{#if r.linking === c.id}
+							<TaskProgress label="Finding local paths…" delay={200} />
+						{:else if r.linkHint?.target === c.id}
+							<p class="fine" role="status">{r.linkHint.text}</p>
+						{/if}
+						<LocalFiles paths={r.replyPaths} remove={r.sendingReply ? undefined :
+							(file) => { r.replyPaths = r.replyPaths.filter((path) => path !== file); }} />
+					{/if}
+				{:else if writing && !r.mark.active && !r.mark.inline}
+					<Draft {r} docked />
+				{:else}
+					<Button size="room" variant="secondary" class="btn compose" onclick={compose}>
+						<Note />Add note<span class="spacer"></span>
+						{#if !r.still}<span class="mono">{clock(r.player.clock)}</span>{/if}<Kbd>C</Kbd>
 					</Button>
-				</div>
-			{/if}
+				{/if}
+			</div>
 		</Tabs.Content>
 		<Tabs.Content class="review-tab" value="changes">
 			<div class="history-filters">
@@ -707,10 +805,11 @@
 		color: var(--second);
 		text-transform: capitalize;
 		font-size: 12px;
-		border-bottom: 2px solid transparent;
+		border: 0;
 	}
 	.notes-panel :global(.tab:focus-visible) {
-		outline-offset: -3px;
+		outline: 2px solid transparent;
+		box-shadow: inset 0 -2px var(--iris);
 	}
 	@media (max-width: 767px), (pointer: coarse) {
 		.notes-panel :global(.tab) {
@@ -718,7 +817,6 @@
 		}
 	}
 	.notes-panel :global(.tab[data-state='active']) {
-		border-color: var(--iris);
 		color: var(--iris);
 		font-weight: 640;
 	}
@@ -777,6 +875,9 @@
 	.reply b {
 		font-size: 12px;
 		font-weight: 620;
+	}
+	.who :global(.delete-note:is(:hover, :focus-visible)) {
+		color: var(--red);
 	}
 	.who :global(svg) {
 		height: 16px;
@@ -917,5 +1018,64 @@
 		.notes-panel :global(.tab) {
 			font-size: 13px;
 		}
+	}
+	.find, .reply-to {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.find { padding: 0 12px 6px; }
+	.find :global(.field) { min-width: 0; flex: 1; }
+	.reply-to { font-size: 12px; margin-bottom: 4px; }
+	.reply-to :global(svg), .notes-panel :global(.reply-link svg) {
+		width: 14px;
+		height: 14px;
+		flex: none;
+	}
+	.notes-panel :global(.reply-link) {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--second);
+	}
+	[role=feed] article {
+		padding: 10px 12px;
+		transition: background var(--move) var(--curve), border-color var(--move) var(--curve);
+	}
+	article.responding { background: var(--shelf); border-left-color: var(--iris); }
+	article.resolved:not(.active, :hover, :focus-within) :global(.body) { color: var(--second); }
+	.stamp {
+		background: var(--tint);
+		border-radius: 6px;
+		padding: 3px 6px;
+		transition: background var(--quick) var(--curve);
+	}
+	article:is(:hover,:focus-within) .stamp { background: var(--well); }
+	.notes-panel :global(.body) { gap: 8px; padding: 4px 0; }
+	.reply { margin: 6px 0 6px 12px; padding: 4px 0 4px 12px; }
+	.foot {
+		flex: none;
+		background: var(--paper);
+		padding-bottom: max(10px, env(safe-area-inset-bottom));
+	}
+	.foot :global(.compose) { color: var(--second); }
+	.foot :global(.compose .mono) { font-size: 12px; color: var(--iris); }
+	.foot :global(.docked) { max-height: min(38dvh, 320px); }
+	@media (hover: hover) and (pointer: fine) {
+		[role=feed] .who :global(button:last-child) { transition: opacity var(--quick) var(--curve); }
+		[role=feed] article:not(:hover,:focus-within,.active) .who :global(button:last-child) { opacity: .55; }
+		article:is(:hover,:focus-within) :global(.reply-link) { color: var(--iris); }
+	}
+	@container (max-width: 360px) {
+		.filters { gap: 2px; padding: 6px; }
+		.filters :global(.switcher button) { padding-inline: 6px; }
+	}
+	:global(.room.keyboard) .notes-panel:has(.foot:focus-within) :is(.queue,.filters) { display: none; }
+	@media (max-height: 500px) {
+		.tabs { height: 44px; }
+		.filters { padding-block: 2px; }
+		.foot { padding: 4px 8px; }
+		.reply-to { margin: 0; }
+		.notes-panel:has(.foot:focus-within) :is(.queue,.filters) { display: none; }
 	}
 </style>

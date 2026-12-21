@@ -7,7 +7,6 @@ export async function reviewBundle(lab = false) {
 	const fixture = {
 		'$app/env': `export const dev = ${lab};`,
 		'$app/navigation': 'export function goto() { throw Error("Unexpected navigation"); }',
-		'svelte-sonner': 'export const toast = { error(message) { throw Error(message); } };',
 		'media-captions': 'export function parseText() {}'
 	};
 	const compiled = await build({

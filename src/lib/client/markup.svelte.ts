@@ -1,7 +1,7 @@
 import type { Comment, MarkStyle, Mode, Pin, Point, Shape, Side, Tool } from '#lib/types.js';
 import { pinsOf } from '#lib/types.js';
 import { bounds, markStyle, styleMenu } from '#lib/marks.js';
-import { toast } from 'svelte-sonner';
+import { toast } from '#lib/client/notices.js';
 import { layoutLabel } from './lettering.js';
 import { transformLabel, type LabelAction } from './label-gesture.js';
 import type { SmartSnap } from './smart-snap.svelte.js';

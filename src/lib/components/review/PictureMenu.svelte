@@ -6,7 +6,7 @@
 	import { prefs } from '#lib/client/state.svelte.js';
 	import type { Point } from '#lib/types.js';
 	import { tick } from 'svelte';
-	import { toast } from 'svelte-sonner';
+	import { toast } from '#lib/client/notices.js';
 	import Check from '@lucide/svelte/icons/check';
 	import Write from '@lucide/svelte/icons/message-square-plus';
 	import Pin from '@lucide/svelte/icons/map-pin';

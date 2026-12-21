@@ -1,6 +1,6 @@
 {
 	"name": "review-room",
-	"version": "3.2.0",
+	"version": "3.2.1",
 	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
@@ -37,6 +37,7 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"start": "node bin/reviewroom.js serve --open",
 		"share": "node bin/reviewroom.js serve --share",
+		"phone": "node scripts/phone.js",
 		"rr": "node bin/reviewroom.js",
 		"mcp": "node bin/reviewroom.js mcp",
 		"release": "node scripts/release.js",
@@ -59,6 +60,7 @@
 		"media-captions": "^0.0.18",
 		"mode-watcher": "^1.1.0",
 		"paneforge": "^1.0.2",
+		"qrcode-terminal": "0.12.0",
 		"shadcn-svelte": "^1.8.2",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
