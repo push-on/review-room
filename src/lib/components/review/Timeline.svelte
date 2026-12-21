@@ -73,11 +73,11 @@
 				({ c, t }) =>
 					t != null &&
 					t >= p.origin &&
-					t <= p.origin + p.span &&
-					(!r.author || r.author === c.author) &&
-					(r.filter === 'all' || r.filter === c.status)
+					t <= p.origin + p.span
 			)
 	);
+	const matches = (c: import('#lib/types.js').Comment) =>
+		(!r.author || r.author === c.author) && (r.filter === 'all' || r.filter === c.status);
 	const end = $derived(p.onClock(i, track.duration));
 	const showWave = $derived(!slim);
 	const playPos = $derived(pct(p.clock));
@@ -265,7 +265,8 @@
 			class:slim
 			class:focus
 			class:dragging={p.dragging}
-			class:marked={points.length > 0}
+			class:marked={points.some(({ c }) => matches(c))}
+			data-filter={r.filter}
 			bind:this={box}
 			bind:clientWidth={w}
 			bind:clientHeight={h}
@@ -355,7 +356,7 @@
 							(c.status === 'resolved' ? ' resolved' : '')}
 						aria-label={'Note ' + n + ' at ' + clock(c.t, true)}
 						title={c.author + ' · ' + clock(c.t, true) + ' ' + c.text}
-						style={`left:${within(pct(t!), 0.6, 99.4) + '%'};--author:${userColor(c.author)}`}
+						style={`${r.author && r.author !== c.author ? 'display:none;' : ''}left:${within(pct(t!), 0.6, 99.4) + '%'};--author:${userColor(c.author)}`}
 						onclick={() => r.select(c)}
 					>
 						{n}
@@ -624,6 +625,9 @@
 		padding: 5px;
 		white-space: nowrap;
 	}
+	/* Filtering status should not rebuild every marker and tooltip. */
+	.timeline[data-filter="open"] :global(.marker.resolved),
+	.timeline[data-filter="resolved"] :global(.marker:not(.resolved)) { display: none; }
 	.timeline :global(.marker) {
 		position: absolute;
 		top: 2px;

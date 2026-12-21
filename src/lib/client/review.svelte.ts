@@ -1,3 +1,4 @@
+import { indexNotes } from './note-index.js';
 import {
 	attachmentRows,
 	initialReference,
@@ -11,7 +12,7 @@ import { localPaths, pathLimit } from '#lib/local-paths.js';
 import type { FileDrop } from './path-drops.js';
 import { goto } from '$app/navigation';
 import { tick } from 'svelte';
-import { confirmAction, askText } from './prompts.svelte.js';
+import { askText } from './prompts.svelte.js';
 import { toast } from '#lib/client/notices.js';
 import {
 	still,
@@ -210,6 +211,12 @@ export class Review {
 	);
 	player = $state.raw<Playback>(null!);
 	notes = $derived(this.project.comments.filter((c) => c.asset === this.aid).sort(byTime));
+	private noteIndex = $derived(indexNotes(this.notes));
+	noteQuery = $state('');
+	newestNotes = $state(false);
+	replyTarget = $state('');
+	feedTop = 0;
+	rowHeights = new Map<string, number>();
 	comment = $state('');
 	selected = $derived(this.notes.find((c) => c.id === this.comment));
 	queue = $state(false);
@@ -227,6 +234,7 @@ export class Review {
 	linking = $state('');
 	linkHint = $state.raw<{ target: string; session: number; text: string } | null>(null);
 	lastFocused = $state('');
+	focusRequest = $state(0);
 	focus = $state(false);
 	full = $state(false);
 	idle = $state(false);
@@ -689,10 +697,10 @@ export class Review {
 			: this.slot === which;
 	}
 	notesFor(n: number) {
-		return this.notes.filter((c) => c.v === n);
+		return this.noteIndex.versions.get(n) ?? [];
 	}
 	num(c: Comment) {
-		return this.notesFor(c.v).findIndex((x) => x.id === c.id) + 1;
+		return this.noteIndex.numbers.get(c.id) ?? 0;
 	}
 	notesAt(which: Slot) {
 		const v = this.versionAt(which);
@@ -783,7 +791,7 @@ export class Review {
 		const { start, end } = this.mark.data;
 		if (start != null && !this.still) this.pointNote(start, end);
 	}
-	select(c: Comment, pin?: number, origin: 'center' | 'link' | 'canvas' = 'center') {
+	select(c: Comment, pin?: number, origin: 'center' | 'link' | 'canvas' | 'feed' = 'center') {
 		if (this.mark.saving) return;
 		if (this.external && c.side === 'reference') this.setReference();
 		if ((c.v !== this.left.n && c.v !== this.right?.n) || (c.side === 'reference' && this.comparing)) {
@@ -793,19 +801,18 @@ export class Review {
 		const i = this.right?.n === c.v || (this.reference && c.side === 'reference') ? 1 : 0;
 		this.target(i, c.side || 'both');
 		this.mark.show = true;
-		this.revealNote = origin === 'center';
+		this.revealNote = origin === 'center' || origin === 'feed';
 		this.comment = c.id;
 		if (!this.still && origin !== 'canvas') this.pointNote(c.t, c.end);
-		if (origin === 'center') this.center(c, pin);
+		if (this.revealNote) this.center(c, pin);
 		if (origin !== 'canvas' || (!this.focus && !this.cinema)) this.open();
-		this.filter = 'all';
-		this.author = '';
+		if (origin !== 'feed') {
+			this.filter = 'all';
+			this.author = '';
+			this.noteQuery = '';
+		}
 		this.lastFocused = c.id;
-		void tick().then(() =>
-			document
-				.querySelector('[data-comment="' + CSS.escape(c.id) + '"]')
-				?.scrollIntoView({ block: 'nearest' })
-		);
+		this.focusRequest++;
 	}
 	openByVersion = $derived.by(() => {
 		const counts = new Map<number, number>();
@@ -1005,6 +1012,7 @@ export class Review {
 	write() {
 		if (!this.lockTime()) return;
 		this.focus = false;
+		this.thread = '';
 		this.mark.writing = true;
 		void tick().then(() => document.getElementById('comment-draft')?.focus());
 	}
@@ -1087,6 +1095,9 @@ export class Review {
 			m.clear();
 			this.linkHint = null;
 			this.comment = note.id;
+			this.noteQuery = '';
+			this.lastFocused = note.id;
+			this.focusRequest++;
 			this.filter = 'all';
 			this.author = '';
 			if (edit)
@@ -1109,21 +1120,48 @@ export class Review {
 			this.sendingReply = false;
 		}
 	}
-	async change(c: Comment, body: Record<string, unknown> | null) {
-		if (
-			!body &&
-			!(await confirmAction(
-				'Delete note?',
-				'This permanently removes the note, its marks and all replies.',
-				'Delete note'
-			))
-		)
-			return;
+	deleting = $state<string[]>([]);
+	async deleteNote(c: Comment) {
+		if (!this.owner || this.deleting.includes(c.id)) return;
+		const path = '/api/projects/' + this.pid + '/comments/' + c.id;
+		this.deleting = [...this.deleting, c.id];
+		try {
+			// guardWrite requires JSON even for DELETE.
+			const { undo } = await api<{ undo: string }>('DELETE', path, {});
+			if (this.index >= 0) this.queuePosition = this.index;
+			this.project = {
+				...this.project,
+				comments: this.project.comments.filter(note => note.id !== c.id),
+				queue: this.queueItems.filter(note => note.id !== c.id)
+			};
+			if (this.comment === c.id) this.comment = '';
+			if (this.lastFocused === c.id) this.lastFocused = '';
+			if (this.thread === c.id) this.thread = '';
+			if (this.replyTarget === c.id) this.replyTarget = '';
+			toast.success('Note deleted · v' + c.v, {
+				duration: 12000,
+				action: { label: 'Undo', onClick: async () => {
+					try {
+						const fresh = await api<Project>('POST', path, { undo });
+						// A fast undo can coalesce with delete in the event stream.
+						if (fresh.rev >= this.project.rev) this.project = fresh;
+						toast.success('Note restored');
+					} catch (e) {
+						toast.error(errorText(e));
+					}
+				} }
+			});
+		} catch (e) {
+			toast.error(errorText(e));
+		} finally {
+			this.deleting = this.deleting.filter(id => id !== c.id);
+		}
+	}
+	async change(c: Comment, body: Record<string, unknown>) {
 		try {
 			const updated = await api<Comment>(
-				body ? 'PATCH' : 'DELETE',
-				'/api/projects/' + this.pid + '/comments/' + c.id,
-				body ? { ...body, author: prefs.reviewer.trim() || 'Reviewer' } : undefined
+				'PATCH', '/api/projects/' + this.pid + '/comments/' + c.id,
+				{ ...body, author: prefs.reviewer.trim() || 'Reviewer' }
 			);
 			if (body && 'reply' in body) {
 				if (updated?.id === c.id)
@@ -1132,10 +1170,15 @@ export class Review {
 				this.replyPaths = [];
 				this.linkHint = null;
 				this.thread = '';
+				this.replyTarget = '';
 				toast.success('Reply posted');
 			}
+			if (body?.status && updated?.id === c.id && updated.status === body.status) {
+				// The server has committed the patch. Do not wait for the project stream to reflect it.
+				this.project = { ...this.project, comments: this.project.comments.map(note =>
+					note.id === c.id ? updated : note) };
+			}
 			if (body?.status) toast.success(body.status === 'resolved' ? 'Resolved' : 'Reopened');
-			if (!body && this.comment === c.id) this.comment = '';
 		} catch (e) {
 			toast.error(errorText(e));
 		}

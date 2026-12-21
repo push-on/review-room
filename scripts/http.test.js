@@ -126,6 +126,38 @@ async function serveFixture(t, fixture, guestMode = false) {
 	return { base, get, post, parse, logs: () => log };
 }
 
+test('one-click delete and undo preserve exact threads on each cut and media type', {
+	skip: !fs.existsSync('build/index.js'), timeout: 20000
+}, async (t) => {
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-note-undo-'));
+	const store = new Store(path.join(fixture, 'data'));
+	const { id } = store.create('Test');
+	const { get, post, parse } = await serveFixture(t, fixture);
+	assert.equal((await parse(await get('/api/storage'))).root, store.root);
+	for (const kind of ['video', 'image', 'audio']) {
+		store.edit(id, p => p.assets.push({id:kind, title:kind,
+			versions:[1,2].map(n => ({n,kind,dur:8,fps:24}))}));
+		for (const v of [1,2]) {
+			const note = store.addComment(id, {asset:kind, v, t:1, text:'Check',
+				...(kind === 'audio' ? {end:3} : {pins:[{x:0.5,y:0.25}]})});
+			store.patchComment(id, note.id, {reply:'Here', status:v === 1 ? 'open' : 'resolved'});
+		}
+		const before = store.require(id).comments;
+		for (const note of before.filter(c => c.asset === kind)) {
+			const url = '/api/projects/' + id + '/comments/' + note.id;
+			assert.ok([403,415].includes((await get(url,{method:'DELETE'})).status));
+			const { undo } = await parse(await get(url, {method:'DELETE',
+				headers:{'content-type':'application/json'},body:'{}'}));
+			assert.deepEqual(store.require(id).comments, before.filter(c => c.id !== note.id));
+			assert.equal((await post(url+'x', {undo})).status,410);
+			const view = await parse(await post(url,{undo}));
+			assert.deepEqual(view.comments.find(c => c.id === note.id), note);
+			assert.deepEqual(store.require(id).comments, before);
+			assert.equal((await post(url,{undo})).status,410);
+		}
+	}
+});
+
 test('shared guests cannot use owner favourites or desktop file actions', {
 	skip: !fs.existsSync('build/index.js'), timeout: 15000
 }, async (t) => {
@@ -204,6 +236,8 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	const note = await parse(await post(route, input));
 	assert.deepEqual(note.localPaths, input.localPaths);
 	const edit = route + '/' + note.id;
+	assert.equal((await guest(edit, null, 'DELETE')).status, 403);
+	assert.equal((await guest(edit, {undo:'fake'})).status, 403);
 	const patch = async data => parse(await get(edit, {method:'PATCH',
 		headers:{'content-type':'application/json'}, body:JSON.stringify(data)}));
 	await patch({text:'Updated colour', localPaths:['D:\\PrivateFolder\\b.png']});
