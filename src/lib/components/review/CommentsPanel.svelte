@@ -145,7 +145,7 @@
 	}
 	function search() {
 		searching = !searching;
-		if (searching) void tick().then(() => document.getElementById('find-notes')?.focus());
+		if (searching) void tick().then(() => document.getElementById('find-notes')?.focus({preventScroll:true}));
 		else {
 			r.noteQuery = '';
 			document.getElementById('search-notes')?.focus();
@@ -224,7 +224,7 @@
 		r.mark.writing = false;
 		r.replyTarget = c.id;
 		r.thread = c.id;
-		void tick().then(() => document.getElementById('reply')?.focus());
+		void tick().then(() => document.getElementById('reply')?.focus({preventScroll:true}));
 	}
 	async function dropReply(c: Comment, data: FileDrop) {
 		if (r.thread !== c.id) await reply(c);
@@ -1081,4 +1081,17 @@
 		.reply-to { margin: 0; }
 		.notes-panel:has(.foot:focus-within) :is(.queue,.filters) { display: none; }
 	}
+	:global(.room.composing) .notes-panel :is(.tabs,.filters,.find,.queue) { display: none; }
+	:global(.room.composing) .notes-panel .foot {
+		padding: 4px 6px 6px;
+		min-width: 0;
+		max-height: 100%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	:global(.room.composing) .notes-panel .foot .reply-to { margin: 0; }
+	:global(.room.composing) form :global(.action) { min-width: 44px; min-height: 44px; }
+	:global(.room.composing) form :global(input) { min-height: 44px; }
+	:global(.room.composing) .notes-panel:has(:global(.draft.expanded)) [role=feed] { padding-block: 0; overflow: hidden; }
+	:global(.room.short-input) .reply-to { display: none; }
 </style>

@@ -56,7 +56,7 @@
 	>
 		<Return />
 	</Button>
-	<nav class="assets" aria-label="Project files">
+	<nav class="assets" class:single={total <= 1} aria-label="Project files">
 		<ToolButton
 			class="small"
 			side="bottom"
@@ -441,6 +441,7 @@
 		}
 	}
 	@media (max-width: 767px) {
+		.assets.single { display: none; }
 		.status,
 		.amount {
 			display: none;

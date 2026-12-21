@@ -79,12 +79,13 @@
 					<Minus />
 				</Button>
 			</div>
+			<div class="draft-fields">
 			<Textarea
 				id="comment-draft"
 				rows={docked ? 2 : 3}
 				class="field"
 				aria-label="Note"
-				placeholder={r.owner ? 'Leave feedback or drop files to link…' : 'Leave feedback…'}
+				placeholder="Leave feedback…"
 				maxlength={5000}
 				disabled={m.saving}
 				value={d.text}
@@ -128,6 +129,7 @@
 					</Button>
 				</Label>
 			{/each}
+			</div>
 		{/if}
 		<div class="bottom">
 			{#if !m.writing}
@@ -269,4 +271,48 @@
 	.docked .top b { font-size: 12px; }
 	.docked :global(textarea.field) { min-height: 60px; }
 	.docked:focus-within { border-color: var(--iris); }
+	:global(.room.composing) .draft.expanded {
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		height: var(--editor-height);
+		max-height: var(--editor-height) !important;
+		overflow: hidden;
+		padding: 4px 8px;
+	}
+	:global(.room.composing) .draft-fields {
+		min-height: 0;
+		flex: 1;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scroll-padding-block: 4px;
+	}
+	:global(.room.composing) .draft .draft-fields :global(textarea.field) {
+		display: block;
+		resize: none;
+		min-height: 42px;
+		height: 100%;
+		padding: 7px 10px;
+		line-height: 22px;
+		font-size: 16px;
+		overflow-y: auto;
+		field-sizing: fixed;
+	}
+	:global(.room.composing) .draft.expanded :is(.top,.bottom) {
+		margin: 0;
+		flex: none;
+		flex-wrap: nowrap;
+		gap: 4px;
+	}
+	:global(.room.composing) .draft.expanded .top { height: 40px; }
+	:global(.room.composing) .draft.expanded .bottom { height: 46px; }
+	:global(.room.composing) .draft.expanded .top :global(.mono) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+	:global(.room.composing) .draft.expanded :global(.icon) { width: 40px; height: 40px; }
+	:global(.room.composing) .draft.expanded :global(.action) { min-height: 42px; padding-inline: 16px; }
+	:global(.room.composing) .draft :global(.pin) { margin: 4px 0; }
+	:global(.room.composing) .draft :global(.pin input) { min-width: 0; }
+	@media (max-width: 767px), (pointer: coarse) {
+		.expanded .bottom > .fine, .expanded .top:has(:global(.mono)) b {display:none}
+	}
+	:global(.room.short-input) .draft.expanded .top { display: none; }
 </style>

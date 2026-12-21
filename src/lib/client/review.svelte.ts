@@ -1014,7 +1014,7 @@ export class Review {
 		this.focus = false;
 		this.thread = '';
 		this.mark.writing = true;
-		void tick().then(() => document.getElementById('comment-draft')?.focus());
+		void tick().then(() => document.getElementById('comment-draft')?.focus({preventScroll:true}));
 	}
 	async linkFiles(input: FileDrop, thread = '') {
 		const m = this.mark;

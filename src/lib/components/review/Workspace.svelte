@@ -119,31 +119,66 @@
 	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
-	$effect(()=>{r.player.cuts=r.left.cuts||[]});
-	// iOS can pan the visual viewport without resizing the layout viewport.
-	// Follow it only while typing in Notes, never on pinch zoom.
+	$effect(()=>{r.player.cuts=r.left?.cuts||[]});
+	// Safari can scroll the visual viewport independently while its keyboard animates.
 	function fitKeyboard(room: HTMLElement) {
 		const viewport = window.visualViewport;
-		if (!viewport) return;
-		function update() {
-			const editing = viewport?.scale === 1 && room.querySelector('.notes :is(input,textarea):focus');
-			if (editing && viewport && viewport.height < innerHeight - 60) {
-				room.style.height = viewport.height + 'px';
-				room.style.top = viewport.offsetTop + 'px';
-				room.classList.add('keyboard');
-			} else {
-				room.style.removeProperty('height');
-				room.style.removeProperty('top');
-				room.classList.remove('keyboard');
-			}
-		}
+		const phone = matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1024px)');
 		const controller = new AbortController();
 		const options = { signal: controller.signal };
-		viewport.addEventListener('resize', update, options);
-		viewport.addEventListener('scroll', update, options);
-		room.addEventListener('focusin', update, options);
-		room.addEventListener('focusout', update, options);
-		return { destroy: () => controller.abort() };
+		let frame = 0, settle = 0, blur = 0;
+		function update() {
+			frame = 0;
+			const field = room.querySelector('.notes :is(input,textarea):focus, [data-compose] :is(input,textarea):focus');
+			const height = Math.floor(viewport?.height ?? window.innerHeight);
+			const keyboard = phone.matches && !!field && (viewport?.scale ?? 1) <= 1.05;
+			if (keyboard) removal.observe(room, { childList: true, subtree: true });
+			else removal.disconnect();
+			room.classList.toggle('keyboard', keyboard);
+			room.classList.toggle('composing', keyboard && !!field?.closest('[data-compose],.foot'));
+			room.classList.toggle('short-input', keyboard && height < 245);
+			if (keyboard) {
+				room.style.setProperty('--visible-height', height + 'px');
+				room.style.setProperty('--visible-top', Math.max(0, viewport?.offsetTop ?? 0) + 'px');
+			} else {
+				room.style.removeProperty('--visible-height');
+				room.style.removeProperty('--visible-top');
+			}
+		}
+		function schedule() {
+			if (!frame) frame = requestAnimationFrame(update);
+			clearTimeout(settle);
+			settle = window.setTimeout(update, 350);
+		}
+		// A submitted draft can unmount without dispatching blur on WebKit.
+		const removal = new MutationObserver(() => {
+			if (!room.contains(document.activeElement)) schedule();
+		});
+		viewport?.addEventListener('resize', schedule, options);
+		viewport?.addEventListener('scroll', schedule, options);
+		window.addEventListener('resize', schedule, options);
+		window.addEventListener('scroll', schedule, options);
+		room.addEventListener('focusin', (e) => {
+			if (!(e.target instanceof Element) || !e.target.matches('input, textarea')) return;
+			clearTimeout(blur);
+			schedule();
+		}, options);
+		room.addEventListener('mousedown', (e) => {
+			if (room.classList.contains('composing') && e.target instanceof Element &&
+				e.target.closest('[data-compose] button, .foot button')) e.preventDefault();
+		}, options);
+		// Keep buttons under the finger until the tap finishes.
+		room.addEventListener('focusout', () => {
+			clearTimeout(blur);
+			blur = window.setTimeout(schedule, 160);
+		}, options);
+		return { destroy() {
+			controller.abort();
+			removal.disconnect();
+			cancelAnimationFrame(frame);
+			clearTimeout(settle);
+			clearTimeout(blur);
+		} };
 	}
 	// An inspection is valid only for the same frame, comparison and tool.
 	$effect(() => {
@@ -996,7 +1031,6 @@
 			--sheet-height: 56dvh;
 			padding-bottom: 56dvh;
 		}
-		.room:global(.keyboard) .work.sheet { --sheet-height: 100%; padding-bottom: 0; }
 	}
 	@media (max-width: 767px) and (max-height: 540px) and (orientation: portrait) {
 		.work.sheet { --sheet-height: 100%; padding-bottom: 0; }
@@ -1004,5 +1038,39 @@
 	@media (max-height: 500px) and (orientation: landscape) {
 		.work.sheet { padding-bottom: 0; }
 		.notes.temporary { top: 0; left: auto; width: min(var(--panel), 56vw); height: 100%; }
+	}
+	.room:global(.keyboard) {
+		top: var(--visible-top, 0px);
+		bottom: auto;
+		height: var(--visible-height);
+		max-height: none;
+		padding-block: 0;
+		--editor-height: min(188px, max(138px, calc(var(--visible-height) * .49)));
+	}
+	.room:global(.keyboard) .head,
+	.room:global(.composing) :is(.film,.tools,.transport,.properties,.small-queue,.escape),
+	.room:global(.composing) :global(.tools-handle),
+	.room:global(.composing) :global(.rail),
+	.room:global(.composing) :global(.float) { display: none; }
+	.room:global(.keyboard) .work.sheet { padding-bottom: 0; --sheet-height: 100%; }
+	.room:global(.composing) .work.sheet {
+		--sheet-height: calc(var(--editor-height) + 12px);
+		padding-bottom: var(--sheet-height);
+	}
+	.room:global(.composing) .work.sheet:has(:global(#reply)) {
+		--sheet-height: min(190px, calc(var(--visible-height) * .56));
+	}
+	.room:global(.composing) .canvas-area:has(> :global(.draft.expanded)) .stage {
+		bottom: calc(var(--editor-height) + 12px);
+	}
+	.room:global(.composing) .screen-area .canvas-area > :global(.draft.expanded) {
+		bottom: 6px;
+		width: calc(100% - 12px);
+	}
+	.room:global(.composing.short-input) { --editor-height: calc(var(--visible-height) - 12px); }
+	.room:global(.composing.short-input) .work.sheet { padding-bottom: 0; --sheet-height: 100%; }
+	@media (orientation: landscape) {
+		.room:global(.composing) .work.sheet { padding-bottom: 0; }
+		.room:global(.composing) .work.sheet .notes.temporary { height: 100%; }
 	}
 </style>
