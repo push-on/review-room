@@ -1,5 +1,5 @@
-import { Bt as run, a as bind_props, f as spread_props, g as getContext, o as derived, r as attributes, u as props_id, v as setContext } from "./server2.js";
-import { B as Context, C as isHTMLElement, M as createBitsAttrs, N as getAriaChecked, O as boolToEmptyStrOrUndef, V as attachRef, X as mergeProps, _ as createId, at as isWritableBox, ct as toReadonlyBox, et as BoxSymbol, i as Control_hint, it as isBox, j as boolToTrueOrUndef, k as boolToStr, lt as Icon, nt as boxFrom, ot as isWritableSymbol, r as tv, rt as boxWith, s as cn, tt as boxFlatten, z as watch } from "./button.js";
+import { Ht as run, _ as getContext, a as bind_props, f as spread_props, o as derived, r as attributes, u as props_id, y as setContext } from "./server2.js";
+import { A as boolToStr, B as watch, H as attachRef, M as boolToTrueOrUndef, N as createBitsAttrs, P as getAriaChecked, V as Context, Z as mergeProps, a as Icon, at as isBox, c as cn, i as Control_hint, it as boxWith, k as boolToEmptyStrOrUndef, lt as toReadonlyBox, nt as boxFlatten, ot as isWritableBox, r as tv, rt as boxFrom, st as isWritableSymbol, tt as BoxSymbol, v as createId, w as isHTMLElement } from "./button.js";
 import { C as registerBitAgent, D as ARROW_UP, E as ARROW_RIGHT, F as PAGE_UP, M as HOME, P as PAGE_DOWN, S as noop, T as ARROW_LEFT, w as ARROW_DOWN } from "./input.js";
 // node_modules/svelte-toolbelt/dist/box/box.svelte.js
 function box(initialValue) {
@@ -715,6 +715,17 @@ function Segments($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/undo-2.svelte
+var __iconData$1 = {
+	"name": "undo-2",
+	"size": 24,
+	"node": [["path", { "d": "M9 14 4 9l5-5" }], ["path", { "d": "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" }]]
+};
+__iconData$1.node;
+function Undo_2($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
+}
 // node_modules/@lucide/svelte/dist/icons/hard-drive.svelte
 var __iconData = {
 	"name": "hard-drive",
@@ -731,5 +742,5 @@ function Hard_drive($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { cssEscape as a, RovingFocusGroup as i, Segments as n, Toggle_group_item as r, Hard_drive as t };
+export { RovingFocusGroup as a, Toggle_group_item as i, Undo_2 as n, cssEscape as o, Segments as r, Hard_drive as t };
 

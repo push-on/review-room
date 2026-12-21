@@ -1,5 +1,5 @@
-import { Bt as run, Nt as attr, l as head, m as html, o as derived } from "./server2.js";
-import { an as on, cn as createSubscriber, on as MediaQuery } from "./button.js";
+import { Ft as attr, Ht as run, h as html, l as head, o as derived } from "./server2.js";
+import { an as MediaQuery, in as on, sn as createSubscriber } from "./button.js";
 // node_modules/runed/dist/internal/configurable-globals.js
 var defaultWindow$1 = void 0;
 // node_modules/runed/dist/internal/utils/dom.js
@@ -687,10 +687,7 @@ function createDerivedTheme() {
 		return current();
 	} };
 }
-/**
-* Derived store that represents the current mode (`"dark"`, `"light"` or `undefined`)
-*/
-var derivedMode = createDerivedMode();
+createDerivedMode();
 createDerivedTheme();
 // node_modules/mode-watcher/dist/mode.js
 /** Set the mode to light or dark */
@@ -779,5 +776,5 @@ function Mode_watcher($$renderer, $$props) {
 		$$renderer.push(`<!--]-->`);
 	});
 }
-export { userPrefersMode as i, setMode as n, derivedMode as r, Mode_watcher as t };
+export { setMode as n, userPrefersMode as r, Mode_watcher as t };
 

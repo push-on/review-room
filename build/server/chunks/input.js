@@ -1,5 +1,5 @@
-import { Bt as run, Pt as clsx, a as bind_props, f as spread_props, h as getAllContexts, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { $ as cssToStyleObj, B as Context, C as isHTMLElement$1, H as DOMContext, Ht as unmount, K as getWindow$1, Q as executeCallbacks, R as ElementSize, S as isElementOrSVGElement, T as isNotNull, U as contains, V as attachRef, W as getActiveElement, X as mergeProps, Z as styleToString, _ as createId, an as on, g as isEventTargetWithin, h as getEventTargetClosest, m as copyEventPath, mt as prefs, nt as boxFrom, on as MediaQuery, p as captureEventPath, q as afterTick, rt as boxWith, s as cn, sn as SvelteMap, st as simpleBox, w as isIOS, y as isBrowser, z as watch, zt as mount } from "./button.js";
+import { Ht as run, It as clsx, a as bind_props, f as spread_props, g as getAllContexts, o as derived, r as attributes, u as props_id } from "./server2.js";
+import { $ as executeCallbacks, B as watch, C as isElementOrSVGElement, E as isNotNull, G as getActiveElement, H as attachRef, J as afterTick, Q as styleToString, T as isIOS, U as DOMContext, V as Context, W as contains, Z as mergeProps, _ as isEventTargetWithin, an as MediaQuery, b as isBrowser, c as cn, ct as simpleBox, dt as mount, et as cssToStyleObj, g as getEventTargetClosest, h as copyEventPath, in as on, it as boxWith, m as captureEventPath, mt as unmount, on as SvelteMap, q as getWindow$1, rt as boxFrom, v as createId, vt as prefs, w as isHTMLElement$1, z as ElementSize } from "./button.js";
 // node_modules/svelte/src/motion/index.js
 /**
 * A [media query](https://svelte.dev/docs/svelte/svelte-reactivity#MediaQuery) that matches if the user [prefers reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion).
@@ -27,6 +27,8 @@ import { $ as cssToStyleObj, B as Context, C as isHTMLElement$1, H as DOMContext
 */
 var prefersReducedMotion = /*@__PURE__*/ new MediaQuery("(prefers-reduced-motion: reduce)");
 // src/lib/client/ui-motion.ts
+var dockOffset = -64;
+var dockDuration = 260;
 var gsap;
 var loading;
 var loadEngine = () => import("./gsap.js");
@@ -71,6 +73,25 @@ function animate(node, start, end, seconds, paint, props, delay = 0) {
 		onUpdate: () => paint(state.value),
 		onComplete: done
 	});
+}
+function enter(node, kind) {
+	if (!enabled()) return;
+	if (!gsap) {
+		prepareMotion();
+		return;
+	}
+	const duration = kind === "dock" ? dockDuration / 1e3 : kind === "menu" || kind === "guides" ? .14 : kind === "note" ? .15 : .17;
+	const dx = kind === "dock" ? dockOffset : kind === "panel" ? 10 : kind === "tools" ? -5 : 0;
+	const dy = kind === "draft" ? 7 : kind === "note" || kind === "page" ? 4 : kind === "menu" ? 3 : 0;
+	const from = kind === "note" || kind === "page" ? .55 : 0;
+	animate(node, 0, 1, duration, (t) => {
+		node.style.opacity = String(from + (1 - from) * t);
+		if (dx || dy) node.style.translate = dx * (1 - t) + "px " + dy * (1 - t) + "px";
+	}, dx || dy ? ["opacity", "translate"] : ["opacity"]);
+}
+function arrive(node, kind) {
+	enter(node, kind);
+	return { destroy: () => finish(node) };
 }
 function visibilityChanged() {
 	if (document.hidden) stopMotion();
@@ -3640,5 +3661,5 @@ function Input($$renderer, $$props) {
 		});
 	});
 }
-export { ENTER as A, registerBitAgent as C, ARROW_UP as D, ARROW_RIGHT as E, PAGE_UP as F, SHIFT as I, interfaceMotion as L, HOME as M, META as N, CAPS_LOCK as O, PAGE_DOWN as P, prefersReducedMotion as R, noop as S, ARROW_LEFT as T, CONTEXT_MENU_TRIGGER_ATTR as _, getFloatingContentCSSVars as a, resolveDirProp as b, Scroll_lock as c, focusable as d, isFocusable as f, Dismissible_layer as g, Escape_layer as h, FloatingArrowState as i, ESCAPE as j, CONTROL as k, Text_selection_layer as l, tabbable as m, Popper_layer_force_mount as n, Floating_layer as o, isTabbable as p, Popper_layer as r, FloatingAnchorState as s, Input as t, Focus_scope as u, getFirstNonCommentChild as v, ARROW_DOWN as w, getBitsConfig as x, Portal as y };
+export { ENTER as A, registerBitAgent as C, ARROW_UP as D, ARROW_RIGHT as E, PAGE_UP as F, SHIFT as I, arrive as L, HOME as M, META as N, CAPS_LOCK as O, PAGE_DOWN as P, interfaceMotion as R, noop as S, ARROW_LEFT as T, CONTEXT_MENU_TRIGGER_ATTR as _, getFloatingContentCSSVars as a, resolveDirProp as b, Scroll_lock as c, focusable as d, isFocusable as f, Dismissible_layer as g, Escape_layer as h, FloatingArrowState as i, ESCAPE as j, CONTROL as k, Text_selection_layer as l, tabbable as m, Popper_layer_force_mount as n, Floating_layer as o, isTabbable as p, Popper_layer as r, FloatingAnchorState as s, Input as t, Focus_scope as u, getFirstNonCommentChild as v, ARROW_DOWN as w, getBitsConfig as x, Portal as y, prefersReducedMotion as z };
 

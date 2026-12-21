@@ -1,7 +1,10 @@
-import { a as bind_props, f as spread_props, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { B as Context, D as isTouch, F as getDataOpenClosed, H as DOMContext, I as getDataTransitionAttrs, M as createBitsAttrs, V as attachRef, X as mergeProps, _ as createId, d as SafePolygon, g as isEventTargetWithin, h as getEventTargetClosest, k as boolToStr, lt as Icon, rt as boxWith, s as cn, v as PresenceManager, x as isElement, z as watch } from "./button.js";
+import { Ft as attr, Gt as escape_html, a as bind_props, f as spread_props, m as unsubscribe_stores, o as derived, p as store_get, r as attributes, t as attr_class, u as props_id } from "./server2.js";
+import { A as boolToStr, B as watch, H as attachRef, I as getDataOpenClosed, L as getDataTransitionAttrs, N as createBitsAttrs, O as isTouch, S as isElement, U as DOMContext, V as Context, Vt as useNotice, Z as mergeProps, _ as isEventTargetWithin, a as Icon, c as cn, f as SafePolygon, g as getEventTargetClosest, ht as app, it as boxWith, o as Tooltip_trigger, t as Button, v as createId, y as PresenceManager, zt as notice } from "./button.js";
 import { C as registerBitAgent, S as noop, a as getFloatingContentCSSVars, n as Popper_layer_force_mount, o as Floating_layer, p as isTabbable, r as Popper_layer, y as Portal } from "./input.js";
-import { g as Floating_layer_anchor } from "./Choice.js";
+import { n as Undo_2 } from "./hard-drive.js";
+import { g as Floating_layer_anchor, h as Check } from "./Choice.js";
+import { i as Tooltip_content, r as Tooltip } from "./tooltip.js";
+import { t as Trash } from "./trash.js";
 // node_modules/bits-ui/dist/bits/popover/popover.svelte.js
 var popoverAttrs = createBitsAttrs({
 	component: "popover",
@@ -489,6 +492,163 @@ function Popover$1($$renderer, $$props) {
 		bind_props($$props, { open });
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/info.svelte
+var __iconData$3 = {
+	"name": "info",
+	"size": 24,
+	"node": [
+		["circle", {
+			"cx": "12",
+			"cy": "12",
+			"r": "10"
+		}],
+		["path", { "d": "M12 16v-4" }],
+		["path", { "d": "M12 8h.01" }]
+	]
+};
+__iconData$3.node;
+function Info($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/circle-exclamation-point.svelte
+var __iconData$2 = {
+	"name": "circle-exclamation-point",
+	"size": 24,
+	"node": [
+		["circle", {
+			"cx": "12",
+			"cy": "12",
+			"r": "10"
+		}],
+		["line", {
+			"x1": "12",
+			"x2": "12",
+			"y1": "8",
+			"y2": "12"
+		}],
+		["line", {
+			"x1": "12",
+			"x2": "12.01",
+			"y1": "16",
+			"y2": "16"
+		}]
+	],
+	"aliases": ["alert-circle", "circle-alert"]
+};
+__iconData$2.node;
+function Circle_exclamation_point($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/folder-open.svelte
+var __iconData$1 = {
+	"name": "folder-open",
+	"size": 24,
+	"node": [["path", { "d": "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" }]]
+};
+__iconData$1.node;
+function Folder_open($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
+}
+// src/lib/components/app/NoticeIndicator.svelte
+function NoticeIndicator($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		var $$store_subs;
+		let { children, settings = false } = $$props;
+		const item = derived(() => !!app.dialog === settings ? store_get($$store_subs ??= {}, "$notice", notice) : null);
+		const action = derived(() => item()?.action?.label);
+		const Icon = derived(() => action() === "Undo" ? Undo_2 : action() === "Trash" ? Trash : action() === "Choose files" ? Folder_open : item()?.kind === "error" ? Circle_exclamation_point : item()?.kind === "info" ? Info : Check);
+		const label = derived(() => [
+			action(),
+			item()?.message,
+			item()?.description
+		].filter(Boolean).join(" · "));
+		let reading = null;
+		$$renderer.push(`<div${attr_class("signal svelte-50pt9d", void 0, { "compact": !!children })}${attr("data-notice", item()?.kind)}${attr("data-action", action())}>`);
+		if (item()) {
+			$$renderer.push(`<!--[0--><!---->`);
+			if (Tooltip) {
+				$$renderer.push("<!--[-->");
+				Tooltip($$renderer, {
+					open: reading === item(),
+					onOpenChange: (open) => reading = open ? item() : null,
+					children: ($$renderer) => {
+						{
+							function child($$renderer, { props }) {
+								Button($$renderer, spread_props([props, {
+									size: "room",
+									variant: "ghost",
+									class: "signal-button",
+									"aria-label": label(),
+									onclick: () => {
+										if (item().action) useNotice(item());
+										else reading = reading === item() ? null : item();
+									},
+									children: ($$renderer) => {
+										$$renderer.push(`<span class="mark svelte-50pt9d">`);
+										if (Icon()) {
+											$$renderer.push("<!--[-->");
+											Icon()($$renderer, { "aria-hidden": "true" });
+											$$renderer.push("<!--]-->");
+										} else {
+											$$renderer.push("<!--[!-->");
+											$$renderer.push("<!--]-->");
+										}
+										$$renderer.push(`</span>`);
+									},
+									$$slots: { default: true }
+								}]));
+							}
+							if (Tooltip_trigger) {
+								$$renderer.push("<!--[-->");
+								Tooltip_trigger($$renderer, {
+									child,
+									$$slots: { child: true }
+								});
+								$$renderer.push("<!--]-->");
+							} else {
+								$$renderer.push("<!--[!-->");
+								$$renderer.push("<!--]-->");
+							}
+						}
+						$$renderer.push(` `);
+						if (Tooltip_content) {
+							$$renderer.push("<!--[-->");
+							Tooltip_content($$renderer, {
+								class: "room-tip",
+								side: "bottom",
+								sideOffset: 7,
+								collisionPadding: 10,
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->${escape_html(label())}`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+			$$renderer.push(`<!---->`);
+		} else {
+			$$renderer.push("<!--[-1-->");
+			children?.($$renderer);
+			$$renderer.push(`<!---->`);
+		}
+		$$renderer.push(`<!--]--></div>`);
+		if ($$store_subs) unsubscribe_stores($$store_subs);
+	});
+}
 // src/lib/components/ui/popover/popover-portal.svelte
 function Popover_portal($$renderer, $$props) {
 	let { $$slots, $$events, ...restProps } = $$props;
@@ -641,5 +801,5 @@ function Circle_question_mark($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { Popover_content as i, Popover as n, Popover_trigger as r, Circle_question_mark as t };
+export { NoticeIndicator as a, Popover_content as i, Popover as n, Folder_open as o, Popover_trigger as r, Info as s, Circle_question_mark as t };
 

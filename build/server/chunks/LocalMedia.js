@@ -1,5 +1,5 @@
 import { o as derived } from "./server2.js";
-import { dt as app } from "./button.js";
+import { ht as app } from "./button.js";
 import { n as beforeNavigate } from "./navigation.js";
 import "./input.js";
 import { d as TaskProgress } from "./options.js";

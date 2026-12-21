@@ -1373,7 +1373,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.2.0";
+var VERSION = "3.2.1";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -1843,15 +1843,38 @@ var Store = class Store {
 			return c;
 		});
 	}
+	/** @type {Map<string, {pid:string, note:any, index:number, created:string}>} */
+	deletedNotes = /* @__PURE__ */ new Map();
 	/** @param {string} pid @param {string} cid */
 	deleteComment(pid, cid) {
-		return this.edit(pid, (p) => {
-			const removed = p.comments.find((c) => c.id === cid);
-			if (removed) Store.version(Store.asset(p, removed.asset), removed.v).activity = now();
-			const n = p.comments.length;
-			p.comments = p.comments.filter((c) => c.id !== cid);
-			if (p.comments.length === n) throw new HttpError(404, `no comment '${cid}'`);
+		const entry = this.edit(pid, (p) => {
+			const index = p.comments.findIndex((c) => c.id === cid);
+			if (index < 0) throw new HttpError(404, "Note already removed");
+			const [note] = p.comments.splice(index, 1);
+			Store.version(Store.asset(p, note.asset), note.v).activity = now();
+			return {
+				pid,
+				note,
+				index,
+				created: p.created
+			};
 		});
+		const token = newId() + newId();
+		this.deletedNotes.set(token, entry);
+		setTimeout(() => this.deletedNotes.delete(token), 6e4).unref();
+		return token;
+	}
+	/** @param {string} pid @param {string} cid @param {string} token */
+	restoreComment(pid, cid, token) {
+		const entry = this.deletedNotes.get(token);
+		if (!entry || entry.pid !== pid || entry.note.id !== cid) throw new HttpError(410, "Undo is no longer available.");
+		this.edit(pid, (p) => {
+			if (p.created !== entry.created || p.comments.some((c) => c.id === cid)) throw new HttpError(409, "Cannot restore this note.");
+			Store.version(Store.asset(p, entry.note.asset), entry.note.v).activity = now();
+			p.comments.splice(entry.index, 0, entry.note);
+		});
+		this.deletedNotes.delete(token);
+		return entry.note.asset;
 	}
 	/** Send only the requested asset's threads. Always include a lightweight project queue.
 	* @param {any} p @param {string|null} [aid] @param {boolean} [owner] */

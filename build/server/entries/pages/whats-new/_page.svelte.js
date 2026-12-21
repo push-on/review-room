@@ -1,4 +1,4 @@
-import { Ut as escape_html, l as head } from "../../../chunks/server2.js";
+import { Gt as escape_html, l as head } from "../../../chunks/server2.js";
 import { t as titlePrefix } from "../../../chunks/channel.js";
 import { n as Brand, t as Arrow_left } from "../../../chunks/arrow-left.js";
 import { t as HelpCenter } from "../../../chunks/HelpCenter.js";

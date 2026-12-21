@@ -1,5 +1,5 @@
 import { a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { M as createBitsAttrs, V as attachRef, Wt as STATUS, X as mergeProps, _ as createId, rt as boxWith, s as cn } from "./button.js";
+import { H as attachRef, N as createBitsAttrs, Ut as STATUS, Z as mergeProps, c as cn, it as boxWith, v as createId } from "./button.js";
 import { d as kinds } from "./Choice.js";
 // node_modules/bits-ui/dist/bits/label/label.svelte.js
 var labelAttrs = createBitsAttrs({

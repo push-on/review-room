@@ -1,5 +1,5 @@
 import { f as spread_props, r as attributes } from "./server2.js";
-import { i as Control_hint, lt as Icon } from "./button.js";
+import { a as Icon, i as Control_hint } from "./button.js";
 // src/lib/components/app/Brand.svelte
 function Brand($$renderer, $$props) {
 	let { compact = false } = $$props;

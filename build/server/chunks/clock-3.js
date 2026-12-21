@@ -1,5 +1,5 @@
 import { f as spread_props } from "./server2.js";
-import { lt as Icon } from "./button.js";
+import { a as Icon } from "./button.js";
 // node_modules/@lucide/svelte/dist/icons/clock-3.svelte
 var __iconData = {
 	"name": "clock-3",

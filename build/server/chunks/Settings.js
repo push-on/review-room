@@ -1,17 +1,17 @@
-import { Ut as escape_html, c as ensure_array_like, f as spread_props, i as await_block, o as derived } from "./server2.js";
+import { Gt as escape_html, c as ensure_array_like, f as spread_props, i as await_block, o as derived } from "./server2.js";
 import { t as Input } from "./input.js";
-import { It as toast, dt as app, ft as panelNames, gt as resetLayout, lt as Icon, mt as prefs, pt as panels, t as Button } from "./button.js";
+import { Bt as toast, _t as panels, a as Icon, bt as resetLayout, gt as panelNames, ht as app, t as Button, vt as prefs } from "./button.js";
 import { t as Switch } from "./switch.js";
 import { a as speedOptions, d as TaskProgress, r as panelOptions, s as volumeLabel, u as Label } from "./options.js";
-import { t as Kbd } from "./kbd.js";
+import { n as Kbd } from "./tooltip.js";
 import { a as Grid_3x3, i as Sliders_horizontal, n as Monitor, o as Zoom_in, r as ColorPicker, s as Hand, t as Palette } from "./palette.js";
 import { t as Range } from "./Range.js";
 import { t as Choice } from "./Choice.js";
-import { t as Circle_question_mark } from "./circle-question-mark.js";
-import { n as Segments, r as Toggle_group_item, t as Hard_drive } from "./hard-drive.js";
+import { a as NoticeIndicator, t as Circle_question_mark } from "./circle-question-mark.js";
+import { i as Toggle_group_item, r as Segments, t as Hard_drive } from "./hard-drive.js";
 import { t as Textarea } from "./textarea.js";
 import { a as Dialog_description, n as Dialog_title, o as Dialog_content, t as Dialog } from "./dialog.js";
-import { i as userPrefersMode, n as setMode } from "./dist.js";
+import { n as setMode, r as userPrefersMode } from "./dist.js";
 import { t as X } from "./x.js";
 import { t as Trash } from "./trash.js";
 import { t as Clock_3 } from "./clock-3.js";
@@ -95,7 +95,7 @@ function ReviewPreferences($$renderer, $$props) {
 					$$settled = false;
 				}
 			});
-			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im" id="card-motion-hint">Animate the picture as you open a review or go back. Your search and scroll position stay put either way.</p></div> <div class="group-box svelte-e4v0im"><div class="setting svelte-e4v0im">`);
+			$$renderer.push(`<!----></div> <p class="fine svelte-e4v0im" id="card-motion-hint">Animate projects and reviews when opening or returning. Search and scroll position are preserved either way.</p></div> <div class="group-box svelte-e4v0im"><div class="setting svelte-e4v0im">`);
 			Label($$renderer, {
 				for: "review-hide-paused",
 				children: ($$renderer) => {
@@ -515,6 +515,9 @@ function Settings($$renderer, $$props) {
 										$$renderer.push("<!--[!-->");
 										$$renderer.push("<!--]-->");
 									}
+									$$renderer.push(` <span class="spacer"></span> `);
+									NoticeIndicator($$renderer, { settings: true });
+									$$renderer.push(`<!----> `);
 									Button($$renderer, {
 										size: "room",
 										variant: "ghost",

@@ -1,21 +1,21 @@
 import { a as alignedTime, c as TOOLS, d as isTap, f as markStyle, g as tapDiameter, h as styleMenu, i as pathName, l as bounds, m as strokeWidth, n as copiedPaths, r as localPaths, s as cutMap } from "./local-paths.js";
-import { Bt as run, Ht as clsx, Nt as attr, Pt as clsx$1, Ut as escape_html, _ as hasContext, a as bind_props, c as ensure_array_like, f as spread_props, g as getContext, i as await_block, l as head, n as attr_style, o as derived, pt as snapshot, r as attributes, t as attr_class, u as props_id, v as setContext } from "./server2.js";
+import { Ft as attr, Gt as escape_html, Ht as run, It as clsx$1, Wt as clsx, _ as getContext, a as bind_props, c as ensure_array_like, f as spread_props, i as await_block, l as head, mt as snapshot, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as hasContext, y as setContext } from "./server2.js";
 import { r as goto } from "./navigation.js";
-import { $t as stamp, At as setMargin, B as Context$1, Bt as onDestroy, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as ago, H as DOMContext$1, It as toast, Jt as bytes, Kt as api, M as createBitsAttrs, Mt as toScreen, Nt as toSource, O as boolToEmptyStrOrUndef, Ot as rulerTicks, Pt as verticalPreset, St as watchProject, Tt as guideSettings, Ut as COLORS, V as attachRef$1, Vt as tick, Wt as STATUS, X as mergeProps$1, Xt as errorText, Yt as clock$1, Zt as media, _ as createId, _t as settings, an as on, bt as togglePin, cn as createSubscriber, dt as app, en as tcode, ft as panelNames, gt as resetLayout, h as getEventTargetClosest, ht as protect, i as Control_hint, in as createAttachmentKey, j as boolToTrueOrUndef, jt as sides, k as boolToStr, kt as sampleColor, lt as Icon, mt as prefs, nn as userColor, pt as panels, q as afterTick$1, qt as byTime, r as tv, rn as within, rt as boxWith$1, s as cn, sn as SvelteMap, t as Button, tn as typing, ut as StyleToObject, vt as switchFavorite, wt as guideGeometry, z as watch$2 } from "./button.js";
+import { $t as tcode, A as boolToStr, At as measurement, B as watch$2, Bt as toast, Dt as guideAxis, Et as watchProject, Ft as sides, Gt as api, H as attachRef$1, Ht as COLORS, It as toScreen, J as afterTick$1, Jt as clock$1, Kt as byTime, Lt as toSource, M as boolToTrueOrUndef, Mt as rulerTicks, N as createBitsAttrs, Nt as sampleColor, Ot as guideGeometry, Pt as setMargin, Qt as stamp, Rt as verticalPreset, St as switchFavorite, U as DOMContext$1, Ut as STATUS, V as Context$1, Wt as ago, Xt as media, Yt as errorText, Z as mergeProps$1, _t as panels, a as Icon, bt as resetLayout, c as cn, en as typing, ft as onDestroy, g as getEventTargetClosest, gt as panelNames, ht as app, i as Control_hint, in as on, it as boxWith$1, jt as nextGuide, k as boolToEmptyStrOrUndef, kt as guideSettings, nn as within, on as SvelteMap, pt as tick, qt as bytes, r as tv, rn as createAttachmentKey, sn as createSubscriber, t as Button, tn as userColor, ut as StyleToObject, v as createId, vt as prefs, wt as togglePin, xt as settings, yt as protect } from "./button.js";
 import { A as ENTER, C as registerBitAgent, D as ARROW_UP, E as ARROW_RIGHT, M as HOME, S as noop$2, T as ARROW_LEFT, a as getFloatingContentCSSVars, b as resolveDirProp, n as Popper_layer_force_mount, o as Floating_layer, r as Popper_layer, t as Input, v as getFirstNonCommentChild, w as ARROW_DOWN, y as Portal } from "./input.js";
 import { t as titlePrefix } from "./channel.js";
-import { n as Info, r as Circle_check, t as afterSleep } from "./after-sleep.js";
-import { a as cssEscape, i as RovingFocusGroup, n as Segments, r as Toggle_group_item, t as Hard_drive } from "./hard-drive.js";
+import { a as RovingFocusGroup, i as Toggle_group_item, n as Undo_2, o as cssEscape, r as Segments, t as Hard_drive } from "./hard-drive.js";
 import { a as MediaIcon, b as srOnlyStyles$1, c as Audio_lines, d as kinds, f as pinLabel, g as Floating_layer_anchor, h as Check, i as Chevron_down, l as Film, m as still, n as Separator, p as pinsOf, r as Chevron_up, s as Image$1, t as Choice, u as kindOf } from "./Choice.js";
+import { t as afterSleep } from "./after-sleep.js";
 import { a as Chevron_right, n as Checkbox, r as Minus, t as Shield_check } from "./shield-check.js";
 import "./dialog.js";
-import { a as prepareSettings, n as askText, r as confirmAction, s as Tooltip_provider } from "./prompts.svelte.js";
+import { n as Kbd, t as Tooltip_provider } from "./tooltip.js";
 import { A as MenuRootState, C as Pin_off, D as DropdownMenuTriggerState, E as Menu_item, O as MenuContentState, S as Panel_left_close, T as ToolButton, _ as Context_menu_radio_item, a as Settings, b as Context_menu_item, c as Timer, d as Context_menu_trigger, f as Context_menu_sub, g as Context_menu_separator, h as Context_menu_shortcut, i as File_plus_corner, k as MenuMenuState, l as File$1, m as Context_menu_sub_content, n as Message_square, o as Menu$1, p as Context_menu_sub_trigger, r as Star, s as FileActions, t as Ellipsis, u as Context_menu, v as Context_menu_radio_group, w as Pin, x as Context_menu_content, y as Context_menu_label } from "./ellipsis.js";
-import { i as Popover_content, n as Popover, r as Popover_trigger, t as Circle_question_mark } from "./circle-question-mark.js";
+import { a as NoticeIndicator, i as Popover_content, n as Popover, r as Popover_trigger, s as Info, t as Circle_question_mark } from "./circle-question-mark.js";
 import { a as speedOptions, c as rates, d as TaskProgress, i as percent, l as stepRate, o as statusOptions, r as panelOptions, s as volumeLabel, u as Label } from "./options.js";
 import { n as Slider, t as Range } from "./Range.js";
 import { t as Switch } from "./switch.js";
-import { t as Kbd } from "./kbd.js";
+import { a as prepareSettings, n as askText, r as confirmAction } from "./prompts.svelte.js";
 import { t as X } from "./x.js";
 import { t as Textarea } from "./textarea.js";
 import { t as File_question_mark } from "./file-question-mark.js";
@@ -25,10 +25,10 @@ import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Search } from "./search.js";
 import { a as Grid_3x3, i as Sliders_horizontal, o as Zoom_in, r as ColorPicker, s as Hand, t as Palette } from "./palette.js";
-import { i as Undo_2, n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
 import { t as Rotate_ccw } from "./rotate-ccw.js";
 import { t as Play } from "./play.js";
 import { n as Pause, t as Maximize } from "./maximize.js";
+import { n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
 // node_modules/bits-ui/dist/bits/avatar/avatar.svelte.js
 var avatarAttrs = createBitsAttrs({
 	component: "avatar",
@@ -2103,7 +2103,7 @@ function Tabs_trigger$1($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/grip-horizontal.svelte
-var __iconData$77 = {
+var __iconData$80 = {
 	"name": "grip-horizontal",
 	"size": 24,
 	"node": [
@@ -2139,13 +2139,13 @@ var __iconData$77 = {
 		}]
 	]
 };
-__iconData$77.node;
+__iconData$80.node;
 function Grip_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$77 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$80 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left.svelte
-var __iconData$76 = {
+var __iconData$79 = {
 	"name": "panel-left",
 	"size": 24,
 	"node": [["rect", {
@@ -2157,13 +2157,13 @@ var __iconData$76 = {
 	}], ["path", { "d": "M9 3v18" }]],
 	"aliases": ["sidebar"]
 };
-__iconData$76.node;
+__iconData$79.node;
 function Panel_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$76 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$79 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-top.svelte
-var __iconData$75 = {
+var __iconData$78 = {
 	"name": "panel-top",
 	"size": 24,
 	"node": [["rect", {
@@ -2174,13 +2174,13 @@ var __iconData$75 = {
 		"rx": "2"
 	}], ["path", { "d": "M3 9h18" }]]
 };
-__iconData$75.node;
+__iconData$78.node;
 function Panel_top($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$75 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$78 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/move.svelte
-var __iconData$74 = {
+var __iconData$77 = {
 	"name": "move",
 	"size": 24,
 	"node": [
@@ -2192,10 +2192,10 @@ var __iconData$74 = {
 		["path", { "d": "m9 5 3-3 3 3" }]
 	]
 };
-__iconData$74.node;
+__iconData$77.node;
 function Move($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$74 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$77 }]));
 }
 // src/lib/client/tool-dock.js
 /** @typedef {'left' | 'top' | 'float'} ToolDock */
@@ -2350,6 +2350,67 @@ function QuickTools($$renderer, $$props) {
 		} while (!$$settled);
 		$$renderer.subsume($$inner_renderer);
 	});
+}
+// src/lib/client/note-index.js
+/** @typedef {import('../types.js').Comment} Note */
+/** @param {Note[]} notes Ordered by timeline time, independent of feed sorting. */
+function indexNotes(notes) {
+	/** @type {Map<number, Note[]>} */
+	const versions = /* @__PURE__ */ new Map();
+	const numbers = /* @__PURE__ */ new Map();
+	for (const note of notes) {
+		let group = versions.get(note.v);
+		if (!group) versions.set(note.v, group = []);
+		numbers.set(note.id, group.push(note));
+	}
+	return {
+		versions,
+		numbers
+	};
+}
+/** @param {Note} c */
+function noteText(c) {
+	return [
+		c.author,
+		c.text,
+		...c.replies.flatMap((r) => [r.author, r.text]),
+		...(c.pins || []).map((p) => p.note)
+	].join(" ").toLowerCase();
+}
+/** @param {Note[]} notes @param {number} fps */
+function frameIndex(notes, fps) {
+	const half = .65 / (fps || 30);
+	let latest = -1e400;
+	/** @type {Note[]} */
+	let previous = [];
+	const ends = notes.map((c) => latest = Math.max(latest, c.end || c.t + half));
+	return (t) => {
+		let lo = 0, hi = ends.length;
+		while (lo < hi) {
+			const mid = lo + hi >>> 1;
+			if (ends[mid] < t) lo = mid + 1;
+			else hi = mid;
+		}
+		const hits = [];
+		for (let i = lo; i < notes.length; i++) {
+			const c = notes[i];
+			if (c.t > t + Math.max(half, .001)) break;
+			if (c.end ? t >= c.t - .001 && t <= c.end : Math.abs(t - c.t) < half) hits.push(c);
+		}
+		if (hits.length === previous.length && hits.every((c, i) => previous[i] === c)) return previous;
+		previous = hits;
+		return hits;
+	};
+}
+/** First row intersecting a scroll position. @param {number[]} offsets @param {number} y */
+function rowAt(offsets, y) {
+	let lo = 0, hi = Math.max(0, offsets.length - 2);
+	while (lo < hi) {
+		const mid = lo + hi >>> 1;
+		if (offsets[mid + 1] <= y) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
 }
 // src/lib/references.js
 /** Reference IDs are scoped to the current project. Resolve them from project
@@ -4790,6 +4851,18 @@ var Review = class {
 	set notes($$value) {
 		return this.#notes($$value);
 	}
+	#noteIndex = derived(() => indexNotes(this.notes));
+	get noteIndex() {
+		return this.#noteIndex();
+	}
+	set noteIndex($$value) {
+		return this.#noteIndex($$value);
+	}
+	noteQuery = "";
+	newestNotes = false;
+	replyTarget = "";
+	feedTop = 0;
+	rowHeights = /* @__PURE__ */ new Map();
 	comment = "";
 	#selected = derived(() => this.notes.find((c) => c.id === this.comment));
 	get selected() {
@@ -4825,6 +4898,7 @@ var Review = class {
 	linking = "";
 	linkHint = null;
 	lastFocused = "";
+	focusRequest = 0;
 	focus = false;
 	full = false;
 	idle = false;
@@ -5266,10 +5340,10 @@ var Review = class {
 		return this.reference ? this.side === "both" || this.side === (which ? "reference" : "render") : this.slot === which;
 	}
 	notesFor(n) {
-		return this.notes.filter((c) => c.v === n);
+		return this.noteIndex.versions.get(n) ?? [];
 	}
 	num(c) {
-		return this.notesFor(c.v).findIndex((x) => x.id === c.id) + 1;
+		return this.noteIndex.numbers.get(c.id) ?? 0;
 	}
 	notesAt(which) {
 		const v = this.versionAt(which);
@@ -5361,15 +5435,18 @@ var Review = class {
 		const i = this.right?.n === c.v || this.reference && c.side === "reference" ? 1 : 0;
 		this.target(i, c.side || "both");
 		this.mark.show = true;
-		this.revealNote = origin === "center";
+		this.revealNote = origin === "center" || origin === "feed";
 		this.comment = c.id;
 		if (!this.still && origin !== "canvas") this.pointNote(c.t, c.end);
-		if (origin === "center") this.center(c, pin);
+		if (this.revealNote) this.center(c, pin);
 		if (origin !== "canvas" || !this.focus && !this.cinema) this.open();
-		this.filter = "all";
-		this.author = "";
+		if (origin !== "feed") {
+			this.filter = "all";
+			this.author = "";
+			this.noteQuery = "";
+		}
 		this.lastFocused = c.id;
-		(/* @__PURE__ */ tick()).then(() => document.querySelector("[data-comment=\"" + CSS.escape(c.id) + "\"]")?.scrollIntoView({ block: "nearest" }));
+		this.focusRequest++;
 	}
 	#openByVersion = derived(() => {
 		const counts = /* @__PURE__ */ new Map();
@@ -5516,15 +5593,18 @@ var Review = class {
 				v: n,
 				expected
 			});
+			if (this.closed) return;
+			const id = "status:" + this.pid + ":" + this.aid + ":" + n;
 			const message = "v" + n + " · " + STATUS[status];
 			if (status === "rejected") toast(message, {
+				id,
 				duration: 6500,
 				action: {
 					label: "Undo",
 					onClick: () => void this.status(expected, n, "rejected")
 				}
 			});
-			else toast.success(message);
+			else toast.success(message, { id });
 		} catch (e) {
 			toast.error(errorText(e));
 		} finally {
@@ -5557,6 +5637,7 @@ var Review = class {
 	write() {
 		if (!this.lockTime()) return;
 		this.focus = false;
+		this.thread = "";
 		this.mark.writing = true;
 		(/* @__PURE__ */ tick()).then(() => document.getElementById("comment-draft")?.focus());
 	}
@@ -5647,6 +5728,9 @@ var Review = class {
 			m.clear();
 			this.linkHint = null;
 			this.comment = note.id;
+			this.noteQuery = "";
+			this.lastFocused = note.id;
+			this.focusRequest++;
 			this.filter = "all";
 			this.author = "";
 			if (edit) this.project = {
@@ -5676,13 +5760,50 @@ var Review = class {
 			this.sendingReply = false;
 		}
 	}
-	async change(c, body) {
-		if (!body && !await confirmAction("Delete note?", "This permanently removes the note, its marks and all replies.", "Delete note")) return;
+	deleting = [];
+	async deleteNote(c) {
+		if (!this.owner || this.deleting.includes(c.id)) return;
+		const path = "/api/projects/" + this.pid + "/comments/" + c.id;
+		this.deleting = [...this.deleting, c.id];
 		try {
-			const updated = await api(body ? "PATCH" : "DELETE", "/api/projects/" + this.pid + "/comments/" + c.id, body ? {
+			const { undo } = await api("DELETE", path, {});
+			if (this.index >= 0) this.queuePosition = this.index;
+			this.project = {
+				...this.project,
+				comments: this.project.comments.filter((note) => note.id !== c.id),
+				queue: this.queueItems.filter((note) => note.id !== c.id)
+			};
+			if (this.comment === c.id) this.comment = "";
+			if (this.lastFocused === c.id) this.lastFocused = "";
+			if (this.thread === c.id) this.thread = "";
+			if (this.replyTarget === c.id) this.replyTarget = "";
+			toast.success("Note deleted · v" + c.v, {
+				duration: 12e3,
+				action: {
+					label: "Undo",
+					onClick: async () => {
+						try {
+							const fresh = await api("POST", path, { undo });
+							if (fresh.rev >= this.project.rev) this.project = fresh;
+							toast.success("Note restored");
+						} catch (e) {
+							toast.error(errorText(e));
+						}
+					}
+				}
+			});
+		} catch (e) {
+			toast.error(errorText(e));
+		} finally {
+			this.deleting = this.deleting.filter((id) => id !== c.id);
+		}
+	}
+	async change(c, body) {
+		try {
+			const updated = await api("PATCH", "/api/projects/" + this.pid + "/comments/" + c.id, {
 				...body,
 				author: prefs.reviewer.trim() || "Reviewer"
-			} : void 0);
+			});
 			if (body && "reply" in body) {
 				if (updated?.id === c.id) this.project = {
 					...this.project,
@@ -5692,10 +5813,14 @@ var Review = class {
 				this.replyPaths = [];
 				this.linkHint = null;
 				this.thread = "";
+				this.replyTarget = "";
 				toast.success("Reply posted");
 			}
+			if (body?.status && updated?.id === c.id && updated.status === body.status) this.project = {
+				...this.project,
+				comments: this.project.comments.map((note) => note.id === c.id ? updated : note)
+			};
 			if (body?.status) toast.success(body.status === "resolved" ? "Resolved" : "Reopened");
-			if (!body && this.comment === c.id) this.comment = "";
 		} catch (e) {
 			toast.error(errorText(e));
 		}
@@ -5864,18 +5989,18 @@ var Review = class {
 	}
 };
 // node_modules/@lucide/svelte/dist/icons/mouse-pointer-2.svelte
-var __iconData$73 = {
+var __iconData$76 = {
 	"name": "mouse-pointer-2",
 	"size": 24,
 	"node": [["path", { "d": "M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" }]]
 };
-__iconData$73.node;
+__iconData$76.node;
 function Mouse_pointer_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$73 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$76 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/zoom-out.svelte
-var __iconData$72 = {
+var __iconData$75 = {
 	"name": "zoom-out",
 	"size": 24,
 	"node": [
@@ -5898,13 +6023,13 @@ var __iconData$72 = {
 		}]
 	]
 };
-__iconData$72.node;
+__iconData$75.node;
 function Zoom_out($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$72 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$75 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/map-pin.svelte
-var __iconData$71 = {
+var __iconData$74 = {
 	"name": "map-pin",
 	"size": 24,
 	"node": [["path", { "d": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }], ["circle", {
@@ -5913,13 +6038,13 @@ var __iconData$71 = {
 		"r": "3"
 	}]]
 };
-__iconData$71.node;
+__iconData$74.node;
 function Map_pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$71 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$74 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/type.svelte
-var __iconData$70 = {
+var __iconData$73 = {
 	"name": "type",
 	"size": 24,
 	"node": [
@@ -5928,57 +6053,57 @@ var __iconData$70 = {
 		["path", { "d": "M9 20h6" }]
 	]
 };
-__iconData$70.node;
+__iconData$73.node;
 function Type($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$70 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$73 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pencil.svelte
-var __iconData$69 = {
+var __iconData$72 = {
 	"name": "pencil",
 	"size": 24,
 	"node": [["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }], ["path", { "d": "m15 5 4 4" }]]
 };
-__iconData$69.node;
+__iconData$72.node;
 function Pencil($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$69 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$72 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/highlighter.svelte
-var __iconData$68 = {
+var __iconData$71 = {
 	"name": "highlighter",
 	"size": 24,
 	"node": [["path", { "d": "m9 11-6 6v3h9l3-3" }], ["path", { "d": "m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" }]]
 };
-__iconData$68.node;
+__iconData$71.node;
 function Highlighter($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$68 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$71 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/move-up-right.svelte
-var __iconData$67 = {
+var __iconData$70 = {
 	"name": "move-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M13 5h6v6" }], ["path", { "d": "M19 5 5 19" }]]
 };
-__iconData$67.node;
+__iconData$70.node;
 function Move_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$67 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$70 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/slash.svelte
-var __iconData$66 = {
+var __iconData$69 = {
 	"name": "slash",
 	"size": 24,
 	"node": [["path", { "d": "M22 2 2 22" }]]
 };
-__iconData$66.node;
+__iconData$69.node;
 function Slash($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$69 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/square.svelte
-var __iconData$65 = {
+var __iconData$68 = {
 	"name": "square",
 	"size": 24,
 	"node": [["rect", {
@@ -5989,13 +6114,13 @@ var __iconData$65 = {
 		"rx": "2"
 	}]]
 };
-__iconData$65.node;
+__iconData$68.node;
 function Square($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$68 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/circle.svelte
-var __iconData$64 = {
+var __iconData$67 = {
 	"name": "circle",
 	"size": 24,
 	"node": [["circle", {
@@ -6004,35 +6129,35 @@ var __iconData$64 = {
 		"r": "10"
 	}]]
 };
-__iconData$64.node;
+__iconData$67.node;
 function Circle($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$67 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/pentagon.svelte
-var __iconData$63 = {
+var __iconData$66 = {
 	"name": "pentagon",
 	"size": 24,
 	"node": [["path", { "d": "M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z" }]]
 };
-__iconData$63.node;
+__iconData$66.node;
 function Pentagon($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eraser.svelte
-var __iconData$62 = {
+var __iconData$65 = {
 	"name": "eraser",
 	"size": 24,
 	"node": [["path", { "d": "M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" }], ["path", { "d": "m5.082 11.09 8.828 8.828" }]]
 };
-__iconData$62.node;
+__iconData$65.node;
 function Eraser($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scissors.svelte
-var __iconData$61 = {
+var __iconData$64 = {
 	"name": "scissors",
 	"size": 24,
 	"node": [
@@ -6051,10 +6176,10 @@ var __iconData$61 = {
 		["path", { "d": "M14.8 14.8 20 20" }]
 	]
 };
-__iconData$61.node;
+__iconData$64.node;
 function Scissors($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
 }
 // src/lib/client/tool-icons.ts
 var symbols = {
@@ -6205,7 +6330,7 @@ function PinToggle($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/gallery-horizontal.svelte
-var __iconData$60 = {
+var __iconData$63 = {
 	"name": "gallery-horizontal",
 	"size": 24,
 	"node": [
@@ -6220,24 +6345,24 @@ var __iconData$60 = {
 		["path", { "d": "M22 3v18" }]
 	]
 };
-__iconData$60.node;
+__iconData$63.node;
 function Gallery_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/redo-2.svelte
-var __iconData$59 = {
+var __iconData$62 = {
 	"name": "redo-2",
 	"size": 24,
 	"node": [["path", { "d": "m15 14 5-5-5-5" }], ["path", { "d": "M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" }]]
 };
-__iconData$59.node;
+__iconData$62.node;
 function Redo_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eye.svelte
-var __iconData$58 = {
+var __iconData$61 = {
 	"name": "eye",
 	"size": 24,
 	"node": [["path", { "d": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" }], ["circle", {
@@ -6246,13 +6371,13 @@ var __iconData$58 = {
 		"r": "3"
 	}]]
 };
-__iconData$58.node;
+__iconData$61.node;
 function Eye($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/eye-off.svelte
-var __iconData$57 = {
+var __iconData$60 = {
 	"name": "eye-off",
 	"size": 24,
 	"node": [
@@ -6262,13 +6387,13 @@ var __iconData$57 = {
 		["path", { "d": "m2 2 20 20" }]
 	]
 };
-__iconData$57.node;
+__iconData$60.node;
 function Eye_off($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/between-vertical-start.svelte
-var __iconData$56 = {
+var __iconData$59 = {
 	"name": "between-vertical-start",
 	"size": 24,
 	"node": [
@@ -6289,13 +6414,13 @@ var __iconData$56 = {
 		}]
 	]
 };
-__iconData$56.node;
+__iconData$59.node;
 function Between_vertical_start($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/message-square-plus.svelte
-var __iconData$55 = {
+var __iconData$58 = {
 	"name": "message-square-plus",
 	"size": 24,
 	"node": [
@@ -6304,13 +6429,13 @@ var __iconData$55 = {
 		["path", { "d": "M9 11h6" }]
 	]
 };
-__iconData$55.node;
+__iconData$58.node;
 function Message_square_plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/ratio.svelte
-var __iconData$54 = {
+var __iconData$57 = {
 	"name": "ratio",
 	"size": 24,
 	"node": [["rect", {
@@ -6327,13 +6452,13 @@ var __iconData$54 = {
 		"rx": "2"
 	}]]
 };
-__iconData$54.node;
+__iconData$57.node;
 function Ratio($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/ruler.svelte
-var __iconData$53 = {
+var __iconData$56 = {
 	"name": "ruler",
 	"size": 24,
 	"node": [
@@ -6344,13 +6469,13 @@ var __iconData$53 = {
 		["path", { "d": "m17.5 15.5 2-2" }]
 	]
 };
-__iconData$53.node;
+__iconData$56.node;
 function Ruler($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/magnet.svelte
-var __iconData$52 = {
+var __iconData$55 = {
 	"name": "magnet",
 	"size": 24,
 	"node": [
@@ -6359,13 +6484,13 @@ var __iconData$52 = {
 		["path", { "d": "m5 8 4 4" }]
 	]
 };
-__iconData$52.node;
+__iconData$55.node;
 function Magnet($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/grid-2x2.svelte
-var __iconData$51 = {
+var __iconData$54 = {
 	"name": "grid-2x2",
 	"size": 24,
 	"node": [
@@ -6381,13 +6506,13 @@ var __iconData$51 = {
 	],
 	"aliases": ["grid-2-x-2"]
 };
-__iconData$51.node;
+__iconData$54.node;
 function Grid_2x2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/contrast.svelte
-var __iconData$50 = {
+var __iconData$53 = {
 	"name": "contrast",
 	"size": 24,
 	"node": [["circle", {
@@ -6396,13 +6521,13 @@ var __iconData$50 = {
 		"r": "10"
 	}], ["path", { "d": "M12 18a6 6 0 0 0 0-12z" }]]
 };
-__iconData$50.node;
+__iconData$53.node;
 function Contrast($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/drafting-compass.svelte
-var __iconData$49 = {
+var __iconData$52 = {
 	"name": "drafting-compass",
 	"size": 24,
 	"node": [
@@ -6417,36 +6542,36 @@ var __iconData$49 = {
 		}]
 	]
 };
-__iconData$49.node;
+__iconData$52.node;
 function Drafting_compass($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal-broken.svelte
-var __iconData$48 = {
+var __iconData$51 = {
 	"name": "link-horizontal-broken",
 	"size": 24,
 	"node": [["path", { "d": "M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2" }]],
 	"aliases": ["unlink-2"]
 };
-__iconData$48.node;
+__iconData$51.node;
 function Link_horizontal_broken($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/crop.svelte
-var __iconData$47 = {
+var __iconData$50 = {
 	"name": "crop",
 	"size": 24,
 	"node": [["path", { "d": "M6 2v14a2 2 0 0 0 2 2h14" }], ["path", { "d": "M18 22V8a2 2 0 0 0-2-2H2" }]]
 };
-__iconData$47.node;
+__iconData$50.node;
 function Crop($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/smartphone.svelte
-var __iconData$46 = {
+var __iconData$49 = {
 	"name": "smartphone",
 	"size": 24,
 	"node": [["rect", {
@@ -6458,24 +6583,24 @@ var __iconData$46 = {
 		"ry": "2"
 	}], ["path", { "d": "M12 18h.01" }]]
 };
-__iconData$46.node;
+__iconData$49.node;
 function Smartphone($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-left.svelte
-var __iconData$45 = {
+var __iconData$48 = {
 	"name": "chevron-left",
 	"size": 24,
 	"node": [["path", { "d": "m15 18-6-6 6-6" }]]
 };
-__iconData$45.node;
+__iconData$48.node;
 function Chevron_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/percent.svelte
-var __iconData$44 = {
+var __iconData$47 = {
 	"name": "percent",
 	"size": 24,
 	"node": [
@@ -6497,13 +6622,13 @@ var __iconData$44 = {
 		}]
 	]
 };
-__iconData$44.node;
+__iconData$47.node;
 function Percent($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan.svelte
-var __iconData$43 = {
+var __iconData$46 = {
 	"name": "scan",
 	"size": 24,
 	"node": [
@@ -6513,13 +6638,13 @@ var __iconData$43 = {
 		["path", { "d": "M7 21H5a2 2 0 0 1-2-2v-2" }]
 	]
 };
-__iconData$43.node;
+__iconData$46.node;
 function Scan($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/list-x.svelte
-var __iconData$42 = {
+var __iconData$45 = {
 	"name": "list-x",
 	"size": 24,
 	"node": [
@@ -6530,10 +6655,10 @@ var __iconData$42 = {
 		["path", { "d": "m20.5 9.5-5 5" }]
 	]
 };
-__iconData$42.node;
+__iconData$45.node;
 function List_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
 }
 // src/lib/components/review/InspectionTools.svelte
 function InspectionTools($$renderer, $$props) {
@@ -8039,7 +8164,7 @@ function ReferencePane($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-left-right.svelte
-var __iconData$41 = {
+var __iconData$44 = {
 	"name": "arrow-left-right",
 	"size": 24,
 	"node": [
@@ -8049,10 +8174,10 @@ var __iconData$41 = {
 		["path", { "d": "M20 17H4" }]
 	]
 };
-__iconData$41.node;
+__iconData$44.node;
 function Arrow_left_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
 }
 // src/lib/components/review/QuickVersion.svelte
 function QuickVersion($$renderer, $$props) {
@@ -10292,7 +10417,7 @@ function Resizable_pane_group($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/circle-x.svelte
-var __iconData$40 = {
+var __iconData$43 = {
 	"name": "circle-x",
 	"size": 24,
 	"node": [
@@ -10306,13 +10431,13 @@ var __iconData$40 = {
 	],
 	"aliases": ["x-circle"]
 };
-__iconData$40.node;
+__iconData$43.node;
 function Circle_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/gallery-horizontal-end.svelte
-var __iconData$39 = {
+var __iconData$42 = {
 	"name": "gallery-horizontal-end",
 	"size": 24,
 	"node": [
@@ -10327,13 +10452,13 @@ var __iconData$39 = {
 		}]
 	]
 };
-__iconData$39.node;
+__iconData$42.node;
 function Gallery_horizontal_end($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right-close.svelte
-var __iconData$38 = {
+var __iconData$41 = {
 	"name": "panel-right-close",
 	"size": 24,
 	"node": [
@@ -10348,10 +10473,10 @@ var __iconData$38 = {
 		["path", { "d": "m8 9 3 3-3 3" }]
 	]
 };
-__iconData$38.node;
+__iconData$41.node;
 function Panel_right_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
 }
 // src/lib/components/review/ReferencePicker.svelte
 function ReferencePicker($$renderer, $$props) {
@@ -11168,7 +11293,7 @@ function VersionResults($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-ccw-clock.svelte
-var __iconData$37 = {
+var __iconData$40 = {
 	"name": "rotate-ccw-clock",
 	"size": 24,
 	"node": [
@@ -11178,21 +11303,21 @@ var __iconData$37 = {
 	],
 	"aliases": ["history"]
 };
-__iconData$37.node;
+__iconData$40.node;
 function Rotate_ccw_clock($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevrons-right.svelte
-var __iconData$36 = {
+var __iconData$39 = {
 	"name": "chevrons-right",
 	"size": 24,
 	"node": [["path", { "d": "m6 17 5-5-5-5" }], ["path", { "d": "m13 17 5-5-5-5" }]]
 };
-__iconData$36.node;
+__iconData$39.node;
 function Chevrons_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
 }
 // src/lib/components/review/VersionPicker.svelte
 function VersionPicker($$renderer, $$props) {
@@ -11603,7 +11728,7 @@ function Dropdown_menu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/panels-top-left.svelte
-var __iconData$35 = {
+var __iconData$38 = {
 	"name": "panels-top-left",
 	"size": 24,
 	"node": [
@@ -11619,13 +11744,13 @@ var __iconData$35 = {
 	],
 	"aliases": ["layout"]
 };
-__iconData$35.node;
+__iconData$38.node;
 function Panels_top_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/keyboard.svelte
-var __iconData$34 = {
+var __iconData$37 = {
 	"name": "keyboard",
 	"size": 24,
 	"node": [
@@ -11646,10 +11771,10 @@ var __iconData$34 = {
 		}]
 	]
 };
-__iconData$34.node;
+__iconData$37.node;
 function Keyboard($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
 }
 // src/lib/components/review/ViewMenu.svelte
 function ViewMenu($$renderer, $$props) {
@@ -12035,7 +12160,7 @@ function ViewMenu($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/columns-2.svelte
-var __iconData$33 = {
+var __iconData$36 = {
 	"name": "columns-2",
 	"size": 24,
 	"node": [["rect", {
@@ -12047,10 +12172,10 @@ var __iconData$33 = {
 	}], ["path", { "d": "M12 3v18" }]],
 	"aliases": ["columns"]
 };
-__iconData$33.node;
+__iconData$36.node;
 function Columns_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
 }
 // src/lib/components/review/Header.svelte
 function Header($$renderer, $$props) {
@@ -12061,6 +12186,13 @@ function Header($$renderer, $$props) {
 		const position = derived(() => r.project.assets.indexOf(r.asset) + 1);
 		const versions = derived(() => [...r.asset.versions].reverse());
 		const count = derived(() => r.notes.filter((c) => c.status === "open" && (c.v === r.left.n || c.v === r.right?.n)).length);
+		function fileType($$renderer) {
+			MediaIcon($$renderer, {
+				kind: kindOf(r.version),
+				filename: r.version.name,
+				tile: true
+			});
+		}
 		$$renderer.push(`<header class="svelte-u72rig"><div class="logo svelte-u72rig">`);
 		Brand($$renderer, { compact: true });
 		$$renderer.push(`<!----></div> `);
@@ -12103,12 +12235,19 @@ function Header($$renderer, $$props) {
 			$$slots: { default: true }
 		});
 		$$renderer.push(`<!----></nav> `);
-		MediaIcon($$renderer, {
-			kind: kindOf(r.version),
-			filename: r.version.name,
-			tile: true
-		});
-		$$renderer.push(`<!----> <div class="title svelte-u72rig"><a class="cut project svelte-u72rig"${attr("href", "/p/" + r.pid)}>${escape_html(r.project.title)}</a> `);
+		if (app.device !== "wide") {
+			$$renderer.push("<!--[0-->");
+			NoticeIndicator($$renderer, {
+				children: ($$renderer) => {
+					fileType($$renderer);
+				},
+				$$slots: { default: true }
+			});
+		} else {
+			$$renderer.push("<!--[-1-->");
+			fileType($$renderer);
+		}
+		$$renderer.push(`<!--]--> <div class="title svelte-u72rig"><a class="cut project svelte-u72rig"${attr("href", "/p/" + r.pid)}>${escape_html(r.project.title)}</a> `);
 		if (Dropdown_menu) {
 			$$renderer.push("<!--[-->");
 			Dropdown_menu($$renderer, {
@@ -12254,6 +12393,11 @@ function Header($$renderer, $$props) {
 			$$slots: { default: true }
 		});
 		$$renderer.push(`<!----> <span class="spacer svelte-u72rig"></span> `);
+		if (app.device === "wide") {
+			$$renderer.push("<!--[0-->");
+			NoticeIndicator($$renderer, {});
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
 		if (r.queue) {
 			$$renderer.push(`<!--[0--><div class="queue svelte-u72rig">`);
 			Button($$renderer, {
@@ -12477,7 +12621,7 @@ function Header($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/square-axis-vertical.svelte
-var __iconData$32 = {
+var __iconData$35 = {
 	"name": "square-axis-vertical",
 	"size": 24,
 	"node": [
@@ -12487,13 +12631,13 @@ var __iconData$32 = {
 	],
 	"aliases": ["square-split-horizontal", "split-square-horizontal"]
 };
-__iconData$32.node;
+__iconData$35.node;
 function Square_axis_vertical($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/carets-to-axis-dashed-horizontal.svelte
-var __iconData$31 = {
+var __iconData$34 = {
 	"name": "carets-to-axis-dashed-horizontal",
 	"size": 24,
 	"node": [
@@ -12506,13 +12650,13 @@ var __iconData$31 = {
 	],
 	"aliases": ["flip-horizontal-2", "triangles-centerline-dashed-horizontal"]
 };
-__iconData$31.node;
+__iconData$34.node;
 function Carets_to_axis_dashed_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/blend.svelte
-var __iconData$30 = {
+var __iconData$33 = {
 	"name": "blend",
 	"size": 24,
 	"node": [["circle", {
@@ -12525,13 +12669,13 @@ var __iconData$30 = {
 		"r": "7"
 	}]]
 };
-__iconData$30.node;
+__iconData$33.node;
 function Blend($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/volume-2.svelte
-var __iconData$29 = {
+var __iconData$32 = {
 	"name": "volume-2",
 	"size": 24,
 	"node": [
@@ -12540,10 +12684,10 @@ var __iconData$29 = {
 		["path", { "d": "M19.364 18.364a9 9 0 0 0 0-12.728" }]
 	]
 };
-__iconData$29.node;
+__iconData$32.node;
 function Volume_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
 }
 // src/lib/components/review/CompareBar.svelte
 function CompareBar($$renderer, $$props) {
@@ -12940,29 +13084,29 @@ function CompareBar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/plus.svelte
-var __iconData$28 = {
+var __iconData$31 = {
 	"name": "plus",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }], ["path", { "d": "M12 5v14" }]]
 };
-__iconData$28.node;
+__iconData$31.node;
 function Plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-cw.svelte
-var __iconData$27 = {
+var __iconData$30 = {
 	"name": "rotate-cw",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" }], ["path", { "d": "M21 3v5h-5" }]]
 };
-__iconData$27.node;
+__iconData$30.node;
 function Rotate_cw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-horizontal-distribute-center.svelte
-var __iconData$26 = {
+var __iconData$29 = {
 	"name": "align-horizontal-distribute-center",
 	"size": 24,
 	"node": [
@@ -12986,13 +13130,13 @@ var __iconData$26 = {
 		["path", { "d": "M7 5V2" }]
 	]
 };
-__iconData$26.node;
+__iconData$29.node;
 function Align_horizontal_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-vertical-distribute-center.svelte
-var __iconData$25 = {
+var __iconData$28 = {
 	"name": "align-vertical-distribute-center",
 	"size": 24,
 	"node": [
@@ -13016,13 +13160,13 @@ var __iconData$25 = {
 		}]
 	]
 };
-__iconData$25.node;
+__iconData$28.node;
 function Align_vertical_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/stamp.svelte
-var __iconData$24 = {
+var __iconData$27 = {
 	"name": "stamp",
 	"size": 24,
 	"node": [
@@ -13031,13 +13175,13 @@ var __iconData$24 = {
 		["path", { "d": "M5 22h14" }]
 	]
 };
-__iconData$24.node;
+__iconData$27.node;
 function Stamp($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/swatch-book.svelte
-var __iconData$23 = {
+var __iconData$26 = {
 	"name": "swatch-book",
 	"size": 24,
 	"node": [
@@ -13047,10 +13191,10 @@ var __iconData$23 = {
 		["path", { "d": "m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" }]
 	]
 };
-__iconData$23.node;
+__iconData$26.node;
 function Swatch_book($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
 }
 // src/lib/components/review/Properties.svelte
 function Properties($$renderer, $$props) {
@@ -13755,7 +13899,7 @@ function CanvasText($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/scaling.svelte
-var __iconData$22 = {
+var __iconData$25 = {
 	"name": "scaling",
 	"size": 24,
 	"node": [
@@ -13765,10 +13909,10 @@ var __iconData$22 = {
 		["path", { "d": "M21 3 9 15" }]
 	]
 };
-__iconData$22.node;
+__iconData$25.node;
 function Scaling($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
 }
 // src/lib/components/review/LabelGrips.svelte
 function LabelGrips($$renderer, $$props) {
@@ -13854,7 +13998,7 @@ function LabelGrips($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/move-horizontal.svelte
-var __iconData$21 = {
+var __iconData$24 = {
 	"name": "move-horizontal",
 	"size": 24,
 	"node": [
@@ -13863,10 +14007,10 @@ var __iconData$21 = {
 		["path", { "d": "m6 8-4 4 4 4" }]
 	]
 };
-__iconData$21.node;
+__iconData$24.node;
 function Move_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
 }
 // src/lib/components/review/BrushCursor.svelte
 function BrushCursor($$renderer, $$props) {
@@ -14296,13 +14440,12 @@ function Surface($$renderer, $$props) {
 		const gap = derived(() => !r.still ? r.player.gap(i) : "");
 		const relevant = derived(() => r.accepts(i));
 		const eligible = derived(() => r.notesFor(v().n).filter((c) => (!r.author || c.author === r.author) && (c.status === r.filter || r.filter === "all" || r.comment === c.id) && c.id !== m().data.edit && (!c.side || c.side === "both" || c.side === (r.reference && i ? "reference" : "render"))));
-		const key = derived(() => {
-			if (r.still) return "*";
+		const atFrame = derived(() => frameIndex(eligible(), v().fps || 30));
+		derived(() => {
+			if (r.still) return eligible();
 			const t = r.player.at(i);
-			if (t == null) return "";
-			return eligible().filter((c) => c.end ? t >= c.t - .001 && t <= c.end : Math.abs(t - c.t) < .65 / (v().fps || 30)).map((c) => c.id).join(",");
+			return t == null ? [] : atFrame()(t);
 		});
-		derived(() => key() === "*" ? eligible() : eligible().filter((c) => key().includes(c.id)));
 		const drafting = derived(() => relevant() && (r.still || m().data.start == null || Math.abs((r.player.at(i) ?? -1) - m().data.start) < .65 / (v().fps || 30)));
 		const mode = derived(() => m().tool);
 		let snap = null;
@@ -14526,7 +14669,7 @@ function Surface($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/locate.svelte
-var __iconData$20 = {
+var __iconData$23 = {
 	"name": "locate",
 	"size": 24,
 	"node": [
@@ -14561,13 +14704,13 @@ var __iconData$20 = {
 		}]
 	]
 };
-__iconData$20.node;
+__iconData$23.node;
 function Locate($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right.svelte
-var __iconData$19 = {
+var __iconData$22 = {
 	"name": "panel-right",
 	"size": 24,
 	"node": [["rect", {
@@ -14578,13 +14721,13 @@ var __iconData$19 = {
 		"rx": "2"
 	}], ["path", { "d": "M15 3v18" }]]
 };
-__iconData$19.node;
+__iconData$22.node;
 function Panel_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/repeat.svelte
-var __iconData$18 = {
+var __iconData$21 = {
 	"name": "repeat",
 	"size": 24,
 	"node": [
@@ -14594,10 +14737,10 @@ var __iconData$18 = {
 		["path", { "d": "M21 13v1a4 4 0 0 1-4 4H3" }]
 	]
 };
-__iconData$18.node;
+__iconData$21.node;
 function Repeat($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
 }
 tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -14646,7 +14789,8 @@ function Timeline($$renderer, $$props) {
 			c,
 			n: j + 1,
 			t: p().onClock(i, c.t)
-		})).filter(({ c, t }) => t != null && t >= p().origin && t <= p().origin + p().span && (!r.author || r.author === c.author) && (r.filter === "all" || r.filter === c.status)));
+		})).filter(({ c, t }) => t != null && t >= p().origin && t <= p().origin + p().span));
+		const matches = (c) => (!r.author || r.author === c.author) && (r.filter === "all" || r.filter === c.status);
 		const end = derived(() => p().onClock(i, track().duration));
 		derived(() => !slim());
 		const playPos = derived(() => pct(p().clock));
@@ -14686,8 +14830,8 @@ function Timeline($$renderer, $$props) {
 										"slim": slim(),
 										"focus": focus,
 										"dragging": p().dragging,
-										"marked": points().length > 0
-									})} role="group"${attr("aria-label", "v" + v().n + " timeline")}><div class="clip svelte-1szo85y">`);
+										"marked": points().some(({ c }) => matches(c))
+									})}${attr("data-filter", r.filter)} role="group"${attr("aria-label", "v" + v().n + " timeline")}><div class="clip svelte-1szo85y">`);
 									if (!slim()) $$renderer.push(`<!--[0--><canvas class="svelte-1szo85y"></canvas>`);
 									else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> `);
@@ -14779,7 +14923,7 @@ function Timeline($$renderer, $$props) {
 											class: "marker" + (r.comment === c.id ? " active" : "") + (c.status === "resolved" ? " resolved" : ""),
 											"aria-label": "Note " + n + " at " + clock$1(c.t, true),
 											title: c.author + " · " + clock$1(c.t, true) + " " + c.text,
-											style: `left:${within(pct(t), .6, 99.4) + "%"};--author:${userColor(c.author)}`,
+											style: `${r.author && r.author !== c.author ? "display:none;" : ""}left:${within(pct(t), .6, 99.4) + "%"};--author:${userColor(c.author)}`,
 											onclick: () => r.select(c),
 											children: ($$renderer) => {
 												$$renderer.push(`<!---->${escape_html(n)}`);
@@ -15076,15 +15220,15 @@ function Timeline($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/headphones.svelte
-var __iconData$17 = {
+var __iconData$20 = {
 	"name": "headphones",
 	"size": 24,
 	"node": [["path", { "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" }]]
 };
-__iconData$17.node;
+__iconData$20.node;
 function Headphones($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
 }
 // src/lib/components/review/AudioStage.svelte
 function AudioStage($$renderer, $$props) {
@@ -15216,8 +15360,399 @@ function AudioStage($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/file-text.svelte
+// src/lib/components/review/LocalFiles.svelte
+function LocalFiles($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { paths = [], remove } = $$props;
+		function media(file) {
+			if (/\.(avif|jpg|jpeg|png|gif|webp|tiff?|heic|heif|psd|dng|exr|svg|bmp)$/i.test(file)) return "image";
+			if (/\.(mp4|mov|m4v|avi|mkv|webm|mxf|mts|wmv|flv|r3d|braw)$/i.test(file)) return "video";
+			if (/\.(mp3|m4a|mp2|aac|flac|ogg|opus|weba|wav|wma|aiff?|aif)$/i.test(file)) return "audio";
+			return "";
+		}
+		async function copy(file) {
+			try {
+				await navigator.clipboard.writeText(file);
+				toast.success("File path copied");
+			} catch {
+				toast.error("Clipboard unavailable. Select and copy the path.");
+			}
+		}
+		if (paths.length) {
+			$$renderer.push(`<!--[0--><div class="local-files svelte-4shu2z" role="group" aria-label="Local file references"><!--[-->`);
+			const each_array = ensure_array_like(paths);
+			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+				let path = each_array[$$index];
+				const name = pathName(path);
+				const kind = media(name);
+				$$renderer.push(`<div class="link-row svelte-4shu2z">`);
+				if (kind) {
+					$$renderer.push("<!--[0-->");
+					MediaIcon($$renderer, {
+						kind,
+						filename: name,
+						small: true
+					});
+				} else {
+					$$renderer.push("<!--[-1-->");
+					File$1($$renderer, { size: 15 });
+				}
+				$$renderer.push(`<!--]--> <span class="path svelte-4shu2z"${attr("title", path)}><span class="svelte-4shu2z">${escape_html(path.slice(0, -name.length))}</span><b class="svelte-4shu2z">${escape_html(name)}</b></span> `);
+				Button($$renderer, {
+					type: "button",
+					size: "room",
+					variant: "ghost",
+					class: "icon small",
+					"aria-label": "Copy path to " + name,
+					title: "Copy path · " + path,
+					onclick: () => copy(path),
+					children: ($$renderer) => {
+						Copy($$renderer, {});
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----> `);
+				if (remove) {
+					$$renderer.push("<!--[0-->");
+					Button($$renderer, {
+						type: "button",
+						size: "room",
+						variant: "ghost",
+						class: "icon small",
+						"aria-label": "Unlink " + name,
+						title: "Remove reference from this draft",
+						onclick: () => remove?.(path),
+						children: ($$renderer) => {
+							X($$renderer, {});
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--></div>`);
+			}
+			$$renderer.push(`<!--]--></div>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/paperclip.svelte
+var __iconData$19 = {
+	"name": "paperclip",
+	"size": 24,
+	"node": [["path", { "d": "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" }]]
+};
+__iconData$19.node;
+function Paperclip($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
+}
+// src/lib/components/review/LinkFile.svelte
+function LinkFile($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { add } = $$props;
+		let text = "";
+		const paths = derived(() => copiedPaths(text));
+		let $$settled = true;
+		let $$inner_renderer;
+		function $$render_inner($$renderer) {
+			{
+				function trigger($$renderer) {
+					Paperclip($$renderer, {});
+				}
+				function children($$renderer, close) {
+					$$renderer.push(`<div class="path-menu svelte-1iqryn"><b>Link local files</b> <p class="fine">Drop files into a note or use Copy as path in Explorer and paste below.</p> `);
+					Textarea($$renderer, {
+						"aria-label": "Full file paths",
+						rows: 3,
+						placeholder: "One full path per line",
+						spellcheck: false,
+						get value() {
+							return text;
+						},
+						set value($$value) {
+							text = $$value;
+							$$settled = false;
+						}
+					});
+					$$renderer.push(`<!----> `);
+					if (text.trim() && !paths()?.length) $$renderer.push(`<!--[0--><p class="fine" role="status">Use up to ${escape_html(20)} full paths. Relative paths and web links won’t work.</p>`);
+					else $$renderer.push(`<!--[-1--><p class="fine">Only the paths are saved. Guests can’t see them.</p>`);
+					$$renderer.push(`<!--]--> `);
+					Button($$renderer, {
+						type: "button",
+						size: "room",
+						variant: "default",
+						disabled: !paths()?.length,
+						onclick: () => {
+							if (paths()?.length) {
+								add({
+									paths: paths(),
+									files: []
+								});
+								text = "";
+								close();
+							}
+						},
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Link ${escape_html(paths()?.length || "")} ${escape_html(paths()?.length === 1 ? "file" : "files")}`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!----></div>`);
+				}
+				Menu$1($$renderer, {
+					label: "Link local files",
+					class: "icon small",
+					width: 298,
+					trigger,
+					children,
+					$$slots: {
+						trigger: true,
+						default: true
+					}
+				});
+			}
+		}
+		do {
+			$$settled = true;
+			$$inner_renderer = $$renderer.copy();
+			$$render_inner($$inner_renderer);
+		} while (!$$settled);
+		$$renderer.subsume($$inner_renderer);
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/arrow-up.svelte
+var __iconData$18 = {
+	"name": "arrow-up",
+	"size": 24,
+	"node": [["path", { "d": "m5 12 7-7 7 7" }], ["path", { "d": "M12 19V5" }]]
+};
+__iconData$18.node;
+function Arrow_up($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
+}
+// src/lib/components/review/Draft.svelte
+function Draft($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r, docked = false, visible = true } = $$props;
+		const m = derived(() => r.mark);
+		const d = derived(() => m().data);
+		const count = derived(() => d().draw.length + d().pins.length);
+		const canPost = derived(() => !!(d().text.trim() || count() || d().localPaths?.length) && !m().saving && !m().active && r.linking !== "note");
+		function note(i, value) {
+			m().change({ pins: d().pins.map((q, j) => j === i ? {
+				...q,
+				note: value
+			} : q) });
+		}
+		if (visible && (m().dirty || m().writing) && !m().active && !m().inline) {
+			$$renderer.push(`<!--[0--><div${attr_class("draft svelte-19ltl2g", void 0, {
+				"docked": docked,
+				"expanded": m().writing
+			})} data-compose="" data-chrome="draft">`);
+			if (m().writing) {
+				$$renderer.push(`<!--[0--><div class="top svelte-19ltl2g"><b class="svelte-19ltl2g">${escape_html(d().edit ? "Edit note" : "New note")} · v${escape_html(r.version.n)}${escape_html(r.reference ? " · " + (r.side === "both" ? "Both" : r.side === "render" ? "A" : "B") : "")}</b> `);
+				if (!r.still) {
+					$$renderer.push("<!--[0-->");
+					Button($$renderer, {
+						size: "room",
+						variant: "ghost",
+						class: "fine mono",
+						title: "Go to note time",
+						onclick: () => r.restoreTime(),
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->${escape_html(clock$1(d().start ?? 0, true))}${escape_html(d().end ? " – " + clock$1(d().end, true) : "")}`);
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> <span class="spacer"></span> `);
+				if (r.owner) {
+					$$renderer.push("<!--[0-->");
+					LinkFile($$renderer, { add: (input) => r.linkFiles(input) });
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
+				Button($$renderer, {
+					size: "room",
+					variant: "ghost",
+					class: "icon small",
+					title: "Minimise draft",
+					"aria-label": "Minimise draft",
+					onclick: () => m().writing = false,
+					children: ($$renderer) => {
+						Minus($$renderer, {});
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----></div> `);
+				Textarea($$renderer, {
+					id: "comment-draft",
+					rows: docked ? 2 : 3,
+					class: "field",
+					"aria-label": "Note",
+					placeholder: r.owner ? "Leave feedback or drop files to link…" : "Leave feedback…",
+					maxlength: 5e3,
+					disabled: m().saving,
+					value: d().text,
+					oninput: (e) => m().change({ text: e.currentTarget.value }),
+					onkeydown: (e) => {
+						if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && canPost()) {
+							e.preventDefault();
+							r.post();
+						}
+					}
+				});
+				$$renderer.push(`<!----> `);
+				if (r.owner) {
+					$$renderer.push("<!--[0-->");
+					if (r.linking === "note") {
+						$$renderer.push("<!--[0-->");
+						TaskProgress($$renderer, {
+							label: "Finding local paths…",
+							delay: 200
+						});
+					} else if (r.linkHint?.target === "note" && r.linkHint.session === m().draftSession) $$renderer.push(`<!--[1--><p class="fine" role="status">${escape_html(r.linkHint.text)}</p>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					LocalFiles($$renderer, {
+						paths: d().localPaths,
+						remove: (file) => m().setPaths((d().localPaths ?? []).filter((p) => p !== file))
+					});
+					$$renderer.push(`<!---->`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> <!--[-->`);
+				const each_array = ensure_array_like(d().pins);
+				for (let j = 0, $$length = each_array.length; j < $$length; j++) {
+					let pin = each_array[j];
+					Label($$renderer, {
+						class: "pin",
+						children: ($$renderer) => {
+							$$renderer.push(`<b>${escape_html(String.fromCharCode(97 + j))}</b> `);
+							Input($$renderer, {
+								class: "field",
+								type: "text",
+								placeholder: "Pin " + String.fromCharCode(97 + j) + " · Optional detail",
+								maxlength: 500,
+								value: pin.note,
+								"aria-label": "Pin " + String.fromCharCode(97 + j) + " note",
+								oninput: (e) => note(j, e.currentTarget.value)
+							});
+							$$renderer.push(`<!----> `);
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "icon small",
+								"aria-label": "Remove pin",
+								onclick: () => m().remove([pin.id]),
+								children: ($$renderer) => {
+									X($$renderer, {});
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+				}
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> <div class="bottom svelte-19ltl2g">`);
+			if (!m().writing) {
+				$$renderer.push("<!--[0-->");
+				Button($$renderer, {
+					size: "room",
+					variant: "secondary",
+					class: "btn mini",
+					onclick: () => r.write(),
+					title: "Open draft",
+					"aria-label": "Open draft" + (count() ? " · " + count() + (count() === 1 ? " mark" : " marks") : ""),
+					children: ($$renderer) => {
+						Message_square_plus($$renderer, {});
+						$$renderer.push(`<!----><span class="draft-label svelte-19ltl2g">${escape_html(d().text || d().edit || d().localPaths?.length ? "Draft" : "Add note")}</span>${escape_html(count() ? " · " + count() : "")}`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----> `);
+				if (!r.still && d().start != null) {
+					$$renderer.push("<!--[0-->");
+					Button($$renderer, {
+						size: "room",
+						variant: "ghost",
+						class: "fine mono",
+						title: "Go to note time",
+						onclick: () => r.restoreTime(),
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->${escape_html(clock$1(d().start, true))}`);
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push(`<!--[-1--><span class="fine">${escape_html(count() ? count() + (count() === 1 ? " mark" : " marks") : "Ctrl / ⌘ + Enter")}</span>`);
+			$$renderer.push(`<!--]--> <span class="spacer"></span> `);
+			Button($$renderer, {
+				size: "room",
+				variant: "ghost",
+				class: "icon small danger",
+				disabled: m().saving || r.linking === "note",
+				title: "Discard draft",
+				"aria-label": "Discard draft",
+				onclick: () => m().discard(),
+				children: ($$renderer) => {
+					Trash($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Button($$renderer, {
+				size: "room",
+				variant: "default",
+				class: "action mini",
+				disabled: !canPost(),
+				onclick: () => r.post(),
+				children: ($$renderer) => {
+					Arrow_up($$renderer, {});
+					$$renderer.push(`<!---->${escape_html(m().saving ? "Saving…" : d().edit ? "Save" : "Post")}`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----></div></div>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/arrow-down-wide-narrow.svelte
+var __iconData$17 = {
+	"name": "arrow-down-wide-narrow",
+	"size": 24,
+	"node": [
+		["path", { "d": "m3 16 4 4 4-4" }],
+		["path", { "d": "M7 20V4" }],
+		["path", { "d": "M11 4h10" }],
+		["path", { "d": "M11 8h7" }],
+		["path", { "d": "M11 12h4" }]
+	],
+	"aliases": ["sort-desc"]
+};
+__iconData$17.node;
+function Arrow_down_wide_narrow($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/reply.svelte
 var __iconData$16 = {
+	"name": "reply",
+	"size": 24,
+	"node": [["path", { "d": "M20 18v-2a4 4 0 0 0-4-4H4" }], ["path", { "d": "m9 17-5-5 5-5" }]]
+};
+__iconData$16.node;
+function Reply($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/file-text.svelte
+var __iconData$15 = {
 	"name": "file-text",
 	"size": 24,
 	"node": [
@@ -15228,13 +15763,13 @@ var __iconData$16 = {
 		["path", { "d": "M16 17H8" }]
 	]
 };
-__iconData$16.node;
+__iconData$15.node;
 function File_text($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/download.svelte
-var __iconData$15 = {
+var __iconData$14 = {
 	"name": "download",
 	"size": 24,
 	"node": [
@@ -15243,13 +15778,13 @@ var __iconData$15 = {
 		["path", { "d": "m7 10 5 5 5-5" }]
 	]
 };
-__iconData$15.node;
+__iconData$14.node;
 function Download($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/captions.svelte
-var __iconData$14 = {
+var __iconData$13 = {
 	"name": "captions",
 	"size": 24,
 	"node": [["rect", {
@@ -15262,10 +15797,10 @@ var __iconData$14 = {
 	}], ["path", { "d": "M7 15h4m4 0h2M7 11h2m4 0h4" }]],
 	"aliases": ["subtitles"]
 };
-__iconData$14.node;
+__iconData$13.node;
 function Captions($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
 }
 ({
 	"name": "key-round",
@@ -15581,167 +16116,6 @@ function Transcript($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/paperclip.svelte
-var __iconData$12 = {
-	"name": "paperclip",
-	"size": 24,
-	"node": [["path", { "d": "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" }]]
-};
-__iconData$12.node;
-function Paperclip($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$12 }]));
-}
-// src/lib/components/review/LinkFile.svelte
-function LinkFile($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { add } = $$props;
-		let text = "";
-		const paths = derived(() => copiedPaths(text));
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			{
-				function trigger($$renderer) {
-					Paperclip($$renderer, {});
-				}
-				function children($$renderer, close) {
-					$$renderer.push(`<div class="path-menu svelte-1iqryn"><b>Link local files</b> <p class="fine">Drop files into a note or use Copy as path in Explorer and paste below.</p> `);
-					Textarea($$renderer, {
-						"aria-label": "Full file paths",
-						rows: 3,
-						placeholder: "One full path per line",
-						spellcheck: false,
-						get value() {
-							return text;
-						},
-						set value($$value) {
-							text = $$value;
-							$$settled = false;
-						}
-					});
-					$$renderer.push(`<!----> `);
-					if (text.trim() && !paths()?.length) $$renderer.push(`<!--[0--><p class="fine" role="status">Use up to ${escape_html(20)} full paths. Relative paths and web links won’t work.</p>`);
-					else $$renderer.push(`<!--[-1--><p class="fine">Only the paths are saved. Guests can’t see them.</p>`);
-					$$renderer.push(`<!--]--> `);
-					Button($$renderer, {
-						type: "button",
-						size: "room",
-						variant: "default",
-						disabled: !paths()?.length,
-						onclick: () => {
-							if (paths()?.length) {
-								add({
-									paths: paths(),
-									files: []
-								});
-								text = "";
-								close();
-							}
-						},
-						children: ($$renderer) => {
-							$$renderer.push(`<!---->Link ${escape_html(paths()?.length || "")} ${escape_html(paths()?.length === 1 ? "file" : "files")}`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!----></div>`);
-				}
-				Menu$1($$renderer, {
-					label: "Link local files",
-					class: "icon small",
-					width: 298,
-					trigger,
-					children,
-					$$slots: {
-						trigger: true,
-						default: true
-					}
-				});
-			}
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-	});
-}
-// src/lib/components/review/LocalFiles.svelte
-function LocalFiles($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { paths = [], remove } = $$props;
-		function media(file) {
-			if (/\.(avif|jpg|jpeg|png|gif|webp|tiff?|heic|heif|psd|dng|exr|svg|bmp)$/i.test(file)) return "image";
-			if (/\.(mp4|mov|m4v|avi|mkv|webm|mxf|mts|wmv|flv|r3d|braw)$/i.test(file)) return "video";
-			if (/\.(mp3|m4a|mp2|aac|flac|ogg|opus|weba|wav|wma|aiff?|aif)$/i.test(file)) return "audio";
-			return "";
-		}
-		async function copy(file) {
-			try {
-				await navigator.clipboard.writeText(file);
-				toast.success("File path copied");
-			} catch {
-				toast.error("Clipboard unavailable. Select and copy the path.");
-			}
-		}
-		if (paths.length) {
-			$$renderer.push(`<!--[0--><div class="local-files svelte-4shu2z" role="group" aria-label="Local file references"><!--[-->`);
-			const each_array = ensure_array_like(paths);
-			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-				let path = each_array[$$index];
-				const name = pathName(path);
-				const kind = media(name);
-				$$renderer.push(`<div class="link-row svelte-4shu2z">`);
-				if (kind) {
-					$$renderer.push("<!--[0-->");
-					MediaIcon($$renderer, {
-						kind,
-						filename: name,
-						small: true
-					});
-				} else {
-					$$renderer.push("<!--[-1-->");
-					File$1($$renderer, { size: 15 });
-				}
-				$$renderer.push(`<!--]--> <span class="path svelte-4shu2z"${attr("title", path)}><span class="svelte-4shu2z">${escape_html(path.slice(0, -name.length))}</span><b class="svelte-4shu2z">${escape_html(name)}</b></span> `);
-				Button($$renderer, {
-					type: "button",
-					size: "room",
-					variant: "ghost",
-					class: "icon small",
-					"aria-label": "Copy path to " + name,
-					title: "Copy path · " + path,
-					onclick: () => copy(path),
-					children: ($$renderer) => {
-						Copy($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!----> `);
-				if (remove) {
-					$$renderer.push("<!--[0-->");
-					Button($$renderer, {
-						type: "button",
-						size: "room",
-						variant: "ghost",
-						class: "icon small",
-						"aria-label": "Unlink " + name,
-						title: "Remove reference from this draft",
-						onclick: () => remove?.(path),
-						children: ($$renderer) => {
-							X($$renderer, {});
-						},
-						$$slots: { default: true }
-					});
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--></div>`);
-			}
-			$$renderer.push(`<!--]--></div>`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]-->`);
-	});
-}
 // node_modules/@lucide/svelte/dist/icons/arrow-up-right.svelte
 var __iconData$11 = {
 	"name": "arrow-up-right",
@@ -16032,14 +16406,19 @@ function Avatar($$renderer, $$props) {
 		});
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/arrow-up.svelte
+// node_modules/@lucide/svelte/dist/icons/circle-check.svelte
 var __iconData$10 = {
-	"name": "arrow-up",
+	"name": "circle-check",
 	"size": 24,
-	"node": [["path", { "d": "m5 12 7-7 7 7" }], ["path", { "d": "M12 19V5" }]]
+	"node": [["circle", {
+		"cx": "12",
+		"cy": "12",
+		"r": "10"
+	}], ["path", { "d": "m16 9-5.5 5.5L8 12" }]],
+	"aliases": ["check-circle-2"]
 };
 __iconData$10.node;
-function Arrow_up($$renderer, $$props) {
+function Circle_check($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$10 }]));
 }
@@ -16064,7 +16443,6 @@ function CommentsPanel($$renderer, $$props) {
 		let { r } = $$props;
 		run(() => new Set(r.notes.flatMap((c) => [c.id, ...(c.replies || []).map((reply) => reply.id)])));
 		const list = derived(() => r.notes.filter((c) => (r.allVersions || c.v === r.left.n || c.v === r.right?.n) && (!r.author || c.author === r.author)));
-		const shown = derived(() => list().filter((c) => r.filter === "all" || r.filter === c.status));
 		const authors = derived(() => [...new Set(r.notes.map((c) => c.author))]);
 		const versions = derived(() => [...r.asset.versions].reverse());
 		const v = derived(() => r.version);
@@ -16101,7 +16479,53 @@ function CommentsPanel($$renderer, $$props) {
 		let historyQuery = "";
 		let onlyOpen = false;
 		const historyResults = derived(() => versions().filter((ver) => (!onlyOpen || r.openByVersion.has(ver.n)) && matchesVersion(ver, STATUS[ver.status], historyQuery, stamp(Date.parse(ver.created)))));
-		let cap = 60;
+		let top = run(() => r.feedTop);
+		let height = 600;
+		let searching = run(() => !!r.noteQuery);
+		const term = derived(() => r.noteQuery.trim().toLowerCase());
+		const text = derived(() => new Map(r.notes.map((c) => [c.id, noteText(c)])));
+		const shown = derived(() => {
+			const rows = list().filter((c) => (r.filter === "all" || r.filter === c.status) && (!term() || text().get(c.id)?.includes(term())));
+			if (r.newestNotes) rows.sort((a, b) => b.created.localeCompare(a.created));
+			return rows;
+		});
+		const parent = derived(() => r.thread ? r.notes.find((c) => c.id === r.thread) : void 0);
+		const writing = derived(() => r.mark.writing || r.mark.dirty);
+		const offsets = derived(() => {
+			const result = [0];
+			for (const c of shown()) result.push(result[result.length - 1] + (r.rowHeights.get(c.id) ?? 158));
+			return result;
+		});
+		const first = derived(() => Math.max(0, rowAt(offsets(), top) - 3));
+		const limit = derived(() => Math.min(shown().length, rowAt(offsets(), top + height) + 5));
+		const rows = derived(() => {
+			const indices = Array.from({ length: limit() - first() }, (_, i) => i + first());
+			if (-1 >= limit() && false);
+			return indices.map((i, j) => ({
+				c: shown()[i],
+				i,
+				gap: offsets()[i] - offsets()[j ? indices[j - 1] + 1 : 0]
+			}));
+		});
+		function search() {
+			searching = !searching;
+			if (searching) (/* @__PURE__ */ tick()).then(() => document.getElementById("find-notes")?.focus());
+			else {
+				r.noteQuery = "";
+				document.getElementById("search-notes")?.focus();
+			}
+		}
+		run(() => [
+			r.filter,
+			r.author,
+			r.allVersions,
+			r.newestNotes,
+			term()
+		].join("|"));
+		function collapseReply(c) {
+			r.thread = "";
+			(/* @__PURE__ */ tick()).then(() => void 0);
+		}
 		function edit(c) {
 			if (c.v !== r.left.n && c.v !== r.right?.n || r.comparing && c.side === "reference") {
 				r.select(c);
@@ -16111,7 +16535,6 @@ function CommentsPanel($$renderer, $$props) {
 			if (r.mark.edit(c)) compose();
 		}
 		function compose() {
-			if (r.layout.notes !== "pinned" || app.device === "narrow") r.toggle("notes", false);
 			r.write();
 		}
 		async function protection() {
@@ -16125,13 +16548,17 @@ function CommentsPanel($$renderer, $$props) {
 		async function reply(c) {
 			if (r.sendingReply || r.linking) return;
 			if (r.thread === c.id) {
-				r.thread = "";
+				collapseReply(c);
 				return;
 			}
-			if ((r.reply || r.replyPaths.length) && r.thread !== c.id && !await confirmAction("Discard reply?", "Your unsent reply will be lost when you switch notes.", "Discard")) return;
-			r.reply = "";
-			r.replyPaths = [];
-			r.linkHint = null;
+			if ((r.reply || r.replyPaths.length) && r.replyTarget !== c.id && !await confirmAction("Discard reply?", "Your unsent reply will be lost when you switch notes.", "Discard")) return;
+			if (r.replyTarget !== c.id) {
+				r.reply = "";
+				r.replyPaths = [];
+				r.linkHint = null;
+			}
+			r.mark.writing = false;
+			r.replyTarget = c.id;
 			r.thread = c.id;
 			(/* @__PURE__ */ tick()).then(() => document.getElementById("reply")?.focus());
 		}
@@ -16255,11 +16682,42 @@ function CommentsPanel($$renderer, $$props) {
 										$$slots: { default: true }
 									});
 									$$renderer.push(`<!----> <span class="spacer"></span> `);
+									Button($$renderer, {
+										size: "room",
+										variant: "ghost",
+										class: "icon small",
+										id: "search-notes",
+										"aria-label": "Search notes",
+										"aria-expanded": searching,
+										"aria-pressed": !!term(),
+										onclick: search,
+										children: ($$renderer) => {
+											Search($$renderer, {});
+										},
+										$$slots: { default: true }
+									});
+									$$renderer.push(`<!----> `);
 									{
 										function trigger($$renderer) {
 											List_filter($$renderer, {});
 										}
 										function children($$renderer, close) {
+											Button($$renderer, {
+												size: "room",
+												variant: "ghost",
+												class: "menu-item",
+												"aria-pressed": r.newestNotes,
+												onclick: () => {
+													r.newestNotes = !r.newestNotes;
+													close();
+												},
+												children: ($$renderer) => {
+													Arrow_down_wide_narrow($$renderer, {});
+													$$renderer.push(`<!---->${escape_html(r.newestNotes ? "Sort by timecode" : "Newest first")}`);
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push(`<!----> `);
 											Label($$renderer, {
 												class: "menu-item",
 												children: ($$renderer) => {
@@ -16300,7 +16758,7 @@ function CommentsPanel($$renderer, $$props) {
 										}
 										Menu$1($$renderer, {
 											label: "Filter notes and marks",
-											active: !!(r.author || r.allVersions),
+											active: !!(r.author || r.allVersions || r.newestNotes),
 											class: "icon small",
 											trigger,
 											children,
@@ -16311,6 +16769,39 @@ function CommentsPanel($$renderer, $$props) {
 										});
 									}
 									$$renderer.push(`<!----></div> `);
+									if (searching) {
+										$$renderer.push(`<!--[0--><div class="find svelte-1l6iy95">`);
+										Input($$renderer, {
+											class: "field",
+											id: "find-notes",
+											"aria-label": "Search feedback",
+											placeholder: "Find notes, replies or pins",
+											onkeydown: (e) => {
+												if (e.key === "Escape") search();
+											},
+											get value() {
+												return r.noteQuery;
+											},
+											set value($$value) {
+												r.noteQuery = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!----> <span class="fine mono" role="status">${escape_html(shown().length)}</span> `);
+										Button($$renderer, {
+											size: "room",
+											variant: "ghost",
+											class: "icon small",
+											"aria-label": "Close search",
+											onclick: search,
+											children: ($$renderer) => {
+												X($$renderer, {});
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></div>`);
+									} else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--> `);
 									if (r.queue || r.queueItems.length) {
 										$$renderer.push("<!--[0-->");
 										const queueLabel = r.queueItems.length ? "Project queue · " + (r.index >= 0 ? r.index + 1 + " of " + r.queueItems.length : r.queueItems.length + " open") : "All notes resolved";
@@ -16361,15 +16852,21 @@ function CommentsPanel($$renderer, $$props) {
 										$$renderer.push(`<!----></div>`);
 									} else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> <div class="scroll svelte-1l6iy95" role="feed" aria-label="Feedback">`);
-									const each_array_2 = ensure_array_like(shown().slice(0, cap));
+									const each_array_2 = ensure_array_like(rows());
 									if (each_array_2.length !== 0) {
 										$$renderer.push("<!--[-->");
 										for (let $$index_6 = 0, $$length = each_array_2.length; $$index_6 < $$length; $$index_6++) {
-											let c = each_array_2[$$index_6];
+											let { c, i, gap } = each_array_2[$$index_6];
 											const n = r.num(c);
 											const pins = pinsOf(c);
 											const fixes = versions().filter((v) => v.addresses?.includes(c.id));
-											$$renderer.push(`<article${attr("data-comment", c.id)}${attr("aria-label", "Note " + n + " by " + c.author)}${attr_class("svelte-1l6iy95", void 0, { "active": r.comment === c.id })}><div class="who svelte-1l6iy95">`);
+											if (gap) $$renderer.push(`<!--[0--><div aria-hidden="true"${attr_style("", { height: gap + "px" })}></div>`);
+											else $$renderer.push("<!--[-1-->");
+											$$renderer.push(`<!--]-->  <article${attr("data-comment", c.id)}${attr("aria-posinset", i + 1)}${attr("aria-setsize", shown().length)}${attr("aria-label", "Note " + n + " by " + c.author)}${attr_class("svelte-1l6iy95", void 0, {
+												"resolved": c.status === "resolved",
+												"responding": r.thread === c.id,
+												"active": r.comment === c.id
+											})}><div class="who svelte-1l6iy95">`);
 											if (Avatar) {
 												$$renderer.push("<!--[-->");
 												Avatar($$renderer, {
@@ -16411,6 +16908,24 @@ function CommentsPanel($$renderer, $$props) {
 												$$slots: { default: true }
 											});
 											$$renderer.push(`<!----> `);
+											if (r.owner) {
+												$$renderer.push("<!--[0-->");
+												const busy = r.mark.data.edit === c.id || r.replyTarget === c.id && (r.reply.trim() || r.replyPaths.length || r.sendingReply || r.linking === c.id);
+												Button($$renderer, {
+													size: "room",
+													variant: "ghost",
+													class: "icon small delete-note",
+													"aria-label": "Delete note " + n,
+													title: busy ? "Finish editing or replying first" : "Delete note and replies",
+													disabled: !!busy || r.deleting.includes(c.id),
+													onclick: () => void r.deleteNote(c),
+													children: ($$renderer) => {
+														Trash($$renderer, {});
+													},
+													$$slots: { default: true }
+												});
+											} else $$renderer.push("<!--[-1-->");
+											$$renderer.push(`<!--]--> `);
 											{
 												function trigger($$renderer) {
 													Ellipsis($$renderer, {});
@@ -16448,24 +16963,6 @@ function CommentsPanel($$renderer, $$props) {
 															$$slots: { default: true }
 														});
 													} else $$renderer.push("<!--[-1-->");
-													$$renderer.push(`<!--]--> `);
-													if (r.owner) {
-														$$renderer.push("<!--[0-->");
-														Button($$renderer, {
-															size: "room",
-															variant: "destructive",
-															class: "menu-item danger",
-															onclick: () => {
-																close();
-																r.change(c, null);
-															},
-															children: ($$renderer) => {
-																Trash($$renderer, {});
-																$$renderer.push(`<!---->Delete note`);
-															},
-															$$slots: { default: true }
-														});
-													} else $$renderer.push("<!--[-1-->");
 													$$renderer.push(`<!--]-->`);
 												}
 												Menu$1($$renderer, {
@@ -16484,9 +16981,9 @@ function CommentsPanel($$renderer, $$props) {
 												size: "room",
 												variant: "ghost",
 												class: "body",
-												onclick: () => r.select(c),
+												onclick: () => r.select(c, void 0, "feed"),
 												children: ($$renderer) => {
-													$$renderer.push(`<span class="meta mono svelte-1l6iy95">#${escape_html(n)} · v${escape_html(c.v)}${escape_html(r.still ? "" : " · " + clock$1(c.t, true) + (c.end ? " – " + clock$1(c.end, true) : ""))}${escape_html(c.side && c.side !== "both" ? " · " + c.side : "")}</span> `);
+													$$renderer.push(`<span class="meta mono stamp svelte-1l6iy95">#${escape_html(n)} · v${escape_html(c.v)}${escape_html(r.still ? "" : " · " + clock$1(c.t, true) + (c.end ? " – " + clock$1(c.end, true) : ""))}${escape_html(c.side && c.side !== "both" ? " · " + c.side : "")}</span> `);
 													if (c.text) $$renderer.push(`<!--[0--><span>${escape_html(c.text)}</span>`);
 													else $$renderer.push("<!--[-1-->");
 													$$renderer.push(`<!--]--> `);
@@ -16510,7 +17007,7 @@ function CommentsPanel($$renderer, $$props) {
 													size: "room",
 													variant: "ghost",
 													class: "pin",
-													onclick: () => r.select(c, j),
+													onclick: () => r.select(c, j, "feed"),
 													children: ($$renderer) => {
 														$$renderer.push(`<b>${escape_html(pinLabel(n, j, pins.length))}</b>${escape_html(pin.note || "Show pin")}`);
 													},
@@ -16575,77 +17072,19 @@ function CommentsPanel($$renderer, $$props) {
 												$$renderer.push(`<!--]--></div>`);
 											}
 											$$renderer.push(`<!--]--> `);
-											if (r.thread === c.id) {
-												$$renderer.push(`<!--[0--><form class="svelte-1l6iy95">`);
-												Input($$renderer, {
-													class: "field",
-													id: "reply",
-													type: "text",
-													disabled: r.sendingReply,
-													maxlength: 5e3,
-													"aria-label": "Reply",
-													placeholder: r.owner ? "Reply or drop files…" : "Write a reply…",
-													get value() {
-														return r.reply;
-													},
-													set value($$value) {
-														r.reply = $$value;
-														$$settled = false;
-													}
-												});
-												$$renderer.push(`<!----> `);
-												if (r.owner) {
-													$$renderer.push("<!--[0-->");
-													LinkFile($$renderer, { add: (input) => dropReply(c, input) });
-												} else $$renderer.push("<!--[-1-->");
-												$$renderer.push(`<!--]--> `);
-												Button($$renderer, {
-													size: "room",
-													variant: "default",
-													type: "submit",
-													class: "action mini",
-													"aria-label": "Post reply",
-													disabled: r.sendingReply || !!r.linking || !r.reply.trim() && !r.replyPaths.length,
-													children: ($$renderer) => {
-														Arrow_up($$renderer, {});
-													},
-													$$slots: { default: true }
-												});
-												$$renderer.push(`<!----></form> `);
-												if (r.owner) {
-													$$renderer.push("<!--[0-->");
-													if (r.linking === c.id) {
-														$$renderer.push("<!--[0-->");
-														TaskProgress($$renderer, {
-															label: "Finding local paths…",
-															delay: 200
-														});
-													} else if (r.linkHint?.target === c.id) $$renderer.push(`<!--[1--><p class="fine svelte-1l6iy95" role="status">${escape_html(r.linkHint.text)}</p>`);
-													else $$renderer.push("<!--[-1-->");
-													$$renderer.push(`<!--]--> `);
-													LocalFiles($$renderer, {
-														paths: r.replyPaths,
-														remove: r.sendingReply ? void 0 : (file) => {
-															r.replyPaths = r.replyPaths.filter((path) => path !== file);
-														}
-													});
-													$$renderer.push(`<!---->`);
-												} else $$renderer.push("<!--[-1-->");
-												$$renderer.push(`<!--]-->`);
-											} else {
-												$$renderer.push("<!--[-1-->");
-												Button($$renderer, {
-													size: "room",
-													variant: "ghost",
-													class: "reply-link",
-													onclick: () => reply(c),
-													children: ($$renderer) => {
-														$$renderer.push(`<!---->Reply`);
-													},
-													$$slots: { default: true }
-												});
-											}
-											$$renderer.push(`<!--]--></article>`);
+											Button($$renderer, {
+												size: "room",
+												variant: "ghost",
+												class: "reply-link",
+												"aria-expanded": r.thread === c.id,
+												onclick: () => reply(c),
+												children: ($$renderer) => {
+													Reply($$renderer, {});
+													$$renderer.push(`<!---->${escape_html(r.replyTarget === c.id && (r.reply || r.replyPaths.length) ? "Continue reply" : "Reply")}`);
+												},
+												$$slots: { default: true }
+											});
+											$$renderer.push(`<!----></article>`);
 										}
 									} else {
 										$$renderer.push(`<!--[!--><div class="empty svelte-1l6iy95">`);
@@ -16653,30 +17092,105 @@ function CommentsPanel($$renderer, $$props) {
 										$$renderer.push(`<!----><b>${escape_html(list().length ? "No matching notes" : "No notes here yet")}</b> <span class="fine">${escape_html(list().length ? "Check your filters." : r.owner ? "Press C or drop files to link them." : "Press C to leave feedback.")}</span></div>`);
 									}
 									$$renderer.push(`<!--]--> `);
-									if (shown().length > cap) {
+									if (rows().length) $$renderer.push(`<!--[0--><div aria-hidden="true"${attr_style("", { height: offsets()[shown().length] - offsets()[rows()[rows().length - 1].i + 1] + "px" })}></div>`);
+									else $$renderer.push("<!--[-1-->");
+									$$renderer.push(`<!--]--></div> <div class="foot svelte-1l6iy95">`);
+									if (parent() && !r.mark.writing) {
 										$$renderer.push("<!--[0-->");
+										const c = parent();
+										$$renderer.push(`<div class="reply-to svelte-1l6iy95">`);
+										Reply($$renderer, {});
+										$$renderer.push(`<!----><b class="cut">Reply to ${escape_html(c.author)} · #${escape_html(r.num(c))}</b><span class="spacer"></span> `);
 										Button($$renderer, {
 											size: "room",
-											variant: "secondary",
-											class: "btn more",
-											onclick: () => cap += 60,
+											variant: "ghost",
+											class: "icon small",
+											"aria-label": "Minimise reply",
+											disabled: r.sendingReply || !!r.linking,
+											onclick: () => collapseReply(c),
 											children: ($$renderer) => {
-												$$renderer.push(`<!---->Show more`);
+												X($$renderer, {});
 											},
 											$$slots: { default: true }
 										});
-									} else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]--></div> `);
-									if (!r.noteOnRail || app.device === "narrow") {
-										$$renderer.push(`<!--[0--><div class="foot svelte-1l6iy95">`);
+										$$renderer.push(`<!----></div> <form class="svelte-1l6iy95">`);
+										Input($$renderer, {
+											class: "field",
+											id: "reply",
+											onkeydown: (e) => {
+												if (e.key === "Escape" && !r.sendingReply && !r.linking) collapseReply(c);
+											},
+											type: "text",
+											disabled: r.sendingReply,
+											maxlength: 5e3,
+											"aria-label": "Reply",
+											placeholder: r.owner ? "Reply or drop files…" : "Write a reply…",
+											get value() {
+												return r.reply;
+											},
+											set value($$value) {
+												r.reply = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!----> `);
+										if (r.owner) {
+											$$renderer.push("<!--[0-->");
+											LinkFile($$renderer, { add: (input) => dropReply(c, input) });
+										} else $$renderer.push("<!--[-1-->");
+										$$renderer.push(`<!--]--> `);
+										Button($$renderer, {
+											size: "room",
+											variant: "default",
+											type: "submit",
+											class: "action mini",
+											"aria-label": "Post reply",
+											disabled: r.sendingReply || !!r.linking || !r.reply.trim() && !r.replyPaths.length,
+											children: ($$renderer) => {
+												Arrow_up($$renderer, {});
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push(`<!----></form> `);
+										if (r.owner) {
+											$$renderer.push("<!--[0-->");
+											if (r.linking === c.id) {
+												$$renderer.push("<!--[0-->");
+												TaskProgress($$renderer, {
+													label: "Finding local paths…",
+													delay: 200
+												});
+											} else if (r.linkHint?.target === c.id) $$renderer.push(`<!--[1--><p class="fine" role="status">${escape_html(r.linkHint.text)}</p>`);
+											else $$renderer.push("<!--[-1-->");
+											$$renderer.push(`<!--]--> `);
+											LocalFiles($$renderer, {
+												paths: r.replyPaths,
+												remove: r.sendingReply ? void 0 : (file) => {
+													r.replyPaths = r.replyPaths.filter((path) => path !== file);
+												}
+											});
+											$$renderer.push(`<!---->`);
+										} else $$renderer.push("<!--[-1-->");
+										$$renderer.push(`<!--]-->`);
+									} else if (writing() && !r.mark.active && !r.mark.inline) {
+										$$renderer.push("<!--[1-->");
+										Draft($$renderer, {
+											r,
+											docked: true
+										});
+									} else {
+										$$renderer.push("<!--[-1-->");
 										Button($$renderer, {
 											size: "room",
 											variant: "secondary",
-											class: "btn",
+											class: "btn compose",
 											onclick: compose,
 											children: ($$renderer) => {
 												Message_square_plus($$renderer, {});
-												$$renderer.push(`<!---->${escape_html(r.mark.dirty ? "Continue draft" : "Add note")}<span class="spacer"></span>`);
+												$$renderer.push(`<!---->Add note<span class="spacer"></span> `);
+												if (!r.still) $$renderer.push(`<!--[0--><span class="mono">${escape_html(clock$1(r.player.clock))}</span>`);
+												else $$renderer.push("<!--[-1-->");
+												$$renderer.push(`<!--]-->`);
 												Kbd($$renderer, {
 													children: ($$renderer) => {
 														$$renderer.push(`<!---->C`);
@@ -16687,9 +17201,8 @@ function CommentsPanel($$renderer, $$props) {
 											},
 											$$slots: { default: true }
 										});
-										$$renderer.push(`<!----></div>`);
-									} else $$renderer.push("<!--[-1-->");
-									$$renderer.push(`<!--]-->`);
+									}
+									$$renderer.push(`<!--]--></div>`);
 								},
 								$$slots: { default: true }
 							});
@@ -18797,193 +19310,6 @@ function Filmstrip($$renderer, $$props) {
 		$$renderer.push(`<!--]--></div></div>`);
 	});
 }
-// src/lib/components/review/Draft.svelte
-function Draft($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { r } = $$props;
-		const m = derived(() => r.mark);
-		const d = derived(() => m().data);
-		const count = derived(() => d().draw.length + d().pins.length);
-		const canPost = derived(() => !!(d().text.trim() || count() || d().localPaths?.length) && !m().saving && !m().active && r.linking !== "note");
-		function note(i, value) {
-			m().change({ pins: d().pins.map((q, j) => j === i ? {
-				...q,
-				note: value
-			} : q) });
-		}
-		if ((m().dirty || m().writing) && !m().active && !m().inline) {
-			$$renderer.push(`<!--[0--><div${attr_class("draft svelte-19ltl2g", void 0, { "expanded": m().writing })} data-compose="" data-chrome="draft">`);
-			if (m().writing) {
-				$$renderer.push(`<!--[0--><div class="top svelte-19ltl2g"><b>${escape_html(d().edit ? "Edit note" : "New note")} · v${escape_html(r.version.n)}${escape_html(r.reference ? " · " + (r.side === "both" ? "Both" : r.side === "render" ? "A" : "B") : "")}</b> `);
-				if (!r.still) {
-					$$renderer.push("<!--[0-->");
-					Button($$renderer, {
-						size: "room",
-						variant: "ghost",
-						class: "fine mono",
-						title: "Go to note time",
-						onclick: () => r.restoreTime(),
-						children: ($$renderer) => {
-							$$renderer.push(`<!---->${escape_html(clock$1(d().start ?? 0, true))}${escape_html(d().end ? " – " + clock$1(d().end, true) : "")}`);
-						},
-						$$slots: { default: true }
-					});
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> <span class="spacer"></span> `);
-				if (r.owner) {
-					$$renderer.push("<!--[0-->");
-					LinkFile($$renderer, { add: (input) => r.linkFiles(input) });
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> `);
-				Button($$renderer, {
-					size: "room",
-					variant: "ghost",
-					class: "icon small",
-					title: "Minimise draft",
-					"aria-label": "Minimise draft",
-					onclick: () => m().writing = false,
-					children: ($$renderer) => {
-						Minus($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!----></div> `);
-				Textarea($$renderer, {
-					id: "comment-draft",
-					rows: 3,
-					class: "field",
-					"aria-label": "Note",
-					placeholder: r.owner ? "Leave feedback or drop files to link…" : "Leave feedback…",
-					maxlength: 5e3,
-					disabled: m().saving,
-					value: d().text,
-					oninput: (e) => m().change({ text: e.currentTarget.value }),
-					onkeydown: (e) => {
-						if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && canPost()) {
-							e.preventDefault();
-							r.post();
-						}
-					}
-				});
-				$$renderer.push(`<!----> `);
-				if (r.owner) {
-					$$renderer.push("<!--[0-->");
-					if (r.linking === "note") {
-						$$renderer.push("<!--[0-->");
-						TaskProgress($$renderer, {
-							label: "Finding local paths…",
-							delay: 200
-						});
-					} else if (r.linkHint?.target === "note" && r.linkHint.session === m().draftSession) $$renderer.push(`<!--[1--><p class="fine" role="status">${escape_html(r.linkHint.text)}</p>`);
-					else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					LocalFiles($$renderer, {
-						paths: d().localPaths,
-						remove: (file) => m().setPaths((d().localPaths ?? []).filter((p) => p !== file))
-					});
-					$$renderer.push(`<!---->`);
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> <!--[-->`);
-				const each_array = ensure_array_like(d().pins);
-				for (let j = 0, $$length = each_array.length; j < $$length; j++) {
-					let pin = each_array[j];
-					Label($$renderer, {
-						class: "pin",
-						children: ($$renderer) => {
-							$$renderer.push(`<b>${escape_html(String.fromCharCode(97 + j))}</b> `);
-							Input($$renderer, {
-								class: "field",
-								type: "text",
-								placeholder: "Pin " + String.fromCharCode(97 + j) + " · Optional detail",
-								maxlength: 500,
-								value: pin.note,
-								"aria-label": "Pin " + String.fromCharCode(97 + j) + " note",
-								oninput: (e) => note(j, e.currentTarget.value)
-							});
-							$$renderer.push(`<!----> `);
-							Button($$renderer, {
-								size: "room",
-								variant: "ghost",
-								class: "icon small",
-								"aria-label": "Remove pin",
-								onclick: () => m().remove([pin.id]),
-								children: ($$renderer) => {
-									X($$renderer, {});
-								},
-								$$slots: { default: true }
-							});
-							$$renderer.push(`<!---->`);
-						},
-						$$slots: { default: true }
-					});
-				}
-				$$renderer.push(`<!--]-->`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <div class="bottom svelte-19ltl2g">`);
-			if (!m().writing) {
-				$$renderer.push("<!--[0-->");
-				Button($$renderer, {
-					size: "room",
-					variant: "secondary",
-					class: "btn mini",
-					onclick: () => r.write(),
-					title: "Open draft",
-					"aria-label": "Open draft" + (count() ? " · " + count() + (count() === 1 ? " mark" : " marks") : ""),
-					children: ($$renderer) => {
-						Message_square_plus($$renderer, {});
-						$$renderer.push(`<!----><span class="draft-label svelte-19ltl2g">${escape_html(d().text || d().edit || d().localPaths?.length ? "Draft" : "Add note")}</span>${escape_html(count() ? " · " + count() : "")}`);
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!----> `);
-				if (!r.still && d().start != null) {
-					$$renderer.push("<!--[0-->");
-					Button($$renderer, {
-						size: "room",
-						variant: "ghost",
-						class: "fine mono",
-						title: "Go to note time",
-						onclick: () => r.restoreTime(),
-						children: ($$renderer) => {
-							$$renderer.push(`<!---->${escape_html(clock$1(d().start, true))}`);
-						},
-						$$slots: { default: true }
-					});
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]-->`);
-			} else $$renderer.push(`<!--[-1--><span class="fine">${escape_html(count() ? count() + (count() === 1 ? " mark" : " marks") : "Ctrl / ⌘ + Enter")}</span>`);
-			$$renderer.push(`<!--]--> <span class="spacer"></span> `);
-			Button($$renderer, {
-				size: "room",
-				variant: "ghost",
-				class: "icon small danger",
-				disabled: m().saving || r.linking === "note",
-				title: "Discard draft",
-				"aria-label": "Discard draft",
-				onclick: () => m().discard(),
-				children: ($$renderer) => {
-					Trash($$renderer, {});
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push(`<!----> `);
-			Button($$renderer, {
-				size: "room",
-				variant: "default",
-				class: "action mini",
-				disabled: !canPost(),
-				onclick: () => r.post(),
-				children: ($$renderer) => {
-					Arrow_up($$renderer, {});
-					$$renderer.push(`<!---->${escape_html(m().saving ? "Saving…" : d().edit ? "Save" : "Post")}`);
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push(`<!----></div></div>`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]-->`);
-	});
-}
 // src/lib/components/review/Workspace.svelte
 function Workspace($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -19088,7 +19414,7 @@ function Workspace($$renderer, $$props) {
 					"review-video": reviewVideo(),
 					"focused": r.focus,
 					"quiet": p().playing && r.idle && prefs.autoHide
-				})}${attr("data-review-player", !r.comparing && !r.external && !r.left.unavailable && !r.cameras[0] && r.detail < 0 ? r.pid + "/" + r.aid : void 0)}${attr("data-version", r.left.n)}${attr_style("", { "--panel": notesWidth() + "px" })}>`);
+				})}${attr("data-review-player", !r.comparing && (!r.external || stagger()) && !r.left.unavailable && !r.cameras[0] && r.detail < 0 ? r.pid + "/" + r.aid : void 0)}${attr("data-version", r.left.n)}${attr_style("", { "--panel": notesWidth() + "px" })}>`);
 				if (headerSlot()) {
 					$$renderer.push(`<!--[0--><div${attr_class("head svelte-we66k2", void 0, { "asleep": !header() })}${attr("inert", !header(), true)} data-chrome="header">`);
 					Header($$renderer, { r });
@@ -19142,6 +19468,7 @@ function Workspace($$renderer, $$props) {
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--> <div${attr_class("work svelte-we66k2", void 0, {
 					"overlaid": overlaid(),
+					"sheet": notes() && narrow(),
 					"poptools": tools() && narrow() && r.layout.tools === "auto"
 				})}>`);
 				if (tools() && !movable()) {
@@ -19380,7 +19707,10 @@ function Workspace($$renderer, $$props) {
 										$$renderer.push(`<!--]--> `);
 										if (!r.focus) {
 											$$renderer.push("<!--[0-->");
-											Draft($$renderer, { r });
+											Draft($$renderer, {
+												r,
+												visible: !(notes() && r.tab === "notes")
+											});
 										} else $$renderer.push("<!--[-1-->");
 										$$renderer.push(`<!--]--></div> `);
 										if (transportSlot()) {

@@ -1,5 +1,5 @@
-import { Nt as attr, Ut as escape_html, c as ensure_array_like, f as spread_props, o as derived } from "./server2.js";
-import { Vt as tick, lt as Icon, t as Button } from "./button.js";
+import { Ft as attr, Gt as escape_html, c as ensure_array_like, f as spread_props, o as derived } from "./server2.js";
+import { a as Icon, pt as tick, t as Button } from "./button.js";
 import { t as Input } from "./input.js";
 import { t as Range } from "./Range.js";
 import { c as Audio_lines, t as Choice } from "./Choice.js";

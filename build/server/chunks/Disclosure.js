@@ -1,17 +1,6 @@
 import { f as spread_props } from "./server2.js";
-import { lt as Icon } from "./button.js";
+import { a as Icon } from "./button.js";
 import { a as Chevron_right, c as Collapsible_content, o as Collapsible, s as Collapsible_trigger } from "./shield-check.js";
-// node_modules/@lucide/svelte/dist/icons/undo-2.svelte
-var __iconData$2 = {
-	"name": "undo-2",
-	"size": 24,
-	"node": [["path", { "d": "M9 14 4 9l5-5" }], ["path", { "d": "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" }]]
-};
-__iconData$2.node;
-function Undo_2($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
-}
 // node_modules/@lucide/svelte/dist/icons/settings-2.svelte
 var __iconData$1 = {
 	"name": "settings-2",
@@ -121,5 +110,5 @@ function Disclosure($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
-export { Undo_2 as i, Refresh_cw as n, Settings_2 as r, Disclosure as t };
+export { Refresh_cw as n, Settings_2 as r, Disclosure as t };
 

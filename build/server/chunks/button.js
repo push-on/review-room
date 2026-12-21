@@ -1,4 +1,4 @@
-import { At as EFFECT_TRANSPARENT, Bt as run, C as active_reaction, D as without_reactive_context, E as set_active_reaction, Ht as clsx, It as define_property, L as add_event_listener, Lt as fallback, Pt as clsx$1, S as active_effect, T as set_active_effect, Vt as to_array, Wt as ATTACHMENT_KEY, X as remove_event_listener, _ as hasContext, a as bind_props, b as lifecycle_function_unavailable, c as ensure_array_like, f as spread_props, g as getContext, kt as EFFECT_PRESERVED, o as derived, r as attributes, rt as current_renderer, s as element, u as props_id, v as setContext, y as ssr_context } from "./server2.js";
+import { Bt as noop, C as active_effect, D as set_active_reaction, E as set_active_effect, Ht as run, It as clsx$1, Kt as ATTACHMENT_KEY, Mt as EFFECT_TRANSPARENT, O as without_reactive_context, R as add_event_listener, Rt as define_property, Ut as to_array, Wt as clsx, Z as remove_event_listener, _ as getContext, _t as safe_not_equal, a as bind_props, b as ssr_context, c as ensure_array_like, f as spread_props, it as current_renderer, jt as EFFECT_PRESERVED, o as derived, r as attributes, s as element, u as props_id, v as hasContext, w as active_reaction, x as lifecycle_function_unavailable, y as setContext, zt as fallback } from "./server2.js";
 globalThis.Date;
 globalThis.Set;
 var SvelteMap = globalThis.Map;
@@ -19,6 +19,78 @@ var MediaQuery = class {
 */
 function createSubscriber(_) {
 	return () => {};
+}
+// node_modules/svelte/src/store/shared/index.js
+/** @import { Readable, StartStopNotifier, Subscriber, Unsubscriber, Updater, Writable } from '../public.js' */
+/** @import { Stores, StoresValues, SubscribeInvalidateTuple } from '../private.js' */
+/**
+* @type {Array<SubscribeInvalidateTuple<any> | any>}
+*/
+var subscriber_queue = [];
+/**
+* Create a `Writable` store that allows both updating and reading by subscription.
+*
+* @template T
+* @param {T} [value] initial value
+* @param {StartStopNotifier<T>} [start]
+* @returns {Writable<T>}
+*/
+function writable(value, start = noop) {
+	/** @type {Unsubscriber | null} */
+	let stop = null;
+	/** @type {Set<SubscribeInvalidateTuple<T>>} */
+	const subscribers = /* @__PURE__ */ new Set();
+	/**
+	* @param {T} new_value
+	* @returns {void}
+	*/
+	function set(new_value) {
+		if (safe_not_equal(value, new_value)) {
+			value = new_value;
+			if (stop) {
+				const run_queue = !subscriber_queue.length;
+				for (const subscriber of subscribers) {
+					subscriber[1]();
+					subscriber_queue.push(subscriber, value);
+				}
+				if (run_queue) {
+					for (let i = 0; i < subscriber_queue.length; i += 2) subscriber_queue[i][0](subscriber_queue[i + 1]);
+					subscriber_queue.length = 0;
+				}
+			}
+		}
+	}
+	/**
+	* @param {Updater<T>} fn
+	* @returns {void}
+	*/
+	function update(fn) {
+		set(fn(value));
+	}
+	/**
+	* @param {Subscriber<T>} run
+	* @param {() => void} [invalidate]
+	* @returns {Unsubscriber}
+	*/
+	function subscribe(run, invalidate = noop) {
+		/** @type {SubscribeInvalidateTuple<T>} */
+		const subscriber = [run, invalidate];
+		subscribers.add(subscriber);
+		if (subscribers.size === 1) stop = start(set, update) || noop;
+		run(value);
+		return () => {
+			subscribers.delete(subscriber);
+			if (subscribers.size === 0 && stop) {
+				stop();
+				stop = null;
+			}
+		};
+	}
+	return {
+		set,
+		update,
+		subscribe
+	};
 }
 // node_modules/svelte/src/internal/client/dom/elements/events.js
 /**
@@ -267,298 +339,62 @@ var errorText = (e) => e instanceof Error ? e.message : "Something went wrong";
 var typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
 var byTime = (a, b) => a.t - b.t || a.created.localeCompare(b.created);
 var within = (x, min, max) => Math.max(min, Math.min(x, max));
-// node_modules/svelte/src/index-server.js
-/** @import { SSRContext } from '#server' */
-/** @import { Renderer } from './internal/server/renderer.js' */
-/** @param {() => void} fn */
-function onDestroy(fn) {
-	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
+// src/lib/client/notices.ts
+var visible = writable(null);
+var notice = { subscribe: visible.subscribe };
+var pending = /* @__PURE__ */ new Map();
+var timers = /* @__PURE__ */ new Map();
+var sequence = 0;
+function refresh() {
+	let next = null;
+	for (const item of pending.values()) if (!next || item.action || item.kind === "error" && !next.action) next = item;
+	visible.set(next);
 }
-function mount() {
-	lifecycle_function_unavailable("mount");
+function remove(item, reason) {
+	if (pending.get(item.id) !== item) return;
+	clearTimeout(timers.get(item));
+	timers.delete(item);
+	pending.delete(item.id);
+	refresh();
+	if (reason === "expired") item.onAutoClose?.();
+	else if (reason === "dismissed") item.onDismiss?.();
+	else item.action?.onClick();
 }
-function unmount() {
-	lifecycle_function_unavailable("unmount");
+function useNotice(item) {
+	remove(item, "used");
 }
-async function tick() {}
-// node_modules/svelte-sonner/dist/internal/helpers.js
-function cn$1(...classes) {
-	return classes.filter(Boolean).join(" ");
-}
-var isBrowser$1 = typeof document !== "undefined";
-// node_modules/svelte-sonner/dist/toast-state.svelte.js
-var toastsCounter = 0;
-function getToastId(data) {
-	return typeof data?.id === "number" || typeof data?.id === "string" && data.id.length > 0 ? data.id : toastsCounter++;
-}
-var ToastState = class {
-	toasts = [];
-	heights = [];
-	#pendingRemovals = /* @__PURE__ */ new Map();
-	#findToastIdx = (id) => {
-		const idx = this.toasts.findIndex((toast) => toast.id === id);
-		if (idx === -1) return null;
-		return idx;
-	};
-	#findHeightIdx = (toastId) => this.heights.findIndex((height) => height.toastId === toastId);
-	addToast = (data) => {
-		if (!isBrowser$1) return;
-		this.toasts.unshift(data);
-	};
-	updateToast = ({ id, data, type, message }) => {
-		const toastIdx = this.toasts.findIndex((toast) => toast.id === id);
-		const toastToUpdate = this.toasts[toastIdx];
-		this.toasts[toastIdx] = {
-			...toastToUpdate,
-			...data,
-			id,
-			title: message,
-			type,
-			dismiss: false,
-			delete: false,
-			updated: true
-		};
-	};
-	markDismissed = (id) => {
-		const toastIdx = this.#findToastIdx(id);
-		if (toastIdx === null) return;
-		const toast = this.toasts[toastIdx];
-		if (!toast) return;
-		if (!toast.dismiss || !toast.delete) this.toasts[toastIdx] = {
-			...toast,
-			dismiss: true,
-			delete: true
-		};
-	};
-	scheduleRemoval = (id, delay) => {
-		this.cancelRemoval(id);
-		this.#pendingRemovals.set(id, setTimeout(() => {
-			this.#pendingRemovals.delete(id);
-			this.remove(id);
-		}, delay));
-	};
-	cancelRemoval = (id) => {
-		const timeout = this.#pendingRemovals.get(id);
-		if (timeout !== void 0) {
-			clearTimeout(timeout);
-			this.#pendingRemovals.delete(id);
-		}
-	};
-	create = (data) => {
-		const { message, ...rest } = data;
-		const id = getToastId(data);
-		const dismissible = data.dismissible !== void 0 ? data.dismissible : data.dismissable !== void 0 ? data.dismissable : true;
-		const type = data.type === void 0 ? "default" : data.type;
-		run(() => {
-			this.cancelRemoval(id);
-			const alreadyExists = this.toasts.find((toast) => toast.id === id);
-			if (alreadyExists?.dismiss || alreadyExists?.delete) {
-				this.remove(id);
-				this.addToast({
-					...rest,
-					id,
-					title: message,
-					dismissible,
-					type,
-					updated: true
-				});
-			} else if (alreadyExists) this.updateToast({
-				id,
-				data,
-				type,
-				message,
-				dismissible
-			});
-			else this.addToast({
-				...rest,
-				id,
-				title: message,
-				dismissible,
-				type
-			});
-		});
-		return id;
-	};
-	dismiss = (id) => {
-		run(() => {
-			if (id === void 0) {
-				this.toasts = this.toasts.map((toast) => toast.dismiss ? toast : {
-					...toast,
-					dismiss: true
-				});
-				return;
-			}
-			const toastIdx = this.toasts.findIndex((toast) => toast.id === id);
-			if (this.toasts[toastIdx]) this.toasts[toastIdx] = {
-				...this.toasts[toastIdx],
-				dismiss: true
-			};
-		});
-		return id;
-	};
-	remove = (id) => {
-		if (id === void 0) {
-			this.toasts = [];
-			return;
-		}
-		const toastIdx = this.#findToastIdx(id);
-		if (toastIdx === null) return;
-		this.toasts.splice(toastIdx, 1);
-		return id;
-	};
-	message = (message, data) => {
-		return this.create({
-			...data,
-			type: "default",
-			message
-		});
-	};
-	error = (message, data) => {
-		return this.create({
-			...data,
-			type: "error",
-			message
-		});
-	};
-	success = (message, data) => {
-		return this.create({
-			...data,
-			type: "success",
-			message
-		});
-	};
-	info = (message, data) => {
-		return this.create({
-			...data,
-			type: "info",
-			message
-		});
-	};
-	warning = (message, data) => {
-		return this.create({
-			...data,
-			type: "warning",
-			message
-		});
-	};
-	loading = (message, data) => {
-		return this.create({
-			...data,
-			type: "loading",
-			message
-		});
-	};
-	promise = (promise, data) => {
-		if (!data) return;
-		let id = void 0;
-		if (data.loading !== void 0) id = this.create({
-			...data,
-			promise,
-			type: "loading",
-			message: typeof data.loading === "string" ? data.loading : data.loading()
-		});
-		const p = promise instanceof Promise ? promise : promise();
-		let shouldDismiss = id !== void 0;
-		p.then((response) => {
-			if (typeof response === "object" && response && "ok" in response && typeof response.ok === "boolean" && !response.ok) {
-				shouldDismiss = false;
-				const message = constructPromiseErrorMessage(response);
-				this.create({
-					id,
-					type: "error",
-					message
-				});
-			} else if (data.success !== void 0) {
-				shouldDismiss = false;
-				const message = typeof data.success === "function" ? data.success(response) : data.success;
-				this.create({
-					id,
-					type: "success",
-					message
-				});
-			}
-		}).catch((error) => {
-			if (data.error !== void 0) {
-				shouldDismiss = false;
-				const message = typeof data.error === "function" ? data.error(error) : data.error;
-				this.create({
-					id,
-					type: "error",
-					message
-				});
-			}
-		}).finally(() => {
-			if (shouldDismiss) {
-				this.dismiss(id);
-				id = void 0;
-			}
-			data.finally?.();
-		});
-		return id;
-	};
-	custom = (component, data) => {
-		const id = getToastId(data);
-		this.create({
-			component,
-			...data,
-			id
-		});
-		return id;
-	};
-	removeHeight = (id) => {
-		this.heights = this.heights.filter((height) => height.toastId !== id);
-	};
-	setHeight = (data) => {
-		run(() => {
-			const heightIdx = this.#findHeightIdx(data.toastId);
-			if (heightIdx !== -1) {
-				this.heights[heightIdx] = data;
-				return;
-			}
-			const order = new Map(this.toasts.map((toast, idx) => [toast.id, idx]));
-			const toastOrder = order.get(data.toastId) ?? -1;
-			const insertIdx = this.heights.findIndex((height) => (order.get(height.toastId) ?? 1e400) > toastOrder);
-			if (insertIdx === -1) this.heights.push(data);
-			else this.heights.splice(insertIdx, 0, data);
-		});
-	};
-	reset = () => {
-		this.toasts = [];
-		this.heights = [];
-		this.#pendingRemovals.forEach((timeout) => clearTimeout(timeout));
-		this.#pendingRemovals.clear();
-	};
-};
-function constructPromiseErrorMessage(response) {
-	if (response && typeof response === "object" && "status" in response) return `HTTP error! Status: ${response.status}`;
-	return `Error! ${response}`;
-}
-var toastState = new ToastState();
-function toastFunction(message, data) {
-	return toastState.message(message, data);
-}
-var SonnerState = class {
-	/**
-	* A derived state of the toasts that are not dismissed.
-	*/
-	#activeToasts = derived(() => toastState.toasts.filter((toast) => !toast.dismiss));
-	get toasts() {
-		return this.#activeToasts();
+function holdNotice(item, hold) {
+	if (pending.get(item.id) !== item) return;
+	clearTimeout(timers.get(item));
+	if (hold) timers.delete(item);
+	else {
+		const duration = item.duration ?? (item.kind === "error" || item.action ? 6500 : 2200);
+		timers.set(item, setTimeout(() => remove(item, "expired"), duration));
 	}
-};
-var toast = Object.assign(toastFunction, {
-	success: toastState.success,
-	info: toastState.info,
-	warning: toastState.warning,
-	error: toastState.error,
-	custom: toastState.custom,
-	message: toastState.message,
-	promise: toastState.promise,
-	dismiss: toastState.dismiss,
-	loading: toastState.loading,
-	getActiveToasts: () => {
-		return toastState.toasts.filter((toast) => !toast.dismiss);
-	}
+}
+function dismiss(id) {
+	const item = pending.get(id);
+	if (item) remove(item, "dismissed");
+}
+function send(kind, message, options = {}) {
+	const id = options.id ?? ++sequence;
+	const item = {
+		...options,
+		kind,
+		message,
+		id
+	};
+	for (const entry of pending.values()) if (entry.id === id || !entry.action && entry.kind !== "error") dismiss(entry.id);
+	pending.set(id, item);
+	holdNotice(item, false);
+	refresh();
+	return id;
+}
+var toast = Object.assign((message, options) => send("success", message, options), {
+	success: (message, options) => send("success", message, options),
+	info: (message, options) => send("info", message, options),
+	error: (message, options) => send("error", message, options),
+	dismiss
 });
 // src/lib/client/favorites.ts
 function connectFavorites(library, initial, render) {
@@ -1091,6 +927,20 @@ async function protect(target, enabled) {
 	});
 	app.generation++;
 }
+// node_modules/svelte/src/index-server.js
+/** @import { SSRContext } from '#server' */
+/** @import { Renderer } from './internal/server/renderer.js' */
+/** @param {() => void} fn */
+function onDestroy(fn) {
+	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
+}
+function mount() {
+	lifecycle_function_unavailable("mount");
+}
+function unmount() {
+	lifecycle_function_unavailable("unmount");
+}
+async function tick() {}
 // node_modules/inline-style-parser/esm/index.mjs
 var COMMENT_REGEX = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
 var NEWLINE_REGEX = /\n/g;
@@ -1318,179 +1168,6 @@ function StyleToObject(style, iterator) {
 		}
 	});
 	return styleObject;
-}
-// node_modules/@lucide/svelte/dist/utils/defaultAttributes.js
-/**
-* @file
-* @license @lucide/svelte v1.89.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var defaultAttributes = {
-	xmlns: "http://www.w3.org/2000/svg",
-	width: 24,
-	height: 24,
-	viewBox: "0 0 24 24",
-	fill: "none",
-	stroke: "currentColor",
-	"stroke-width": 2,
-	"stroke-linecap": "round",
-	"stroke-linejoin": "round"
-};
-// node_modules/@lucide/svelte/dist/utils/mergeClasses.js
-/**
-* @file
-* @license @lucide/svelte v1.89.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-/**
-* Merges classes into a single string
-*
-* @param {array} classes
-* @returns {string} A string of classes
-*/
-var mergeClasses = (...classes) => {
-	const tokens = /* @__PURE__ */ new Set();
-	for (const cls of classes) {
-		if (typeof cls !== "string") continue;
-		for (const token of cls.split(/\s+/)) if (token) tokens.add(token);
-	}
-	return [...tokens].join(" ");
-};
-// node_modules/@lucide/svelte/dist/utils/buildLucideIconNode.js
-/**
-* @file
-* @license @lucide/svelte v1.89.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-function isDefined(value) {
-	return value !== null && value !== void 0;
-}
-/**
-* Creates a Lucide icon node (an svgson-like format) from a Lucide icon object.
-*
-* @param icon The icon to build.
-* @param params Additional build parameters.
-*/
-function buildLucideIconNode(icon, params = {}) {
-	const attributeNames = params.attributeNames ?? {};
-	const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
-	const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
-	const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
-	const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
-	const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
-	const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
-	const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
-	let calculatedStrokeWidth = params.strokeWidth ?? defaultAttributes["stroke-width"];
-	if (params.absoluteStrokeWidth) {
-		const scaled = Number(calculatedStrokeWidth) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]);
-		if (Number.isFinite(scaled)) calculatedStrokeWidth = scaled;
-	}
-	return [
-		"svg",
-		{
-			...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
-				attrs[getAttributeName(attrName)] = value;
-				return attrs;
-			}, {}),
-			..."color" in params && params.color && { [getAttributeName("stroke")]: params.color },
-			..."size" in params && isDefined(params.size) && {
-				[getAttributeName("width")]: params.size,
-				[getAttributeName("height")]: params.size
-			},
-			..."width" in params && isDefined(params.width) && { [getAttributeName("width")]: params.width },
-			..."height" in params && isDefined(params.height) && { [getAttributeName("height")]: params.height },
-			[getAttributeName("stroke-width")]: calculatedStrokeWidth,
-			...className && { [getAttributeName("class")]: className },
-			[getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
-			...params.hasA11yProp === false ? { [getAttributeName("aria-hidden")]: "true" } : {},
-			..."attributes" in params && params.attributes
-		},
-		icon.node.map((child) => {
-			const [name, attrs, children] = child;
-			const nextAttrs = params.nonScalingStroke ? {
-				[getAttributeName("vector-effect")]: "non-scaling-stroke",
-				...attrs
-			} : attrs;
-			return children ? [
-				name,
-				nextAttrs,
-				children
-			] : [name, nextAttrs];
-		})
-	];
-}
-// node_modules/@lucide/svelte/dist/utils/hasA11yProp.js
-/**
-* @file
-* @license @lucide/svelte v1.89.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-/**
-* Check if a component has an accessibility prop
-*
-* @param {object} [props]
-* @returns {boolean} Whether the component has an accessibility prop
-*/
-var hasA11yProp = (props) => {
-	if (props == null || typeof props !== "object") return false;
-	for (const prop in props) if (Object.prototype.hasOwnProperty.call(props, prop) && (prop.startsWith("aria-") || prop === "role" || prop === "title") && props[prop] != null) return true;
-	return false;
-};
-// node_modules/@lucide/svelte/dist/context.js
-/**
-* @file
-* @license @lucide/svelte v1.89.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var LucideContext = Symbol("lucide-context");
-var getLucideContext = () => getContext(LucideContext);
-// node_modules/@lucide/svelte/dist/Icon.svelte
-function Icon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const globalProps = getLucideContext() ?? {};
-		const { color = globalProps.color ?? "currentColor", size = globalProps.size ?? 24, width = size, height = size, strokeWidth = globalProps.strokeWidth ?? 2, absoluteStrokeWidth = globalProps.absoluteStrokeWidth ?? false, nonScalingStroke = globalProps.nonScalingStroke ?? false, iconNode = [], icon = {
-			node: iconNode,
-			aliases: [],
-			size: 24
-		}, class: propsClass, children, $$slots, $$events, ...props } = $$props;
-		const hasAccessibleProp = derived(() => hasA11yProp(props));
-		const $$d = derived(() => buildLucideIconNode(icon, {
-			color,
-			width,
-			height,
-			strokeWidth,
-			absoluteStrokeWidth,
-			nonScalingStroke,
-			className: mergeClasses("lucide-icon", globalProps.class),
-			hasA11yProp: hasAccessibleProp(),
-			attributes: props
-		})), $$derived_array = derived(() => to_array($$d(), 3)), svgAttributes = derived(() => $$derived_array()[1]), builtIconNode = derived(() => fallback($$derived_array()[2], () => [], true));
-		const iconAttributes = derived(() => ({
-			...svgAttributes(),
-			class: [...svgAttributes().class.split(" "), propsClass]
-		}));
-		$$renderer.push(`<svg${attributes({ ...iconAttributes() }, void 0, void 0, void 0, 3)}><!--[-->`);
-		const each_array = ensure_array_like(builtIconNode());
-		for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-			let [tag, attrs] = each_array[$$index];
-			element($$renderer, tag, () => {
-				$$renderer.push(`${attributes({ ...attrs }, void 0, void 0, void 0, 3)}`);
-			});
-		}
-		$$renderer.push(`<!--]-->`);
-		children?.($$renderer);
-		$$renderer.push(`<!----></svg>`);
-	});
 }
 // node_modules/svelte-toolbelt/dist/utils/is.js
 function isFunction$1(value) {
@@ -4931,6 +4608,179 @@ function Tooltip_trigger($$renderer, $$props) {
 		} while (!$$settled);
 		$$renderer.subsume($$inner_renderer);
 		bind_props($$props, { ref });
+	});
+}
+// node_modules/@lucide/svelte/dist/utils/defaultAttributes.js
+/**
+* @file
+* @license @lucide/svelte v1.89.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var defaultAttributes = {
+	xmlns: "http://www.w3.org/2000/svg",
+	width: 24,
+	height: 24,
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	"stroke-width": 2,
+	"stroke-linecap": "round",
+	"stroke-linejoin": "round"
+};
+// node_modules/@lucide/svelte/dist/utils/mergeClasses.js
+/**
+* @file
+* @license @lucide/svelte v1.89.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+/**
+* Merges classes into a single string
+*
+* @param {array} classes
+* @returns {string} A string of classes
+*/
+var mergeClasses = (...classes) => {
+	const tokens = /* @__PURE__ */ new Set();
+	for (const cls of classes) {
+		if (typeof cls !== "string") continue;
+		for (const token of cls.split(/\s+/)) if (token) tokens.add(token);
+	}
+	return [...tokens].join(" ");
+};
+// node_modules/@lucide/svelte/dist/utils/buildLucideIconNode.js
+/**
+* @file
+* @license @lucide/svelte v1.89.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+function isDefined(value) {
+	return value !== null && value !== void 0;
+}
+/**
+* Creates a Lucide icon node (an svgson-like format) from a Lucide icon object.
+*
+* @param icon The icon to build.
+* @param params Additional build parameters.
+*/
+function buildLucideIconNode(icon, params = {}) {
+	const attributeNames = params.attributeNames ?? {};
+	const getAttributeName = (attributeName) => attributeNames[attributeName] ?? attributeName;
+	const viewBoxWidth = icon.size ?? icon.width ?? defaultAttributes["width"];
+	const viewBoxHeight = icon.size ?? icon.height ?? defaultAttributes["height"];
+	const aliasClassNames = icon.aliases?.filter((alias) => typeof alias === "string" && alias.trim() !== "").map((alias) => `lucide-${alias}`) ?? [];
+	const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
+	const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
+	const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
+	let calculatedStrokeWidth = params.strokeWidth ?? defaultAttributes["stroke-width"];
+	if (params.absoluteStrokeWidth) {
+		const scaled = Number(calculatedStrokeWidth) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]);
+		if (Number.isFinite(scaled)) calculatedStrokeWidth = scaled;
+	}
+	return [
+		"svg",
+		{
+			...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
+				attrs[getAttributeName(attrName)] = value;
+				return attrs;
+			}, {}),
+			..."color" in params && params.color && { [getAttributeName("stroke")]: params.color },
+			..."size" in params && isDefined(params.size) && {
+				[getAttributeName("width")]: params.size,
+				[getAttributeName("height")]: params.size
+			},
+			..."width" in params && isDefined(params.width) && { [getAttributeName("width")]: params.width },
+			..."height" in params && isDefined(params.height) && { [getAttributeName("height")]: params.height },
+			[getAttributeName("stroke-width")]: calculatedStrokeWidth,
+			...className && { [getAttributeName("class")]: className },
+			[getAttributeName("viewBox")]: `0 0 ${viewBoxWidth} ${viewBoxHeight}`,
+			...params.hasA11yProp === false ? { [getAttributeName("aria-hidden")]: "true" } : {},
+			..."attributes" in params && params.attributes
+		},
+		icon.node.map((child) => {
+			const [name, attrs, children] = child;
+			const nextAttrs = params.nonScalingStroke ? {
+				[getAttributeName("vector-effect")]: "non-scaling-stroke",
+				...attrs
+			} : attrs;
+			return children ? [
+				name,
+				nextAttrs,
+				children
+			] : [name, nextAttrs];
+		})
+	];
+}
+// node_modules/@lucide/svelte/dist/utils/hasA11yProp.js
+/**
+* @file
+* @license @lucide/svelte v1.89.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+/**
+* Check if a component has an accessibility prop
+*
+* @param {object} [props]
+* @returns {boolean} Whether the component has an accessibility prop
+*/
+var hasA11yProp = (props) => {
+	if (props == null || typeof props !== "object") return false;
+	for (const prop in props) if (Object.prototype.hasOwnProperty.call(props, prop) && (prop.startsWith("aria-") || prop === "role" || prop === "title") && props[prop] != null) return true;
+	return false;
+};
+// node_modules/@lucide/svelte/dist/context.js
+/**
+* @file
+* @license @lucide/svelte v1.89.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LucideContext = Symbol("lucide-context");
+var getLucideContext = () => getContext(LucideContext);
+// node_modules/@lucide/svelte/dist/Icon.svelte
+function Icon($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const globalProps = getLucideContext() ?? {};
+		const { color = globalProps.color ?? "currentColor", size = globalProps.size ?? 24, width = size, height = size, strokeWidth = globalProps.strokeWidth ?? 2, absoluteStrokeWidth = globalProps.absoluteStrokeWidth ?? false, nonScalingStroke = globalProps.nonScalingStroke ?? false, iconNode = [], icon = {
+			node: iconNode,
+			aliases: [],
+			size: 24
+		}, class: propsClass, children, $$slots, $$events, ...props } = $$props;
+		const hasAccessibleProp = derived(() => hasA11yProp(props));
+		const $$d = derived(() => buildLucideIconNode(icon, {
+			color,
+			width,
+			height,
+			strokeWidth,
+			absoluteStrokeWidth,
+			nonScalingStroke,
+			className: mergeClasses("lucide-icon", globalProps.class),
+			hasA11yProp: hasAccessibleProp(),
+			attributes: props
+		})), $$derived_array = derived(() => to_array($$d(), 3)), svgAttributes = derived(() => $$derived_array()[1]), builtIconNode = derived(() => fallback($$derived_array()[2], () => [], true));
+		const iconAttributes = derived(() => ({
+			...svgAttributes(),
+			class: [...svgAttributes().class.split(" "), propsClass]
+		}));
+		$$renderer.push(`<svg${attributes({ ...iconAttributes() }, void 0, void 0, void 0, 3)}><!--[-->`);
+		const each_array = ensure_array_like(builtIconNode());
+		for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+			let [tag, attrs] = each_array[$$index];
+			element($$renderer, tag, () => {
+				$$renderer.push(`${attributes({ ...attrs }, void 0, void 0, void 0, 3)}`);
+			});
+		}
+		$$renderer.push(`<!--]-->`);
+		children?.($$renderer);
+		$$renderer.push(`<!----></svg>`);
 	});
 }
 // src/lib/components/ui/tooltip/control-hint.svelte
@@ -9233,5 +9083,5 @@ function Button($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-export { cssToStyleObj as $, stamp as $t, boolToStrTrueOrUndef as A, setMargin as At, Context as B, onDestroy as Bt, isHTMLElement as C, guideAxis as Ct, isTouch as D, nextGuide as Dt, isSelectableInput as E, measurement as Et, getDataOpenClosed as F, SonnerState as Ft, getDocument as G, ago as Gt, DOMContext as H, unmount as Ht, getDataTransitionAttrs as I, toast as It, onMountEffect as J, bytes as Jt, getWindow as K, api as Kt, Previous as L, toastState as Lt, createBitsAttrs as M, toScreen as Mt, getAriaChecked as N, toSource as Nt, boolToEmptyStrOrUndef as O, rulerTicks as Ot, getDataChecked as P, verticalPreset as Pt, executeCallbacks as Q, projectWrites as Qt, ElementSize as R, cn$1 as Rt, isElementOrSVGElement as S, watchProject as St, isNotNull as T, guideSettings as Tt, contains as U, COLORS as Ut, attachRef as V, tick as Vt, getActiveElement$1 as W, STATUS as Wt, mergeProps as X, errorText as Xt, onDestroyEffect as Y, clock as Yt, styleToString as Z, media as Zt, createId as _, settings as _t, Tooltip_trigger as a, on as an, isWritableBox as at, isDisabledElement as b, togglePin as bt, TooltipContentState as c, createSubscriber as cn, toReadonlyBox as ct, SafePolygon as d, app as dt, tcode as en, BoxSymbol as et, CustomEventDispatcher as f, panelNames as ft, isEventTargetWithin as g, resetLayout as gt, getEventTargetClosest as h, protect as ht, Control_hint as i, createAttachmentKey as in, isBox as it, boolToTrueOrUndef as j, sides as jt, boolToStr as k, sampleColor as kt, TooltipProviderState as l, Icon as lt, copyEventPath as m, prefs as mt, buttonVariants as n, userColor as nn, boxFrom as nt, provideHints as o, MediaQuery as on, isWritableSymbol as ot, captureEventPath as p, panels as pt, afterTick as q, byTime as qt, tv as r, within as rn, boxWith as rt, cn as s, SvelteMap as sn, simpleBox as st, Button as t, typing as tn, boxFlatten as tt, TooltipRootState as u, StyleToObject as ut, PresenceManager as v, switchFavorite as vt, isIOS as w, guideGeometry as wt, isElement as x, usePreferences as xt, isBrowser as y, toggleLibraryFavorite as yt, watch as z, mount as zt };
+export { executeCallbacks as $, tcode as $t, boolToStr as A, measurement as At, watch as B, toast as Bt, isElementOrSVGElement as C, toggleLibraryFavorite as Ct, isSelectableInput as D, guideAxis as Dt, isNotNull as E, watchProject as Et, getDataChecked as F, sides as Ft, getActiveElement$1 as G, api as Gt, attachRef as H, COLORS as Ht, getDataOpenClosed as I, toScreen as It, afterTick as J, clock as Jt, getDocument as K, byTime as Kt, getDataTransitionAttrs as L, toSource as Lt, boolToTrueOrUndef as M, rulerTicks as Mt, createBitsAttrs as N, sampleColor as Nt, isTouch as O, guideGeometry as Ot, getAriaChecked as P, setMargin as Pt, styleToString as Q, stamp as Qt, Previous as R, verticalPreset as Rt, isElement as S, switchFavorite as St, isIOS as T, usePreferences as Tt, DOMContext as U, STATUS as Ut, Context as V, useNotice as Vt, contains as W, ago as Wt, onDestroyEffect as X, media as Xt, onMountEffect as Y, errorText as Yt, mergeProps as Z, projectWrites as Zt, isEventTargetWithin as _, panels as _t, Icon as a, MediaQuery as an, isBox as at, isBrowser as b, resetLayout as bt, cn as c, simpleBox as ct, TooltipRootState as d, mount as dt, typing as en, cssToStyleObj as et, SafePolygon as f, onDestroy as ft, getEventTargetClosest as g, panelNames as gt, copyEventPath as h, app as ht, Control_hint as i, on as in, boxWith as it, boolToStrTrueOrUndef as j, nextGuide as jt, boolToEmptyStrOrUndef as k, guideSettings as kt, TooltipContentState as l, toReadonlyBox as lt, captureEventPath as m, unmount as mt, buttonVariants as n, within as nn, boxFlatten as nt, Tooltip_trigger as o, SvelteMap as on, isWritableBox as ot, CustomEventDispatcher as p, tick as pt, getWindow as q, bytes as qt, tv as r, createAttachmentKey as rn, boxFrom as rt, provideHints as s, createSubscriber as sn, isWritableSymbol as st, Button as t, userColor as tn, BoxSymbol as tt, TooltipProviderState as u, StyleToObject as ut, createId as v, prefs as vt, isHTMLElement as w, togglePin as wt, isDisabledElement as x, settings as xt, PresenceManager as y, protect as yt, ElementSize as z, notice as zt };
 
