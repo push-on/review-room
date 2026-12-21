@@ -24,7 +24,16 @@ export default defineConfig({
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
-			adapter: adapter()
+			...(process.env.RR_ONLINE ? {
+				files: { routes: '.cloud-routes', hooks:{server:'cloud-no-server'} },
+				adapter: {
+					name:'review-room-online',
+					async adapt(builder: import('@sveltejs/kit').Builder) {
+						builder.writeClient('build-cloud/client');
+						await builder.generateFallback('build-cloud/shell.html');
+					}
+				}
+			} : {adapter:adapter()})
 		})
 	]
 });

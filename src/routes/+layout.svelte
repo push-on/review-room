@@ -71,7 +71,7 @@
 		{/await}
 	{/if}
 	{#if data.role === 'owner' && app.localRequest}
-		{#await import('#lib/components/app/LocalMedia.svelte') then { default: LocalMedia }}
+		{#await import('#lib/components/app/CloudMedia.svelte') then { default: LocalMedia }}
 			<LocalMedia request={app.localRequest} />
 		{:catch}
 			<span hidden use:unavailable></span>

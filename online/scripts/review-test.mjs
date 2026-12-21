@@ -1,24 +1,146 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-const url='http://127.0.0.1:8798/api';
-const headers={'oai-authenticated-user-id':'test','oai-authenticated-user-email':'test@example.test','x-review-room':'1','content-type':'application/json'};
-const get=async (path='',opt={})=>fetch(url+path,{...opt,headers:{...headers,...opt.headers}});
-const post=b=>get('',{method:'POST',body:JSON.stringify(b)});
-const read=async r=>{const text=await r.text();assert.ok(r.ok,text);return JSON.parse(text)};
-assert.equal((await fetch(url)).status,401);
-assert.equal((await fetch('http://127.0.0.1:8798/')).status,200);
-const video=fs.readFileSync('public/guide.mp4');
-const s=await read(await post({action:'begin'}));
-const part=await read(await get('?'+new URLSearchParams({...s,part:'1'}),{method:'PUT',body:video,headers:{'content-type':'application/octet-stream'}}));
-await read(await post({...s,action:'finish',parts:[part],name:'Test clip'}));
-for(const [range,a,b] of [['bytes=0-1',0,2],['bytes=500-',500,video.length],['bytes=-50',video.length-50,video.length]]){
- const response=await get('?video='+s.id,{headers:{range}});
- assert.equal(response.status,206);
- assert.deepEqual(Buffer.from(await response.arrayBuffer()),video.subarray(a,b));
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const base = "http://127.0.0.1:8798";
+const headers = {
+  "oai-authenticated-user-id": "test",
+  "x-review-room": "1",
+  "content-type": "application/json",
+};
+async function call(path, body, method = body ? "POST" : "GET", status = 200) {
+  const r = await fetch(base + "/api/" + path, {
+    method,
+    headers,
+    body: body instanceof Buffer ? body : JSON.stringify(body),
+  });
+  const t = await r.text();
+  assert.equal(r.status, status, path + " " + t.slice(0, 200));
+  return JSON.parse(t);
 }
-const edits={status:'Approved',notes:[{id:crypto.randomUUID(),t:1.5,text:'Test',done:false}],cuts:[{start:3,end:4}]};
-const message={action:'save',id:s.id,revision:0,edits};
-await read(await post(message));
-assert.equal((await post(message)).status,409);
-assert.deepEqual((await read(await get())).find(c=>c.id===s.id).edits,edits);
-console.log('Local access checks, MP4 upload, range seeking, edit persistence and stale edit rejection passed.');
+assert.equal((await fetch(base + "/api/projects")).status, 401);
+const list = await call("projects");
+const { id } = await call("projects", { title: "Phone QA" });
+const path = "projects/" + id;
+async function upload(ext, buf) {
+  const s = await call("upload", { action: "begin", ext });
+  const part = await call(
+    "upload?" + new URLSearchParams({ ...s, part: "1" }),
+    buf,
+    "PUT",
+  );
+  return (await call("upload", { ...s, action: "finish", parts: [part] })).file;
+}
+const source = fs.readFileSync("public/guide.mp4");
+const v = {
+  kind: "video",
+  name: "Guide.mp4",
+  size: source.length,
+  w: 1080,
+  h: 608,
+  dur: 18,
+  file: await upload("mp4", source),
+};
+const { asset } = await call(path + "/upload", { version: v });
+const second = await call(path + "/upload", {
+  asset,
+  version: { ...v, file: await upload("mp4", source) },
+});
+assert.equal(second.v, 2);
+const { asset: ref } = await call(path + "/upload", {
+  version: { ...v, file: await upload("mp4", source) },
+  referenceFor: asset,
+});
+const route = path + "/assets/" + asset;
+await call(route, { v: 2, status: "approved" }, "PATCH");
+await call(route + "/cuts", { v: 2, cuts: [{ start: 1, end: 2 }] });
+const note = await call(path + "/comments", {
+  asset,
+  v: 1,
+  text: "Frame",
+  draw: [
+    {
+      tool: "pen",
+      pts: [
+        [0, 0],
+        [1, 1],
+      ],
+      c: "#ff0000",
+    },
+  ],
+  t: 4,
+  end: 6,
+  pins: [{ x: 0.4, y: 0.2, note: "Here" }],
+});
+const thread = path + "/comments/" + note.id;
+await call(thread, { reply: "Check", author: "Reviewer" }, "PATCH");
+await call(thread, { text: "Edited", status: "resolved" }, "PATCH");
+const { undo } = await call(thread, {}, "DELETE");
+const restored = await call(thread, { undo });
+assert.equal(restored.comments[0].draw.length, 1);
+assert.equal(restored.comments[0].pins.length, 1);
+assert.equal(restored.comments[0].replies.length, 1);
+assert.equal(restored.comments[0].history[0].text, "Frame");
+assert.equal(restored.comments[0].v, 1);
+assert.equal(restored.assets[0].references[0].asset, ref);
+assert.equal(restored.assets[0].versions[1].status, "approved");
+assert.equal(restored.assets[0].versions[1].cuts[0].start, 1);
+assert.equal(
+  (await call("favorites", { favorite: true, key: id })).keys.includes(id),
+  true,
+);
+for (const [range, a, b] of [
+  ["bytes=0-1", 0, 2],
+  ["bytes=500-", 500, source.length],
+  ["bytes=-50", source.length - 50, source.length],
+]) {
+  const response = await fetch(
+    base + "/media/" + id + "/" + asset + "/" + v.file,
+    { headers: { ...headers, range } },
+  );
+  assert.equal(response.status, 206);
+  assert.deepEqual(
+    Buffer.from(await response.arrayBuffer()),
+    source.subarray(a, b),
+  );
+}
+for (const link of [
+  "/",
+  "/p/" + id,
+  "/p/" + id + "/a/" + asset,
+  "/p/" + id + "/a/" + asset + "/compare",
+  "/whats-new",
+]) {
+  const doc = await (await fetch(base + link)).text();
+  assert.match(doc, /sveltekit/);
+  for (const match of doc.matchAll(/import\("([^"]+)"\)/g))
+    assert.equal((await fetch(base + match[1])).status, 200);
+}
+const project = await call(path + "?asset=" + asset);
+const result = await call("storage", {
+  action: "remove",
+  items: [{ pid: id, rev: project.rev }],
+});
+assert.equal(result.trash[0], id);
+assert.equal(
+  (await call("storage", { action: "restore", items: [id] })).done,
+  1,
+);
+console.log(
+  "Passed routes, privacy, upload, ranges, versions, status, cuts, references, pins, drawings, replies, edit history, delete/undo, favourites and trash/restore.",
+);
+const pixel=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64");
+const image={name:"Frame.png",kind:"image",w:1,h:1,file:await upload("png",pixel),image:{areas:[],tile:1,levels:0}};
+const still=await call(path+"/upload",{version:image});
+const pair={...image,file:await upload("png",pixel),image:undefined,pair:{...image.image,reference:await upload("png",pixel),name:"Reference.png",left:"Render",right:"Reference"}};
+await call(path+"/upload",{version:pair});
+const piece=await fetch(base+"/media/"+id+"/"+still.asset+"/"+image.file.replace(".png",".0.0.png"),{headers});
+assert.equal(piece.status,200);
+assert.deepEqual(Buffer.from(await piece.arrayBuffer()),pixel);
+const wav=Buffer.alloc(1644);wav.write("RIFF");wav.writeUInt32LE(1636,4);wav.write("WAVEfmt ",8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write("data",36);wav.writeUInt32LE(1600,40);
+const audio=await call(path+"/upload",{version:{kind:"audio",dur:0.1,name:"Sound.wav",file:await upload("wav",wav),peaks:await upload("json",Buffer.from('{"duration":0.1,"bands":[[0]],"rms":-90}'))}});
+const audioNote=await call(path+"/comments",{asset:audio.asset,v:1,t:0.01,end:0.09,text:"Audio range"});
+assert.equal(audioNote.end,0.09);
+await call("storage",{action:"policy",limitGB:1,cleanup:false,days:30});
+await call("storage",{action:"capacity",size:2**31},"POST",413);
+assert.equal((await call("storage")).policy.limitGB,1);
+await call("storage",{action:"policy",limitGB:0,cleanup:false,days:30});
+console.log("Passed image, image pair, tile, audio, range note and cloud limit tests.");

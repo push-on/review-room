@@ -101,6 +101,8 @@ export class Playback {
 	map: ReturnType<typeof cutMap>;
 	aligned = $state(false);
 	offset = $state(0);
+	previewCuts = $state(true);
+	cuts = $state.raw<{start:number;end:number}[]>([]);
 	clock = $state(0);
 	sound = $state<Slot>(0);
 	playing = $state(false);
@@ -282,6 +284,10 @@ export class Playback {
 			if (this.lastMaster === master) next = this.readTime(master) ?? this.clock;
 		} else next += elapsed * prefs.rate;
 		this.lastMaster = master;
+		if(this.previewCuts && !this.versions[1] && !this.loop && !this.reversed){
+			const skip=this.cuts.find(c=>next>=c.start&&next<c.end-0.001);
+			if(skip){next=skip.end;this.seek(next);}
+		}
 		const min = this.loop && this.valid ? this.start! : 0,
 			max = this.loop && this.valid ? this.end! : this.max;
 		if ((!this.reversed && next >= max) || (this.reversed && next <= min)) {

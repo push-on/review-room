@@ -54,6 +54,7 @@ export type Change = {
 	text: string;
 };
 export type Version = {
+	cuts?: {start:number;end:number}[];
 	kind?: Kind;
 	pair?: ImagePair;
 	image?: Pyramid;

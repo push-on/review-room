@@ -199,7 +199,7 @@
 	const nearLimit = $derived(!!meter?.limit && (meter.used / meter.limit) * 100 >= meter.warning);
 	const space = $derived(meter
 		? (nearLimit ? 'Near limit · ' : '') + bytes(meter.used) +
-			(meter.limit ? ' of ' + bytes(meter.limit) : ' used') + ' · ' + bytes(meter.free) + ' free on drive'
+			(meter.limit ? ' of ' + bytes(meter.limit) : ' used') + ' in cloud storage'
 		: '');
 	const trashSize = $derived(meter ? bytes(meter.trash) : '');
 	const queue = $derived(project?.queue?.[0]);
@@ -364,7 +364,7 @@
 		if (!owner || !e.dataTransfer?.types.includes('Files')) return;
 		e.preventDefault();
 		if (e.type !== 'drop' || app.localRequest || app.dialog || prompts.current || removing) return;
-		const files = Array.from(e.dataTransfer.files, ({ name, size, lastModified }) => ({ name, size, lastModified }));
+		const files = Array.from(e.dataTransfer.files);
 		if (files.length) app.localRequest = { pid: project?.id, project: project?.title, files };
 	}
 	function clear() {
@@ -550,8 +550,8 @@
 						<h1 title={title}>{title}</h1>
 						<span class="total">{shown.length}</span>
 						{#if owner && all.length}
-							<ToolButton label="Open original" disabled={!!app.localRequest} side="bottom"
-								hint="Open original · Shift-click for storage options"
+							<ToolButton label="Upload media" disabled={!!app.localRequest} side="bottom"
+								hint="Upload media"
 								onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
 								<AddMedia />
 							</ToolButton>
@@ -713,7 +713,7 @@
 												<strong class="cut">{item.label}</strong>
 												{#if item.locked}<Shield aria-label="Protected from deletion" />{/if}
 												{#if item.source && owner}
-													{@const sourceHint = item.linked ? 'Linked original · read only' : 'Snapshot stored in Review Room'}
+													{@const sourceHint = item.linked ? 'Linked original · read only' : 'Saved online'}
 													<ControlHint attributes={{ title: sourceHint }}>
 														{#snippet render(attributes)}
 															<span class="source-state" role="img" aria-label={sourceHint} {...attributes}>
@@ -895,12 +895,12 @@
 								<Folder />
 								<h2>{project ? 'No media yet' : 'Your review library is ready'}</h2>
 								<p class="muted">
-									{owner ? 'Drop files here or choose an original. Linked files stay in place.' : 'New reviews will appear here.'}
+									{owner ? 'Choose a video, image or audio file.' : 'New reviews will appear here.'}
 								</p>
 								{#if owner}
-									<Button variant="default" size="room" class="action" aria-label="Open original" disabled={!!app.localRequest}
+									<Button variant="default" size="room" class="action" aria-label="Upload media" disabled={!!app.localRequest}
 										onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
-										<AddMedia />Open original
+										<AddMedia />Upload media
 									</Button>
 								{/if}
 							{:else}

@@ -119,6 +119,7 @@
 	const showHandle = $derived(!r.cinema && !headerSlot);
 	let stage = $state<HTMLDivElement>();
 	onMount(() => r.connect());
+	$effect(()=>{r.player.cuts=r.left.cuts||[]});
 	// iOS can pan the visual viewport without resizing the layout viewport.
 	// Follow it only while typing in Notes, never on pinch zoom.
 	function fitKeyboard(room: HTMLElement) {

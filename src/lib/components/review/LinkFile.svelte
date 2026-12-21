@@ -16,7 +16,7 @@
 	{#snippet children(close)}
 		<div class="path-menu">
 			<b>Link local files</b>
-			<p class="fine">Drop files into a note or use Copy as path in Explorer and paste below.</p>
+			<p class="fine">Paste a full path to reference a file without uploading it.</p>
 			<Textarea aria-label="Full file paths" rows={3} bind:value={text}
 				placeholder="One full path per line" spellcheck={false} />
 			{#if text.trim() && !paths?.length}

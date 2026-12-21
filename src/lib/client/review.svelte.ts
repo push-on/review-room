@@ -1035,11 +1035,11 @@ export class Review {
 			this.linkHint = { target, session, text: 'Link up to ' + pathLimit + ' files at a time.' };
 			return;
 		}
-		const fallback = 'Couldn’t identify the original. In Explorer, use Copy as path and paste it here.';
+		const fallback = 'Browsers cannot read device paths. Paste a full path instead.';
 		this.linking = target;
 		try {
 			const list = input.files.length
-				? (await api<{ paths: (string | null)[] }>('POST', '/api/local-paths', { files: input.files })).paths
+				? input.files.map(() => null)
 				: input.paths;
 			if (!same()) return;
 			const found = list.filter((item): item is string => !!item);

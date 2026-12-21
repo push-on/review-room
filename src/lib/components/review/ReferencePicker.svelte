@@ -131,7 +131,7 @@
 					close();
 					app.localRequest = { pid: r.pid, project: r.project.title, referenceFor: r.aid };
 				}}>
-					<Pin />Pin original across versions
+					<Pin />Upload reference for all versions
 				</Button>
 			{/if}
 			<Separator class="hr" />

@@ -284,7 +284,7 @@
 						<p role="alert">Help could not load. Refresh and try again.</p>
 					{/await}
 				{:else if owner}
-					{#await import('./Storage.svelte')}
+					{#await import('./CloudStorage.svelte')}
 						<TaskProgress label="Opening Storage" delay={150} />
 					{:then { default: Storage }}
 						<Storage {tab} />

@@ -50,7 +50,7 @@ export const projectWrites = new EventTarget();
 export async function api<T = any>(method: string, url: string, body?: unknown): Promise<T> {
 	const r = await fetch(url, {
 		method,
-		headers: body !== undefined ? { 'content-type': 'application/json' } : {},
+		headers: body !== undefined ? { 'content-type': 'application/json', 'x-review-room':'1' } : {},
 		body: body !== undefined ? JSON.stringify(body) : undefined
 	});
 	const j = await r.json().catch(() => ({}));

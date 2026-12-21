@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CloudCuts from './CloudCuts.svelte';
 	import Draft from './Draft.svelte';
 	import { noteText, rowAt } from '#lib/client/note-index.js';
 	import Sort from '@lucide/svelte/icons/arrow-down-wide-narrow';
@@ -475,7 +476,7 @@
 					<div class="empty" use:arrive={'note'}>
 						<Note /><b>{list.length ? 'No matching notes' : 'No notes here yet'}</b>
 						<span class="fine">
-							{list.length ? 'Check your filters.' : r.owner ? 'Press C or drop files to link them.' : 'Press C to leave feedback.'}
+							{list.length ? 'Check your filters.' : r.owner ? 'Add a note to start reviewing.' : 'Press C to leave feedback.'}
 						</span>
 					</div>
 				{/each}
@@ -505,7 +506,7 @@
 							disabled={r.sendingReply}
 							maxlength={5000}
 							aria-label="Reply"
-							placeholder={r.owner ? 'Reply or drop files…' : 'Write a reply…'}
+							placeholder={r.owner ? 'Write a reply…' : 'Write a reply…'}
 						/>
 						{#if r.owner}<LinkFile add={(input) => dropReply(c, input)} />{/if}
 						<Button
@@ -639,6 +640,7 @@
 					{kinds[kindOf(v)]} · v{v.n}
 				</span>
 				<h3>{v.name}</h3>
+				<CloudCuts {r}/>
 				{#if v.unavailable}<p class="danger">
 						The original moved or changed. Relink an identical file to keep these notes in place.
 					</p>{/if}
@@ -663,7 +665,7 @@
 						href={media(r.pid, r.aid, v.file)}
 						download={v.name}
 					>
-						<Download />{v.linked ? 'Download original' : 'Download snapshot'}
+						<Download />{v.linked ? 'Download original' : 'Download preview'}
 					</Button>
 					{#if v.pair}<Button
 							variant="ghost"

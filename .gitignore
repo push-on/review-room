@@ -31,3 +31,16 @@ vite.config.ts.timestamp-*
 *.rr.gz
 /review-room-update.json
 
+
+/.cloud-routes/
+/build-cloud/
+/online/public/_app/
+/online/public/help/
+/online/public/icon.svg
+/online/public/manifest.webmanifest
+/online/public/robots.txt
+/online/worker/model.js
+/online/worker/marks.js
+/online/worker/project-preview.js
+/online/worker/local-paths.js
+/online/worker/shell.json

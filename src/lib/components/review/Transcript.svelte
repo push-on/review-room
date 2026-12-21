@@ -135,7 +135,9 @@
 				language: local ? (localModel === 'fast' ? localLanguage : '') : language.trim().toLowerCase(),
 				apiKey: needsKey ? key.trim() : undefined
 			};
-			const next = await api<State>('POST', endpoint, data);
+			const {transcribe}=await import('#lib/client/cloud-scribe.js');
+			const next = await transcribe(endpoint,version,'/media/'+r.pid+'/'+r.aid+'/'+v.file,
+				{key:key.trim(),model,language,speakers,duration:v.dur!});
 			if (!cancel && needsKey) sessionKey = key.trim();
 			setup = false;
 			accept(next);
@@ -175,6 +177,7 @@
 </script>
 
 <div class="transcript">
+	{#if busy}<TaskProgress label="Preparing audio and generating transcript" />{/if}
 	<div class="bar">
 		<strong>v{v.n}</strong>
 		<span class="fine cut">{saved && !setup

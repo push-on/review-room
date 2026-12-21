@@ -52,7 +52,7 @@
 		<span class="mono">v{v.n}</span>
 	</Menu.Label>
 {/if}
-{#if owner}
+{#if owner && v.linked}
 	<Menu.Item disabled={v.unavailable} onSelect={() => desktop('reveal')}>
 		<Folder />{reveal}
 	</Menu.Item>
@@ -60,7 +60,7 @@
 <Menu.Sub>
 	<Menu.SubTrigger><Copy />Copy</Menu.SubTrigger>
 	<Menu.SubContent class="pop room-context" collisionPadding={8}>
-		{#if owner}
+		{#if owner && v.linked}
 			<Menu.Item disabled={v.unavailable} onSelect={() => desktop('copy-path')}><Path />File path</Menu.Item>
 		{/if}
 		<Menu.Item onSelect={() => copy(name)}><File />Filename</Menu.Item>

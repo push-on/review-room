@@ -33,7 +33,7 @@ export type LocalRequest = {
 	referenceFor?: string;
 	options?: boolean;
 	relink?: { version: number; reference?: boolean; connected?: () => void };
-	files?: { name: string; size: number; lastModified: number }[];
+	files?: File[];
 };
 export const app = $state({
 	localRequest: null as LocalRequest | null,
@@ -162,71 +162,31 @@ export function usePreferences(library: string, owner: boolean) {
 	};
 }
 
-export function subscribe(pid: string | null, onChange: (data: any) => void) {
-	const es = new EventSource(pid ? '/api/events?project=' + encodeURIComponent(pid) : '/api/events');
-	es.addEventListener('favorites', (e) => libraryStars?.changed(Number(e.data)));
-	es.addEventListener('change', (e) => onChange(JSON.parse(e.data)));
-	return () => es.close();
+export function subscribe(_pid: string | null, onChange: (data: unknown) => void) {
+	const refresh=()=>onChange(null);
+	window.addEventListener('focus',refresh);
+	return ()=>window.removeEventListener('focus',refresh);
 }
 
-type Difference<T> = { changed: T[]; removed: string[] };
-function merge<T extends { id: string }>(source: T[], diff: Difference<T>) {
-	if (!diff.changed.length && !diff.removed.length) return source;
-	const next = new Map(source.map((x) => [x.id, x]));
-	for (const id of diff.removed) next.delete(id);
-	for (const change of diff.changed) next.set(change.id, change);
-	return [...next.values()];
-}
-
-/** Recover missing revisions on initial connection, reconnect and invalidation. */
+// Mobile browsers suspend persistent connections. Refresh on foreground and after writes.
 export function watchProject(pid: string, aid: string, get: () => Project, onChange: (p: Project | null) => void) {
-	const es = new EventSource(`/api/events?project=${pid}&asset=${aid}`);
 	const abort = new AbortController();
-	es.addEventListener('favorites', (e) => libraryStars?.changed(Number(e.data)));
-	let tick: ReturnType<typeof setTimeout>;
-	async function sync() {
-		try {
-			const response = await fetch(`/api/projects/${pid}?asset=${aid}&rev=${get().rev}`, {
-				signal: abort.signal
-			});
-			if (response.status === 404) return onChange(null);
-			if (!response.ok) throw Error('offline');
-			const data = await response.json();
-			if (!data.same && data.rev >= get().rev) onChange(data);
-		} catch {
-			if (!abort.signal.aborted) tick = setTimeout(sync, 2500);
-		}
+	const signal=abort.signal;
+	async function sync(){
+		if(document.hidden)return;
+		try{
+			const response=await fetch('/api/projects/'+pid+'?asset='+aid+'&rev='+get().rev,{signal,cache:'no-store'});
+			if(response.status===404)return onChange(null);
+			if(!response.ok)return;
+			const data=await response.json();
+			if(!signal.aborted&&!data.same&&data.rev>=get().rev)onChange(data);
+		}catch{ /* Retry on the next visibility event or poll. */ }
 	}
-	es.addEventListener('hello', (e) => {
-		if (JSON.parse(e.data).rev !== get().rev) void sync();
-	});
-	projectWrites.addEventListener(
-		pid,
-		() => {
-			if (es.readyState !== EventSource.OPEN) void sync();
-		},
-		{ signal: abort.signal }
-	);
-	es.addEventListener('change', (e) => onChange(JSON.parse(e.data)));
-	es.addEventListener('patch', (e) => {
-		const { base, assets, comments, ...fields } = JSON.parse(e.data);
-		const current = get();
-		if (current.rev !== base) {
-			void sync();
-			return;
-		}
-		onChange({
-			...current,
-			...fields,
-			assets: merge(current.assets, assets),
-			comments: merge(current.comments, comments)
-		});
-	});
-	return () => {
-		es.close();
-		clearTimeout(tick);
-		abort.abort();
-	};
+	projectWrites.addEventListener(pid,sync,{signal});
+	document.addEventListener('visibilitychange',sync,{signal});
+	window.addEventListener('online',sync,{signal});
+	const timer=setInterval(sync,20000);
+	return ()=>{abort.abort();clearInterval(timer)};
 }
 
 export async function protect(target: Target, enabled: boolean) {
