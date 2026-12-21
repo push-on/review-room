@@ -36,7 +36,7 @@
  <Button onclick={save}>Save cleanup</Button>
  {:else if tab==='storage'}
  <Range label="Storage limit" min={0} max={1000} bind:value={cfg.limitGB} format={n=>n?n+' GB':'No limit'}/>
- <p class="fine">Includes previews and Trash. Device originals stay untouched.</p><Button onclick={save}>Save limit</Button>{/if}
+ <p class="fine">Includes previews and Trash. Unused uploads are cleared automatically after 24 hours.</p><Button onclick={save}>Save limit</Button>{/if}
 {#if failure}<p role="alert">{failure}</p>{/if}
 {#each [...visible].sort((a,b)=>(b.bytes||0)-(a.bytes||0)) as row}
  <div class="setting"><span>{row.title}<br/>{bytes(row.bytes||0)}</span>

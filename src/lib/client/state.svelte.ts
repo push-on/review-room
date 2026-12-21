@@ -185,6 +185,7 @@ export function watchProject(pid: string, aid: string, get: () => Project, onCha
 	projectWrites.addEventListener(pid,sync,{signal});
 	document.addEventListener('visibilitychange',sync,{signal});
 	window.addEventListener('online',sync,{signal});
+	window.addEventListener('focus',sync,{signal});
 	const timer=setInterval(sync,20000);
 	return ()=>{abort.abort();clearInterval(timer)};
 }

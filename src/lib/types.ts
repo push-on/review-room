@@ -23,6 +23,7 @@ export type Pin = { id?: string; x: number; y: number; note: string };
 export type Reply = { id: string; author: string; text: string; created: string; localPaths?: string[] };
 export type Side = 'both' | 'render' | 'reference';
 export type Comment = {
+	recheck?: string;
 	id: string;
 	asset: string;
 	v: number;

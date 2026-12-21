@@ -1,3 +1,4 @@
+import {track,forget,videoName,sweep,checkVideo} from "./transfers.js";
 import shell from "./shell.json";
 import { Store, newId, now, HttpError } from "./model.js";
 import { projectPreview } from "./project-preview.js";
@@ -10,8 +11,10 @@ function requireValue(value, message = "Invalid request", code = 400) {
   if (!value) throw new HttpError(code, message);
 }
 function summary(p) {
+  const info=new Store(p).summary(p);
+  for(const entry of p.reviewTrash||[]) for(const v of entry.asset.versions) info.bytes+=v.size||0;
   return JSON.stringify({
-    ...new Store(p).summary(p),
+    ...info,
     preview: projectPreview(p),
   });
 }
@@ -83,7 +86,7 @@ async function initialize(db) {
       name: row.name + ".mp4",
       size: row.size,
       created: now(),
-      file: row.id + ".mp4",
+      file: row.id + (guide ? ".webm" : ".mp4"),
       poster: guide ? "cover.jpg" : undefined,
       w: guide ? 1080 : undefined,
       h: guide ? 608 : undefined,
@@ -126,7 +129,7 @@ async function initialize(db) {
     .run();
 }
 const filePattern =
-  /^[0-9a-f-]{16,36}\.(mp4|mp3|m4a|wav|ogg|flac|aac|webm|png|jpg|webp|json)$/;
+  /^v?[0-9a-f-]{16,36}\.(mp4|mp3|m4a|wav|ogg|flac|aac|webm|png|jpg|webp|json)$/;
 const objectKey = (name) =>
   name.endsWith(".mp4") ? "cuts/" + name : "files/" + name;
 const mime = {
@@ -144,10 +147,10 @@ const mime = {
   json: "application/json",
 };
 async function stream(req, bucket, name) {
-  if (name === "guide.mp4" || name === "cover.jpg")
+  if (name === "guide.webm" || name === "guide.mp4" || name === "cover.jpg")
     return new Response(null, {
       status: 302,
-      headers: { Location: "/" + name },
+      headers: { Location: "/" + (name === "guide.mp4" ? "guide.webm" : name) },
     });
   name = name.replace(/\.0\.0\.png$/, ".png");
   requireValue(filePattern.test(name), "Missing file", 404);
@@ -171,7 +174,7 @@ async function stream(req, bucket, name) {
       });
   }
   const headers = new Headers({
-    "Content-Type": mime[name.split(".").pop()],
+    "Content-Type": videoName.test(name) ? "video/webm" : mime[name.split(".").pop()],
     "Content-Length": String(end - start + 1),
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, max-age=3600",
@@ -190,12 +193,19 @@ async function stream(req, bucket, name) {
     headers,
   });
 }
-async function upload(req, bucket, q, b) {
+async function upload(req, db, bucket, q, b) {
   const name = q.get("file") || b.file;
   if (b.action === "begin") {
-    const file = newId() + "." + b.ext;
+    requireValue(b.ext !== "mp4" && (!b.video || b.ext === "webm"), "Use WebM for video previews.",415);
+    await sweep(db,bucket,objectKey).catch(()=>{});
+    if (b.size !== undefined) {
+      requireValue(Number.isSafeInteger(b.size) && b.size>0);
+      await checkSpace(db,b.size);
+    }
+    const file = (b.video ? "v" : "") + newId() + "." + b.ext;
     requireValue(filePattern.test(file));
     const up = await bucket.createMultipartUpload(objectKey(file));
+    await track(db,file,up.uploadId);
     return json({ file, token: up.uploadId });
   }
   requireValue(filePattern.test(name));
@@ -217,10 +227,20 @@ async function upload(req, bucket, q, b) {
   }
   if (b.action === "abort") {
     await session.abort();
+    await forget(db,[name]);
     return json({ ok: true });
   }
   requireValue(b.action === "finish" && Array.isArray(b.parts));
+  await db.prepare("UPDATE preferences SET rev=? WHERE id=?").bind(Date.now(),"transfer:"+name).run();
   const obj = await session.complete(b.parts);
+  try {
+    if(videoName.test(name)) await checkVideo(bucket,objectKey(name),requireValue);
+    await checkSpace(db,obj.size);
+  } catch(e) {
+    await bucket.delete(objectKey(name));
+    await forget(db,[name]);
+    throw e;
+  }
   return json({ file: name, size: obj.size });
 }
 function files(v) {
@@ -232,7 +252,7 @@ async function policy(db) {
   const row = await db
     .prepare("SELECT value FROM preferences WHERE id='policy'")
     .first();
-  return row ? JSON.parse(row.value) : { limitGB: 0, cleanup: false, days: 30 };
+  return row ? JSON.parse(row.value) : { limitGB: 5, cleanup: false, days: 30 };
 }
 async function checkSpace(db, extra) {
   const cfg = await policy(db);
@@ -341,7 +361,7 @@ async function storage(db, bucket, b) {
           .bind(id, p.rev, trash)
           .run();
         requireValue(deleted.meta.changes, "Project changed");
-        const keys = p.assets
+        const keys = [...p.assets,...(p.reviewTrash||[]).map(x=>x.asset)]
           .flatMap((a) => a.versions.flatMap(files))
           .map(objectKey);
         for (let i = 0; i < keys.length; i += 500)
@@ -379,15 +399,16 @@ async function route(req, env) {
         "Cache-Control": "private,no-store",
       },
     });
-  // Sites service credentials have no browser identity. Limit the second
-  // credential to upload, project lookup/creation and version confirmation.
+  // The upload credential alone cannot use review management. These routes
+  // also require a separate private control key and Sites service access.
   const service = !req.headers.get("oai-authenticated-user-id");
+  const control=service && !!env.RR_CONTROL_KEY && req.headers.get("x-rr-control")===env.RR_CONTROL_KEY;
   if (service) {
     const key = req.headers.get("x-rr-upload");
     requireValue(env.RR_UPLOAD_KEY && key && key === env.RR_UPLOAD_KEY,
       "Sign in to Review Room", 401);
     requireValue(
-      (url.pathname === "/api/upload" && ["POST", "PUT"].includes(method)) ||
+      control || (url.pathname === "/api/upload" && ["POST", "PUT"].includes(method)) ||
       (url.pathname === "/api/projects" && ["GET", "POST"].includes(method)) ||
       (method === "POST" && /^\/api\/projects\/[a-zA-Z0-9_-]+\/upload$/.test(url.pathname)) ||
       (method === "GET" && /^\/api\/projects\/[a-zA-Z0-9_-]+$/.test(url.pathname)),
@@ -403,7 +424,7 @@ async function route(req, env) {
       403,
     );
   const b = read || method === "PUT" ? {} : await req.json();
-  if (route === "upload") return upload(req, bucket, q, b);
+  if (route === "upload") return upload(req, db, bucket, q, b);
   if (route === "info")
     return json({
       role: "owner",
@@ -436,6 +457,7 @@ async function route(req, env) {
   await initialize(db);
   if (!pid) {
     if (read) {
+      await sweep(db,bucket,objectKey).catch(()=>{});
       const cfg = await policy(db);
       const list = (
         await db.prepare("SELECT summary FROM boards WHERE trashed=0").all()
@@ -476,20 +498,117 @@ async function route(req, env) {
   }
   const p = await load(db, pid),
     store = new Store(p);
-  if (service && read) {
+  if (service && read && !(control && q.has("details"))) {
     return json(p.assets.map(a => ({id:a.id, title:a.title,
       versions:a.versions.map(v => ({n:v.n, kind:v.kind, pair:!!v.pair, file:v.file}))})));
   }
+  if (read && !area && !control) delete p.reviewTrash;
   if (read && !area)
     return json(
       Number(q.get("rev")) === p.rev
         ? { same: true }
         : store.view(p, q.get("asset"), true),
     );
+  if(control && area==="bin" && method==="POST"){
+    const bin=p.reviewTrash ||= [];
+    requireValue(b.rev===p.rev,"Project changed. Refresh before continuing.",409);
+    if(b.action==="restore_review" || b.action==="purge_review"){
+      const i=bin.findIndex(x=>x.id===b.trash_id);
+      requireValue(i>=0,"Review unavailable",404);
+      const [entry]=bin.splice(i,1);
+      if(b.action==="purge_review"){
+        requireValue(!p.keep && b.confirm==="permanently-delete","Explicit confirmation required",403);
+        for(const name of entry.asset.versions.flatMap(files))
+          await db.prepare("INSERT OR IGNORE INTO preferences VALUES (?,?,?)").bind("transfer:"+name,"retired",Date.now()).run();
+      }else{
+        const existing=p.assets.find(a=>a.id===entry.asset.id);
+        if(existing){
+          requireValue(!existing.versions.some(v=>entry.asset.versions.some(old=>old.n===v.n)),"Version already in use",409);
+          existing.versions.push(...entry.asset.versions);
+          existing.versions.sort((a,b)=>a.n-b.n);
+        }else p.assets.push(entry.asset);
+        p.comments.push(...entry.notes);
+      }
+      await write(db,p);
+      return json({ok:true,rev:p.rev});
+    }
+    requireValue(b.action==="delete_review" && b.asset,"Select the asset to move to Trash");
+    const a=Store.asset(p,b.asset);
+    requireValue(b.v===undefined || (Number.isInteger(b.v) && b.v>0));
+    const versions=b.v===undefined ? a.versions : [Store.version(a,b.v)];
+    requireValue(!p.keep && !a.keep && !versions.some(v=>v.keep),"Protected review",403);
+    const affected=n=>versions.some(v=>v.n===n);
+    requireValue(!p.assets.some(other=>other.references?.some(ref=>ref.asset===a.id && affected(ref.version))),
+      "Detach this reference before moving it to Trash",409);
+    const selected=c=>c.asset===a.id && affected(c.v);
+    const id=newId();
+    a.high=Math.max(a.high||0,...a.versions.map(v=>v.n));
+    bin.push({id,asset:{...a,versions},notes:p.comments.filter(selected),deleted:now()});
+    p.comments=p.comments.filter(c=>!selected(c));
+    a.versions=a.versions.filter(v=>!affected(v.n));
+    if(!a.versions.length)p.assets=p.assets.filter(other=>other!==a);
+    await write(db,p);
+    return json({trash_id:id,rev:p.rev});
+  }
+  if (area === "replace" && method === "POST") {
+    requireValue(control && b.action==="replace_review", "Explicit replacement required",403);
+    const a=Store.asset(p,b.asset), last=a.versions.at(-1), v=b.version;
+    requireValue(last && last.n===b.expected_version && last.file===b.expected_file,
+      "Stale replacement. Read the latest version and file first.",409);
+    requireValue(!p.keep && !a.keep && !last.keep && last.kind==="video" && last.file!=="guide.mp4" && last.file!=="guide.webm",
+      "Protected review",403);
+    requireValue(v?.kind==="video" && videoName.test(v.file) && v.file!==last.file &&
+      /^[0-9a-f]{16}\.jpg$/.test(v.poster) && (!v.peaks || /^[0-9a-f]{16}\.json$/.test(v.peaks)) &&
+      typeof v.name==="string" && v.name.trim() && Number.isFinite(v.dur) && v.dur>0 &&
+      Number.isInteger(v.w) && v.w>0 && Number.isInteger(v.h) && v.h>0 && (!v.channels || v.peaks),
+      "Incomplete replacement");
+    const names=[v.file,v.poster,v.peaks].filter(Boolean);
+    let size=0;
+    for (const name of names) {
+      const obj=await bucket.head(objectKey(name));
+      requireValue(obj?.size && obj.uploaded.getTime()>Date.now()-23*3600000 &&
+        await db.prepare("SELECT 1 FROM preferences WHERE id=?").bind("transfer:"+name).first(),
+        "Missing or expired upload",422);
+      size+=obj.size;
+    }
+    await checkVideo(bucket,objectKey(v.file),requireValue);
+    await checkSpace(db,size-(last.size||0));
+    const before=files(last), stamp=now();
+    const timed=p.comments.filter(c=>c.asset===a.id && c.v===last.n && Number.isFinite(c.t));
+    for(const c of timed) c.recheck=c.t>=v.dur || c.end>v.dur ? "Outside new cut" : "Recheck timing";
+    if (last.cuts?.length || last.transcript) {
+      last.previousTiming={cuts:last.cuts, transcript:last.transcript, replaced:stamp};
+    }
+    if(a.title===last.name.replace(/\.[^.]+$/,"")) a.title=v.name.replace(/\.[^.]+$/,"");
+    Object.assign(last,{name:v.name,file:v.file,poster:v.poster,peaks:v.peaks,channels:v.channels,
+      size,w:v.w,h:v.h,dur:v.dur,fps:v.fps,codec:v.codec,activity:stamp,replacedAt:stamp,
+      cuts:[],transcript:undefined,status:"needs-review",beforeRejection:undefined});
+    // Retire the prior generation only after a successful compare-and-swap.
+    // A failed write keeps it referenced and the sweeper skips it.
+    for(const name of before) await db.prepare("INSERT OR IGNORE INTO preferences VALUES (?,?,?)")
+      .bind("transfer:"+name,"retired",Date.now()).run();
+    await write(db,p);
+    await forget(db,names).catch(()=>{});
+    return json({asset:a.id,v:last.n,file:last.file,versions:a.versions.length,
+      recheck:timed.map(c=>c.id),replaced:true});
+  }
   let value = { ok: true };
-  if (area === "comments") {
+  if (control && area==="rename" && method==="PATCH") {
+    requireValue(b.title?.trim());
+    (b.asset ? Store.asset(p,b.asset) : p).title=b.title.trim().slice(0,120);
+  } else if (area === "comments") {
     if (!target && method === "POST") value = store.addComment(pid, b);
-    else if (method === "PATCH") value = store.patchComment(pid, target, b);
+    else if (method === "PATCH") {
+      value = store.patchComment(pid, target, b);
+      const c=p.comments.find(c=>c.id===target);
+      if (b.rechecked || b.status==="resolved") delete c.recheck;
+      if (b.reply_id) {
+        const i=c.replies.findIndex(r=>r.id===b.reply_id);
+        requireValue(i>=0,"Reply unavailable",404);
+        if (b.delete_reply===true) c.replies.splice(i,1);
+        else {requireValue(b.reply_text?.trim()); c.replies[i].text=b.reply_text.trim().slice(0,5000);}
+      }
+    }
     else if (method === "DELETE") {
       const index = p.comments.findIndex((c) => c.id === target);
       requireValue(index >= 0, "Note already removed", 404);
@@ -562,13 +681,15 @@ async function route(req, env) {
         filePattern.test(v.file) &&
         ["audio", "video", "image"].includes(v.kind),
     );
+    requireValue(v.kind==="video" ? videoName.test(v.file) : !videoName.test(v.file) && !v.file.endsWith(".mp4"),
+      "Video reviews require a WebM preview.",415);
     let size = 0;
     for (const name of [v.file, v.poster, v.peaks, v.pair?.reference].filter(
       Boolean,
     )) {
       requireValue(filePattern.test(name));
       const file = await bucket.head(objectKey(name));
-      requireValue(file, "Upload incomplete");
+      requireValue(file && Date.now()-file.uploaded.getTime()<23*3600000, "Upload expired. Please retry.");
       size += file.size;
     }
     await checkSpace(db, size);
@@ -588,7 +709,7 @@ async function route(req, env) {
         last.kind === v.kind && !!last.pair === !!v.pair,
         "Choose the same media type for this version.",
       );
-    v.n = (last?.n || 0) + 1;
+    v.n = Math.max(last?.n||0,a.high||0,...(p.reviewTrash||[]).filter(x=>x.asset.id===a.id).map(x=>x.asset.high||0))+1;
     v.created = now();
     v.status = "needs-review";
     v.linked = false;
@@ -597,6 +718,7 @@ async function route(req, env) {
     value = { asset: a.id, v: v.n };
   } else throw new HttpError(404, "Unknown operation");
   await write(db, p);
+  if(area==="upload" && method==="POST") await forget(db,files(b.version)).catch(()=>{});
   return json(value);
 }
 export async function handle(req, env) {

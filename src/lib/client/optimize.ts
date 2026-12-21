@@ -4,7 +4,8 @@ import {
   ALL_FORMATS,
   BlobSource,
   BufferTarget,
-  Mp4OutputFormat,
+  WebMOutputFormat,
+  canEncodeVideo,
   Conversion,
 } from "mediabunny";
 export async function optimize(
@@ -28,18 +29,19 @@ export async function optimize(
       limit / Math.min(w, h),
       (limit * 16) / 9 / Math.max(w, h),
     );
-    const rate = limit === 720 ? 1400000 : 2900000;
-    const compatible =
-      (await v.getCodec()) === "avc" && (!a || (await a.getCodec()) === "aac");
-    const remux =
-      compatible && scale === 1 && (file.size * 8) / duration < rate * 1.3;
-    if (duration * (remux ? file.size / duration : (rate + 128000) / 8) > 420e6)
-      throw Error(
-        "This preview is too large for browser conversion. Choose 720p or a shorter cut.",
-      );
+    const rate = limit === 720 ? 850000 : 1650000;
+    const original = await v.getCodec();
+    const remux = (original === "vp9" || original === "vp8") &&
+      scale === 1 && file.size * 8 / duration <= rate;
+    const width = 2 * Math.max(1, Math.round(w * scale / 2));
+    const height = 2 * Math.max(1, Math.round(h * scale / 2));
+    const codec = remux ? original : await canEncodeVideo("vp9", { width, height, bitrate: rate }) ? "vp9" : "vp8";
+    if (!Number.isFinite(duration) || duration <= 0 ||
+      (remux ? file.size : duration * (rate + 96000) / 8) > 420e6)
+      throw Error("Choose 720p or a shorter cut for browser conversion.");
     const target = new BufferTarget();
     const output = new Output({
-      format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+      format: new WebMOutputFormat(),
       target,
     });
     const job = await Conversion.init({
@@ -50,18 +52,17 @@ export async function optimize(
       video: remux
         ? {}
         : {
-            codec: "avc",
-            width: 2 * Math.round((w * scale) / 2),
-            height: 2 * Math.round((h * scale) / 2),
+            codec: codec as "vp9" | "vp8",
+            width, height,
             fit: "contain",
             bitrate: rate,
             keyFrameInterval: 2,
             forceTranscode: true,
           },
       audio:
-        !a || (await a.getCodec()) === "aac"
+        !a || (remux && (await a.getCodec()) === "opus")
           ? {}
-          : { codec: "aac", bitrate: 128000 },
+          : { codec: "opus", bitrate: 96000, forceTranscode: true },
     });
     if (
       !job.isValid ||
@@ -69,11 +70,11 @@ export async function optimize(
       (a && !job.utilizedTracks.includes(a))
     )
       throw Error(
-        "This browser cannot encode this video. Try an H.264 MP4 with AAC audio.",
+        "This browser cannot encode this video. Upload a VP9/Opus WebM or ask Codex to upload from your PC.",
       );
     job.onProgress = progress;
     await job.execute();
-    return new Blob([target.buffer!], { type: "video/mp4" });
+    return { blob: new Blob([target.buffer!], { type: "video/webm" }), codec: codec === "vp9" ? "VP9" : "VP8" };
   } finally {
     input.dispose();
   }

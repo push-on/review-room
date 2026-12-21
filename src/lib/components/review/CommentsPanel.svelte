@@ -433,6 +433,7 @@
 									? ' · ' + c.side
 									: ''}
 							</span>
+							{#if c.recheck}<span class="fine" style="color: var(--accent, currentColor)">{c.recheck} · Cut replaced</span>{/if}
 							{#if c.text}<span>{c.text}</span>{/if}
 							{#if c.draw.length}<span class="fine">
 									{c.draw.length}
@@ -627,7 +628,7 @@
 		{#if speech}
 			<Tabs.Content class="review-tab" value="transcript">
 				{#if r.tab === 'transcript'}
-					{#key r.pid + '/' + r.aid + '/' + v.n}
+					{#key r.pid + '/' + r.aid + '/' + v.n + '/' + v.file}
 						<Transcript {r} />
 					{/key}
 				{/if}

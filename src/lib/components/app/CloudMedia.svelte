@@ -36,7 +36,7 @@
 <Dialog.Root open onOpenChange={open=>{if(!open&&!busy)app.localRequest=null}}>
  <Dialog.Content class="room-question" showCloseButton={false}>
   <Dialog.Header><Dialog.Title>{request.referenceFor?'Add reference':request.asset?'Add version':request.project||'New project'}</Dialog.Title>
-  <Dialog.Description>Videos are optimized here before upload. Your originals stay on your device.</Dialog.Description></Dialog.Header>
+  <Dialog.Description>Only a compressed WebM preview is uploaded for each video. Originals stay on your device.</Dialog.Description></Dialog.Header>
   {#if busy}
    <TaskProgress label={busy+' · '+files[finished]?.name} percent={progress}/>
   {:else}

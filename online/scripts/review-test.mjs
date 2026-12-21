@@ -17,11 +17,12 @@ async function call(path, body, method = body ? "POST" : "GET", status = 200) {
   return JSON.parse(t);
 }
 assert.equal((await fetch(base + "/api/projects")).status, 401);
+await call("upload",{action:"begin",ext:"mp4"},"POST",415);
 const list = await call("projects");
 const { id } = await call("projects", { title: "Phone QA" });
 const path = "projects/" + id;
 async function upload(ext, buf) {
-  const s = await call("upload", { action: "begin", ext });
+  const s = await call("upload", { action: "begin", ext, video: ext==="webm",size:buf.length });
   const part = await call(
     "upload?" + new URLSearchParams({ ...s, part: "1" }),
     buf,
@@ -29,24 +30,24 @@ async function upload(ext, buf) {
   );
   return (await call("upload", { ...s, action: "finish", parts: [part] })).file;
 }
-const source = fs.readFileSync("public/guide.mp4");
+const source = fs.readFileSync("public/guide.webm");
 const v = {
   kind: "video",
-  name: "Guide.mp4",
+  name: "Guide.webm",
   size: source.length,
   w: 1080,
   h: 608,
   dur: 18,
-  file: await upload("mp4", source),
+  file: await upload("webm", source),
 };
 const { asset } = await call(path + "/upload", { version: v });
 const second = await call(path + "/upload", {
   asset,
-  version: { ...v, file: await upload("mp4", source) },
+  version: { ...v, file: await upload("webm", source) },
 });
 assert.equal(second.v, 2);
 const { asset: ref } = await call(path + "/upload", {
-  version: { ...v, file: await upload("mp4", source) },
+  version: { ...v, file: await upload("webm", source) },
   referenceFor: asset,
 });
 const route = path + "/assets/" + asset;
@@ -97,6 +98,7 @@ for (const [range, a, b] of [
     { headers: { ...headers, range } },
   );
   assert.equal(response.status, 206);
+  assert.equal(response.headers.get("content-type"),"video/webm");
   assert.deepEqual(
     Buffer.from(await response.arrayBuffer()),
     source.subarray(a, b),

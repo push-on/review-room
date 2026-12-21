@@ -21,6 +21,12 @@
 		void r.retry;
 		if (!el || !file) return;
 		return untrack(() => {
+			if (player.versions[index]?.file !== v.file) {
+				player.pause();
+				t.peaks = undefined;
+				t.duration = v.dur || 0;
+				player.versions[index] = v;
+			}
 			t.el = el;
 			t.waiting = true;
 			t.error = '';

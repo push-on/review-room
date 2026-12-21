@@ -3,7 +3,7 @@ import type {Version} from '#lib/types.js';
 type Progress=(stage:string,n:number)=>void;
 async function send(blob:Blob,ext:string,progress:Progress){
  await api('POST','/api/storage',{action:'capacity',size:blob.size});
- const session=await api('POST','/api/upload',{action:'begin',ext});
+ const session=await api('POST','/api/upload',{action:'begin',ext,size:blob.size,video:blob.type==='video/webm'});
  try{
   const parts:{partNumber:number;etag:string}[]=[],step=8*1024**2;
   for(let i=0;i<blob.size;i+=step){
@@ -59,17 +59,17 @@ export async function prepare(file:File,quality:number,progress:Progress,second?
   v.file=await send(file,ext,progress)
  }else{
   const {optimize}=await import('./optimize.js');
-  const video=await optimize(file,quality,n=>progress('Optimizing',100*n));
+  const {blob:video,codec}=await optimize(file,quality,n=>progress('Optimizing',100*n));
   const el=document.createElement('video');el.muted=true;el.playsInline=true;el.preload='auto';
   const url=URL.createObjectURL(video);
   try{
    await new Promise<void>((resolve,reject)=>{
     el.onloadeddata=()=>resolve();el.onerror=()=>reject(Error('Video playback unsupported on this device.'));el.src=url
    });
-   v.w=el.videoWidth;v.h=el.videoHeight;v.dur=el.duration;v.codec='H.264';v.size=video.size;
+   v.w=el.videoWidth;v.h=el.videoHeight;v.dur=el.duration;v.codec=codec;v.size=video.size;
    v.poster=await send(await raster(el,v.w,v.h,true),'jpg',()=>{});
   }finally{URL.revokeObjectURL(url)}
-  v.file=await send(video,'mp4',progress)
+  v.file=await send(video,'webm',progress)
  }
  return v
 }
