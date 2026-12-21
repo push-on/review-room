@@ -379,11 +379,20 @@ async function route(req, env) {
         "Cache-Control": "private,no-store",
       },
     });
-  requireValue(
-    req.headers.get("oai-authenticated-user-id"),
-    "Sign in to Review Room",
-    401,
-  );
+  // Sites service credentials have no browser identity. Limit the second
+  // credential to upload, project lookup/creation and version confirmation.
+  const service = !req.headers.get("oai-authenticated-user-id");
+  if (service) {
+    const key = req.headers.get("x-rr-upload");
+    requireValue(env.RR_UPLOAD_KEY && key && key === env.RR_UPLOAD_KEY,
+      "Sign in to Review Room", 401);
+    requireValue(
+      (url.pathname === "/api/upload" && ["POST", "PUT"].includes(method)) ||
+      (url.pathname === "/api/projects" && ["GET", "POST"].includes(method)) ||
+      (method === "POST" && /^\/api\/projects\/[a-zA-Z0-9_-]+\/upload$/.test(url.pathname)) ||
+      (method === "GET" && /^\/api\/projects\/[a-zA-Z0-9_-]+$/.test(url.pathname)),
+      "Upload access only", 403);
+  }
   if (base === "media") return stream(req, bucket, area);
   const read = method === "GET";
   if (!read)
@@ -431,6 +440,7 @@ async function route(req, env) {
       const list = (
         await db.prepare("SELECT summary FROM boards WHERE trashed=0").all()
       ).results.map((r) => JSON.parse(r.summary));
+      if (service) return json(list.map(({ id, title }) => ({ id, title })));
       if (!cfg.cleanup) return json(list);
       const kept = [];
       for (const entry of list) {
@@ -466,6 +476,10 @@ async function route(req, env) {
   }
   const p = await load(db, pid),
     store = new Store(p);
+  if (service && read) {
+    return json(p.assets.map(a => ({id:a.id, title:a.title,
+      versions:a.versions.map(v => ({n:v.n, kind:v.kind, pair:!!v.pair, file:v.file}))})));
+  }
   if (read && !area)
     return json(
       Number(q.get("rev")) === p.rev
