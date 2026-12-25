@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Worker, workerData } from 'node:worker_threads';
-import { cached, current, fetchBundle, latest, newer, prune, readState, stage, writeState } from './update.mjs';
+import { cached, current, fetchBundle, installation, latest, newer, prune, readState, stage, writeState } from './update.mjs';
 
 const fourHours = 4 * 60 * 60 * 1000;
 const normal = 'Automatic updates on';
@@ -32,7 +32,16 @@ export function watchServer(server, port, idleMs = workerData?.idleMs ?? 60000) 
 		server.close(() => port.postMessage({ type: 'idle' }));
 	}
 	port.on('message', (message) => {
-		if (message.type === 'status') globalThis.__rrUpdate = message.text;
+		if (message.type === 'status') {
+			globalThis.__rrUpdate = message.text;
+			// Older installed supervisors save a previous slot immediately before the first status.
+			if (!workerData?.singleRelease && process.env.REVIEWROOM_INSTALL && message.text === normal) {
+				const host = installation(process.env.REVIEWROOM_INSTALL);
+				const state = readState(host);
+				if (state.active && !state.pending && cached(host, state.active)?.app === process.env.REVIEWROOM_APP)
+					remember(host, { version: state.active });
+			}
+		}
 		if (message.type === 'pending' && !timer) {
 			timer = setInterval(trySwitch, Math.min(5000, idleMs)).unref();
 			trySwitch();
@@ -48,7 +57,7 @@ function start(host, selected, args, { probe = false, idleMs } = {}) {
 	const worker = new Worker(path.join(selected.app, 'bin', 'cli.js'), {
 		argv: args,
 		env,
-		workerData: { reviewRoom: true, idleMs },
+		workerData: { reviewRoom: true, idleMs, singleRelease: true },
 		stdout: probe,
 		stderr: probe,
 		execArgv: []
@@ -114,7 +123,7 @@ export async function prepareUpdate(host, running, { request, key, notify = () =
 		!newer(meta.version, running.version) ||
 		!newer(meta.version, host.version) ||
 		newer(state.active, meta.version) ||
-		meta.version === state.blocked
+		newer(state.pending, meta.version)
 	)
 		return null;
 	notify('Downloading v' + meta.version);
@@ -125,33 +134,36 @@ export async function prepareUpdate(host, running, { request, key, notify = () =
 	return selected;
 }
 
-export function remember(host, selected, previous) {
-	const state = { active: selected.version, previous: previous.version };
-	writeState(host, state);
+export function remember(host, selected, key) {
+	const state = { active: selected.version };
 	try {
-		prune(host, state);
+		writeState(host, state);
+		prune(host, state, key);
 	} catch {
-		/* Cleanup is optional. */
+		console.error('Could not finish Review Room update cleanup. Will retry on startup.');
 	}
 }
 
-function rollback(host, failed, fallback) {
-	try {
-		writeState(host, { active: fallback.version, blocked: failed.version });
-	} catch {
-		/* Starting a known-good build also works from read-only installations. */
-	}
-	console.error('Review Room could not start v' + failed.version + '. Restoring v' + fallback.version + '.');
+async function selectRelease(host, version, options) {
+	const verified = cached(host, version, options.key);
+	if (verified) return verified;
+	// Repair from the signed feed without ever selecting an older app.
+	const meta = await latest(options.request, options.key);
+	if (newer(version, meta.version)) throw Error('Stable feed is older than v' + version);
+	const repaired = stage(host, meta, await fetchBundle(meta, options.request, options.key), options.key);
+	await probeRelease(host, repaired);
+	writeState(host, { ...readState(host), pending: repaired.version });
+	return repaired;
 }
 
 export async function supervise(host, args, options = {}) {
 	const initial = readState(host);
-	let running = current(host, initial, options.key);
-	let selected = cached(host, initial.pending, options.key);
-	if (!selected || !newer(selected.version, running.version)) selected = running;
+	const target = newer(initial.pending, initial.active || host.version) ? initial.pending : initial.active;
+	let selected = newer(target, host.version)
+		? await selectRelease(host, target, options)
+		: current(host, initial, options.key);
 	let launchArgs = args;
 	for (;;) {
-		const attempting = selected.app !== running.app;
 		const { worker, ready } = start(host, selected, launchArgs, options);
 		let idle = false;
 		const finish = new Promise((resolve) => {
@@ -167,22 +179,10 @@ export async function supervise(host, args, options = {}) {
 			await ready;
 		} catch (error) {
 			await worker.terminate();
-			if (selected.app === host.install || error?.code === 'EADDRINUSE') throw error;
-			const previous = attempting ? running : cached(host, readState(host).previous, options.key);
-			const fallback =
-				previous && previous.app !== selected.app ? previous : { version: host.version, app: host.install };
-			rollback(host, selected, fallback);
-			selected = running = fallback;
-			continue;
+			throw error;
 		}
-		if (attempting) {
-			try {
-				remember(host, selected, running);
-			} catch {
-				console.error('Could not save the new Review Room version. It will be checked on the next start.');
-			}
-		}
-		running = selected;
+		remember(host, selected, options.key);
+		const running = selected;
 		// An unattended switch must never open another tab.
 		launchArgs = args.filter((arg) => !/^--open(?:=|$)/.test(arg));
 		const notify = (text) => worker.postMessage({ type: 'status', text });
@@ -214,6 +214,6 @@ export async function supervise(host, args, options = {}) {
 			return;
 		}
 		// The slot must still be signed and intact after a potentially long review.
-		selected = cached(host, selected.version, options.key) || running;
+		selected = await selectRelease(host, selected.version, options);
 	}
 }

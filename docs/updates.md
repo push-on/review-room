@@ -18,13 +18,18 @@ The app does not interrupt the review with an update prompt or refresh the brows
    restart can pick up a ready version sooner. The original data directory, sharing option and command
    arguments are retained. A background switch never opens a browser tab.
 5. New CLI and MCP sessions use the last successfully started release. An already connected MCP session
-   keeps its code until the client reconnects. If a new server cannot start, the launcher tries the last
-   working build. Cached versions are verified again on launch.
+   keeps its code until the client reconnects. The 3.2.2 launcher never rolls back. It verifies
+   cached releases on launch and repairs a missing or damaged newer release from the signed feed.
+   If repair or startup fails, it reports the error and stops. Restart when connectivity returns.
 
 ## Storage and recovery
 
 The launcher keeps releases under `~/.review-room/updates/<installation-id>`, outside the review
-library. The previous working release is retained for recovery. The installed app supplies the native
+library. After startup, older verified cached releases are removed. Unknown files,
+modified slots and review data are left alone. Locked slots are retried at the next startup.
+Older automatic launchers receive cleanup through the updated server. To enforce the new
+startup policy on an older launcher, reinstall once with
+`npm install -g github:push-on/review-room#release` or fast-forward a main checkout. The installed app supplies the native
 canvas dependency. The updater runs no package scripts and requires no GitHub login or Git checkout.
 
 When GitHub is unreachable, continue working. The server will retry automatically. For an isolated
