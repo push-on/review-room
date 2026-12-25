@@ -28,7 +28,7 @@ import {
 	validateNames,
 	writeState
 } from '../bin/update.mjs';
-import { prepareUpdate, watchServer } from '../bin/supervisor.mjs';
+import { prepareUpdate, supervise, watchServer } from '../bin/supervisor.mjs';
 import { signBundle } from './package-update.mjs';
 import { Store, VERSION } from '../src/lib/server/core.js';
 
@@ -204,7 +204,7 @@ test('update checks are bounded, offline-safe and follow only GitHub HTTPS downl
 	assert.equal(current(host, {}, key).app, host.install);
 });
 
-test('cached versions retain a verified fallback and ignore damaged or malicious state', (t) => {
+test('cached versions retire older signed slots and refuse a damaged active version', (t) => {
 	const { host, bundle } = make(t);
 	const slots = [];
 	for (const version of ['1.0.1', '1.0.2', '1.0.3']) {
@@ -212,8 +212,8 @@ test('cached versions retain a verified fallback and ignore damaged or malicious
 		slots.push(stage(host, meta, bytes, key));
 		assert.deepEqual(cached(host, version, key), slots.at(-1));
 	}
-	const state = { active: '1.0.3', previous: '1.0.2' };
-	writeState(host, { ...state, pending: '../projects', other: '1.0.4' });
+	const state = { active: '1.0.3' };
+	writeState(host, { ...state, previous: '1.0.2', blocked: '1.0.4', pending: '../projects', other: '1.0.4' });
 	assert.deepEqual(readState(host), state);
 	assert.deepEqual(current(host, readState(host), key), slots[2]);
 	const upgraded = { ...host, version: state.active };
@@ -225,11 +225,24 @@ test('cached versions retain a verified fallback and ignore damaged or malicious
 	assert.ok(fs.existsSync(unrelated));
 	assert.ok(!fs.existsSync(slots[0].app));
 	fs.appendFileSync(path.join(slots[2].app, 'bin/cli.js'), '\n// damaged');
-	assert.deepEqual(current(host, state, key), slots[1]);
-	fs.writeFileSync(path.join(slots[1].app, 'build/injected.js'), 'injected');
-	assert.equal(current(host, state, key).app, host.install);
+	assert.ok(!fs.existsSync(slots[1].app));
+	assert.throws(() => current(host, state, key), /damaged/);
 	fs.writeFileSync(path.join(host.cache, 'state.json'), '{');
 	assert.deepEqual(readState(host), {});
+});
+
+test('startup refuses a failing staged release and never downloads a downgrade', async (t) => {
+	const { host, bundle } = make(t);
+	const { meta, bytes } = bundle();
+	stage(host, meta, bytes, key);
+	writeState(host, { pending: meta.version });
+	await assert.rejects(supervise(host, ['serve'], { key }), /Simulated startup failure|exited/);
+	assert.deepEqual(readState(host), { pending: meta.version });
+	writeState(host, { active: '1.0.2' });
+	await assert.rejects(supervise(host, ['serve'], {
+		key, request: async () => new Response(JSON.stringify(meta))
+	}), /older than/);
+	assert.deepEqual(readState(host), { active: '1.0.2' });
 });
 
 test('an update waits for reviews, in-flight responses and media work', async () => {
@@ -267,7 +280,7 @@ test('an update waits for reviews, in-flight responses and media work', async ()
 });
 
 test(
-	'a real server rolls back a failed boot, stages over an open review and activates silently once idle',
+	'a real server stages over an open review and activates silently once idle',
 	{
 		skip: !fs.existsSync('build/review-room.version'),
 		timeout: 45000
@@ -279,7 +292,7 @@ test(
 		const project = new Store(data).create('Keep this review');
 		const broken = bundle('998.0.0');
 		stage(host, broken.meta, broken.bytes, key);
-		writeState(host, { pending: broken.meta.version });
+		writeState(host, { blocked: '999.0.0' });
 
 		// Both sides use the production adapter, worker and routes. Change just the
 		// version in an isolated copy so the test never switches a real installation.
@@ -333,7 +346,7 @@ test(
 		let connection;
 		try {
 			await until(async () => (await info().catch(() => ({}))).version === VERSION);
-			assert.equal(readState(host).blocked, '998.0.0');
+			assert.deepEqual(readState(host), { active: VERSION });
 			const request = http.get(base + '/api/events?project=' + project.id + '&asset=example');
 			[connection] = await once(request, 'response');
 			assert.equal(connection.statusCode, 200);
@@ -347,6 +360,8 @@ test(
 			connection.destroy();
 			await until(() => readState(host).active === next);
 			assert.equal((await info()).version, next);
+			assert.deepEqual(readState(host), { active: next });
+			assert.equal(cached(host, broken.meta.version, key), null);
 			const storage = await (await fetch(base + '/api/storage')).json();
 			assert.equal(storage.root, data);
 			assert.equal(new Store(data).findProject(project.id).title, 'Keep this review');
