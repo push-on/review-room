@@ -24,7 +24,10 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Choice from '../app/Choice.svelte';
-	import { kindOptions, statusOptions } from '#lib/client/options.js';
+	import StatusIcon from './StatusIcon.svelte';
+	import StatusOptions from './StatusOptions.svelte';
+	import Decisions from './Decisions.svelte';
+	import { kindOptions } from '#lib/client/options.js';
 	import { goto, invalidateAll, onNavigate } from '$app/navigation';
 	import { toast } from '#lib/client/notices.js';
 	import NoticeIndicator from './NoticeIndicator.svelte';
@@ -302,6 +305,26 @@
 		status = '';
 		group = 0;
 	}
+	let saving = $state<Record<string, boolean>>({});
+	async function decide(item: Entry, next: Status, expected: Status = item.status || '') {
+		const { pid, aid } = item.target;
+		const key = item.favorite;
+		if (!aid || !item.version || saving[key]) return;
+		saving[key] = true;
+		try {
+			await api('PATCH', '/api/projects/' + pid + '/assets/' + aid + '?compact=1', {
+				status: next || 'none', v: item.version, expected
+			});
+			toast.success(item.label + ' · ' + STATUS[next], {
+				id: 'status:' + pid + ':' + aid + ':' + item.version,
+				action: { label: 'Undo', onClick: () => void decide(item, expected, next) }
+			});
+		} catch (e) {
+			toast.error(errorText(e));
+		} finally {
+			try { await invalidateAll(); } finally { delete saving[key]; }
+		}
+	}
 	async function keep(item: Entry) {
 		try {
 			await protect(item.target, !item.keep);
@@ -447,12 +470,7 @@
 				<div class="toolbar">
 					{#if project}
 						<Choice label="Media type" bind:value={type} options={kindOptions} media />
-						<Choice
-							label="Review status"
-							bind:value={status}
-							options={[['', 'All statuses'], ...statusOptions.filter(([k]) => k)]}
-							status
-						/>
+						<StatusOptions filter value={status} change={(next) => (status = next)} />
 					{:else}
 						<span class="muted">
 							{all.reduce((s, p) => s + p.needs, 0)} awaiting review <span class="middot">·</span>
@@ -581,12 +599,9 @@
 											</div>
 											<div class="info">
 												{#if item.missing}<span class="danger">Missing source</span>
-												{:else if item.status !== undefined}<span
-														class="status-dot"
-														data-status={item.status}
-													></span>{STATUS[item.status]}
+												{:else if item.status !== undefined}<StatusIcon status={item.status} />{STATUS[item.status]}
 												{:else}{item.detail}{/if}
-												<span>·</span>{ago(item.updated)}
+												<span class="cut age">· {ago(item.updated)}</span>
 											</div>
 										</div>
 										{#if !prefs.grid}<span class="list-meta">
@@ -616,6 +631,12 @@
 												</a>
 											{/snippet}
 										</ControlHint>
+									{/if}
+									{#if item.source}
+										<div class="decide">
+											<Decisions small version={item.source} label={item.label}
+												pending={!!saving[item.favorite]} change={(next) => decide(item, next)} />
+										</div>
 									{/if}
 									<div class="actions">
 										<Button
@@ -1174,6 +1195,25 @@
 		margin-top: 5px;
 		flex-wrap: wrap;
 		gap: 6px;
+	}
+	.decide { position: absolute; right: 8px; bottom: 6px; }
+	.row .decide { position: static; }
+	article:not(.row):has(.decide) .info {
+		padding-right: 64px;
+		flex-wrap: nowrap;
+		white-space: nowrap;
+		min-height: 20px;
+	}
+	article:not(.row):has(.decide) .copy { padding-bottom: 11px; }
+	article:not(.row):has(.decide) .actions { bottom: 36px; }
+	@media (pointer: coarse), (max-width: 767px) {
+		article:not(.row):has(.decide) .copy { padding-block: 12px; }
+		article:not(.row):has(.decide) .info { margin-top: 16px; padding-right: 88px; }
+		article:not(.row):has(.decide) .actions { bottom: 44px; }
+		.decide { bottom: 1px; }
+	}
+	@container (max-width: 285px) {
+		.copy .age { display: none; }
 	}
 	.actions {
 		position: absolute;

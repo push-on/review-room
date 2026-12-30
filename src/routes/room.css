@@ -362,30 +362,6 @@ input[type='range'] {
 	height: 13px;
 	width: 13px;
 }
-.status-dot {
-	display: inline-block;
-	width: 7px;
-	height: 7px;
-	flex: none;
-	border-radius: 50%;
-	background: var(--hint);
-}
-.status-dot[data-status='approved'] {
-	background: var(--green);
-}
-.status-dot[data-status='needs-review'] {
-	background: var(--amber);
-}
-.status-dot[data-status='rejected'] {
-	background: var(--red);
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 22%, transparent);
-}
-.status-dot[data-status='changes'] {
-	background: var(--red);
-}
-.status-dot[data-status='in-progress'] {
-	background: #59aaff;
-}
 @keyframes appear {
 	from {
 		opacity: 0;
@@ -816,9 +792,6 @@ input[type='range'] {
 }
 .library .quota svg:first-child {
 	color: var(--image-color);
-}
-.library .status-dot {
-	box-shadow: 0 0 0 2px var(--edge);
 }
 .tool[data-tool='pin'],
 .tool[data-tool='highlight'] {

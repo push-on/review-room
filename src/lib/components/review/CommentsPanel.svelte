@@ -29,15 +29,15 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
-	import Choice from '../app/Choice.svelte';
-	import { statusOptions } from '#lib/client/options.js';
+	import StatusOptions from '../app/StatusOptions.svelte';
+	import StatusIcon from '../app/StatusIcon.svelte';
 	import { confirmAction } from '#lib/client/prompts.svelte.js';
 	import { tick, untrack } from 'svelte';
 	import { toast } from '#lib/client/notices.js';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
 	import { app, prefs, protect, settings } from '#lib/client/state.svelte.js';
-	import { kinds, kindOf, pinLabel, pinsOf, type Comment, type Status } from '#lib/types.js';
+	import { kinds, kindOf, pinLabel, pinsOf, type Comment } from '#lib/types.js';
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
 	import X from '@lucide/svelte/icons/x';
@@ -564,11 +564,7 @@
 				{#each historyResults as ver}
 					<article class:active={v.n === ver.n}>
 						<div class="who">
-							<MediaIcon kind={kindOf(ver)} filename={ver.name} small /><b>v{ver.n}</b><span
-								class="status-dot"
-								title={STATUS[ver.status]}
-								data-status={ver.status}
-							></span><time title={stamp(Date.parse(ver.created))}>{ago(ver.created)}</time>
+							<MediaIcon kind={kindOf(ver)} filename={ver.name} small /><b>v{ver.n}</b><span title={STATUS[ver.status]} role="img" aria-label={STATUS[ver.status]}><StatusIcon status={ver.status} /></span><time title={stamp(Date.parse(ver.created))}>{ago(ver.created)}</time>
 							{#if r.openByVersion.has(ver.n)}<Message size={13} />{r.openByVersion.get(
 									ver.n
 								)}{/if}<span class="spacer"></span>
@@ -642,16 +638,8 @@
 				{#if v.unavailable}<p class="danger">
 						The original moved or changed. Relink an identical file to keep these notes in place.
 					</p>{/if}
-				<Label class="line">
-					Status
-					<Choice
-						label="Status"
-						value={v.status}
-						options={statusOptions}
-						status
-						onchange={(s) => r.status(s as Status)}
-					/>
-				</Label>
+				<div class="line">Status <strong>{STATUS[v.status]}</strong></div>
+				<StatusOptions value={v.status} pending={r.statusPending} change={(next) => r.status(next)} />
 				{#each Object.entries( { Storage: v.linked ? v.recoveryCopy ? 'Original · backup kept' : 'Original · read-only link' : 'Snapshot', Size: bytes(v.size), Dimensions: size, Duration: !r.still && v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: !r.still && v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
 					{#if value}<div class="line"><span>{name}</span><strong>{value}</strong></div>{/if}
 				{/each}

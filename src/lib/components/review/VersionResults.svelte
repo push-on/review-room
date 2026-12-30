@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StatusIcon from '../app/StatusIcon.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import { kindOf } from '#lib/types.js';
 	import * as Command from '#lib/components/ui/command/index.js';
@@ -58,7 +59,7 @@
 				<span class="info">
 					<span class="cut">{version.summary || version.name}</span>
 					<span class="meta">
-						<i class="status-dot" data-status={version.status}></i>{STATUS[version.status]} · {stamp(
+						<StatusIcon status={version.status} />{STATUS[version.status]} · {stamp(
 							Date.parse(version.created)
 						)}
 					</span>

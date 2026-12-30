@@ -62,7 +62,7 @@ const entries = [
 	["Feedback", "older", "Earlier feedback", "In Notes, open filters and turn on All versions to find comments from an earlier cut.", "previous old version history comment filter", false],
 	["Feedback", "reply", "Reply and resolve", "Reply to the note, verify the fix, then mark it resolved. Use Resolved to reopen it.", "comments thread feedback review resolve answer", false],
 	["Feedback", "queue", "Review open notes", "Press Shift + ] to start the open-note queue. Use the arrows to move from note to note.", "previous next queue keyboard unresolved", false],
-	["Feedback", "decision", "Approve or reject", "Change the current version’s status in the header. The red X rejects it in one click.", "status approval needs review rejected decision", false],
+	["Feedback", "decision", "Approve or reject", "Click the green check or red X on a card or in the header. Click it again to undo. Set other statuses in Details.", "status approval needs review rejected decision", false],
 	["Feedback", "copy-link", "Copy a view link", "Choose the frame, then copy the view link. It opens the same view for people with access.", "time link share copy view url collaboration", false],
 	["Library", "open-original", "Open original", "Choose Open original in a project to link your export. Shift-click for snapshot options. Give each revision a separate filename.", "source link in place file read only picker import new media", true],
 	["Library", "find-originals", "Match existing snapshots", "Open project storage and choose Find originals. Link exact matches and check playback before freeing recovery copies.", "reclaim disk space duplicate storage convert backup restore originals", true]

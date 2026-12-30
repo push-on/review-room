@@ -290,7 +290,12 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 	const page = await (await get('/p/' + pid)).text();
 	assert.doesNotMatch(page, /aria-label="(?:Select all visible assets|Move to Trash|Delete permanently)"|data-select-key=/);
 	assert.match(page, /aria-label="Open original"/);
+	assert.match(page, /aria-label="Approve first v1"/);
+	assert.match(page, /aria-label="Reject first v1"/);
+	assert.match(page, /aria-label="Filter by status"/);
+	assert.doesNotMatch(page, /status-dot/);
 	const home = await (await get('/')).text();
+	assert.doesNotMatch(home, /aria-label="Approve Batch/);
 	assert.match(home, /aria-label="Select all visible projects"/);
 	assert.match(home, /aria-label="Move to Trash"/);
 	assert.match(home, /aria-label="Delete permanently"/);

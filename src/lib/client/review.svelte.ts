@@ -959,10 +959,6 @@ export class Review {
 		}
 	}
 	statusPending = $state(false);
-	toggleRejection() {
-		const v = this.version;
-		void this.status(v.status === 'rejected' ? (v.beforeRejection ?? 'needs-review') : 'rejected');
-	}
 	async status(status: Status, n = this.version.n, expected: Status = this.version.status || '') {
 		if (this.statusPending) return;
 		this.statusPending = true;
@@ -975,11 +971,11 @@ export class Review {
 			if (this.closed) return;
 			const id = 'status:' + this.pid + ':' + this.aid + ':' + n;
 			const message = 'v' + n + ' · ' + STATUS[status];
-			if (status === 'rejected')
+			if (status === 'rejected' || status === 'approved')
 				toast(message, {
 					id,
 					duration: 6500,
-					action: { label: 'Undo', onClick: () => void this.status(expected, n, 'rejected') }
+					action: { label: 'Undo', onClick: () => void this.status(expected, n, status) }
 				});
 			else toast.success(message, { id });
 		} catch (e) {

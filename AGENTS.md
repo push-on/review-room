@@ -421,7 +421,7 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep a one-click version switch beside the version picker. Preserve playback position and play or
   pause state, and keep feedback separate by version. Use S for quick switching in single view.
   In image pairs, S switches sides and Shift+S switches versions.
-- Keep one-click Reject in the header. Set only the selected version to rejected, with undo to the
+- Keep one-click Approve and Reject on asset cards and in the review header. Change only the targeted version, with undo to the
   previous status. Leave media, notes, reference selection and other versions unchanged.
 - Keep Reference separate from version history. A project reference pins a specific asset and version.
   A local reference remains in the open review only. Keep it out of the library and shared links.

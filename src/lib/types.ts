@@ -64,6 +64,7 @@ export type Version = {
 	size: number;
 	status: Status;
 	beforeRejection?: Status;
+	beforeApproval?: Status;
 	w?: number;
 	h?: number;
 	dur?: number;
