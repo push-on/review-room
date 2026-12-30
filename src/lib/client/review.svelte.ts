@@ -1,3 +1,4 @@
+import { mediaZoomKey } from './util.js';
 import { indexNotes } from './note-index.js';
 import {
 	attachmentRows,
@@ -1199,13 +1200,15 @@ export class Review {
 		}
 	}
 	keys(e: KeyboardEvent) {
+		const magnification = mediaZoomKey(e);
+		if (magnification) e.preventDefault();
 		if (this.movingTools || this.customGuides.draft) return;
 		if (this.idle && e.key === 'Tab') this.wake();
 		if (
 			this.closed ||
 			this.unavailable ||
 			app.dialog ||
-			e.defaultPrevented ||
+			(e.defaultPrevented && !magnification) ||
 			// Browsing a compact tool strip with the mouse shouldn't block playback
 			// or drawing shortcuts. Focused tools and settings keep their own keys.
 			(e.target instanceof Element && e.target.closest('[data-tool-flyout]')) ||
@@ -1273,6 +1276,12 @@ export class Review {
 			else if (m.tool !== 'select') m.choose('select');
 			else if (this.external) this.setReference();
 			else if (p.valid) p.clearRange();
+			return;
+		}
+		if (magnification) {
+			if (this.audio) p.setZoom(p.zoom * magnification);
+			else this.zoom(magnification);
+			this.wake();
 			return;
 		}
 		if (ctrl) {

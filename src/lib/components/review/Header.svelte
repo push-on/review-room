@@ -26,10 +26,10 @@
 	import More from '@lucide/svelte/icons/chevron-down';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Check from '@lucide/svelte/icons/check';
-	import Compare from '@lucide/svelte/icons/columns-2';
-	import Notes from '@lucide/svelte/icons/message-square';
-	import Gear from '@lucide/svelte/icons/settings';
-	import Help from '@lucide/svelte/icons/circle-question-mark';
+	import Compare from 'phosphor-svelte/lib/ColumnsIcon';
+	import Notes from 'phosphor-svelte/lib/ChatIcon';
+	import Gear from 'phosphor-svelte/lib/GearSixIcon';
+	import Help from 'phosphor-svelte/lib/QuestionIcon';
 	import { app, settings } from '#lib/client/state.svelte.js';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	let { r }: { r: Review } = $props();

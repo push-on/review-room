@@ -289,3 +289,28 @@ test('manual scale holds device pixels across zoom changes and Fit stays automat
 		assert.equal(r.cameras[1], null);
 	}
 });
+
+test('Ctrl and Command zoom only the viewer and leave browser reset available', (t) => {
+	const prior = { document: globalThis.document, Element: globalThis.Element, HTMLElement: globalThis.HTMLElement };
+	t.after(() => Object.assign(globalThis, prior));
+	class Target { closest() { return null; } }
+	Object.assign(globalThis, { document: { querySelector: () => null }, Element: Target, HTMLElement: Target });
+	const scales = [];
+	const viewer = { customGuides: {}, probe: {}, mark: {}, player: { zoom: 2, setZoom: n => scales.push(n) },
+		wake() {}, zoom: n => scales.push(n) };
+	function press(key, extra = {}) {
+		const event = { key, target: new Target(), ctrlKey: true, defaultPrevented: false,
+			preventDefault() { this.defaultPrevented = true; }, ...extra };
+		Review.prototype.keys.call(viewer, event);
+		return event.defaultPrevented;
+	}
+	assert.equal(press('='), true);
+	assert.equal(press('+', { shiftKey: true }), true);
+	assert.equal(press('-', { ctrlKey: false, metaKey: true }), true);
+	assert.equal(press('0'), false);
+	assert.equal(press('+', { altKey: true }), false);
+	assert.equal(press('+', { target: Object.assign(new Target(), { tagName: 'INPUT' }) }), true);
+	viewer.audio = true;
+	assert.equal(press('Add', { code: 'NumpadAdd' }), true);
+	assert.deepEqual(scales, [1.25, 1.25, 0.8, 2.5]);
+});

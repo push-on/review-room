@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconContext from 'phosphor-svelte/lib/IconContext';
 	import { onNavigate } from '$app/navigation';
 	import { navigateReview, stopTravel, watchTravel } from '#lib/client/review-motion.js';
 	import { titlePrefix } from '#lib/client/channel.js';
@@ -61,6 +62,7 @@
 <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
 	{#if $notice}{$notice.message} {$notice.description || ''} {$notice.action?.label || ''}{/if}
 </span>
+<IconContext values={{ weight: 'fill', size: 16 }}>
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
 	{#if app.dialog}
@@ -79,6 +81,7 @@
 	{/if}
 	<Prompts />
 </Tooltip.Provider>
+</IconContext>
 
 <style>
 	:global(html[data-review-return] [data-slot="tooltip-content"]) { visibility: hidden; }

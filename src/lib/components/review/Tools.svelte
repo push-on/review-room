@@ -15,17 +15,17 @@
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
 	import { navigationIcon, symbols, tools } from '#lib/client/tool-icons.js';
-	import Cursor from '@lucide/svelte/icons/mouse-pointer-2';
-	import Gallery from '@lucide/svelte/icons/gallery-horizontal';
+	import Cursor from 'phosphor-svelte/lib/CursorIcon';
+	import Gallery from 'phosphor-svelte/lib/FilmStripIcon';
 	import Undo from '@lucide/svelte/icons/undo-2';
 	import Redo from '@lucide/svelte/icons/redo-2';
-	import Eye from '@lucide/svelte/icons/eye';
-	import Hide from '@lucide/svelte/icons/eye-off';
-	import Star from '@lucide/svelte/icons/star';
+	import Eye from 'phosphor-svelte/lib/EyeIcon';
+	import Hide from 'phosphor-svelte/lib/EyeSlashIcon';
+	import Star from 'phosphor-svelte/lib/StarIcon';
 	import More from '@lucide/svelte/icons/ellipsis';
 	import Up from '@lucide/svelte/icons/chevron-up';
 	import Range from '@lucide/svelte/icons/between-vertical-start';
-	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Note from 'phosphor-svelte/lib/NotePencilIcon';
 	import GuideTool from './GuideTool.svelte';
 	let { r, horizontal = false }: { r: Review; horizontal?: boolean } = $props();
 	const m = $derived(r.mark),
@@ -173,7 +173,7 @@
 							aria-pressed={favorite.includes(t)}
 							onclick={() => switchFavorite(prefs.favoritesTools, t)}
 						>
-							<Star fill={favorite.includes(t) ? 'currentColor' : 'none'} />
+							<Star weight={favorite.includes(t) ? 'fill' : 'regular'} />
 						</Button>
 					</div>
 				{/each}

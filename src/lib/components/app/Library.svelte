@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { mediaZoomKey } from '#lib/client/util.js';
 	import { titlePrefix } from '#lib/client/channel.js';
 	import { changePage } from '#lib/client/ui-motion.js';
 	import { saveGrid, savedGrid } from '#lib/client/review-motion.js';
@@ -46,27 +47,27 @@
 	} from '#lib/types.js';
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
-	import Gear from '@lucide/svelte/icons/settings';
-	import Help from '@lucide/svelte/icons/circle-question-mark';
-	import Grid from '@lucide/svelte/icons/layout-grid';
+	import Gear from 'phosphor-svelte/lib/GearSixIcon';
+	import Help from 'phosphor-svelte/lib/QuestionIcon';
+	import Grid from 'phosphor-svelte/lib/SquaresFourIcon';
 	import List from '@lucide/svelte/icons/list';
 	import AddMedia from '@lucide/svelte/icons/file-plus';
-	import AddVersion from '@lucide/svelte/icons/file-plus-2';
+	import AddVersion from 'phosphor-svelte/lib/FilePlusIcon';
 	import Snapshot from '@lucide/svelte/icons/archive';
-	import Folder from '@lucide/svelte/icons/folder';
-	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import Folder from 'phosphor-svelte/lib/FolderIcon';
+	import FolderOpen from 'phosphor-svelte/lib/FolderOpenIcon';
 	import ProjectCover from './ProjectCover.svelte';
-	import Star from '@lucide/svelte/icons/star';
-	import Note from '@lucide/svelte/icons/message-square';
-	import Drive from '@lucide/svelte/icons/hard-drive';
-	import Trash from '@lucide/svelte/icons/trash-2';
+	import Star from 'phosphor-svelte/lib/StarIcon';
+	import Note from 'phosphor-svelte/lib/ChatIcon';
+	import Drive from 'phosphor-svelte/lib/HardDriveIcon';
+	import Trash from 'phosphor-svelte/lib/TrashIcon';
 	import Check from '@lucide/svelte/icons/check';
 	import Search from '@lucide/svelte/icons/search';
 	import More from '@lucide/svelte/icons/ellipsis';
-	import Film from '@lucide/svelte/icons/film';
-	import Photos from '@lucide/svelte/icons/images';
-	import Image from '@lucide/svelte/icons/image';
-	import Wave from '@lucide/svelte/icons/audio-lines';
+	import Film from 'phosphor-svelte/lib/FilmStripIcon';
+	import Photos from 'phosphor-svelte/lib/ImagesIcon';
+	import Image from 'phosphor-svelte/lib/ImageIcon';
+	import Wave from 'phosphor-svelte/lib/WaveformIcon';
 	import Shield from '@lucide/svelte/icons/shield-check';
 	import Link from '@lucide/svelte/icons/link';
 	import Alert from '@lucide/svelte/icons/triangle-alert';
@@ -232,6 +233,7 @@
 		}
 	}
 	function keys(e: KeyboardEvent) {
+		if (mediaZoomKey(e)) { e.preventDefault(); return; }
 		if (app.dialog || app.localRequest || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
 			document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
 		if (selectable && !e.altKey && !removing) {
@@ -572,7 +574,7 @@
 											aria-pressed={star}
 											onclick={() => toggleLibraryFavorite(item.favorite)}
 										>
-											<Star />
+											<Star weight={star ? 'fill' : 'regular'} />
 										</Button>
 										<Menu label={'Options for ' + item.label} class="icon small">
 											{#snippet trigger()}<More />{/snippet}
@@ -597,7 +599,7 @@
 														close();
 													}}
 												>
-													<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+													<Star weight={star ? 'fill' : 'regular'} />{star ? 'Remove favourite' : 'Add to favourites'}
 												</Button>
 												{#if owner}
 													<span class="hr"></span>
@@ -668,7 +670,7 @@
 										<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
 									</Context.Item>{/if}
 								<Context.Item onSelect={() => toggleLibraryFavorite(item.favorite)}>
-									<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+									<Star weight={star ? 'fill' : 'regular'} />{star ? 'Remove favourite' : 'Add to favourites'}
 								</Context.Item>
 								{#if owner}
 									<Context.Separator />

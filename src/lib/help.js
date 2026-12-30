@@ -31,7 +31,7 @@ const entries = [
 	["Markup", "straight-pen", "Draw a straight stroke", "With Pen selected, hold Ctrl and drag from the start point. Add Shift to snap the angle.", "straight line ctrl drag pencil mark brush constrain", false],
 	["Feedback", "add-note", "Add a note", "Click the note icon on the toolbar or press C. Type your feedback and post it.", "feedback comment audio video image timecode annotation", false],
 	["Framing", "inspect", "Measure and sample", "Pause in Select. Alt-click for a colour or Alt-drag to measure in source pixels. Esc clears it.", "inspect pixel color eyedropper ruler distance angle", false],
-	["Playback", "glide", "Zoom and glide", "Scroll over a detail. Drag with the middle button, then release to glide. Press 0 to fit.", "mouse wheel pan flick momentum smooth", false],
+	["Playback", "glide", "Zoom and glide", "Use Ctrl + plus or minus to zoom the media, or scroll over a detail. Drag with the middle button, then release to glide. Press 0 to fit.", "mouse wheel pan flick momentum smooth", false],
 	["Playback", "pause-hide", "Hide the player", "Let the video controls fade. Move the pointer or press Tab to bring them back. Pin to keep them visible.", "auto hide pause idle pin playback", false],
 	["Library", "browse", "Find an asset", "Search the project, filter by media or status, then switch between grid and list.", "view sort library search image audio video", false],
 	["Library", "stars", "Favourites", "Star a file and open Favourites in the library to find it again.", "favorite starred fav bookmark", true],

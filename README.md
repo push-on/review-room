@@ -145,6 +145,7 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | Alt + click or Alt + drag in Select | Sample colour or measure distance and angle |
 | Shift + drag with a brush, Alt + [ or ] | Resize the brush or step its size |
 | C, P, B, A, V | Write a note, pin, pen, arrow, select |
+| Ctrl/⌘ + plus or minus | Zoom the media or audio waveform. Ctrl/⌘ + 0 resets browser zoom. |
 | H, Z, − / + | Pan, zoom tool, zoom out / in |
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
 | 0 / 1, comma / period | Fit, native resolution, previous or next saved image detail |

@@ -33,7 +33,7 @@
 	.decisions :global(.icon[aria-pressed='true']) {
 		background: color-mix(in srgb, var(--decision) 15%, transparent);
 	}
-	.decisions :global(.icon[aria-pressed='true'] svg) { fill: var(--decision); stroke: var(--paper); }
+	.decisions :global(.icon[aria-pressed='true'] svg) { color: var(--ink); }
 	@media (pointer: coarse), (max-width: 767px) {
 		.small :global(.icon) { width: 42px; height: 42px; }
 	}

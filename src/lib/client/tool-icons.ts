@@ -1,19 +1,19 @@
 import type { Mode } from '#lib/types.js';
-import Cursor from '@lucide/svelte/icons/mouse-pointer-2';
-import Hand from '@lucide/svelte/icons/hand';
-import Zoom from '@lucide/svelte/icons/zoom-in';
-import Minus from '@lucide/svelte/icons/zoom-out';
-import Pin from '@lucide/svelte/icons/map-pin';
-import Text from '@lucide/svelte/icons/type';
-import Pen from '@lucide/svelte/icons/pencil';
-import Marker from '@lucide/svelte/icons/highlighter';
-import Arrow from '@lucide/svelte/icons/move-up-right';
-import Line from '@lucide/svelte/icons/slash';
-import Rectangle from '@lucide/svelte/icons/square';
-import Ellipse from '@lucide/svelte/icons/circle';
-import Polygon from '@lucide/svelte/icons/pentagon';
-import Eraser from '@lucide/svelte/icons/eraser';
-import Scissors from '@lucide/svelte/icons/scissors';
+import Cursor from 'phosphor-svelte/lib/CursorIcon';
+import Hand from 'phosphor-svelte/lib/HandIcon';
+import Zoom from 'phosphor-svelte/lib/MagnifyingGlassPlusIcon';
+import Minus from 'phosphor-svelte/lib/MagnifyingGlassMinusIcon';
+import Pin from 'phosphor-svelte/lib/MapPinIcon';
+import Text from 'phosphor-svelte/lib/TextTIcon';
+import Pen from 'phosphor-svelte/lib/PencilSimpleIcon';
+import Marker from 'phosphor-svelte/lib/HighlighterIcon';
+import Arrow from 'phosphor-svelte/lib/ArrowUpRightIcon';
+import Line from 'phosphor-svelte/lib/LineSegmentIcon';
+import Rectangle from 'phosphor-svelte/lib/SquareIcon';
+import Ellipse from 'phosphor-svelte/lib/CircleIcon';
+import Polygon from 'phosphor-svelte/lib/PentagonIcon';
+import Eraser from 'phosphor-svelte/lib/EraserIcon';
+import Scissors from 'phosphor-svelte/lib/ScissorsIcon';
 export const symbols = {
 	select: Cursor,
 	hand: Hand,

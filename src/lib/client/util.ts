@@ -108,6 +108,13 @@ export function clock(seconds: number, precise = false) {
 export const stamp = (time: number | null | undefined) =>
 	time ? new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong');
+// Let the browser keep reset (Ctrl+0), AltGr and non-zoom shortcuts.
+export function mediaZoomKey(e: KeyboardEvent) {
+	if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || e.defaultPrevented) return 0;
+	if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') return 1.25;
+	if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') return 0.8;
+	return 0;
+}
 export const typing = (e: KeyboardEvent) =>
 	e.target instanceof HTMLElement &&
 	(e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));

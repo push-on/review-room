@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Empty from '@lucide/svelte/icons/circle-dashed';
-	import Waiting from '@lucide/svelte/icons/clock-3';
-	import Progress from '@lucide/svelte/icons/circle-dot-dashed';
-	import Changes from '@lucide/svelte/icons/message-square-diff';
-	import Approved from '@lucide/svelte/icons/circle-check';
-	import Rejected from '@lucide/svelte/icons/circle-x';
+	import Waiting from 'phosphor-svelte/lib/ClockIcon';
+	import Progress from 'phosphor-svelte/lib/CircleHalfIcon';
+	import Changes from 'phosphor-svelte/lib/ChatDotsIcon';
+	import Approved from 'phosphor-svelte/lib/CheckCircleIcon';
+	import Rejected from 'phosphor-svelte/lib/XCircleIcon';
 	import All from '@lucide/svelte/icons/list-filter';
 	import type { Status } from '#lib/types.js';
 

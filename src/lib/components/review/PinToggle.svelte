@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { app, prefs, panelNames, togglePin, type Panel } from '#lib/client/state.svelte.js';
-	import Pin from '@lucide/svelte/icons/pin';
-	import Unpin from '@lucide/svelte/icons/pin-off';
+	import Pin from 'phosphor-svelte/lib/PushPinIcon';
+	import Unpin from 'phosphor-svelte/lib/PushPinSlashIcon';
 	let { panel }: { panel: Panel } = $props();
 	const fixed = $derived(prefs.layout[app.device][panel] === 'pinned');
 	const label = $derived((fixed ? 'Unpin ' : 'Pin ') + panelNames[panel].toLowerCase());

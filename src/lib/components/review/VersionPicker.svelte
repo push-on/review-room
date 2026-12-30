@@ -17,7 +17,7 @@
 	import Prev from '@lucide/svelte/icons/chevron-left';
 	import Next from '@lucide/svelte/icons/chevron-right';
 	import Latest from '@lucide/svelte/icons/chevrons-right';
-	import Trash from '@lucide/svelte/icons/trash-2';
+	import Trash from 'phosphor-svelte/lib/TrashIcon';
 	let { r, slot }: { r: Review; slot: Slot } = $props();
 	let open = $state(false);
 	let results = $state<VersionResults>();

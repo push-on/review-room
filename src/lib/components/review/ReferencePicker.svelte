@@ -6,14 +6,14 @@
 	import type { AttachedReference } from '#lib/types.js';
 	import { app } from '#lib/client/state.svelte.js';
 	import { toast } from '#lib/client/notices.js';
-	import Pin from '@lucide/svelte/icons/pin';
-	import PinOff from '@lucide/svelte/icons/pin-off';
+	import Pin from 'phosphor-svelte/lib/PushPinIcon';
+	import PinOff from 'phosphor-svelte/lib/PushPinSlashIcon';
 	import Missing from '@lucide/svelte/icons/file-question-mark';
 	import { api, media } from '#lib/client/util.js';
 	import Menu from '../app/Menu.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
-	import Reference from '@lucide/svelte/icons/gallery-horizontal-end';
-	import FilePlus from '@lucide/svelte/icons/file-plus-2';
+	import Reference from 'phosphor-svelte/lib/ImagesSquareIcon';
+	import FilePlus from 'phosphor-svelte/lib/FilePlusIcon';
 	import Exit from '@lucide/svelte/icons/panel-right-close';
 	import Check from '@lucide/svelte/icons/check';
 	let { r }: { r: Review } = $props();

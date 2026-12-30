@@ -14,16 +14,16 @@
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Replay from '@lucide/svelte/icons/rotate-ccw';
-	import Left from '@lucide/svelte/icons/step-back';
-	import Right from '@lucide/svelte/icons/step-forward';
-	import Volume from '@lucide/svelte/icons/volume-2';
-	import Mute from '@lucide/svelte/icons/volume-x';
+	import Left from 'phosphor-svelte/lib/SkipBackIcon';
+	import Right from 'phosphor-svelte/lib/SkipForwardIcon';
+	import Volume from 'phosphor-svelte/lib/SpeakerHighIcon';
+	import Mute from 'phosphor-svelte/lib/SpeakerSlashIcon';
 	import Fullscreen from '@lucide/svelte/icons/maximize';
 	import Collapse from '@lucide/svelte/icons/minimize';
 	import Theater from '@lucide/svelte/icons/rectangle-horizontal';
-	import Panels from '@lucide/svelte/icons/panels-top-left';
-	import Captions from '@lucide/svelte/icons/captions';
-	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Panels from 'phosphor-svelte/lib/LayoutIcon';
+	import Captions from 'phosphor-svelte/lib/ClosedCaptioningIcon';
+	import Note from 'phosphor-svelte/lib/NotePencilIcon';
 
 	let {
 		r,
