@@ -152,7 +152,7 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | S | Quick switch versions in single view, switch A/B in comparisons and image pairs |
 | Shift + S | Quick switch versions of an image pair |
 
-Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes and controls. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+Review Room starts in **dark mode with neutral gray controls**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay silver. Pin, hide or auto-hide the header, tools, notes and controls. Tools start pinned. Show Undo and Redo from the three-dot tools menu. Use the arrows around the version number to step through available revisions. Click the number to search. Manual zoom keeps its pixel scale across browser zoom changes. Fit follows the window. Appearance, playback, image and drawing preferences stay in this browser.
 
 **Filmstrip** opens when you click its icon near the bottom of the left toolbar. Thumbnails appear beside the tools on desktop and above the compact toolbar on phones. Click the icon again or use the close button to dismiss it. **Esc** closes an unpinned filmstrip. In **View and settings → Panels**, choose **On click**, **Pinned** or **Hidden**. Moving the pointer does not open or close the filmstrip.
 

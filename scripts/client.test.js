@@ -234,3 +234,14 @@ test('live attachment events preserve manual choices, fall back on removal and r
 		awaiting: undefined
 	});
 });
+
+test('version arrows skip missing, deleted and compared versions without wrapping', async () => {
+	const { adjacentVersion: step } = await import('../src/lib/version-search.js');
+	const list = [{ n: 1 }, { n: 3 }, { n: 4, unavailable: true }, { n: 5 }];
+	assert.equal(step(list, 1, 1), 3);
+	assert.equal(step(list, 3, 1), 5);
+	assert.equal(step(list, 5, -1), 3);
+	assert.equal(step(list, 5, -1, 3), 1);
+	assert.equal(step(list, 1, -1), undefined);
+	assert.equal(step(list, 5, 1), undefined);
+});

@@ -47,10 +47,10 @@
 		place-items: center;
 		min-height: 0;
 		overflow: hidden;
-		background: #121317;
+		background: #131313;
 	}
-	.tile[data-media='audio'] { background: linear-gradient(125deg,#2c2a53,#212134); }
+	.tile[data-media='audio'] { background: linear-gradient(125deg,#2d2d2d,#222222); }
 	.tile > svg { width: 100%; height: 62%; stroke: var(--iris); stroke-width: 1.1; stroke-linecap: round; }
-	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #101114; }
+	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111111; }
 	.mosaic[data-count='1'] img { object-fit: contain; }
 </style>

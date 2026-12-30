@@ -40,7 +40,7 @@ export const hue = (s: string) => {
 	for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360;
 	return h;
 };
-export const userColor = (s: string) => `hsl(${hue(s)} 70% 66%)`;
+export const userColor = (s: string) => `hsl(${hue(s)} 0% ${62 + hue(s) % 25}%)`;
 export const media = (pid: string, aid: string, f: string) => `/media/${pid}/${aid}/${f}`;
 
 // Wake a local view that is between live updates as soon as its write succeeds.

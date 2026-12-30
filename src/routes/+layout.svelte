@@ -54,7 +54,7 @@
 	<title>{titlePrefix}Review Room</title>
 	<link rel="icon" href="/icon.svg" />
 	<link rel="manifest" href="/manifest.webmanifest" />
-	<meta name="theme-color" content="#141416" />
+	<meta name="theme-color" content="#141414" />
 </svelte:head>
 
 <ModeWatcher defaultMode="dark" />
@@ -89,6 +89,6 @@
 		position: absolute; width: 100%; height: 100%; max-width: none; max-height: none;
 		left: 50%; top: 50%; transform: translate(-50%,-50%);
 	}
-	:global(.review-bridge.review-wave) { display: grid; place-items: center; background: linear-gradient(125deg,#2c2a53,#212134); }
+	:global(.review-bridge.review-wave) { display: grid; place-items: center; background: linear-gradient(125deg,#343434,#212121); }
 	:global(.review-wave svg) { width: 100%; height: 68%; stroke: var(--iris); stroke-linecap: round; stroke-width: 1.1; }
 </style>

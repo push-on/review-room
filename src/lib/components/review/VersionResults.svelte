@@ -119,7 +119,7 @@
 		min-height: 51px;
 		align-items: center;
 		gap: 8px;
-		border-radius: 8px;
+		border-radius: 5px;
 		padding: 6px 9px;
 		cursor: pointer;
 		color: var(--ink);

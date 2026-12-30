@@ -64,7 +64,9 @@
 			<Menu.Item disabled={v.unavailable} onSelect={() => desktop('copy-path')}><Path />File path</Menu.Item>
 		{/if}
 		<Menu.Item onSelect={() => copy(name)}><File />Filename</Menu.Item>
-		{#if copyLink}<Menu.Item onSelect={copyLink}><Link />View link</Menu.Item>{/if}
+		<Menu.Item onSelect={copyLink ?? (() => copy(new URL('/p/' + pid + '/a/' + aid + '?v=' + v.n, location.origin).href))}>
+			<Link />{copyLink ? 'View link' : 'Version link'}
+		</Menu.Item>
 		{#if time != null}
 			<Menu.Item onSelect={() => copy(clock(time!, true))}>
 				<Time />Timecode<Menu.Shortcut>{clock(time, true)}</Menu.Shortcut>

@@ -18,7 +18,7 @@ export const panels = Object.keys(panelNames) as Panel[];
 export const layouts = (device: Device) =>
 	({
 		header: 'auto',
-		tools: device === 'narrow' ? 'auto' : 'pinned',
+		tools: 'pinned',
 		notes: 'auto',
 		transport: 'auto',
 		filmstrip: 'auto',
@@ -49,6 +49,7 @@ export const prefs = $state({
 	favorites: [] as string[],
 	favoritesTools: [] as Mode[],
 	showToolKeys: false,
+	showHistoryButtons: false,
 	smoothZoom: true,
 	flickPan: true,
 	glide: 100,
@@ -73,9 +74,9 @@ export const prefs = $state({
 	wave: false,
 	preview: true,
 	frameClock: false,
-	accent: 'cyan',
+	accent: 'gray',
 	videoTrack: 'accent',
-	background: '#262629',
+	background: '#262626',
 	grid: true,
 	reviewer: 'Reviewer',
 	pressure: true,
@@ -92,6 +93,7 @@ export function settings(tab: SettingsTab = 'appearance', target: Target | null 
 }
 export function resetLayout() {
 	prefs.layout = { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') };
+	prefs.showHistoryButtons = false;
 	prefs.favoritesTools = [];
 	prefs.toolMembers = {};
 	prefs.toolDock = 'left';
@@ -122,8 +124,13 @@ export function usePreferences(library: string, owner: boolean) {
 		const saved = JSON.parse(localStorage.getItem(key) || '{}');
 		// Early builds saved the original defaults on every visit, even before a choice was made.
 		if (!('videoTrack' in saved)) {
-			if (saved.accent === 'blue') delete saved.accent;
 			if (saved.background === '#e6e5e3') delete saved.background;
+		}
+		if (saved.background === '#262629') delete saved.background;
+		if (!('showHistoryButtons' in saved)) {
+			delete saved.accent;
+			delete saved.videoTrack;
+			if (saved.layout?.narrow?.tools === 'auto') saved.layout.narrow.tools = 'pinned';
 		}
 		for (const prop of Object.keys(prefs) as (keyof typeof prefs)[]) {
 			if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null)

@@ -236,7 +236,7 @@
 		line-height: 13px;
 		background: var(--solid);
 		color: white;
-		border-radius: 7px;
+		border-radius: 4px;
 		min-width: 13px;
 		padding: 0 2px;
 	}
@@ -312,7 +312,7 @@
 		width: 48px;
 		height: 36px;
 		object-fit: cover;
-		border-radius: 6px;
+		border-radius: 4px;
 	}
 	p {
 		padding: 4px 8px;

@@ -3,6 +3,8 @@
 	import ToolGroup from './ToolGroup.svelte';
 	import { familyOf, groupedTools } from '#lib/client/tool-groups.js';
 	import { hasBrushTip } from '#lib/client/brush-sizing.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -132,6 +134,11 @@
 		<Menu label="All tools and favourites" align="left" width={262}>
 			{#snippet trigger()}<More />{/snippet}
 			{#snippet children(close)}
+				<Label class="menu-item" for="history-buttons">
+					<Undo />Undo and redo buttons<span class="spacer"></span>
+					<Switch id="history-buttons" aria-label="Show undo and redo buttons" bind:checked={prefs.showHistoryButtons} />
+				</Label>
+				<Separator class="hr" />
 				<span class="kicker">Tools · Star to move up</span>
 				{#each ordered as t, j (t)}
 					{@const Icon = symbols[t]}
@@ -173,28 +180,30 @@
 			{/snippet}
 		</Menu>
 		<Separator class="separator" />
-		<Button
-			size="room"
-			variant="ghost"
-			class="icon"
-			title="Undo (Ctrl Z)"
-			aria-label="Undo"
-			disabled={!m.canUndo}
-			onclick={() => m.undo()}
-		>
-			<Undo />
-		</Button>
-		<Button
-			size="room"
-			variant="ghost"
-			class="icon"
-			title="Redo (Ctrl Shift Z)"
-			aria-label="Redo"
-			disabled={!m.canRedo}
-			onclick={() => m.redo()}
-		>
-			<Redo />
-		</Button>
+		{#if prefs.showHistoryButtons}
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Undo (Ctrl Z)"
+				aria-label="Undo"
+				disabled={!m.canUndo}
+				onclick={() => m.undo()}
+			>
+				<Undo />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Redo (Ctrl Shift Z)"
+				aria-label="Redo"
+				disabled={!m.canRedo}
+				onclick={() => m.redo()}
+			>
+				<Redo />
+			</Button>
+		{/if}
 		<Button
 			size="room"
 			variant="ghost"
@@ -274,8 +283,8 @@
 	:global(.dock) .tool-list { flex-shrink: 1; }
 	:global(.dock) .tool-list > div { flex: none; }
 	.rail :global(.icon) {
-		width: 36px;
-		min-height: 34px;
+		width: 32px;
+		min-height: 30px;
 	}
 	.rail :global(.film-toggle) {
 		margin-top: auto;

@@ -269,10 +269,10 @@
 		position: absolute;
 		left: 50%;
 		transform: translateX(-50%);
-		background: #101014df;
+		background: #101010df;
 		color: white;
 		padding: 6px 12px;
-		border-radius: 12px;
+		border-radius: 7px;
 		font-size: 12px;
 	}
 	.error {

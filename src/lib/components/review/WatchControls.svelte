@@ -168,7 +168,7 @@
 	.volume-wrap,
 	.watch :global(.round),
 	.watch :global(.timestamp) {
-		border-radius: 99px;
+		border-radius: 6px;
 		background: var(--player-well);
 	}
 	.review,
@@ -177,7 +177,7 @@
 	}
 	.watch :global(.icon),
 	.watch :global(.timestamp) {
-		border-radius: 99px;
+		border-radius: 6px;
 		background: none;
 		display: inline-flex;
 		align-items: center;
@@ -264,7 +264,7 @@
 		--player-hover: rgba(255, 255, 255, 0.16);
 		--solid: #fff;
 		--ink: #fff;
-		--paper: #111113;
+		--paper: #111111;
 		--second: #fffe;
 		--iris: #fff;
 		--tint: #fff3;

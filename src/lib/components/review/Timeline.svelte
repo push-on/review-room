@@ -101,7 +101,7 @@
 			ctx.fillStyle = 'rgba(148,146,170,.26)';
 			ctx.fillRect(0, middle, w, 1);
 			const dim = track.channel !== 'mix' && (track.channel === 'left' ? channel !== 0 : channel !== 1);
-			ctx.fillStyle = dim ? '#8e8f9f60' : i ? '#f29f52' : '#19ada4';
+			ctx.fillStyle = dim ? '#90909060' : i ? '#ababab' : '#8d8d8d';
 			if (!peaks || !bands.length) continue;
 			const samples = bands[channel],
 				hz = samples.length / peaks.duration;
@@ -440,7 +440,7 @@
 		touch-action: none;
 		user-select: none;
 		line-height: 1.2;
-		border-radius: 7px;
+		border-radius: 4px;
 		cursor: pointer;
 	}
 	.timeline:hover,
@@ -529,8 +529,8 @@
 		height: 100%;
 	}
 	.timeline :global(.bounds [data-slot='slider-range']) {
-		background: #ffbe4340;
-		border-block: 2px solid #ffbe43;
+		background: #c3c3c340;
+		border-block: 2px solid #c3c3c3;
 	}
 	.timeline :global(.bounds [data-slot='slider-thumb']) {
 		width: 16px;
@@ -544,8 +544,8 @@
 		content: '';
 		width: 4px;
 		height: 100%;
-		background: #ffbc4d;
-		border-radius: 6px;
+		background: #c2c2c2;
+		border-radius: 4px;
 		box-shadow: 0 0 2px #0009;
 	}
 	.timeline :global(.bounds [data-slot='slider-thumb']:focus-visible:before) {
@@ -571,12 +571,12 @@
 		--depth: 6px;
 	}
 	.slim .rail {
-		border-radius: 6px;
+		border-radius: 4px;
 		background: var(--scrub-track, #ffffff36);
 		overflow: hidden;
 	}
 	.slim :global(.playhead [data-slot='slider-track']) {
-		border-radius: 6px;
+		border-radius: 4px;
 	}
 	.slim :global(.playhead [data-slot='slider-range']) {
 		/* Match the exact dot position even between discrete keyboard slider steps. */
@@ -638,8 +638,8 @@
 		font-size: 10px;
 		line-height: 1;
 		background: var(--author);
-		color: #17171c;
-		border-radius: 7px 7px 7px 1px;
+		color: #171717;
+		border-radius: 4px 4px 4px 1px;
 		font-weight: 670;
 		border: 1px solid #ffffff9a;
 	}
@@ -692,7 +692,7 @@
 		bottom: 4px;
 		background: var(--ink);
 		color: var(--paper);
-		border-radius: 6px;
+		border-radius: 4px;
 		padding: 4px 7px;
 		transform: translateX(-50%);
 	}

@@ -20,7 +20,7 @@
 	.status-icon { display: inline-flex; flex: none; color: var(--hint); }
 	.status-icon :global(svg) { width: var(--status-size, 14px); height: var(--status-size, 14px); }
 	[data-status='needs-review'] { color: var(--amber); }
-	[data-status='in-progress'] { color: #59aaff; }
+	[data-status='in-progress'] { color: #9f9f9f; }
 	[data-status='changes'] { color: var(--note-color); }
 	[data-status='approved'] { color: var(--green); }
 	[data-status='rejected'] { color: var(--red); }

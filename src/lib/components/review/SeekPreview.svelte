@@ -92,11 +92,11 @@
 		display: grid;
 		place-items: center;
 		position: relative;
-		background: #141416;
+		background: #141414;
 		border: 1.5px solid #fffe;
 		box-shadow: 0 5px 16px #0005;
 		overflow: hidden;
-		border-radius: 12px;
+		border-radius: 7px;
 	}
 	.frame {
 		position: absolute;
@@ -120,7 +120,7 @@
 		height: 14px;
 	}
 	.preview :global(.seek-stamp) {
-		background: #101015de;
+		background: #101010de;
 		color: white;
 		font-size: 12px;
 		padding: 5px 11px;

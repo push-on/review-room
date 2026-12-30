@@ -166,7 +166,7 @@
 		flex: 1;
 		font-size: 12px;
 		font-weight: 600;
-		border-radius: 7px;
+		border-radius: 4px;
 	}
 	.nearby :global(.jump[aria-pressed='true']) {
 		color: var(--iris);

@@ -258,7 +258,7 @@
 	.heading span {
 		background: var(--hover);
 		padding: 3px 7px;
-		border-radius: 7px;
+		border-radius: 4px;
 	}
 	small {
 		margin-inline-start: auto;
@@ -266,13 +266,13 @@
 	.player {
 		background: var(--shelf);
 		overflow: hidden;
-		border-radius: 15px;
+		border-radius: 9px;
 		border: 1px solid var(--edge);
 	}
 	.screen {
 		position: relative;
 		aspect-ratio: 16/9;
-		background: #101012;
+		background: #101010;
 	}
 	video {
 		display: block;
@@ -289,7 +289,7 @@
 		gap: 14px;
 		text-align: center;
 		color: white;
-		background: #101012;
+		background: #101010;
 		padding: 16px;
 	}
 	.controls {
@@ -357,7 +357,7 @@
 		font-weight: 550;
 		padding: 7px 9px;
 		text-align: left;
-		border-radius: 10px;
+		border-radius: 6px;
 		white-space: normal;
 		line-height: 1.3;
 	}

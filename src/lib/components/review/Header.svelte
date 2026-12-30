@@ -111,8 +111,11 @@
 		</Dropdown.Root>
 	</div>
 	<div class="versions">
-		<VersionPicker {r} slot={0} />
-		{#if r.comparing}<VersionPicker {r} slot={1} />{:else}<QuickVersion {r} />{/if}
+		{#if r.comparing}
+			<VersionPicker {r} slot={0} /><VersionPicker {r} slot={1} />
+		{:else}
+			<QuickVersion {r} />
+		{/if}
 	</div>
 	<div class="status">
 		{#if r.version.status !== 'approved' && r.version.status !== 'rejected'}
@@ -281,12 +284,12 @@
 	.pin {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 4px;
 		min-width: 0;
 	}
 	header {
-		min-height: 58px;
-		padding: 7px 12px;
+		min-height: 48px;
+		padding: 4px 9px;
 		width: 100%;
 	}
 	.logo,
@@ -338,7 +341,7 @@
 	.assets,
 	.queue {
 		background: var(--well);
-		border-radius: 9px;
+		border-radius: 5px;
 		gap: 2px;
 		flex: none;
 		white-space: nowrap;
@@ -361,7 +364,7 @@
 		line-height: 16px;
 		min-width: 16px;
 		padding: 0 3px;
-		border-radius: 8px;
+		border-radius: 5px;
 		font-size: 10px;
 		font-variant-numeric: tabular-nums;
 	}

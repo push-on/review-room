@@ -392,7 +392,7 @@
 								></span>{/snippet}
 							{#snippet children(close)}
 								<span class="kicker">Viewing background</span>
-								{#each Object.entries( { Pearl: '#e6e5e3', White: '#ffffff', Grey: '#989898', Charcoal: '#262629', Black: '#000000' } ) as [name, c]}
+								{#each Object.entries( { Pearl: '#e6e5e3', White: '#ffffff', Grey: '#989898', Charcoal: '#262626', Black: '#000000' } ) as [name, c]}
 									<Button
 										size="room"
 										variant="ghost"
@@ -586,7 +586,7 @@
 	}
 	.playback-menu :global(.disclosure-title) {
 		gap: 10px;
-		border-radius: 9px;
+		border-radius: 5px;
 		font-weight: 500;
 		padding: 10px 9px;
 	}

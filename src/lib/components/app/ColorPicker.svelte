@@ -143,7 +143,7 @@
 	}
 	hex-color-picker::part(saturation),
 	hex-color-picker::part(hue) {
-		border-radius: 8px;
+		border-radius: 5px;
 	}
 	@media (pointer: coarse), (max-width: 767px) {
 		:global(.icon.pigment) {

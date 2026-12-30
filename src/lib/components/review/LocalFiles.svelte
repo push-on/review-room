@@ -54,7 +54,7 @@
 		min-width: 0;
 		background: var(--hover);
 		border: 1px solid var(--edge);
-		border-radius: 10px;
+		border-radius: 6px;
 	}
 	.path { min-width: 0; flex: 1; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; user-select: text; }
 	.path span { color: var(--hint); }

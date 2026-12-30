@@ -278,3 +278,12 @@ test('the played bar and playhead share a single solid color and continuous medi
 	assert.match(played, /width:\s*var\(--played\)/);
 	assert.doesNotMatch(played + dot, /gradient/);
 });
+
+test('manual scale holds device pixels across zoom changes and Fit stays automatic', () => {
+	const r = { cameras: [{ scale: 2 }, null], dpr: 1, motion: { stop() {} } };
+	for (const ratio of [1.25, 2, 0.8, 1]) {
+		Review.prototype.setPixelRatio.call(r, ratio);
+		assert.equal(r.cameras[0].scale * r.dpr, 2);
+		assert.equal(r.cameras[1], null);
+	}
+});

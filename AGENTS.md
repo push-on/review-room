@@ -322,8 +322,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 
 - Use one workspace for video, audio, still images and paired images. Keep the same project, asset,
   version and feedback model across them. A revision of an existing piece stays on its asset.
-- Start in **dark mode with cyan**. The initial image backdrop is charcoal. Offer light and system modes
-  and let the user choose another accent, a separate image backdrop or a red video progress bar.
+- Start in **dark mode with neutral gray controls**. The initial image backdrop is charcoal. Offer light and system modes
+  and let the user choose a gray accent, independent image backdrop or silver video track.
+  Pin tools by default. Hide undo and redo buttons until enabled in the tools menu.
   Save personal choices in the browser. Keep library policy in the owner’s persistent settings.
 - Give media types distinct Lucide icons and colours. Use film for video, audio lines for audio, a picture
   for a still and stacked pictures for a pair. Show the type in the library, viewer, filmstrip, **each
@@ -418,7 +419,7 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,
   status, filename, summary and individual changes. Preserve the open-comments filter and nearby/latest
   navigation. Brackets change versions, or navigate notes in a review queue. Shift+brackets navigate notes.
-- Keep a one-click version switch beside the version picker. Preserve playback position and play or
+- Keep previous and next arrows around the version picker. Preserve playback position and play or
   pause state, and keep feedback separate by version. Use S for quick switching in single view.
   In image pairs, S switches sides and Shift+S switches versions.
 - Keep one-click Approve and Reject on asset cards and in the review header. Change only the targeted version, with undo to the

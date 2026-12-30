@@ -120,7 +120,7 @@
 		padding: 12px 14px;
 		background: var(--paper);
 		border: 1px solid var(--edge);
-		border-radius: 15px;
+		border-radius: 9px;
 	}
 	.double section.audible {
 		border-color: var(--iris);

@@ -256,8 +256,8 @@
 		margin: 0;
 		border: 0;
 		border-radius: 0;
-		background: #18191e;
-		color: #adb0bb;
+		background: #191919;
+		color: #b0b0b0;
 		touch-action: none;
 	}
 	.frame :global(button:focus-visible) { outline: 2px solid var(--iris); outline-offset: -2px; z-index: 3; }
@@ -272,10 +272,10 @@
 		color: var(--iris);
 		cursor: pointer;
 	}
-	.frame :global(.unit:hover) { background: #22262c; }
-	.frame :global(.unit.removing) { background: #40242a; color: #ff99a1; }
+	.frame :global(.unit:hover) { background: #262626; }
+	.frame :global(.unit.removing) { background: #2a2a2a; color: #afafaf; }
 	.frame :global(.bar) { overflow: hidden; }
-	.frame :global(.bar:hover) { background: #20252b; color: #e5ebee; }
+	.frame :global(.bar:hover) { background: #242424; color: #eaeaea; }
 	.frame :global(.top) { top: var(--outside); left: 0; width: 100%; height: var(--ruler); cursor: ns-resize; }
 	.frame :global(.left) { left: var(--outside); top: 0; width: var(--ruler); height: 100%; cursor: ew-resize; }
 	.frame svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -288,12 +288,12 @@
 		top: clamp(0px, var(--at), 100% - 1px);
 		width: 100%;
 		height: 1px;
-		background: #37dff9;
-		box-shadow: 0 0 0 1px #04151e50;
+		background: #bebebe;
+		box-shadow: 0 0 0 1px #12121250;
 	}
 	.line.vertical { left: clamp(0px, var(--at), 100% - 1px); top: 0; width: 1px; height: 100%; }
-	.line.hot { background: #8ff6ff; box-shadow: 0 0 0 1px #269eb1c9; }
-	.line.locked { background: #ffcf67; box-shadow: 0 0 0 1px #21190880; }
+	.line.hot { background: #e1e1e1; box-shadow: 0 0 0 1px #868686c9; }
+	.line.locked { background: #d2d2d2; box-shadow: 0 0 0 1px #19191980; }
 	.frame :global(.handle) {
 		top: calc(var(--at) - 6px);
 		left: var(--outside);
@@ -312,7 +312,7 @@
 		place-items: end center;
 		cursor: ew-resize;
 	}
-	.frame :global(.handle)::before { content: ''; width: 8px; height: 8px; background: #37dff9; clip-path: polygon(10% 0,100% 50%,10% 100%); }
+	.frame :global(.handle)::before { content: ''; width: 8px; height: 8px; background: #bebebe; clip-path: polygon(10% 0,100% 50%,10% 100%); }
 	.frame :global(.handle.vertical)::before { transform: rotate(90deg); }
 	.frame :global(.handle.hot)::before { background: white; }
 	.readout, .hint {
@@ -323,8 +323,8 @@
 		font: 600 11px/1 ui-monospace, monospace;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
-		background: #10383f;
-		color: #9ff8ff;
+		background: #303030;
+		color: #e6e6e6;
 		border-radius: 5px;
 		overflow: hidden;
 	}
@@ -348,8 +348,8 @@
 		display: flex;
 		justify-content: center;
 		gap: 3px;
-		background: #4c3711;
-		color: #ffdf8a;
+		background: #393939;
+		color: #e0e0e0;
 		font-size: 10px;
 	}
 	.readout :global(svg) { width: 12px; height: 12px; }

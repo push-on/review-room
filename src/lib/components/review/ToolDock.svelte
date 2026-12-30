@@ -132,7 +132,7 @@
 		max-height: 100%;
 		max-width: 100%;
 		pointer-events: auto;
-		border-radius: 16px;
+		border-radius: 9px;
 		border: 1px solid var(--edge2);
 		background: color-mix(in srgb, var(--paper) 97%, transparent);
 		box-shadow: 0 2px 4px #0002, 0 8px 24px #0002;
@@ -155,7 +155,7 @@
 		min-height: 0;
 		cursor: grab;
 		color: var(--hint);
-		border-radius: 12px;
+		border-radius: 7px;
 		touch-action: none;
 	}
 	.row .grip :global(.dock-handle) { width: 24px; height: 40px; }

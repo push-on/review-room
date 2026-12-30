@@ -127,21 +127,11 @@
 							<Choice
 								label="Accent colour"
 								swatches={{
-									cyan: '#22d3ee',
-									blue: '#1e7df6',
-									teal: '#0aab93',
-									violet: '#8657ed',
-									rose: '#e53673',
-									amber: '#dd8119'
+									gray: '#909090', graphite: '#606060', silver: '#bebebe'
 								}}
 								bind:value={prefs.accent}
 								options={[
-									['cyan', 'Cyan'],
-									['blue', 'Ocean blue'],
-									['teal', 'Lagoon'],
-									['violet', 'Violet'],
-									['rose', 'Raspberry'],
-									['amber', 'Amber']
+									['gray', 'Neutral'], ['graphite', 'Graphite'], ['silver', 'Silver']
 								]}
 							/>
 						</Label>
@@ -152,7 +142,7 @@
 								bind:value={prefs.videoTrack}
 								options={[
 									['accent', 'Match accent'],
-									['red', 'Video red']
+									['silver', 'Silver']
 								]}
 							/>
 						</Label>
@@ -293,7 +283,7 @@
 		background: var(--paper);
 		color: var(--ink);
 		border: 1px solid var(--edge2);
-		border-radius: 20px;
+		border-radius: 12px;
 		box-shadow: var(--fade);
 		overflow: hidden;
 		width: min(960px, 94vw);
@@ -304,7 +294,7 @@
 	}
 
 	:global([data-slot='dialog-overlay']) {
-		background: #07071082;
+		background: #08080882;
 		backdrop-filter: blur(5px);
 	}
 	.settings-frame {
@@ -368,7 +358,7 @@
 	}
 	.settings-body :global(.group-box) {
 		background: var(--shelf);
-		border-radius: 14px;
+		border-radius: 8px;
 		border: 1px solid var(--edge);
 		padding: 0 16px;
 		margin: 14px 0;

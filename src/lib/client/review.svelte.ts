@@ -6,7 +6,7 @@ import {
 	referenceUpdate,
 	rememberReference
 } from '#lib/references.js';
-import { alternateVersion } from '#lib/version-search.js';
+import { adjacentVersion, alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
 import { localPaths, pathLimit } from '#lib/local-paths.js';
 import type { FileDrop } from './path-drops.js';
@@ -421,7 +421,7 @@ export class Review {
 		const save = () => this.mark.flush();
 		const interrupt = () => this.motion.stop();
 		const resize = () => {
-			this.dpr = window.devicePixelRatio || 1;
+			this.setPixelRatio(window.devicePixelRatio || 1);
 			this.full = !!document.fullscreenElement;
 		};
 		const hide = () => {
@@ -715,6 +715,16 @@ export class Review {
 						(c.end ? t >= c.t - 0.001 && t <= c.end : Math.abs(t - c.t) < 0.65 / (v.fps || 30))))
 		);
 	}
+	setPixelRatio(next: number) {
+		if (next === this.dpr || !Number.isFinite(next) || next <= 0) return;
+		this.motion.stop();
+		// Cameras use CSS pixels, while actual size and saved links use device pixels.
+		// Null cameras stay in Fit mode and follow the pane dimensions.
+		for (const camera of this.cameras) {
+			if (camera) camera.scale *= this.dpr / next;
+		}
+		this.dpr = next;
+	}
 	getView(which: Slot) {
 		const v = which && this.external ? this.comparisonSize : this.versionAt(which),
 			w = v?.w || 1920,
@@ -857,12 +867,13 @@ export class Review {
 		this.wake();
 		this.updateViewLink();
 	}
+	adjacent(dir: number) {
+		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : undefined;
+		return adjacentVersion(this.asset.versions, this.version.n, dir, other);
+	}
 	stepVersion(dir: number) {
-		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : null;
-		const versions = this.asset.versions.filter((v) => v.n !== other);
-		const selected = versions.findIndex((v) => v.n === this.version.n);
-		const next = versions[selected + dir];
-		if (next) this.switchVersion(next.n);
+		const next = this.adjacent(dir);
+		if (next != null) this.switchVersion(next);
 	}
 	navigateQueue(step: number) {
 		const count = this.queueItems.length;

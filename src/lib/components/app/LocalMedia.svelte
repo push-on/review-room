@@ -175,5 +175,5 @@
 	li { padding-block: 4px; font-size: 14px; }
 	.muted { font-size: 13px; line-height: 1.5; }
 	.link-task { position: fixed; z-index: 100; left: 50%; bottom: 25px; transform: translateX(-50%); pointer-events: none; }
-	.link-task :global(.task:not(:empty)) { background: var(--lift); border: 1px solid var(--line); padding: 12px; border-radius: 12px; }
+	.link-task :global(.task:not(:empty)) { background: var(--lift); border: 1px solid var(--line); padding: 12px; border-radius: 7px; }
 </style>

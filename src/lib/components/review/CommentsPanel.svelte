@@ -835,7 +835,7 @@
 		padding: 4px 8px;
 	}
 	article {
-		border-radius: 12px;
+		border-radius: 7px;
 		border: 1px solid transparent;
 		border-bottom-color: var(--edge);
 		padding: 12px;
@@ -853,7 +853,7 @@
 		place-items: center;
 		width: 24px;
 		height: 24px;
-		color: #101116;
+		color: #111111;
 		border-radius: 50%;
 		font-size: 11px;
 		font-weight: 630;
@@ -1034,7 +1034,7 @@
 	article.resolved:not(.active, :hover, :focus-within) :global(.body) { color: var(--second); }
 	.stamp {
 		background: var(--tint);
-		border-radius: 6px;
+		border-radius: 4px;
 		padding: 3px 6px;
 		transition: background var(--quick) var(--curve);
 	}

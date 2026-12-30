@@ -61,20 +61,20 @@
 	}
 	.tile {
 		background: color-mix(in srgb, var(--media) 13%, transparent);
-		border-radius: 9px;
+		border-radius: 5px;
 		width: 32px;
 		height: 32px;
 	}
 	.tile.small {
 		width: 25px;
 		height: 25px;
-		border-radius: 7px;
+		border-radius: 4px;
 	}
 	@media (max-width: 767px) {
 		.tile {
 			width: 25px;
 			height: 25px;
-			border-radius: 7px;
+			border-radius: 4px;
 		}
 		.tile :global(svg) {
 			width: 16px;

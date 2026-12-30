@@ -330,7 +330,7 @@
 							</div>
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
-							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0f'}>
+							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0d'}>
 								{#if movable}<ToolDock {r} />{/if}
 								<div
 									class="stage"
@@ -338,7 +338,7 @@
 									bind:this={stage}
 									bind:clientWidth={r.width}
 									bind:clientHeight={r.height}
-									style:background={r.still ? prefs.background : '#0d0d0f'}
+									style:background={r.still ? prefs.background : '#0d0d0d'}
 									class:split={stagger}
 									class:stacked={r.stacked}
 								>
@@ -356,7 +356,7 @@
 													style:clip-path={i === 1 && r.display === 'wipe'
 														? 'inset(0 0 0 calc(' + r.divider + '% + ' + r.rulerSize * (1 - r.divider/100) + 'px))'
 														: undefined}
-													style:background={r.still ? prefs.background : '#0d0d0f'}
+													style:background={r.still ? prefs.background : '#0d0d0d'}
 												>
 													<div class="picture">
 														{#if i && r.external}
@@ -556,7 +556,7 @@
 		color: var(--ink);
 	}
 	.room.review-video {
-		background: #0d0d0f;
+		background: #0d0d0d;
 	}
 	.head {
 		z-index: 8;
@@ -742,8 +742,8 @@
 		position: absolute;
 		top: 10px;
 		left: 11px;
-		background: #15151bdd;
-		border-radius: 7px;
+		background: #151515dd;
+		border-radius: 4px;
 		color: white;
 		font-size: 11px;
 		line-height: 1.4;
@@ -759,7 +759,7 @@
 		right: 11px;
 	}
 	.tag b {
-		color: #d6d1ff;
+		color: #d5d5d5;
 	}
 	.tag .mono {
 		opacity: 0.8;
@@ -793,7 +793,7 @@
 		width: 2px;
 		inset-block: 0;
 		background: white;
-		box-shadow: 0 0 3px #10101880;
+		box-shadow: 0 0 3px #11111180;
 	}
 	.stage :global(.wipe [data-slot='slider-thumb']:after) {
 		content: '‹ ›';
@@ -806,7 +806,7 @@
 		background: white;
 		box-shadow: 0 1px 8px #0003;
 		font-size: 17px;
-		color: #17171c;
+		color: #171717;
 		font-weight: 620;
 	}
 	.tools,
@@ -858,9 +858,9 @@
 		align-items: center;
 		background: color-mix(in srgb, var(--lift) 92%, transparent);
 		border: 1px solid var(--edge);
-		box-shadow: 0 2px 8px #12111a17;
+		box-shadow: 0 2px 8px #12121217;
 		z-index: 4;
-		border-radius: 10px;
+		border-radius: 6px;
 	}
 	.room :global(.exit-pinned) {
 		right: 10px;
@@ -964,7 +964,7 @@
 			top: auto;
 			width: 100%;
 			height: var(--sheet-height, 56dvh);
-			border-radius: 16px 16px 0 0;
+			border-radius: 9px 9px 0 0;
 			overflow: hidden;
 			border: 1px solid var(--edge);
 		}

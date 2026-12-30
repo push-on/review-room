@@ -185,7 +185,7 @@
 		box-shadow: var(--fade);
 		padding: 6px 8px;
 		border: 1px solid var(--edge2);
-		border-radius: 14px;
+		border-radius: 8px;
 		max-width: calc(100% - 12px);
 		animation: fade-in 150ms var(--curve);
 	}
@@ -221,7 +221,7 @@
 		flex: 1;
 	}
 	.draft :global(.pin b) {
-		background: #ffce3b;
+		background: #cecece;
 		color: #181818;
 		width: 22px;
 		height: 22px;
@@ -260,7 +260,7 @@
 		width: 100%;
 		max-width: none;
 		box-shadow: none;
-		border-radius: 12px;
+		border-radius: 7px;
 		max-height: min(40dvh, 320px);
 		overflow: auto;
 		padding: 8px;

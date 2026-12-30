@@ -819,7 +819,7 @@
 		background: var(--lift);
 		box-shadow: var(--fade);
 		padding: 10px 14px;
-		border-radius: 10px;
+		border-radius: 6px;
 	}
 	:global(.library-trigger) {
 		display: contents;
@@ -844,7 +844,7 @@
 	.navset :global(.icon) {
 		width: 40px;
 		min-height: 40px;
-		border-radius: 11px;
+		border-radius: 6px;
 	}
 	.navset :global(.quota.warn) {
 		position: relative;
@@ -885,8 +885,8 @@
 		gap: 8px;
 	}
 	header {
-		height: 68px;
-		padding: 0 clamp(18px, 3vw, 54px);
+		height: 54px;
+		padding: 0 clamp(14px, 2vw, 36px);
 		border-bottom: 1px solid var(--edge);
 		gap: clamp(4px, 1vw, 12px);
 		color: var(--second);
@@ -914,7 +914,7 @@
 		container: library / inline-size;
 		max-width: 1750px;
 		margin: auto;
-		padding: clamp(24px, 3vw, 54px);
+		padding: clamp(16px, 2vw, 36px);
 	}
 	.topline {
 		justify-content: space-between;
@@ -930,7 +930,7 @@
 		font-weight: 670;
 		letter-spacing: -0.055em;
 		line-height: 1.12;
-		font-size: clamp(26px, 2.6vw, 38px);
+		font-size: clamp(22px, 2vw, 28px);
 		overflow-wrap: anywhere;
 	}
 	.total {
@@ -942,7 +942,7 @@
 		height: 23px;
 		min-width: 23px;
 		padding: 0 6px;
-		border-radius: 8px;
+		border-radius: 5px;
 		font-size: 12px;
 	}
 	.toolbar {
@@ -999,7 +999,7 @@
 	.collection {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr));
-		gap: 22px 18px;
+		gap: 14px 12px;
 	}
 	article {
 		container-type: inline-size;
@@ -1007,7 +1007,7 @@
 		position: relative;
 		background: var(--shelf);
 		border: 1px solid var(--edge);
-		border-radius: 15px;
+		border-radius: 9px;
 		transition:
 			border-color var(--quick),
 			background var(--quick);
@@ -1057,9 +1057,9 @@
 		width: 21px;
 		height: 21px;
 		border: 1px solid #ffffffb3;
-		border-radius: 6px;
+		border-radius: 4px;
 		color: white;
-		background: #121219c9;
+		background: #121212c9;
 		transition: opacity var(--quick), background var(--quick);
 	}
 	.collection :global(.card-check[data-state='checked']) {
@@ -1087,11 +1087,11 @@
 	}
 	.poster {
 		aspect-ratio: 16/9;
-		background: #0b0b0d;
+		background: #0b0b0b;
 		position: relative;
 		display: grid;
 		place-items: center;
-		color: #9797a6;
+		color: #989898;
 	}
 	.poster img {
 		width: 100%;
@@ -1112,13 +1112,13 @@
 	}
 	.poster.sound .wave-cover { width: 100%; height: 68%; color: var(--iris); stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
 	.sound {
-		background: linear-gradient(125deg, #2c2a53, #212134);
-		color: #bbb1ff;
+		background: linear-gradient(125deg, #2d2d2d, #222222);
+		color: #b9b9b9;
 	}
 	.tag,
 	.open-count {
-		border-radius: 7px;
-		background: #121219b8;
+		border-radius: 4px;
+		background: #121212b8;
 		color: white;
 		gap: 5px;
 		font-size: 11px;
@@ -1143,8 +1143,8 @@
 	.open-count {
 		top: 10px;
 		right: 10px;
-		background: #f5f4ffeb;
-		color: #252338;
+		background: #f5f5f5eb;
+		color: #252525;
 		min-height: 25px;
 		min-width: 36px;
 		justify-content: center;
@@ -1177,7 +1177,7 @@
 		width: 19px;
 		height: 19px;
 	}
-	.heading .folder-icon { width: clamp(24px, 2.5vw, 34px); height: auto; aspect-ratio: 1; }
+	.heading .folder-icon { width: clamp(20px, 2vw, 26px); height: auto; aspect-ratio: 1; }
 	[data-project-card] .folder-icon :global(svg:last-child) { opacity: 0; }
 	[data-project-card]:is(:hover, :focus-visible) .folder-icon :global(svg:first-child) { opacity: 0; }
 	[data-project-card]:is(:hover, :focus-visible) .folder-icon :global(svg:last-child) { opacity: 1; }
@@ -1240,7 +1240,7 @@
 		display: block;
 	}
 	.row {
-		border-radius: 10px;
+		border-radius: 6px;
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -1260,7 +1260,7 @@
 	}
 	.row .poster {
 		width: 96px;
-		border-radius: 7px;
+		border-radius: 4px;
 		flex: none;
 		overflow: hidden;
 	}
@@ -1290,7 +1290,7 @@
 		padding: 80px 16px;
 		grid-column: 1/-1;
 		border: 1px dashed var(--edge2);
-		border-radius: 16px;
+		border-radius: 9px;
 	}
 	.empty h2 {
 		font-size: 20px;
