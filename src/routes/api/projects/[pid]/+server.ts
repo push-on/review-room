@@ -13,6 +13,8 @@ export const GET = route((e) => {
 export const PATCH = route(async (e) => {
 	needOwner(e);
 	guardWrite(e);
-	store.renameProject(e.params.pid!, String((await body(e)).title || ''));
+	const data = await body(e);
+	if (data.action) return json(store.organize(e.params.pid!, data) ?? { ok: true });
+	store.renameProject(e.params.pid!, String(data.title || ''));
 	return json(store.require(e.params.pid!));
 });

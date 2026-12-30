@@ -64,16 +64,19 @@ export function localImports(store, run, pick = pickLocal, resolve = resolveDrop
 			return { ok: true };
 		}
 		if (data.action !== 'open') throw new HttpError(400, 'Unknown media action.');
-		only(data, ['ticket', 'pid', 'project', 'mode', 'asset', 'pair', 'referenceFor']);
+		only(data, ['ticket', 'pid', 'project', 'mode', 'asset', 'pair', 'referenceFor', 'folder']);
 		const { mode, pair } = data;
 		if (mode !== 'link' && mode !== 'copy') throw new HttpError(400, 'Choose a read-only link or a snapshot.');
 		if (pair !== undefined && typeof pair !== 'boolean') throw new HttpError(400, 'Invalid pair option.');
 		const asset = data.asset === undefined ? undefined : id(data.asset);
+		const folder = data.folder === undefined ? undefined : id(data.folder);
 		const referenceFor = data.referenceFor === undefined ? undefined : id(data.referenceFor);
 		if (referenceFor && (asset || pair)) throw new HttpError(400, 'Choose a single reference.');
 		if (data.pid !== undefined && data.project !== undefined)
 			throw new HttpError(400, 'Choose one project.');
 		const existing = data.pid !== undefined ? store.require(id(data.pid)) : null;
+		if (folder && (asset || referenceFor || !existing?.folders?.some((/** @type {any} */ f) => f.id === folder)))
+			throw new HttpError(400, 'Choose an existing folder in this project.');
 		if (!existing && (asset || referenceFor || typeof data.project !== 'string' || !data.project.trim()))
 			throw new HttpError(400, 'Choose a project.');
 		const files = tickets.take(ticket);
@@ -92,7 +95,7 @@ export function localImports(store, run, pick = pickLocal, resolve = resolveDrop
 				try {
 					const result = await run({
 						type: 'import', pid, file: file.file, name: file.name,
-						options: { mode, asset, referenceFor, reference: pair ? files[1].file : undefined }
+						options: { mode, asset, ...(folder ? { folder } : {}), referenceFor, reference: pair ? files[1].file : undefined }
 					}, signal, (n) => progress.set(ticket, Math.min(99, Math.floor((done + n) * 100 / total))));
 					results.push({ asset: result.asset, v: result.v });
 				} catch (error) {

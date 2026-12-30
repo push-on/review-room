@@ -12,7 +12,7 @@
 	import { api, media } from '#lib/client/util.js';
 	import Menu from '../app/Menu.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
-	import Reference from 'phosphor-svelte/lib/ImagesSquareIcon';
+	import Reference from '../app/ReferenceGlyph.svelte';
 	import FilePlus from 'phosphor-svelte/lib/FilePlusIcon';
 	import Exit from '@lucide/svelte/icons/panel-right-close';
 	import Check from '@lucide/svelte/icons/check';
@@ -125,7 +125,7 @@
 			>
 				<FilePlus />Open image or video
 			</Button>
-			<p class="fine">Local files stay in this review tab. No upload or copy.</p>
+			<p class="fine">Drop an image or video on the canvas. This tab only. No upload or copy.</p>
 			{#if r.owner}
 				<Button size="room" variant="ghost" class="menu-item" onclick={() => {
 					close();

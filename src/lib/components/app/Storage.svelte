@@ -287,7 +287,7 @@
 			message = bytes(result.freed) + ' freed from cache';
 		} else {
 			if (task === 'trash' && (!projectSelection || selected.some((r) => r.target.aid || !canRemove(r)))) return;
-			if (task === 'purge' && trashed.some((t) => !t.whole)) return;
+			if (task === 'purge' && trashed.some((t) => !t.manualPurge)) return;
 			const items = task === 'trash'
 				? selected.map((r) => ({ ...r.target, rev: data!.projects.find((p) => p.pid === r.id)?.rev }))
 				: trashed.map((r) => r.id);
@@ -376,7 +376,7 @@
 					</p>{/each}
 			{:else}
 				{#if confirm === 'purge'}<p>
-						This permanently removes the listed projects, snapshots, notes and replies. It cannot be undone.
+						This permanently removes the selected reviews, snapshots, notes and replies. It cannot be undone.
 						External source files stay in place.
 					</p>
 					<p class="fine">
@@ -625,7 +625,7 @@
 				</div>
 			{/if}
 			<p class="fine">
-				Only whole projects can be removed. Original files stay in place. Sizes include previews.
+				Use the project grid to remove individual reviews. Originals stay in place. Sizes include previews.
 			</p>
 			<div class="rows">
 				{#each rows as r (r.id)}
@@ -810,7 +810,7 @@
 			{:else}<p class="fine">No cleanup runs yet.</p>{/each}
 		{:else}
 			<p class="fine">
-				{bytes(data.bytes.trash)} on disk. Only whole projects can be permanently removed. Earlier individual entries are kept for recovery.
+				{bytes(data.bytes.trash)} on disk. Project and asset entries can be restored. Earlier individual entries are kept for recovery.
 			</p>
 			<div class="buttons">
 				<Button
@@ -826,7 +826,7 @@
 					size="room"
 					variant="destructive"
 					class="btn danger"
-					disabled={busy || !trashed.length || trashed.some((t) => !t.whole)}
+					disabled={busy || !trashed.length || trashed.some((t) => !t.manualPurge)}
 					onclick={() => (confirm = 'purge')}
 				>
 					Delete permanently
@@ -859,7 +859,7 @@
 								<p class="fine">
 									{t.legacy
 										? 'Legacy entry. Restore manually from the data folder.'
-										: !t.whole ? 'Individual review · restore only' : t.phase === 'purging'
+										: !t.manualPurge ? 'Earlier review · restore only' : t.phase === 'purging'
 											? 'Deletion interrupted. Retry permanent deletion.'
 											: t.due
 												? 'Permanent deletion ' + fmt(t.due)

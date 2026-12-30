@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dragReference } from '#lib/client/reference-drop.js';
 	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import FileActions from '../app/FileActions.svelte';
@@ -59,6 +60,8 @@
 					<ControlHint attributes={{ title: a.title }}>
 						{#snippet render(attributes)}
 							<a
+								draggable={a.id !== r.aid && !v.unavailable && v.kind !== 'audio'}
+								ondragstart={(event) => dragReference(event, r.pid, a.id + ':' + v.n)}
 								aria-current={a.id === r.aid ? 'page' : undefined}
 								href={'/p/' + r.pid + '/a/' + a.id + '?v=' + v.n}
 								{...attributes}
@@ -66,7 +69,7 @@
 							>
 								<span class="thumb">
 									{#if v.poster && !v.unavailable}<img
-											loading="lazy"
+											loading="lazy" draggable="false"
 											decoding="async"
 											src={media(r.pid, a.id, v.poster)}
 											alt=""

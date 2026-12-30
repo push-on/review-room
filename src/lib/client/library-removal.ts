@@ -44,9 +44,9 @@ async function undo(ids: string[]) {
 }
 
 /** Keep the exact targets shown at confirmation, even if a live update arrives. */
-export async function removeProjects(cards: LibraryCard[], permanent: boolean) {
-	const scope = 'project';
-	if (!cards.length || cards.some((c) => c.locked || c.target.aid !== undefined || c.target.v !== undefined)) return [];
+export async function removeCards(cards: LibraryCard[], permanent: boolean) {
+	const scope = cards[0]?.target.aid ? 'asset' : 'project';
+	if (!cards.length || cards.some((c) => c.locked || (scope === 'asset') !== !!c.target.aid || c.target.v !== undefined)) return [];
 	const items = cards.map((c) => ({ ...c.target, rev: c.rev }));
 	const count = amount(items.length, scope);
 	const names = cards.slice(0, 2).map((card) => '“' +
@@ -56,7 +56,7 @@ export async function removeProjects(cards: LibraryCard[], permanent: boolean) {
 	const notes = amount(cards.reduce((n, c) => n + c.notes, 0), 'note');
 	const message = titles + '. ' + versions + ', ' + notes + ', replies and any stored snapshots ' +
 		(permanent ? 'will be deleted permanently. This cannot be undone.' : 'will move to Trash.') +
-		' Original files stay where they are.';
+		(scope === 'project' ? ' Subprojects stay in the library.' : '') + ' Original files stay where they are.';
 	const yes = await confirmAction(
 		permanent ? 'Delete ' + count + ' permanently?' : 'Move ' + count + ' to Trash?',
 		message, permanent ? 'Delete permanently' : 'Move to Trash'

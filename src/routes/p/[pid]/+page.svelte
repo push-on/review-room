@@ -19,4 +19,4 @@
 	});
 </script>
 
-<Library owner={data.role === 'owner'} project={project ?? data.project} />
+<Library owner={data.role === 'owner'} directory={data.directory} project={project?.id === data.project.id ? project! : data.project} />

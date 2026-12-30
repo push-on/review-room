@@ -3,7 +3,7 @@
 	import StatusIcon from '../app/StatusIcon.svelte';
 	import ReferencePicker from './ReferencePicker.svelte';
 	import QuickVersion from './QuickVersion.svelte';
-	import VersionPicker from './VersionPicker.svelte';
+	import Split from '../app/SplitGlyph.svelte';
 	import VersionResults from './VersionResults.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import NoticeIndicator from '../app/NoticeIndicator.svelte';
@@ -26,6 +26,7 @@
 	import More from '@lucide/svelte/icons/chevron-down';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Check from '@lucide/svelte/icons/check';
+	import Stack from 'phosphor-svelte/lib/StackIcon';
 	import Compare from 'phosphor-svelte/lib/ColumnsIcon';
 	import Notes from 'phosphor-svelte/lib/ChatIcon';
 	import Gear from 'phosphor-svelte/lib/GearSixIcon';
@@ -33,8 +34,10 @@
 	import { app, settings } from '#lib/client/state.svelte.js';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	let { r }: { r: Review } = $props();
+	const projectUrl = $derived('/p/' + r.pid + (r.asset.folder ? '?folder=' + r.asset.folder : ''));
 	const total = $derived(r.project.assets.length);
 	const position = $derived(r.project.assets.indexOf(r.asset) + 1);
+	const neighbor = $derived(r.asset ? r.adjacent(-1, 0) ?? r.adjacent(1, 0) : undefined);
 	const versions = $derived([...r.asset.versions].reverse());
 	const count = $derived(
 		r.notes.filter((c) => c.status === 'open' && (c.v === r.left.n || c.v === r.right?.n)).length
@@ -47,7 +50,7 @@
 		variant="ghost"
 		size="room"
 		class="icon back"
-		href={'/p/' + r.pid}
+		href={projectUrl}
 		title={'Back to ' + r.project.title}
 		aria-label="Back to project"
 	>
@@ -83,7 +86,7 @@
 		{@render fileType()}
 	{/if}
 	<div class="title">
-		<a class="cut project" href={'/p/' + r.pid}>{r.project.title}</a>
+		<a class="cut project" href={projectUrl}>{r.project.title}</a>
 		<Dropdown.Root>
 			<Dropdown.Trigger>
 				{#snippet child({ props })}
@@ -112,9 +115,21 @@
 	</div>
 	<div class="versions">
 		{#if r.comparing}
-			<VersionPicker {r} slot={0} /><VersionPicker {r} slot={1} />
+			<QuickVersion {r} slot={0} /><QuickVersion {r} slot={1} />
 		{:else}
 			<QuickVersion {r} />
+		{/if}
+		{#if r.comparing || r.external}
+			<ToolButton label="Close comparison" side="bottom" disabled={r.mark.saving || r.mark.active}
+				onclick={() => r.external ? r.setReference() : r.goVersion(r.version.n, r.player.at(r.slot) ?? 0)}>
+				<Exit />
+			</ToolButton>
+		{:else if neighbor != null && !r.unavailable}
+			<ToolButton label={'Compare with v' + neighbor} side="bottom" class="quick-compare"
+				disabled={r.mark.saving || r.mark.active || r.player.dragging}
+				onclick={() => { if (neighbor != null) r.compare(r.left.n, neighbor, 0); }}>
+				<Split /><span class="neighbor">v{neighbor}</span>
+			</ToolButton>
 		{/if}
 	</div>
 	<div class="status">
@@ -167,7 +182,7 @@
 	{#if !r.audio && !r.comparing}<ReferencePicker {r} />{/if}
 	{#if r.comparing || r.reference || versions.length > 1}
 		<Menu label="Compare" class="icon compare" active={r.comparing || r.reference} width={356}>
-			{#snippet trigger()}<Compare />{/snippet}
+			{#snippet trigger()}<Stack />{/snippet}
 			{#snippet children(close)}
 				{#if r.comparing}
 					<Button
@@ -239,7 +254,7 @@
 	<ToolButton
 		side="bottom"
 		class="comments"
-		hint="Notes"
+		hint="Comments"
 		label={'Notes · ' + count + ' open'}
 		aria-pressed={r.visible('notes')}
 		onclick={() => (r.visible('notes') ? r.toggle('notes', false) : r.open())}
@@ -443,7 +458,7 @@
 			min-width: 44px;
 		}
 	}
-	@media (max-width: 640px) {
+	@media (max-width: 767px), (max-width: 900px) and (pointer: coarse) {
 		header {
 			flex-wrap: wrap;
 			column-gap: 4px;
@@ -470,19 +485,13 @@
 			font-size: 13px;
 		}
 	}
-	@media (max-width: 390px) {
-		header :global(.comments) {
-			order: 2;
-		}
-		.assets {
-			gap: 0;
-		}
-		.assets .fine {
-			font-size: 11px;
-		}
+	@media (max-width: 410px) {
+		.assets { gap: 0; }
+		.assets .fine { display: none; }
+		header { column-gap: 2px; }
 	}
-	@media (max-width: 355px) {
-		header :global(.guide-button) { order: 2; }
+	@media (max-width: 375px) {
+		header :global(.guide-button), .versions :global(.step-version) { display: none; }
 	}
 	@media (max-height: 500px) {
 		header {
@@ -494,14 +503,18 @@
 		}
 	}
 	@media (min-width: 768px) and (pointer: fine) {
-		header { min-height: 36px; padding: 3px 7px; gap: 3px; }
+		header { --glyph: 18px; min-height: 36px; padding: 3px 7px; gap: 3px; }
 		.title { line-height: 1.15; padding-right: 2px; }
 		.title :global(.asset-name) { font-size: 12px; letter-spacing: 0; }
 		.project { font-size: 10px; }
-		.status { min-width: 84px; --status-size: 14px; }
-		.current-status { --status-size: 14px; }
+		.status { min-width: 84px; --status-size: 16px; }
+		.current-status { --status-size: 16px; }
 		header :global(.media-icon.tile) { width: 26px; height: 26px; border-radius: 3px; }
 		header :global(.media-icon.tile svg) { width: 15px; height: 15px; }
 		.assets, .queue { border-radius: 3px; gap: 1px; }
 	}
+	.versions :global(.quick-compare) { width: auto; gap: 4px; padding-inline: 6px; background: var(--well); color: var(--ink); }
+	.versions :global(.quick-compare:hover) { background: var(--hover); }
+	.neighbor { font-size: 12px; font-weight: 600; }
+	@media (max-width: 1000px) { .neighbor { display: none; } }
 </style>

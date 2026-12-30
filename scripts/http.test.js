@@ -269,7 +269,7 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	assert.doesNotMatch(welcome, /localPaths|PrivateFolder/);
 });
 
-test('owner can only remove whole projects, stale asset endpoints fail without changing reviews', {
+test('owner can select assets, stale endpoints and cross-site requests cannot delete reviews', {
 	skip: !fs.existsSync('build/index.js'), timeout: 20000
 }, async (t) => {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-select-'));
@@ -288,7 +288,9 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 	const note = store.addComment(pid, { asset: 'first', text: 'keep the thread', t: 0 });
 	store.patchComment(pid, note.id, { reply: 'still here' });
 	const page = await (await get('/p/' + pid)).text();
-	assert.doesNotMatch(page, /aria-label="(?:Select all visible assets|Move to Trash|Delete permanently)"|data-select-key=/);
+	for (const label of ['Select all visible assets','Move to Trash','Delete permanently'])
+		assert.ok(page.includes('aria-label="' + label + '"'));
+	assert.match(page,/data-select-key="batch\/first"/);
 	assert.match(page, /aria-label="Open original"/);
 	assert.match(page, /aria-label="Approve first v1"/);
 	assert.match(page, /aria-label="Reject first v1"/);
@@ -320,8 +322,12 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 	const crossSite = await get(url, { method: 'POST', body: JSON.stringify(remove()),
 		headers: { 'content-type': 'application/json', origin: 'https://example.org' } });
 	assert.equal(crossSite.status, 403);
-	assert.equal((await post(url, remove())).status, 403);
-	assert.equal((await post(url, { ...remove(), permanent: true, confirm: 'permanently-delete' })).status, 403);
+	assert.equal((await post(url, { ...remove(), permanent: true })).status, 400);
+	const selected = await parse(await post(url, remove()));
+	assert.equal(selected.trash.length,2);
+	assert.deepEqual(store.require(pid).assets.map(a=>a.id),['protected','hidden']);
+	assert.equal((await parse(await post(url,{action:'restore',items:selected.trash}))).done,2);
+	assert.equal(store.require(pid).comments[0].replies[0].text,'still here');
 	for (const suffix of ['', '?v=1']) {
 		assert.equal((await get('/api/projects/' + pid + '/assets/first' + suffix,
 			{ method: 'DELETE', headers: { 'content-type': 'application/json' } })).status, 403);
@@ -333,7 +339,7 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 	const makeBatch = () => ({ action: 'remove', scope: 'project', permanent: false,
 		items: [pid, other].map((id) => ({pid:id, rev:store.require(id).rev})) });
 	assert.equal((await post(url, { ...makeBatch(), permanent: true })).status, 400);
-	store.edit(pid, (p) => { p.assets[2].versions[0].keep = false; });
+	store.edit(pid, (p) => { p.assets.find(a=>a.id==='protected').versions[0].keep = false; });
 	const result = await parse(await post(url, makeBatch()));
 	assert.equal(result.trash.length, 2);
 	assert.equal(result.freed, 0);

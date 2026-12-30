@@ -4,7 +4,16 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, normalizePath } from 'vite';
 
+import { readFileSync } from 'node:fs';
+
+const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+const version = JSON.parse(read('./package.json')).version;
+const highlights = read('./docs/release-' + version + '.md').split(/\r?\n/)
+	.filter(line => line.startsWith('- ')).map(line => line.slice(2).trim());
+if (!highlights.length) throw Error('Release notes need at least one bullet for What’s new.');
+
 export default defineConfig(({ mode }) => ({
+	define: { 'import.meta.env.RR_RELEASE_NOTES': JSON.stringify(highlights) },
 	// Discovering lazy dependencies while a review is open can trigger a
 	// development reload. Prebundle them without eager loading in the client.
 	optimizeDeps: {
