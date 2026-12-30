@@ -473,8 +473,7 @@
 		background: var(--shelf);
 	}
 	.timeline.focus:has(:focus-visible) {
-		outline: 2px solid var(--iris);
-		outline-offset: 2px;
+		background-color: var(--tint);
 	}
 	canvas,
 	.after,
@@ -653,7 +652,7 @@
 	}
 	.timeline :global(.marker.active),
 	.timeline :global(.marker:hover) {
-		outline: 2px solid var(--iris);
+		scale: 1.15;
 		z-index: 2;
 	}
 	.timeline :global(.marker.resolved) {

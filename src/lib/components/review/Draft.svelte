@@ -184,7 +184,7 @@
 		background: var(--lift);
 		box-shadow: var(--fade);
 		padding: 6px 8px;
-		border: 1px solid var(--edge2);
+		border: 1px solid transparent;
 		border-radius: 8px;
 		max-width: calc(100% - 12px);
 		animation: fade-in 150ms var(--curve);
@@ -268,5 +268,5 @@
 	.docked .top, .docked .bottom { flex-wrap: wrap; gap: 4px; }
 	.docked .top b { font-size: 12px; }
 	.docked :global(textarea.field) { min-height: 60px; }
-	.docked:focus-within { border-color: var(--iris); }
+	.docked:focus-within { background-color: var(--well); }
 </style>

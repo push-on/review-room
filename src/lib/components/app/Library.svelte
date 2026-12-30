@@ -56,7 +56,6 @@
 	import Folder from '@lucide/svelte/icons/folder';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import ProjectCover from './ProjectCover.svelte';
-	import Clock from '@lucide/svelte/icons/clock-3';
 	import Star from '@lucide/svelte/icons/star';
 	import Note from '@lucide/svelte/icons/message-square';
 	import Drive from '@lucide/svelte/icons/hard-drive';
@@ -97,25 +96,17 @@
 		duration?: number;
 	};
 	const icons = { image: Image, video: Film, audio: Wave, pair: Photos };
-	const buckets = [
-		{ name: 'All projects', icon: Folder },
-		{ name: 'Needs review', icon: Clock },
-		{ name: 'Open notes', icon: Note },
-		{ name: 'Favourites', icon: Star }
-	];
-	let meter = $state<{ used: number; free: number; limit: number; warning: number; trash: number }>();
 	let search = $state<HTMLInputElement | null>(null);
 	const prior = untrack(() => savedGrid(project?.id ?? ''));
 	let query = $state(prior?.query ?? ''),
 		sort = $state(prior?.sort ?? 'Recent'),
 		type = $state(prior?.type ?? ''),
-		status = $state(prior?.status ?? ''),
-		group = $state(prior?.group ?? 0);
+		status = $state(prior?.status ?? '');
 	onNavigate(({ to }) => {
 		if (project ? to?.params?.pid === project.id && to.params.aid : to?.params?.pid && !to.params.aid)
-			saveGrid({ pid: project?.id ?? '', query, sort, type, status, group });
+			saveGrid({ pid: project?.id ?? '', query, sort, type, status });
 	});
-	const title = $derived(project?.title || ['Projects', 'Needs review', 'Open notes', 'Favourites'][group]);
+	const title = $derived(project?.title || 'Projects');
 	const all = $derived.by((): Entry[] => {
 		if (!project)
 			return projects.map((p) => ({
@@ -169,16 +160,10 @@
 			};
 		});
 	});
-	const filter = (item: Entry, g: number) =>
-		g === 0 ||
-		(g === 1 && !!item.needs) ||
-		(g === 2 && !!item.open) ||
-		(g === 3 && prefs.favorites.includes(item.favorite));
 	const shown = $derived(
 		all
 			.filter(
 				(item) =>
-					filter(item, group) &&
 					item.label.toLowerCase().includes(query.trim().toLowerCase()) &&
 					(!type || item.kind === type || (type === 'image' && item.kind === 'pair')) &&
 					(!status || item.status === status)
@@ -194,12 +179,6 @@
 			)
 	);
 	const openCount = $derived(all.reduce((n, item) => n + item.open, 0));
-	const nearLimit = $derived(!!meter?.limit && (meter.used / meter.limit) * 100 >= meter.warning);
-	const space = $derived(meter
-		? (nearLimit ? 'Near limit · ' : '') + bytes(meter.used) +
-			(meter.limit ? ' of ' + bytes(meter.limit) : ' used') + ' · ' + bytes(meter.free) + ' free on drive'
-		: '');
-	const trashSize = $derived(meter ? bytes(meter.trash) : '');
 	const queue = $derived(project?.queue?.[0]);
 	let selection = $state.raw(new Set<string>());
 	let anchor = '';
@@ -252,17 +231,6 @@
 			removing = false;
 		}
 	}
-	$effect(() => {
-		void app.generation;
-		void projects;
-		void project?.rev;
-		if (!owner) return;
-		let stale = false;
-		api('GET', '/api/storage?meter=1')
-			.then((r) => { if (!stale) meter = r; })
-			.catch(() => { if (!stale) meter = undefined; });
-		return () => { stale = true; };
-	});
 	function keys(e: KeyboardEvent) {
 		if (app.dialog || app.localRequest || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
 			document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
@@ -303,7 +271,6 @@
 		query = '';
 		type = '';
 		status = '';
-		group = 0;
 	}
 	let saving = $state<Record<string, boolean>>({});
 	async function decide(item: Entry, next: Status, expected: Status = item.status || '') {
@@ -352,26 +319,6 @@
 				{:else}
 					<Brand compact />
 				{/if}
-				<div class="navset" role="group" aria-label={project ? 'Asset filters' : 'Project filters'}>
-					{#each buckets as bucket, i}
-						{@const label = i === 0 && project ? 'All assets' : bucket.name}
-						{@const count = i === 2 ? openCount : all.filter((row) => filter(row, i)).length}
-						<ToolButton
-							class="library-filter"
-							{label}
-							hint={label + ' · ' + count}
-							aria-description={String(count)}
-							aria-pressed={i === group}
-							side="bottom"
-							onclick={() => {
-								clear();
-								group = i;
-							}}
-						>
-							<bucket.icon class={'tone-' + i} />
-						</ToolButton>
-					{/each}
-				</div>
 				<div class="spacer"></div>
 				<Label class="field search">
 					<Search class="symbol" /><Input
@@ -383,29 +330,6 @@
 					/>{#if !query}<Kbd>/</Kbd>{/if}
 				</Label>
 				<NoticeIndicator />
-				<div class="navset desktop-only" role="group" aria-label="Library controls">
-					{#if owner}
-						<ToolButton
-							class={nearLimit ? 'quota warn' : 'quota'}
-							label="Storage"
-							hint={space ? 'Storage · ' + space : 'Storage'}
-							aria-description={space || undefined}
-							side="bottom"
-							onclick={() => settings('storage')}
-						>
-							<Drive />
-						</ToolButton>
-						<ToolButton
-							label="Trash"
-							hint={trashSize ? 'Trash · ' + trashSize : 'Trash'}
-							aria-description={trashSize || undefined}
-							side="bottom"
-							onclick={() => settings('trash')}
-						>
-							<Trash />
-						</ToolButton>
-					{/if}
-				</div>
 				<Button size="room" variant="ghost" class="icon desktop-only" aria-label="Help"
 					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
 					<Help />
@@ -835,37 +759,6 @@
 		height: 100dvh;
 		font-size: 13px;
 	}
-	.navset {
-		display: flex;
-		align-items: center;
-		gap: 2px;
-		flex: none;
-	}
-	.navset :global(.icon) {
-		width: 40px;
-		min-height: 40px;
-		border-radius: 6px;
-	}
-	.navset :global(.quota.warn) {
-		position: relative;
-	}
-	.navset :global(.quota.warn)::after {
-		content: '';
-		position: absolute;
-		top: 5px;
-		right: 5px;
-		width: 6px;
-		height: 6px;
-		background: var(--amber);
-		border-radius: 50%;
-		box-shadow: 0 0 0 2px var(--shelf);
-	}
-	@media (pointer: coarse), (max-width: 767px) {
-		.navset :global(.icon) {
-			width: 44px;
-			min-height: 44px;
-		}
-	}
 	main {
 		height: 100%;
 		overflow: auto;
@@ -906,7 +799,7 @@
 	}
 	:global(kbd) {
 		font-size: 11px;
-		border: 1px solid var(--edge2);
+		background: var(--well);
 		padding: 0 5px;
 		border-radius: 5px;
 	}
@@ -1006,15 +899,13 @@
 		min-width: 0;
 		position: relative;
 		background: var(--shelf);
-		border: 1px solid var(--edge);
+		border: 0;
 		border-radius: 9px;
-		transition:
-			border-color var(--quick),
-			background var(--quick);
+		transition: background var(--quick);
 		overflow: hidden;
 	}
 	article:hover {
-		border-color: var(--edge2);
+
 		background: var(--well);
 	}
 	.selectable .collection,
@@ -1039,16 +930,7 @@
 		background: var(--tint);
 	}
 	.collection article.checked {
-		border-color: var(--iris);
-		background: color-mix(in srgb, var(--iris) 10%, var(--shelf));
-	}
-	.collection article.checked::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		border: 1px solid var(--iris);
-		border-radius: inherit;
+		background: color-mix(in srgb, var(--iris) 18%, var(--shelf));
 	}
 	.collection :global(.card-check) {
 		position: absolute;

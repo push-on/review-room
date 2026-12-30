@@ -123,7 +123,7 @@
 		border-radius: 9px;
 	}
 	.double section.audible {
-		border-color: var(--iris);
+		background-color: var(--well);
 	}
 	.row,
 	.foot {

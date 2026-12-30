@@ -450,8 +450,7 @@
 		border: 1px solid var(--edge2);
 	}
 	.props :global(.color[aria-pressed='true']) {
-		outline: 2px solid var(--iris);
-		outline-offset: 1px;
+		scale: 1.15;
 	}
 	.props :global(.color) :global(svg) {
 		color: #fff;

@@ -133,7 +133,7 @@
 		max-width: 100%;
 		pointer-events: auto;
 		border-radius: 9px;
-		border: 1px solid var(--edge2);
+		border: 1px solid transparent;
 		background: color-mix(in srgb, var(--paper) 97%, transparent);
 		box-shadow: 0 2px 4px #0002, 0 8px 24px #0002;
 	}
@@ -143,7 +143,7 @@
 		height: 48px;
 	}
 	.dock.dragging {
-		border-color: var(--iris);
+		background-color: var(--well);
 		will-change: transform;
 		user-select: none;
 	}

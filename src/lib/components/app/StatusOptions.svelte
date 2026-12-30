@@ -10,7 +10,7 @@
 </script>
 
 <div class="statuses" role="group" aria-label={filter ? 'Filter by status' : 'Review status'}>
-	{#each statuses as key}
+	{#each (filter ? ['', 'approved', 'rejected'] as Status[] : statuses) as key}
 		<ToolButton label={filter && !key ? 'All statuses' : STATUS[key]} aria-pressed={value === key}
 			disabled={pending} onclick={() => { if (key !== value) change(key); }}>
 			<StatusIcon status={key} all={filter && !key} />

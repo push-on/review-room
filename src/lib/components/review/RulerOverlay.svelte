@@ -260,7 +260,7 @@
 		color: #b0b0b0;
 		touch-action: none;
 	}
-	.frame :global(button:focus-visible) { outline: 2px solid var(--iris); outline-offset: -2px; z-index: 3; }
+	.frame :global(button:focus-visible) { background-color: var(--tint); z-index: 3; }
 	.frame :global(.unit) {
 		display: grid;
 		place-items: center;

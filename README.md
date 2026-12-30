@@ -112,7 +112,7 @@ Press **?** or open **Settings → Help** to search the [video guide](docs/help-
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
-Use the green check to **Approve** or the red X to **Reject**. Asset cards target the latest version. The review header targets the selected version. Click the active decision again to restore the previous status. Use the status icons in Details for other states and the project toolbar to filter by status.
+Use the check to **Approve** or the X to **Reject**. Asset cards target the latest version. The review header targets the selected version. Click the active decision again to restore the previous status. Use the status icons in Details for other states and the project toolbar to show all, approved or rejected assets. Storage and Trash are available in Settings.
 
 **Reference** in the top bar opens a separate image or video comparison. Search another asset in this project by name or version, or choose **Open image or video** for a local file. Project references appear in recent selections and in copied view links. Temporary references stay in this review until you leave or reload. The owner can also choose **Pin original** to register a stable export across versions.
 

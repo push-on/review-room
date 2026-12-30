@@ -265,8 +265,10 @@ test('audio controls allow the volume value above the row and leave space around
 	assert.match(row, /overflow-x:\s*auto/);
 	const gap = Number(row.match(/\bpadding:\s*(\d+)px/)[1]);
 	const css = fs.readFileSync('src/routes/room.css', 'utf8');
-	const [, width, offset] = css.match(/button:focus-visible[^{]*\{\s*outline:\s*(\d+)px[^;]+;\s*outline-offset:\s*(\d+)px/);
-	assert.ok(gap >= Number(width) + Number(offset));
+	const focus = css.match(/:is\(button,[^)]*\):focus-visible\s*\{([^}]+)\}/)[1];
+	assert.match(focus, /outline: none/);
+	assert.match(focus, /background-image: linear-gradient\(var\(--focus-fill\)/);
+	assert.ok(gap >= 4);
 	assert.equal(gap, -Number(row.match(/margin:\s*(-?\d+)px/)[1]));
 });
 

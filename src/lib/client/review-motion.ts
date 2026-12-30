@@ -7,7 +7,6 @@ import { fitPicture, posterPicture, inView, defaults, transform, wavePath, type 
 type Grid = {
 	pid: string;
 	query: string;
-	group: number;
 	sort: string;
 	type: string;
 	status: string;

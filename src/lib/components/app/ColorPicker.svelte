@@ -126,8 +126,7 @@
 		border: 1px solid var(--edge2);
 	}
 	.recent span.chosen {
-		outline: 2px solid var(--iris);
-		outline-offset: 1px;
+		scale: 1.15;
 	}
 	.spectrum :global(.hex) {
 		display: flex;

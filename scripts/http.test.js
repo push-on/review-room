@@ -304,10 +304,14 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 		assert.ok(header);
 		assert.doesNotMatch(view, /Library navigation|library sidebar|sidebar-shell/i);
 		assert.equal(view.match(/aria-label="Settings"/g)?.length, 1);
-		assert.equal(header.match(/class="[^"]*library-filter/g)?.length, 4);
-		for (const label of ['Favourites', 'Open notes', 'Needs review', 'Storage', 'Trash', 'Settings'])
+		assert.doesNotMatch(header, /library-filter|Library controls|aria-label="(?:Storage|Trash|Favourites|Open notes|Needs review)"/);
+		for (const label of ['Search', 'Help', 'Settings'])
 			assert.ok(header.includes('aria-label="' + label + '"'));
 	}
+	const filters = page.match(/aria-label="Filter by status"[\s\S]*?<\/div>/)?.[0];
+	assert.ok(filters);
+	assert.doesNotMatch(filters, /Needs review|In progress|Changes requested/);
+	assert.match(filters, /All statuses[\s\S]*Approved[\s\S]*Rejected/);
 	const remove = () => ({
 		action: 'remove', scope: 'asset', permanent: false,
 		items: ['first', 'second'].map((aid) => ({ pid, aid, rev: store.require(pid).rev }))

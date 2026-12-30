@@ -726,7 +726,6 @@
 	}
 	.split .pane {
 		position: relative;
-		outline: 1px solid var(--edge2);
 	}
 	.off {
 		visibility: hidden;

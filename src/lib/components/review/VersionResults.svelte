@@ -90,8 +90,7 @@
 		color: var(--ink);
 	}
 	:global(.version-command [data-slot='input-group']:focus-within) {
-		outline: 2px solid var(--iris);
-		outline-offset: 1px;
+		background-color: var(--tint);
 	}
 	:global(.version-command [data-slot='input-group'] input) {
 		outline: none;
