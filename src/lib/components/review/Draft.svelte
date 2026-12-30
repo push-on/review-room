@@ -186,8 +186,8 @@
 		background: var(--lift);
 		box-shadow: var(--fade);
 		padding: 6px 8px;
-		border: 1px solid var(--edge2);
-		border-radius: 14px;
+		border: 1px solid transparent;
+		border-radius: 8px;
 		max-width: calc(100% - 12px);
 		animation: fade-in 150ms var(--curve);
 	}
@@ -223,7 +223,7 @@
 		flex: 1;
 	}
 	.draft :global(.pin b) {
-		background: #ffce3b;
+		background: #cecece;
 		color: #181818;
 		width: 22px;
 		height: 22px;
@@ -262,15 +262,15 @@
 		width: 100%;
 		max-width: none;
 		box-shadow: none;
-		border-radius: 12px;
-		max-height: min(40dvh, 320px);
+		border-radius: 7px;
+		max-height: min(calc(40dvh * var(--display-scale, 1)), 320px);
 		overflow: auto;
 		padding: 8px;
 	}
 	.docked .top, .docked .bottom { flex-wrap: wrap; gap: 4px; }
 	.docked .top b { font-size: 12px; }
 	.docked :global(textarea.field) { min-height: 60px; }
-	.docked:focus-within { border-color: var(--iris); }
+	.docked:focus-within { background-color: var(--well); }
 	:global(.room.composing) .draft.expanded {
 		display: flex;
 		flex-direction: column;

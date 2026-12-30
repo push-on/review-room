@@ -16,7 +16,7 @@
 	import { localDrop, type FileDrop } from '#lib/client/path-drops.js';
 	import LinkFile from './LinkFile.svelte';
 	import LocalFiles from './LocalFiles.svelte';
-	import Message from '@lucide/svelte/icons/message-square';
+	import Message from 'phosphor-svelte/lib/ChatIcon';
 	import Search from '@lucide/svelte/icons/search';
 	import OpenItem from '@lucide/svelte/icons/arrow-up-right';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
@@ -30,31 +30,31 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
-	import Choice from '../app/Choice.svelte';
-	import { statusOptions } from '#lib/client/options.js';
+	import StatusOptions from '../app/StatusOptions.svelte';
+	import StatusIcon from '../app/StatusIcon.svelte';
 	import { confirmAction } from '#lib/client/prompts.svelte.js';
 	import { tick, untrack } from 'svelte';
 	import { toast } from '#lib/client/notices.js';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
 	import { app, prefs, protect, settings } from '#lib/client/state.svelte.js';
-	import { kinds, kindOf, pinLabel, pinsOf, type Comment, type Status } from '#lib/types.js';
+	import { kinds, kindOf, pinLabel, pinsOf, type Comment } from '#lib/types.js';
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
 	import X from '@lucide/svelte/icons/x';
 	import Check from '@lucide/svelte/icons/check';
-	import Circle from '@lucide/svelte/icons/circle-check';
+	import Circle from 'phosphor-svelte/lib/CheckCircleIcon';
 	import More from '@lucide/svelte/icons/ellipsis';
-	import Edit from '@lucide/svelte/icons/pencil';
-	import AddVersion from '@lucide/svelte/icons/file-plus-2';
+	import Edit from 'phosphor-svelte/lib/PencilSimpleIcon';
+	import AddVersion from 'phosphor-svelte/lib/FilePlusIcon';
 	import Reconnect from '@lucide/svelte/icons/link-2';
-	import Drive from '@lucide/svelte/icons/hard-drive';
-	import Trash from '@lucide/svelte/icons/trash-2';
+	import Drive from 'phosphor-svelte/lib/HardDriveIcon';
+	import Trash from 'phosphor-svelte/lib/TrashIcon';
 	import Download from '@lucide/svelte/icons/download';
 	import Shield from '@lucide/svelte/icons/shield-check';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Arrow from '@lucide/svelte/icons/arrow-up';
-	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Note from 'phosphor-svelte/lib/NotePencilIcon';
 	import Filter from '@lucide/svelte/icons/list-filter';
 	import Chevron from '@lucide/svelte/icons/chevron-right';
 	import Prev from '@lucide/svelte/icons/chevron-left';
@@ -566,11 +566,7 @@
 				{#each historyResults as ver}
 					<article class:active={v.n === ver.n}>
 						<div class="who">
-							<MediaIcon kind={kindOf(ver)} filename={ver.name} small /><b>v{ver.n}</b><span
-								class="status-dot"
-								title={STATUS[ver.status]}
-								data-status={ver.status}
-							></span><time title={stamp(Date.parse(ver.created))}>{ago(ver.created)}</time>
+							<MediaIcon kind={kindOf(ver)} filename={ver.name} small /><b>v{ver.n}</b><span title={STATUS[ver.status]} role="img" aria-label={STATUS[ver.status]}><StatusIcon status={ver.status} /></span><time title={stamp(Date.parse(ver.created))}>{ago(ver.created)}</time>
 							{#if r.openByVersion.has(ver.n)}<Message size={13} />{r.openByVersion.get(
 									ver.n
 								)}{/if}<span class="spacer"></span>
@@ -645,16 +641,8 @@
 				{#if v.unavailable}<p class="danger">
 						The original moved or changed. Relink an identical file to keep these notes in place.
 					</p>{/if}
-				<Label class="line">
-					Status
-					<Choice
-						label="Status"
-						value={v.status}
-						options={statusOptions}
-						status
-						onchange={(s) => r.status(s as Status)}
-					/>
-				</Label>
+				<div class="line">Status <strong>{STATUS[v.status]}</strong></div>
+				<StatusOptions value={v.status} pending={r.statusPending} change={(next) => r.status(next)} />
 				{#each Object.entries( { Storage: v.linked ? v.recoveryCopy ? 'Original · backup kept' : 'Original · read-only link' : 'Snapshot', Size: bytes(v.size), Dimensions: size, Duration: !r.still && v.dur ? clock(v.dur, true) : '', Codec: v.codec?.toUpperCase(), Rate: !r.still && v.fps ? v.fps + ' fps' : '', Audio: v.rate ? v.rate / 1000 + ' kHz · ' + v.channels + ' ch' : '', Added: ago(v.created) } ) as [name, value]}
 					{#if value}<div class="line"><span>{name}</span><strong>{value}</strong></div>{/if}
 				{/each}
@@ -850,7 +838,7 @@
 		padding: 4px 8px;
 	}
 	article {
-		border-radius: 12px;
+		border-radius: 7px;
 		border: 1px solid transparent;
 		border-bottom-color: var(--edge);
 		padding: 12px;
@@ -868,7 +856,7 @@
 		place-items: center;
 		width: 24px;
 		height: 24px;
-		color: #101116;
+		color: #111111;
 		border-radius: 50%;
 		font-size: 11px;
 		font-weight: 630;
@@ -1049,7 +1037,7 @@
 	article.resolved:not(.active, :hover, :focus-within) :global(.body) { color: var(--second); }
 	.stamp {
 		background: var(--tint);
-		border-radius: 6px;
+		border-radius: 4px;
 		padding: 3px 6px;
 		transition: background var(--quick) var(--curve);
 	}
@@ -1063,7 +1051,7 @@
 	}
 	.foot :global(.compose) { color: var(--second); }
 	.foot :global(.compose .mono) { font-size: 12px; color: var(--iris); }
-	.foot :global(.docked) { max-height: min(38dvh, 320px); }
+	.foot :global(.docked) { max-height: min(calc(38dvh * var(--display-scale, 1)), 320px); }
 	@media (hover: hover) and (pointer: fine) {
 		[role=feed] .who :global(button:last-child) { transition: opacity var(--quick) var(--curve); }
 		[role=feed] article:not(:hover,:focus-within,.active) .who :global(button:last-child) { opacity: .55; }
@@ -1094,4 +1082,14 @@
 	:global(.room.composing) form :global(input) { min-height: 44px; }
 	:global(.room.composing) .notes-panel:has(:global(.draft.expanded)) [role=feed] { padding-block: 0; overflow: hidden; }
 	:global(.room.short-input) .reply-to { display: none; }
+	@media (min-width: 768px) and (pointer: fine) {
+		.notes-panel { font-size: 12px; }
+		.tabs { height: 32px; padding-inline: 5px; gap: 2px; }
+		.notes-panel :global(.tab) { font-size: 11px; min-width: 28px; padding: 0 5px; }
+		.filters { padding: 5px 8px 4px; gap: 4px; }
+		.queue { padding: 0 8px 4px; }
+		.scroll { padding: 2px 5px; }
+		article { padding: 8px; border-radius: 3px; }
+		.who { gap: 4px; }
+	}
 </style>

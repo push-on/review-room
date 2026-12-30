@@ -322,8 +322,9 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 
 - Use one workspace for video, audio, still images and paired images. Keep the same project, asset,
   version and feedback model across them. A revision of an existing piece stays on its asset.
-- Start in **dark mode with cyan**. The initial image backdrop is charcoal. Offer light and system modes
-  and let the user choose another accent, a separate image backdrop or a red video progress bar.
+- Start in **dark mode with neutral gray controls**. The initial image backdrop is charcoal. Offer light and system modes
+  and let the user choose a gray accent, independent image backdrop or silver video track.
+  Pin tools by default. Hide undo and redo buttons until enabled in the tools menu.
   Save personal choices in the browser. Keep library policy in the owner’s persistent settings.
 - Give media types distinct Lucide icons and colours. Use film for video, audio lines for audio, a picture
   for a still and stacked pictures for a pair. Show the type in the library, viewer, filmstrip, **each
@@ -349,10 +350,8 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   existing wrappers in `components/app`. Theme selects, sliders, context menus and dialogs with shared
   tokens. For a missing capability, try a maintained accessible library before a custom implementation.
   Keep canvas rendering, specialised seeking and media decoding separate from general UI controls.
-- Keep the Library and project sidebar compact and icon-only. Put names, counts and storage details
-  in hover and focus hints. Support Pinned, Collapsed and Auto-hide. Keep the
-  header toggle and Ctrl/Cmd+B shortcut reachable, the left-edge reveal available in Auto-hide and
-  the mobile navigation independent of the desktop preference. Remember the choice across reloads.
+- Keep Library and project filters in the header, with one Settings button at the top right.
+  Preserve filter counts in hints and owner access to Storage and Trash.
 - Let people pin, auto-hide and hide panels. Remember separate layouts for desktop, tablet and phone.
   Keep playback controls accessible in theater and fullscreen. Preserve a way to recover hidden panels.
 - Keep the filmstrip button in the review toolbar. Open thumbnails beside the left toolbar on desktop
@@ -420,10 +419,10 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Keep search in the version picker, comparison picker and Changes panel. Match version number, date,
   status, filename, summary and individual changes. Preserve the open-comments filter and nearby/latest
   navigation. Brackets change versions, or navigate notes in a review queue. Shift+brackets navigate notes.
-- Keep a one-click version switch beside the version picker. Preserve playback position and play or
+- Keep previous and next arrows around the version picker. Preserve playback position and play or
   pause state, and keep feedback separate by version. Use S for quick switching in single view.
   In image pairs, S switches sides and Shift+S switches versions.
-- Keep one-click Reject in the header. Set only the selected version to rejected, with undo to the
+- Keep one-click Approve and Reject on asset cards and in the review header. Change only the targeted version, with undo to the
   previous status. Leave media, notes, reference selection and other versions unchanged.
 - Keep Reference separate from version history. A project reference pins a specific asset and version.
   A local reference remains in the open review only. Keep it out of the library and shared links.

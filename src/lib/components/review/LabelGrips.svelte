@@ -63,7 +63,7 @@
 </div>
 
 <style>
-	.grips .mono.aligned { background: #4c3711; color: #ffdf8a; }
+	.grips .mono.aligned { background: #393939; color: #e0e0e0; }
 	.grips {
 		position: absolute;
 		inset: 0 auto auto 0;
@@ -72,9 +72,9 @@
 		width: 112px;
 		padding: 2px;
 		color: #fff;
-		background: #17181df7;
+		background: #181818f7;
 		border: 1px solid #ffffff30;
-		border-radius: 12px;
+		border-radius: 7px;
 		box-shadow: 0 3px 14px #0004;
 		touch-action: none;
 	}
@@ -92,8 +92,8 @@
 		position: absolute;
 		inset: auto 26px calc(100% + 4px);
 		pointer-events: none;
-		border-radius: 7px;
-		background: #13151bee;
+		border-radius: 4px;
+		background: #151515ee;
 		font-size: 12px;
 		line-height: 24px;
 		font-variant-numeric: tabular-nums;

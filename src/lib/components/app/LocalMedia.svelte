@@ -171,9 +171,9 @@
 	.open-files :global(.project-name) { gap: 6px; }
 	.open-files :global(.pick-line), li { display: flex; align-items: center; gap: 9px; }
 	.open-files :global(.pick-line) { justify-content: space-between; }
-	ul { max-height: min(25dvh, 190px); overflow: auto; }
+	ul { max-height: min(calc(25dvh * var(--display-scale, 1)), 190px); overflow: auto; }
 	li { padding-block: 4px; font-size: 14px; }
 	.muted { font-size: 13px; line-height: 1.5; }
 	.link-task { position: fixed; z-index: 100; left: 50%; bottom: 25px; transform: translateX(-50%); pointer-events: none; }
-	.link-task :global(.task:not(:empty)) { background: var(--lift); border: 1px solid var(--line); padding: 12px; border-radius: 12px; }
+	.link-task :global(.task:not(:empty)) { background: var(--lift); border: 1px solid var(--line); padding: 12px; border-radius: 7px; }
 </style>

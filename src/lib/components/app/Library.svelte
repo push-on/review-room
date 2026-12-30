@@ -1,15 +1,11 @@
 <script lang="ts">
+	import { mediaZoomKey } from '#lib/client/util.js';
 	import { titlePrefix } from '#lib/client/channel.js';
-	import { changePage, slideSidebar } from '#lib/client/ui-motion.js';
+	import { changePage } from '#lib/client/ui-motion.js';
 	import { saveGrid, savedGrid } from '#lib/client/review-motion.js';
 	import { defaults as motionDefaults, wavePath } from '#lib/client/motion-profile.js';
-	import { onDestroy, tick, untrack } from 'svelte';
-	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
+	import { untrack } from 'svelte';
 	import ToolButton from './ToolButton.svelte';
-	import Pin from '@lucide/svelte/icons/pin';
-	import Unpin from '@lucide/svelte/icons/pin-off';
-	import OpenSidebar from '@lucide/svelte/icons/panel-left-open';
-	import CloseSidebar from '@lucide/svelte/icons/panel-left-close';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import MediaIcon from './MediaIcon.svelte';
 	import FileActions from './FileActions.svelte';
@@ -29,7 +25,10 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import Choice from '../app/Choice.svelte';
-	import { kindOptions, statusOptions } from '#lib/client/options.js';
+	import StatusIcon from './StatusIcon.svelte';
+	import StatusOptions from './StatusOptions.svelte';
+	import Decisions from './Decisions.svelte';
+	import { kindOptions } from '#lib/client/options.js';
 	import { goto, invalidateAll, onNavigate } from '$app/navigation';
 	import { toast } from '#lib/client/notices.js';
 	import NoticeIndicator from './NoticeIndicator.svelte';
@@ -48,28 +47,27 @@
 	} from '#lib/types.js';
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
-	import Gear from '@lucide/svelte/icons/settings';
-	import Help from '@lucide/svelte/icons/circle-question-mark';
-	import Grid from '@lucide/svelte/icons/layout-grid';
+	import Gear from 'phosphor-svelte/lib/GearSixIcon';
+	import Help from 'phosphor-svelte/lib/QuestionIcon';
+	import Grid from 'phosphor-svelte/lib/SquaresFourIcon';
 	import List from '@lucide/svelte/icons/list';
 	import AddMedia from '@lucide/svelte/icons/file-plus';
-	import AddVersion from '@lucide/svelte/icons/file-plus-2';
+	import AddVersion from 'phosphor-svelte/lib/FilePlusIcon';
 	import Snapshot from '@lucide/svelte/icons/archive';
-	import Folder from '@lucide/svelte/icons/folder';
-	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import Folder from 'phosphor-svelte/lib/FolderIcon';
+	import FolderOpen from 'phosphor-svelte/lib/FolderOpenIcon';
 	import ProjectCover from './ProjectCover.svelte';
-	import Clock from '@lucide/svelte/icons/clock-3';
-	import Star from '@lucide/svelte/icons/star';
-	import Note from '@lucide/svelte/icons/message-square';
-	import Drive from '@lucide/svelte/icons/hard-drive';
-	import Trash from '@lucide/svelte/icons/trash-2';
+	import Star from 'phosphor-svelte/lib/StarIcon';
+	import Note from 'phosphor-svelte/lib/ChatIcon';
+	import Drive from 'phosphor-svelte/lib/HardDriveIcon';
+	import Trash from 'phosphor-svelte/lib/TrashIcon';
 	import Check from '@lucide/svelte/icons/check';
 	import Search from '@lucide/svelte/icons/search';
 	import More from '@lucide/svelte/icons/ellipsis';
-	import Film from '@lucide/svelte/icons/film';
-	import Photos from '@lucide/svelte/icons/images';
-	import Image from '@lucide/svelte/icons/image';
-	import Wave from '@lucide/svelte/icons/audio-lines';
+	import Film from 'phosphor-svelte/lib/FilmStripIcon';
+	import Photos from 'phosphor-svelte/lib/ImagesIcon';
+	import Image from 'phosphor-svelte/lib/ImageIcon';
+	import Wave from 'phosphor-svelte/lib/WaveformIcon';
 	import Shield from '@lucide/svelte/icons/shield-check';
 	import Link from '@lucide/svelte/icons/link';
 	import Alert from '@lucide/svelte/icons/triangle-alert';
@@ -99,25 +97,17 @@
 		duration?: number;
 	};
 	const icons = { image: Image, video: Film, audio: Wave, pair: Photos };
-	const buckets = [
-		{ name: 'All projects', icon: Folder },
-		{ name: 'Needs review', icon: Clock },
-		{ name: 'Open notes', icon: Note },
-		{ name: 'Favourites', icon: Star }
-	];
-	let meter = $state<{ used: number; free: number; limit: number; warning: number; trash: number }>();
 	let search = $state<HTMLInputElement | null>(null);
 	const prior = untrack(() => savedGrid(project?.id ?? ''));
 	let query = $state(prior?.query ?? ''),
 		sort = $state(prior?.sort ?? 'Recent'),
 		type = $state(prior?.type ?? ''),
-		status = $state(prior?.status ?? ''),
-		group = $state(prior?.group ?? 0);
+		status = $state(prior?.status ?? '');
 	onNavigate(({ to }) => {
 		if (project ? to?.params?.pid === project.id && to.params.aid : to?.params?.pid && !to.params.aid)
-			saveGrid({ pid: project?.id ?? '', query, sort, type, status, group });
+			saveGrid({ pid: project?.id ?? '', query, sort, type, status });
 	});
-	const title = $derived(project?.title || ['Projects', 'Needs review', 'Open notes', 'Favourites'][group]);
+	const title = $derived(project?.title || 'Projects');
 	const all = $derived.by((): Entry[] => {
 		if (!project)
 			return projects.map((p) => ({
@@ -171,16 +161,10 @@
 			};
 		});
 	});
-	const filter = (item: Entry, g: number) =>
-		g === 0 ||
-		(g === 1 && !!item.needs) ||
-		(g === 2 && !!item.open) ||
-		(g === 3 && prefs.favorites.includes(item.favorite));
 	const shown = $derived(
 		all
 			.filter(
 				(item) =>
-					filter(item, group) &&
 					item.label.toLowerCase().includes(query.trim().toLowerCase()) &&
 					(!type || item.kind === type || (type === 'image' && item.kind === 'pair')) &&
 					(!status || item.status === status)
@@ -196,12 +180,6 @@
 			)
 	);
 	const openCount = $derived(all.reduce((n, item) => n + item.open, 0));
-	const nearLimit = $derived(!!meter?.limit && (meter.used / meter.limit) * 100 >= meter.warning);
-	const space = $derived(meter
-		? (nearLimit ? 'Near limit · ' : '') + bytes(meter.used) +
-			(meter.limit ? ' of ' + bytes(meter.limit) : ' used') + ' in cloud storage'
-		: '');
-	const trashSize = $derived(meter ? bytes(meter.trash) : '');
 	const queue = $derived(project?.queue?.[0]);
 	let selection = $state.raw(new Set<string>());
 	let anchor = '';
@@ -254,74 +232,8 @@
 			removing = false;
 		}
 	}
-	$effect(() => {
-		void app.generation;
-		void projects;
-		void project?.rev;
-		if (!owner) return;
-		let stale = false;
-		api('GET', '/api/storage?meter=1')
-			.then((r) => { if (!stale) meter = r; })
-			.catch(() => { if (!stale) meter = undefined; });
-		return () => { stale = true; };
-	});
-	let peek = $state(false);
-	let sidebar = $state<HTMLElement>();
-	let trigger = $state<HTMLButtonElement | null>(null);
-	let timeout: ReturnType<typeof setTimeout>;
-	const narrow = $derived(app.device === 'narrow');
-	const auto = $derived(!narrow && prefs.librarySidebar === 'auto');
-	const settingsInRail = $derived(!narrow && prefs.librarySidebar === 'pinned');
-	const sidebarOpen = $derived(narrow || prefs.librarySidebar === 'pinned' || (auto && peek));
-	const toggleLabel = $derived(sidebarOpen ? 'Collapse library sidebar' : 'Open library sidebar');
-	onDestroy(() => clearTimeout(timeout));
-	$effect(() => {
-		if (!auto || app.dialog) peek = false;
-	});
-	function showSidebar(open: boolean) {
-		if (narrow) return;
-		clearTimeout(timeout);
-		if (auto) peek = open;
-		else prefs.librarySidebar = open ? 'pinned' : 'collapsed';
-		if (open)
-			void tick().then(() =>
-				sidebar
-					?.querySelector<HTMLElement>('.library-filter[aria-pressed="true"]')
-					?.focus({ preventScroll: true })
-			);
-		else trigger?.focus({ preventScroll: true });
-	}
-	function togglePin() {
-		clearTimeout(timeout);
-		prefs.librarySidebar = auto ? 'pinned' : 'auto';
-		peek = false;
-		if (prefs.librarySidebar === 'auto') trigger?.focus({ preventScroll: true });
-	}
-	function reveal(e: PointerEvent) {
-		if (!auto || e.pointerType !== 'mouse' || e.buttons || app.dialog) return;
-		clearTimeout(timeout);
-		peek = true;
-		// A fast fly-by can leave the edge before the sliding panel reaches the pointer.
-		if (e.currentTarget !== sidebar) leave(e);
-	}
-	function leave(e: PointerEvent) {
-		if (!auto || e.pointerType !== 'mouse') return;
-		clearTimeout(timeout);
-		timeout = setTimeout(() => {
-			if (!sidebar?.matches(':hover') && !sidebar?.querySelector(':focus-visible')) peek = false;
-		}, 250);
-	}
-	function outside(e: Event) {
-		if (
-			auto &&
-			peek &&
-			e.target instanceof Node &&
-			!sidebar?.contains(e.target) &&
-			!trigger?.contains(e.target)
-		)
-			peek = false;
-	}
 	function keys(e: KeyboardEvent) {
+		if (mediaZoomKey(e)) { e.preventDefault(); return; }
 		if (app.dialog || app.localRequest || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
 			document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
 		if (selectable && !e.altKey && !removing) {
@@ -340,16 +252,6 @@
 				if (!e.repeat) void remove(e.shiftKey);
 				return;
 			}
-		}
-		if (!narrow && !e.altKey && !e.shiftKey && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
-			e.preventDefault();
-			if (!e.repeat) showSidebar(!sidebarOpen);
-			return;
-		}
-		if (e.key === 'Escape' && auto && peek) {
-			e.preventDefault();
-			showSidebar(false);
-			return;
 		}
 		if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
 			e.preventDefault();
@@ -371,7 +273,26 @@
 		query = '';
 		type = '';
 		status = '';
-		group = 0;
+	}
+	let saving = $state<Record<string, boolean>>({});
+	async function decide(item: Entry, next: Status, expected: Status = item.status || '') {
+		const { pid, aid } = item.target;
+		const key = item.favorite;
+		if (!aid || !item.version || saving[key]) return;
+		saving[key] = true;
+		try {
+			await api('PATCH', '/api/projects/' + pid + '/assets/' + aid + '?compact=1', {
+				status: next || 'none', v: item.version, expected
+			});
+			toast.success(item.label + ' · ' + STATUS[next], {
+				id: 'status:' + pid + ':' + aid + ':' + item.version,
+				action: { label: 'Undo', onClick: () => void decide(item, expected, next) }
+			});
+		} catch (e) {
+			toast.error(errorText(e));
+		} finally {
+			try { await invalidateAll(); } finally { delete saving[key]; }
+		}
 	}
 	async function keep(item: Entry) {
 		try {
@@ -384,125 +305,21 @@
 	}
 </script>
 
-<svelte:window ondragover={dropFiles} ondrop={dropFiles} onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
+<svelte:window ondragover={dropFiles} ondrop={dropFiles} onkeydown={keys} />
 <svelte:head><title>{titlePrefix}{title} · Review Room</title></svelte:head>
 
-<Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
-	<div class="library" class:auto class:collapsed={!sidebarOpen}
+<div class="library"
 		class:card-motion={prefs.motion && prefs.cardMotion}
 		style:--press-scale={motionDefaults.press}>
-		{#if auto && !peek}
-			<div class="reveal-edge" aria-hidden="true" onpointerenter={reveal}></div>
-		{/if}
-		<Collapsible.Content class="sidebar-shell" forceMount inert={!sidebarOpen}>
-			<aside
-				aria-label="Library navigation"
-				use:slideSidebar={auto ? sidebarOpen : null}
-				bind:this={sidebar}
-				onpointerenter={reveal}
-				onpointerleave={leave}
-			>
-				<div class="sidebar-head">
-					<Brand compact={!narrow} />
-				</div>
-				<div class="navset" role="group" aria-label={project ? 'Asset filters' : 'Project filters'}>
-					{#each buckets as bucket, i}
-						{@const label = i === 0 && project ? 'All assets' : bucket.name}
-						{@const count = i === 2 ? openCount : all.filter((row) => filter(row, i)).length}
-						<ToolButton
-							class="library-filter"
-							{label}
-							hint={label + ' · ' + count}
-							aria-description={String(count)}
-							aria-pressed={i === group}
-							side={narrow ? 'bottom' : 'right'}
-							onclick={() => {
-								clear();
-								group = i;
-							}}
-						>
-							<bucket.icon class={'tone-' + i} />
-						</ToolButton>
-					{/each}
-				</div>
-				{#if project}
-					<div class="navset desktop-only" role="group" aria-label="Media filters">
-						{#each ['video', 'image', 'audio'] as k}
-							{@const Icon = icons[k as Kind]}
-							<ToolButton
-								class="type-filter"
-								data-media={k}
-								label={kinds[k as Kind]}
-								aria-pressed={type === k}
-								side="right"
-								onclick={() => (type = type === k ? '' : k)}
-							>
-								<Icon />
-							</ToolButton>
-						{/each}
-					</div>
-				{/if}
-				<div class="spacer desktop-only"></div>
-				<div class="navset desktop-only" role="group" aria-label="Library controls">
-					{#if owner}
-						<ToolButton
-							class={nearLimit ? 'quota warn' : 'quota'}
-							label="Storage"
-							hint={space ? 'Storage · ' + space : 'Storage'}
-							aria-description={space || undefined}
-							side="right"
-							onclick={() => settings('storage')}
-						>
-							<Drive />
-						</ToolButton>
-						<ToolButton
-							label="Trash"
-							hint={trashSize ? 'Trash · ' + trashSize : 'Trash'}
-							aria-description={trashSize || undefined}
-							side="right"
-							onclick={() => settings('trash')}
-						>
-							<Trash />
-						</ToolButton>
-					{/if}
-					{#if settingsInRail}
-						<ToolButton label="Settings" side="right" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}>
-							<Gear />
-						</ToolButton>
-					{/if}
-				</div>
-				<div class="navset desktop-only" role="group" aria-label="Sidebar controls">
-					<ToolButton
-						label={auto ? 'Pin library sidebar' : 'Auto-hide library sidebar'}
-						side="right"
-						onclick={togglePin}
-					>
-						{#if auto}<Pin />{:else}<Unpin />{/if}
-					</ToolButton>
-					{#if auto}
-						<ToolButton label="Close library sidebar" shortcut="Esc" side="right" onclick={() => showSidebar(false)}>
-							<X />
-						</ToolButton>
-					{/if}
-				</div>
-			</aside>
-		</Collapsible.Content>
 		<main use:marquee class:selectable={owner} class:dragging={box !== null}>
 			{#if app.libraryTasks.length}
 				<div class="library-progress"><TaskProgress label={app.libraryTasks[0].label} delay={240} /></div>
 			{/if}
 			<header>
-				<Collapsible.Trigger
-					bind:ref={trigger}
-					class="icon desktop-only sidebar-toggle"
-					aria-label={toggleLabel}
-					aria-keyshortcuts="Control+B Meta+B"
-					title={toggleLabel + ' · Ctrl / ⌘ B'}
-				>
-					{#if sidebarOpen}<CloseSidebar />{:else}<OpenSidebar />{/if}
-				</Collapsible.Trigger>
 				{#if project}
 					<a href="/" class="crumb" aria-label="Project library"><Back />Projects</a>
+				{:else}
+					<Brand compact />
 				{/if}
 				<div class="spacer"></div>
 				<Label class="field search">
@@ -515,23 +332,11 @@
 					/>{#if !query}<Kbd>/</Kbd>{/if}
 				</Label>
 				<NoticeIndicator />
-				{#if owner}<Button
-						size="room"
-						variant="ghost"
-						class="icon mobile"
-						title="Storage"
-						aria-label="Storage"
-						onclick={() => settings('storage')}
-					>
-						<Drive />
-					</Button>{/if}
 				<Button size="room" variant="ghost" class="icon desktop-only" aria-label="Help"
 					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
 					<Help />
 				</Button>
-				{#if !settingsInRail}
-					<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
-				{/if}
+				<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
 			</header>
 			<section class="content">
 				<div class="topline">
@@ -591,12 +396,7 @@
 				<div class="toolbar">
 					{#if project}
 						<Choice label="Media type" bind:value={type} options={kindOptions} media />
-						<Choice
-							label="Review status"
-							bind:value={status}
-							options={[['', 'All statuses'], ...statusOptions.filter(([k]) => k)]}
-							status
-						/>
+						<StatusOptions filter value={status} change={(next) => (status = next)} />
 					{:else}
 						<span class="muted">
 							{all.reduce((s, p) => s + p.needs, 0)} awaiting review <span class="middot">·</span>
@@ -725,12 +525,9 @@
 											</div>
 											<div class="info">
 												{#if item.missing}<span class="danger">Missing source</span>
-												{:else if item.status !== undefined}<span
-														class="status-dot"
-														data-status={item.status}
-													></span>{STATUS[item.status]}
+												{:else if item.status !== undefined}<StatusIcon status={item.status} />{STATUS[item.status]}
 												{:else}{item.detail}{/if}
-												<span>·</span>{ago(item.updated)}
+												<span class="cut age">· {ago(item.updated)}</span>
 											</div>
 										</div>
 										{#if !prefs.grid}<span class="list-meta">
@@ -761,6 +558,12 @@
 											{/snippet}
 										</ControlHint>
 									{/if}
+									{#if item.source}
+										<div class="decide">
+											<Decisions small version={item.source} label={item.label}
+												pending={!!saving[item.favorite]} change={(next) => decide(item, next)} />
+										</div>
+									{/if}
 									<div class="actions">
 										<Button
 											size="room"
@@ -771,7 +574,7 @@
 											aria-pressed={star}
 											onclick={() => toggleLibraryFavorite(item.favorite)}
 										>
-											<Star />
+											<Star weight={star ? 'fill' : 'regular'} />
 										</Button>
 										<Menu label={'Options for ' + item.label} class="icon small">
 											{#snippet trigger()}<More />{/snippet}
@@ -796,7 +599,7 @@
 														close();
 													}}
 												>
-													<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+													<Star weight={star ? 'fill' : 'regular'} />{star ? 'Remove favourite' : 'Add to favourites'}
 												</Button>
 												{#if owner}
 													<span class="hr"></span>
@@ -867,7 +670,7 @@
 										<Note />Open notes<Context.Shortcut>{item.open}</Context.Shortcut>
 									</Context.Item>{/if}
 								<Context.Item onSelect={() => toggleLibraryFavorite(item.favorite)}>
-									<Star />{star ? 'Remove favourite' : 'Add to favourites'}
+									<Star weight={star ? 'fill' : 'regular'} />{star ? 'Remove favourite' : 'Add to favourites'}
 								</Context.Item>
 								{#if owner}
 									<Context.Separator />
@@ -916,7 +719,6 @@
 			</section>
 		</main>
 	</div>
-</Collapsible.Root>
 
 {#if box}
 	<div class="marquee" aria-hidden="true" style:left={box.left + 'px'} style:top={box.top + 'px'}
@@ -936,14 +738,14 @@
 		top: 12px;
 		left: 50%;
 		transform: translateX(-50%);
-		width: min(280px, 88vw);
+		width: min(280px, calc(88vw * var(--display-scale, 1)));
 		pointer-events: none;
 	}
 	.library-progress :global(.task) {
 		background: var(--lift);
 		box-shadow: var(--fade);
 		padding: 10px 14px;
-		border-radius: 10px;
+		border-radius: 6px;
 	}
 	:global(.library-trigger) {
 		display: contents;
@@ -953,151 +755,14 @@
 		color: var(--poster);
 	}
 	.library {
-		--sidebar-size: 60px;
 		position: relative;
 		background: var(--paper);
 		overflow: hidden;
-		height: 100dvh;
+		height: calc(100dvh * var(--display-scale, 1));
 		font-size: 13px;
 	}
-	aside {
-		display: flex;
-		align-items: center;
-		flex-direction: column;
-		gap: 10px;
-		padding: 10px 0 12px;
-		border-right: 1px solid var(--edge);
-		background: var(--shelf);
-		overflow: auto;
-		scrollbar-width: none;
-	}
-	.sidebar-head {
-		display: flex;
-		align-items: center;
-		min-height: 40px;
-	}
-	.navset {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		flex: none;
-		gap: 4px;
-	}
-	.navset + .navset::before {
-		content: '';
-		width: 26px;
-		height: 1px;
-		margin-bottom: 6px;
-		background: var(--edge2);
-	}
-	.navset :global(.icon) {
-		width: 40px;
-		min-height: 40px;
-		border-radius: 11px;
-	}
-	.navset :global(.icon[aria-pressed='true']) {
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--media, var(--iris)) 27%, transparent);
-	}
-	.navset :global(.quota.warn) {
-		position: relative;
-	}
-	.navset :global(.quota.warn)::after {
-		content: '';
-		position: absolute;
-		top: 5px;
-		right: 5px;
-		width: 6px;
-		height: 6px;
-		background: var(--amber);
-		border-radius: 50%;
-		box-shadow: 0 0 0 2px var(--shelf);
-	}
-	@media (pointer: coarse), (max-width: 767px) {
-		.navset :global(.icon) {
-			width: 44px;
-			min-height: 44px;
-		}
-	}
-	@media (min-width: 768px) and (max-height: 650px) and (pointer: fine) {
-		aside {
-			gap: 5px;
-			padding-block: 6px;
-		}
-		.navset {
-			gap: 2px;
-		}
-		.navset :global(.icon) {
-			width: 36px;
-			min-height: 36px;
-		}
-	}
-	@media (min-width: 768px) {
-		.library :global(.sidebar-shell) {
-			position: absolute;
-			inset: 0 auto 0 0;
-			width: var(--sidebar-size);
-			z-index: 5;
-			transition:
-				transform var(--move) var(--curve),
-				visibility var(--move);
-		}
-		.library.collapsed :global(.sidebar-shell) {
-			transform: translateX(-100%);
-			visibility: hidden;
-		}
-		.library.auto:not(.collapsed) :global(.sidebar-shell) {
-			box-shadow: var(--fade);
-		}
-		.library aside {
-			height: 100%;
-			overscroll-behavior: contain;
-			overflow-x: hidden;
-		}
-		.library main {
-			height: 100%;
-			margin-left: var(--sidebar-size);
-			transition: margin-left var(--move) var(--curve);
-		}
-		.library.auto main,
-		.library.collapsed main {
-			margin-left: 0;
-		}
-		.reveal-edge {
-			position: absolute;
-			inset: 0 auto 0 0;
-			width: 10px;
-			z-index: 4;
-		}
-		.reveal-edge::after {
-			content: '';
-			position: absolute;
-			top: 50%;
-			left: 2px;
-			height: 40px;
-			width: 3px;
-			border-radius: 3px;
-			background: var(--edge2);
-			transform: translateY(-50%);
-		}
-		header :global(.sidebar-toggle) {
-			margin-left: -6px;
-		}
-		.sidebar-head :global(.wordmark img) {
-			width: 28px;
-			height: 28px;
-		}
-		/* Keep the development colour badge on the compact logo. */
-		.sidebar-head :global(.wordmark .dev) {
-			font-size: 0;
-			padding: 0;
-			width: 8px;
-			height: 8px;
-			bottom: -2px;
-			border-radius: 50%;
-			box-shadow: 0 0 0 2px var(--shelf);
-		}
-	}
 	main {
+		height: 100%;
 		overflow: auto;
 	}
 	header,
@@ -1115,10 +780,10 @@
 		gap: 8px;
 	}
 	header {
-		height: 68px;
-		padding: 0 clamp(18px, 3vw, 54px);
+		height: 54px;
+		padding: 0 clamp(14px, calc(2vw * var(--display-scale, 1)), 36px);
 		border-bottom: 1px solid var(--edge);
-		gap: 12px;
+		gap: clamp(4px, calc(1vw * var(--display-scale, 1)), 12px);
 		color: var(--second);
 		font-weight: 510;
 	}
@@ -1129,14 +794,14 @@
 		color: var(--ink);
 	}
 	header :global(.search) {
-		width: clamp(180px, 24vw, 340px);
+		width: clamp(180px, calc(24vw * var(--display-scale, 1)), 340px);
 		color: var(--second);
 		background: var(--shelf);
 		min-height: 36px;
 	}
 	:global(kbd) {
 		font-size: 11px;
-		border: 1px solid var(--edge2);
+		background: var(--well);
 		padding: 0 5px;
 		border-radius: 5px;
 	}
@@ -1144,7 +809,7 @@
 		container: library / inline-size;
 		max-width: 1750px;
 		margin: auto;
-		padding: clamp(24px, 3vw, 54px);
+		padding: clamp(16px, calc(2vw * var(--display-scale, 1)), 36px);
 	}
 	.topline {
 		justify-content: space-between;
@@ -1160,7 +825,7 @@
 		font-weight: 670;
 		letter-spacing: -0.055em;
 		line-height: 1.12;
-		font-size: clamp(26px, 2.6vw, 38px);
+		font-size: clamp(22px, calc(2vw * var(--display-scale, 1)), 28px);
 		overflow-wrap: anywhere;
 	}
 	.total {
@@ -1172,7 +837,7 @@
 		height: 23px;
 		min-width: 23px;
 		padding: 0 6px;
-		border-radius: 8px;
+		border-radius: 5px;
 		font-size: 12px;
 	}
 	.toolbar {
@@ -1229,22 +894,20 @@
 	.collection {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr));
-		gap: 22px 18px;
+		gap: 14px 12px;
 	}
 	article {
 		container-type: inline-size;
 		min-width: 0;
 		position: relative;
 		background: var(--shelf);
-		border: 1px solid var(--edge);
-		border-radius: 15px;
-		transition:
-			border-color var(--quick),
-			background var(--quick);
+		border: 0;
+		border-radius: 9px;
+		transition: background var(--quick);
 		overflow: hidden;
 	}
 	article:hover {
-		border-color: var(--edge2);
+
 		background: var(--well);
 	}
 	.selectable .collection,
@@ -1269,16 +932,7 @@
 		background: var(--tint);
 	}
 	.collection article.checked {
-		border-color: var(--iris);
-		background: color-mix(in srgb, var(--iris) 10%, var(--shelf));
-	}
-	.collection article.checked::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		border: 1px solid var(--iris);
-		border-radius: inherit;
+		background: color-mix(in srgb, var(--iris) 18%, var(--shelf));
 	}
 	.collection :global(.card-check) {
 		position: absolute;
@@ -1287,9 +941,9 @@
 		width: 21px;
 		height: 21px;
 		border: 1px solid #ffffffb3;
-		border-radius: 6px;
+		border-radius: 4px;
 		color: white;
-		background: #121219c9;
+		background: #121212c9;
 		transition: opacity var(--quick), background var(--quick);
 	}
 	.collection :global(.card-check[data-state='checked']) {
@@ -1317,11 +971,11 @@
 	}
 	.poster {
 		aspect-ratio: 16/9;
-		background: #0b0b0d;
+		background: #0b0b0b;
 		position: relative;
 		display: grid;
 		place-items: center;
-		color: #9797a6;
+		color: #989898;
 	}
 	.poster img {
 		width: 100%;
@@ -1342,13 +996,13 @@
 	}
 	.poster.sound .wave-cover { width: 100%; height: 68%; color: var(--iris); stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
 	.sound {
-		background: linear-gradient(125deg, #2c2a53, #212134);
-		color: #bbb1ff;
+		background: linear-gradient(125deg, #2d2d2d, #222222);
+		color: #b9b9b9;
 	}
 	.tag,
 	.open-count {
-		border-radius: 7px;
-		background: #121219b8;
+		border-radius: 4px;
+		background: #121212b8;
 		color: white;
 		gap: 5px;
 		font-size: 11px;
@@ -1373,8 +1027,8 @@
 	.open-count {
 		top: 10px;
 		right: 10px;
-		background: #f5f4ffeb;
-		color: #252338;
+		background: #f5f5f5eb;
+		color: #252525;
 		min-height: 25px;
 		min-width: 36px;
 		justify-content: center;
@@ -1407,7 +1061,7 @@
 		width: 19px;
 		height: 19px;
 	}
-	.heading .folder-icon { width: clamp(24px, 2.5vw, 34px); height: auto; aspect-ratio: 1; }
+	.heading .folder-icon { width: clamp(20px, calc(2vw * var(--display-scale, 1)), 26px); height: auto; aspect-ratio: 1; }
 	[data-project-card] .folder-icon :global(svg:last-child) { opacity: 0; }
 	[data-project-card]:is(:hover, :focus-visible) .folder-icon :global(svg:first-child) { opacity: 0; }
 	[data-project-card]:is(:hover, :focus-visible) .folder-icon :global(svg:last-child) { opacity: 1; }
@@ -1425,6 +1079,25 @@
 		margin-top: 5px;
 		flex-wrap: wrap;
 		gap: 6px;
+	}
+	.decide { position: absolute; right: 8px; bottom: 6px; }
+	.row .decide { position: static; }
+	article:not(.row):has(.decide) .info {
+		padding-right: 64px;
+		flex-wrap: nowrap;
+		white-space: nowrap;
+		min-height: 20px;
+	}
+	article:not(.row):has(.decide) .copy { padding-bottom: 11px; }
+	article:not(.row):has(.decide) .actions { bottom: 36px; }
+	@media (pointer: coarse), (max-width: 767px) {
+		article:not(.row):has(.decide) .copy { padding-block: 12px; }
+		article:not(.row):has(.decide) .info { margin-top: 16px; padding-right: 88px; }
+		article:not(.row):has(.decide) .actions { bottom: 44px; }
+		.decide { bottom: 1px; }
+	}
+	@container (max-width: 285px) {
+		.copy .age { display: none; }
 	}
 	.actions {
 		position: absolute;
@@ -1451,7 +1124,7 @@
 		display: block;
 	}
 	.row {
-		border-radius: 10px;
+		border-radius: 6px;
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -1471,7 +1144,7 @@
 	}
 	.row .poster {
 		width: 96px;
-		border-radius: 7px;
+		border-radius: 4px;
 		flex: none;
 		overflow: hidden;
 	}
@@ -1501,7 +1174,7 @@
 		padding: 80px 16px;
 		grid-column: 1/-1;
 		border: 1px dashed var(--edge2);
-		border-radius: 16px;
+		border-radius: 9px;
 	}
 	.empty h2 {
 		font-size: 20px;
@@ -1528,51 +1201,24 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.library {
-			display: block;
-			overflow: auto;
-		}
-		aside {
-			align-items: stretch;
-			padding: calc(12px + env(safe-area-inset-top)) 14px 0;
-			gap: 8px;
-			overflow: visible;
-			background: var(--paper);
-			border: none;
-		}
 		.library :global(.desktop-only),
 		.crumb,
 		:global(kbd) {
 			display: none;
 		}
-		.navset {
-			flex-direction: row;
-			justify-content: space-around;
-			gap: 4px;
-			margin-bottom: 6px;
-		}
 		.library :global(.mobile) {
 			display: inline-flex;
 		}
 		header {
-			padding: 0 14px;
-			gap: 4px;
+			padding: calc(8px + env(safe-area-inset-top)) clamp(6px, calc(3vw * var(--display-scale, 1)), 12px) 0;
+			gap: 2px;
 			height: auto;
+			flex-wrap: wrap;
 			border: 0;
 		}
-		header .spacer {
-			display: none;
-		}
-		header :global(.icon) {
-			position: absolute;
-			top: calc(8px + env(safe-area-inset-top));
-			right: 12px;
-		}
-		header :global(.mobile) {
-			right: 56px;
-		}
 		header :global(.search) {
-			flex: 1;
+			order: 1;
+			flex: 0 0 100%;
 			min-height: 42px;
 		}
 		.content {
@@ -1690,5 +1336,23 @@
 		.bulk :global(.clear-picks svg) {
 			display: none;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		header { height: 38px; padding-inline: 12px; gap: 5px; }
+		header :global(.search) { min-height: 27px; }
+		header :global(.search input) { font-size: 12px; }
+		.content { padding: 14px clamp(12px, calc(1.4vw * var(--display-scale, 1)), 24px); }
+		.topline { margin-bottom: 8px; }
+		.heading { gap: 7px; }
+		.heading .folder-icon { width: 18px; }
+		h1 { font-size: 19px; letter-spacing: -.03em; }
+		.toolbar { gap: 5px; padding-block: 5px; margin: -5px 0 7px; }
+		.collection:not(.rows) { gap: 10px; }
+		article:not(.row) { border-radius: 5px; }
+		article:not(.row) .copy { padding: 8px 10px; }
+		.name strong { font-size: 12px; }
+		.info { margin-top: 3px; font-size: 11px; gap: 4px; }
+		article:not(.row) .actions, article:not(.row):has(.decide) .actions { right: 5px; bottom: 28px; }
+		.decide { right: 5px; bottom: 3px; }
 	}
 </style>

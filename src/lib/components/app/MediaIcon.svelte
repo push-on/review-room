@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Library from '@lucide/svelte/icons/gallery-vertical-end';
+	import Library from 'phosphor-svelte/lib/StackIcon';
 	import type { Kind } from '#lib/types.js';
 	import { kinds } from '#lib/types.js';
-	import Video from '@lucide/svelte/icons/film';
-	import Audio from '@lucide/svelte/icons/audio-lines';
-	import Image from '@lucide/svelte/icons/image';
-	import Pair from '@lucide/svelte/icons/images';
+	import Video from 'phosphor-svelte/lib/FilmStripIcon';
+	import Audio from 'phosphor-svelte/lib/WaveformIcon';
+	import Image from 'phosphor-svelte/lib/ImageIcon';
+	import Pair from 'phosphor-svelte/lib/ImagesIcon';
 	const icons = { '': Library, video: Video, audio: Audio, image: Image, pair: Pair };
 	let {
 		kind,
@@ -61,20 +61,20 @@
 	}
 	.tile {
 		background: color-mix(in srgb, var(--media) 13%, transparent);
-		border-radius: 9px;
+		border-radius: 5px;
 		width: 32px;
 		height: 32px;
 	}
 	.tile.small {
 		width: 25px;
 		height: 25px;
-		border-radius: 7px;
+		border-radius: 4px;
 	}
 	@media (max-width: 767px) {
 		.tile {
 			width: 25px;
 			height: 25px;
-			border-radius: 7px;
+			border-radius: 4px;
 		}
 		.tile :global(svg) {
 			width: 16px;

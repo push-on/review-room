@@ -27,7 +27,7 @@
 	</div>
 {:else if reading && start && end}
 	<svg class="probe" aria-hidden="true" width="100%" height="100%" fill="none">
-		{#each ['#06080cce', '#fff'] as color, layer}
+		{#each ['#141414ce', '#fff'] as color, layer}
 			<g stroke={color} stroke-width={layer ? 1.25 : 3.25}>
 				{#if distance}
 					<line x1={start[0]} y1={start[1]} x2={end[0]} y2={end[1]} />
@@ -73,11 +73,11 @@
 		display: flex;
 		align-items: center;
 		gap: 5px;
-		background: #121318f2;
+		background: #131313f2;
 		color: #fff;
 		padding: 2px 3px 2px 10px;
 		border: 1px solid #fff4;
-		border-radius: 8px;
+		border-radius: 5px;
 		font-size: 12px;
 		font-weight: 560;
 		line-height: 1.35;
@@ -128,8 +128,8 @@
 		border-radius: 5px;
 		white-space: nowrap;
 		overflow: hidden;
-		background: #12252a;
-		color: #b3f6ff;
+		background: #212121;
+		color: #e9e9e9;
 	}
 	.result.inbar :global(button) {
 		padding: 0 3px;

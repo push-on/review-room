@@ -3,7 +3,7 @@
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import TransportMenu from './TransportMenu.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
-	import Palette from '@lucide/svelte/icons/palette';
+	import Palette from 'phosphor-svelte/lib/PaletteIcon';
 	import { toast } from '#lib/client/notices.js';
 	import Disclosure from '../app/Disclosure.svelte';
 	import Timer from '@lucide/svelte/icons/timer';
@@ -12,8 +12,8 @@
 	import Info from '@lucide/svelte/icons/info';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import WatchControls from './WatchControls.svelte';
-	import Settings from '@lucide/svelte/icons/settings';
-	import Captions from '@lucide/svelte/icons/captions';
+	import Settings from 'phosphor-svelte/lib/GearSixIcon';
+	import Captions from 'phosphor-svelte/lib/ClosedCaptioningIcon';
 	import Speech from '@lucide/svelte/icons/file-text';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -30,18 +30,18 @@
 	import { askText } from '#lib/client/prompts.svelte.js';
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
-	import Left from '@lucide/svelte/icons/step-back';
-	import Right from '@lucide/svelte/icons/step-forward';
-	import Volume from '@lucide/svelte/icons/volume-2';
-	import Mute from '@lucide/svelte/icons/volume-x';
+	import Left from 'phosphor-svelte/lib/SkipBackIcon';
+	import Right from 'phosphor-svelte/lib/SkipForwardIcon';
+	import Volume from 'phosphor-svelte/lib/SpeakerHighIcon';
+	import Mute from 'phosphor-svelte/lib/SpeakerSlashIcon';
 	import Repeat from '@lucide/svelte/icons/repeat';
 	import RangeIcon from '@lucide/svelte/icons/between-vertical-start';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Minus from '@lucide/svelte/icons/minus';
 	import Fit from '@lucide/svelte/icons/scan';
 	import More from '@lucide/svelte/icons/ellipsis';
-	import Note from '@lucide/svelte/icons/message-square-plus';
-	import Wave from '@lucide/svelte/icons/audio-lines';
+	import Note from 'phosphor-svelte/lib/NotePencilIcon';
+	import Wave from 'phosphor-svelte/lib/WaveformIcon';
 	import X from '@lucide/svelte/icons/x';
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
@@ -116,7 +116,7 @@
 	<Button
 		size="room"
 		variant="ghost"
-		class="icon"
+		class="icon fit-view"
 		aria-label="Fit to window"
 		title="Fit (0)"
 		onclick={() => r.fit()}
@@ -306,7 +306,7 @@
 {/snippet}
 <Context.Root>
 	<Context.Trigger class="transport-context">
-		<div class="transport" class:video={!r.audio && !r.still} class:watch-overlay={r.overlay}>
+		<div class="transport" class:still={r.still} class:video={!r.audio && !r.still} class:watch-overlay={r.overlay}>
 			{#if !r.still}
 				{#if p.valid}
 					<div class="selection mono" class:dragging={p.dragging}>
@@ -392,7 +392,7 @@
 								></span>{/snippet}
 							{#snippet children(close)}
 								<span class="kicker">Viewing background</span>
-								{#each Object.entries( { Pearl: '#e6e5e3', White: '#ffffff', Grey: '#989898', Charcoal: '#262629', Black: '#000000' } ) as [name, c]}
+								{#each Object.entries( { Pearl: '#e6e5e3', White: '#ffffff', Grey: '#989898', Charcoal: '#262626', Black: '#000000' } ) as [name, c]}
 									<Button
 										size="room"
 										variant="ghost"
@@ -515,7 +515,7 @@
 		--scrub-track: var(--edge2);
 	}
 	.transport.video {
-		padding: 3px clamp(12px, 1.45vw, 26px) 10px;
+		padding: 3px clamp(12px, calc(1.45vw * var(--display-scale, 1)), 26px) 10px;
 		gap: 1px;
 	}
 	.transport.watch-overlay {
@@ -586,7 +586,7 @@
 	}
 	.playback-menu :global(.disclosure-title) {
 		gap: 10px;
-		border-radius: 9px;
+		border-radius: 5px;
 		font-weight: 500;
 		padding: 10px 9px;
 	}
@@ -747,5 +747,15 @@
 			padding-block: 4px;
 			gap: 2px;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.transport:not(.watch-overlay) { padding: 3px 6px; gap: 2px; }
+		.transport.still { padding: 1px 5px; }
+		.still .row, .still .group { gap: 2px; }
+		.still .resolution { flex: 0 0 auto; font-size: 11px; margin-inline: 6px; }
+		.still .group, .still :global(.fit-view) { order: -1; }
+		.still :global(.scale) { padding: 1px 3px; min-height: 24px; min-width: 7ch; font-size: 11px; color: var(--ink); }
+		.still .row :global(.icon) { min-height: 24px; width: 24px; }
+		.still .row :global(.icon svg) { width: 14px; height: 14px; }
 	}
 </style>

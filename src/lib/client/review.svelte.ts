@@ -1,3 +1,5 @@
+import { displayScale } from './display-scale.js';
+import { mediaZoomKey } from './util.js';
 import { indexNotes } from './note-index.js';
 import {
 	attachmentRows,
@@ -6,7 +8,7 @@ import {
 	referenceUpdate,
 	rememberReference
 } from '#lib/references.js';
-import { alternateVersion } from '#lib/version-search.js';
+import { adjacentVersion, alternateVersion } from '#lib/version-search.js';
 import { stepRate } from '#lib/speed.js';
 import { localPaths, pathLimit } from '#lib/local-paths.js';
 import type { FileDrop } from './path-drops.js';
@@ -421,7 +423,7 @@ export class Review {
 		const save = () => this.mark.flush();
 		const interrupt = () => this.motion.stop();
 		const resize = () => {
-			this.dpr = window.devicePixelRatio || 1;
+			this.setPixelRatio((window.devicePixelRatio || 1) / displayScale());
 			this.full = !!document.fullscreenElement;
 		};
 		const hide = () => {
@@ -715,6 +717,16 @@ export class Review {
 						(c.end ? t >= c.t - 0.001 && t <= c.end : Math.abs(t - c.t) < 0.65 / (v.fps || 30))))
 		);
 	}
+	setPixelRatio(next: number) {
+		if (next === this.dpr || !Number.isFinite(next) || next <= 0) return;
+		this.motion.stop();
+		// Cameras use CSS pixels, while actual size and saved links use device pixels.
+		// Null cameras stay in Fit mode and follow the pane dimensions.
+		for (const camera of this.cameras) {
+			if (camera) camera.scale *= this.dpr / next;
+		}
+		this.dpr = next;
+	}
 	getView(which: Slot) {
 		const v = which && this.external ? this.comparisonSize : this.versionAt(which),
 			w = v?.w || 1920,
@@ -857,12 +869,13 @@ export class Review {
 		this.wake();
 		this.updateViewLink();
 	}
+	adjacent(dir: number) {
+		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : undefined;
+		return adjacentVersion(this.asset.versions, this.version.n, dir, other);
+	}
 	stepVersion(dir: number) {
-		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : null;
-		const versions = this.asset.versions.filter((v) => v.n !== other);
-		const selected = versions.findIndex((v) => v.n === this.version.n);
-		const next = versions[selected + dir];
-		if (next) this.switchVersion(next.n);
+		const next = this.adjacent(dir);
+		if (next != null) this.switchVersion(next);
 	}
 	navigateQueue(step: number) {
 		const count = this.queueItems.length;
@@ -959,10 +972,6 @@ export class Review {
 		}
 	}
 	statusPending = $state(false);
-	toggleRejection() {
-		const v = this.version;
-		void this.status(v.status === 'rejected' ? (v.beforeRejection ?? 'needs-review') : 'rejected');
-	}
 	async status(status: Status, n = this.version.n, expected: Status = this.version.status || '') {
 		if (this.statusPending) return;
 		this.statusPending = true;
@@ -975,11 +984,11 @@ export class Review {
 			if (this.closed) return;
 			const id = 'status:' + this.pid + ':' + this.aid + ':' + n;
 			const message = 'v' + n + ' · ' + STATUS[status];
-			if (status === 'rejected')
+			if (status === 'rejected' || status === 'approved')
 				toast(message, {
 					id,
 					duration: 6500,
-					action: { label: 'Undo', onClick: () => void this.status(expected, n, 'rejected') }
+					action: { label: 'Undo', onClick: () => void this.status(expected, n, status) }
 				});
 			else toast.success(message, { id });
 		} catch (e) {
@@ -1192,13 +1201,15 @@ export class Review {
 		}
 	}
 	keys(e: KeyboardEvent) {
+		const magnification = mediaZoomKey(e);
+		if (magnification) e.preventDefault();
 		if (this.movingTools || this.customGuides.draft) return;
 		if (this.idle && e.key === 'Tab') this.wake();
 		if (
 			this.closed ||
 			this.unavailable ||
 			app.dialog ||
-			e.defaultPrevented ||
+			(e.defaultPrevented && !magnification) ||
 			// Browsing a compact tool strip with the mouse shouldn't block playback
 			// or drawing shortcuts. Focused tools and settings keep their own keys.
 			(e.target instanceof Element && e.target.closest('[data-tool-flyout]')) ||
@@ -1266,6 +1277,12 @@ export class Review {
 			else if (m.tool !== 'select') m.choose('select');
 			else if (this.external) this.setReference();
 			else if (p.valid) p.clearRange();
+			return;
+		}
+		if (magnification) {
+			if (this.audio) p.setZoom(p.zoom * magnification);
+			else this.zoom(magnification);
+			this.wake();
 			return;
 		}
 		if (ctrl) {

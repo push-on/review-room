@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import type { Slot } from './playback.svelte.js';
 import type { Point } from '#lib/types.js';
 import { toSource, sampleColor, type PictureView } from './review-aids.js';
@@ -13,7 +14,7 @@ type Reading = {
 
 function position(e: PointerEvent, view: PictureView): Point {
 	const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-	return toSource([e.clientX - box.left, e.clientY - box.top], view);
+	return toSource([(e.clientX - box.left) * displayScale(), (e.clientY - box.top) * displayScale()], view);
 }
 
 /** A temporary inspection of a single frame. The result stays in source

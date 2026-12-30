@@ -13,7 +13,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.2.3';
+export const VERSION = '3.3.0';
 
 /** @param {unknown} input */
 function fileLinks(input) {
@@ -325,6 +325,8 @@ export class Store {
 			const v = Store.version(Store.asset(p, aid), n);
 			if (expected !== undefined && (v.status || '') !== expected)
 				throw new HttpError(409, 'The review status changed. Check the current status and try again.');
+			if (status === 'approved' && v.status !== 'approved') v.beforeApproval = v.status || '';
+			else if (status !== 'approved') delete v.beforeApproval;
 			if (status === 'rejected' && v.status !== 'rejected') v.beforeRejection = v.status || '';
 			else if (status !== 'rejected') delete v.beforeRejection;
 			v.status = status;

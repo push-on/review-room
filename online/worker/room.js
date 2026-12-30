@@ -428,7 +428,7 @@ async function route(req, env) {
   if (route === "info")
     return json({
       role: "owner",
-      version: "3.2.3",
+      version: "3.3.0",
       share: false,
       updates: "Managed by Sites",
     });

@@ -59,7 +59,7 @@
 			</Button>
 		{/snippet}
 	</Tooltip.Trigger>
-	<Tooltip.Content class="room-tip" {side} sideOffset={7} collisionPadding={10}>
+	<Tooltip.Content class="room-tip" {side} sideOffset={5} collisionPadding={10}>
 		{hint || label}{#if shortcut}<Kbd>{shortcut}</Kbd>{/if}
 	</Tooltip.Content>
 </Tooltip.Root>

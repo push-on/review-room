@@ -83,9 +83,9 @@
 	);
 	const categories = [
 		{ key: 'media', text: 'Media', color: 'var(--iris)' },
-		{ key: 'previews', text: 'Previews', color: '#41b8b2' },
-		{ key: 'trash', text: 'Trash', color: '#e39e44' },
-		{ key: 'temporary', text: 'Temporary', color: '#dc718a' },
+		{ key: 'previews', text: 'Previews', color: '#9f9f9f' },
+		{ key: 'trash', text: 'Trash', color: '#a6a6a6' },
+		{ key: 'temporary', text: 'Temporary', color: '#898989' },
 		{ key: 'records', text: 'Records', color: 'var(--hint)' }
 	] as const;
 	type Row = {
@@ -887,7 +887,7 @@
 	}
 	.storage-progress :global(.task) {
 		padding: 8px 10px;
-		border-radius: 8px;
+		border-radius: 5px;
 		background: var(--lift);
 		box-shadow: var(--fade);
 	}
@@ -958,7 +958,7 @@
 		font-weight: 570;
 	}
 	.notice {
-		border-radius: 10px;
+		border-radius: 6px;
 		background: var(--tint);
 		padding: 12px;
 		margin: 0 0 12px;
@@ -982,7 +982,7 @@
 	}
 	.storage :global(.track) {
 		display: flex;
-		border-radius: 8px;
+		border-radius: 5px;
 		overflow: hidden;
 		height: 12px;
 		margin: 10px 0 14px;

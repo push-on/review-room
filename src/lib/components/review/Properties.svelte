@@ -450,8 +450,7 @@
 		border: 1px solid var(--edge2);
 	}
 	.props :global(.color[aria-pressed='true']) {
-		outline: 2px solid var(--iris);
-		outline-offset: 1px;
+		scale: 1.15;
 	}
 	.props :global(.color) :global(svg) {
 		color: #fff;
@@ -496,5 +495,9 @@
 			min-height: 44px;
 			font-size: 16px;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.props:not(.wrap) { padding: 3px 6px; min-height: var(--options-height); font-size: 11px; gap: 3px; }
+		.props:not(.wrap) :global(.field) { font-size: 11px; min-height: 24px; padding-block: 2px; }
 	}
 </style>

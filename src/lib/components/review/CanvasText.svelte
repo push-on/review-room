@@ -180,9 +180,9 @@
 		align-items: center;
 		gap: 1px;
 		padding: 3px;
-		background: #16171ae8;
+		background: #171717e8;
 		color: white;
-		border-radius: 11px;
+		border-radius: 6px;
 		box-shadow: 0 2px 12px #0003;
 		--iris: white;
 		--hover: #ffffff26;
@@ -196,7 +196,7 @@
 	}
 	.text-actions :global(.accept) {
 		background: #ffffffe6;
-		color: #1b1c20;
+		color: #1c1c1c;
 	}
 	@media (pointer: coarse) {
 		.text-actions :global(.icon) {

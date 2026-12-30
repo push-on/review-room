@@ -136,7 +136,7 @@
 	}
 	a {
 		border: 1px solid transparent;
-		border-radius: 10px;
+		border-radius: 6px;
 		padding: 6px;
 		flex: none;
 		line-height: 1.2;
@@ -154,7 +154,7 @@
 		width: 60px;
 		background: var(--well);
 		justify-content: center;
-		border-radius: 6px;
+		border-radius: 4px;
 		color: var(--iris);
 		overflow: hidden;
 	}

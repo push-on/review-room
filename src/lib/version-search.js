@@ -49,3 +49,15 @@ export function alternateVersion(versions, current, previous) {
 	}
 	return newest;
 }
+
+/** Step through the actual sequence, including gaps left by deleted revisions.
+ * @param {{n:number, unavailable?:boolean}[]} versions
+ * @param {number} current @param {number} dir @param {number} [excluded] */
+export function adjacentVersion(versions, current, dir, excluded) {
+	const start = versions.findIndex((v) => v.n === current);
+	if (start < 0 || Math.abs(dir) !== 1) return;
+	for (let i = start + dir; i >= 0 && i < versions.length; i += dir) {
+		const v = versions[i];
+		if (v.n !== excluded && !v.unavailable) return v.n;
+	}
+}

@@ -3,6 +3,8 @@
 	import ToolGroup from './ToolGroup.svelte';
 	import { familyOf, groupedTools } from '#lib/client/tool-groups.js';
 	import { hasBrushTip } from '#lib/client/brush-sizing.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -13,17 +15,17 @@
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
 	import { navigationIcon, symbols, tools } from '#lib/client/tool-icons.js';
-	import Cursor from '@lucide/svelte/icons/mouse-pointer-2';
-	import Gallery from '@lucide/svelte/icons/gallery-horizontal';
+	import Cursor from '#lib/components/app/SelectGlyph.svelte';
+	import Gallery from 'phosphor-svelte/lib/FilmStripIcon';
 	import Undo from '@lucide/svelte/icons/undo-2';
 	import Redo from '@lucide/svelte/icons/redo-2';
-	import Eye from '@lucide/svelte/icons/eye';
-	import Hide from '@lucide/svelte/icons/eye-off';
-	import Star from '@lucide/svelte/icons/star';
+	import Eye from 'phosphor-svelte/lib/EyeIcon';
+	import Hide from 'phosphor-svelte/lib/EyeSlashIcon';
+	import Star from 'phosphor-svelte/lib/StarIcon';
 	import More from '@lucide/svelte/icons/ellipsis';
 	import Up from '@lucide/svelte/icons/chevron-up';
 	import Range from '@lucide/svelte/icons/between-vertical-start';
-	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Note from 'phosphor-svelte/lib/NotePencilIcon';
 	import GuideTool from './GuideTool.svelte';
 	let { r, horizontal = false }: { r: Review; horizontal?: boolean } = $props();
 	const m = $derived(r.mark),
@@ -35,10 +37,14 @@
 	const ordered = $derived([...favorite, ...railTools.filter((t) => !favorite.includes(t))]);
 	// When a video range has started, O marks its end instead of selecting Ellipse.
 	const showKeys = $derived(prefs.showToolKeys);
-	const slots = $derived(groupedTools(
-		app.device === 'narrow' ? [m.tool, ...favorite, 'select', 'pen', 'text', ...railTools] : ordered,
-		m.tool, prefs.toolMembers
-	));
+	const slots = $derived.by(() => {
+		if (app.device !== 'narrow') return groupedTools(ordered, m.tool, prefs.toolMembers);
+		// Keep visible buttons stationary while a group opens under the pointer.
+		const compact = groupedTools([...favorite, 'select', 'pen', 'text', ...railTools], m.tool, prefs.toolMembers);
+		const current = compact.findIndex(slot => slot.tool === m.tool);
+		if (current >= 3) compact.splice(2, 0, ...compact.splice(current, 1));
+		return compact;
+	});
 	$effect(() => {
 		if (r.audio) return;
 		const first = familyOf(m.tool)?.members[0];
@@ -132,6 +138,11 @@
 		<Menu label="All tools and favourites" align="left" width={262}>
 			{#snippet trigger()}<More />{/snippet}
 			{#snippet children(close)}
+				<Label class="menu-item" for="history-buttons">
+					<Undo />Undo and redo buttons<span class="spacer"></span>
+					<Switch id="history-buttons" aria-label="Show undo and redo buttons" bind:checked={prefs.showHistoryButtons} />
+				</Label>
+				<Separator class="hr" />
 				<span class="kicker">Tools · Star to move up</span>
 				{#each ordered as t, j (t)}
 					{@const Icon = symbols[t]}
@@ -166,35 +177,37 @@
 							aria-pressed={favorite.includes(t)}
 							onclick={() => switchFavorite(prefs.favoritesTools, t)}
 						>
-							<Star fill={favorite.includes(t) ? 'currentColor' : 'none'} />
+							<Star weight={favorite.includes(t) ? 'fill' : 'regular'} />
 						</Button>
 					</div>
 				{/each}
 			{/snippet}
 		</Menu>
 		<Separator class="separator" />
-		<Button
-			size="room"
-			variant="ghost"
-			class="icon"
-			title="Undo (Ctrl Z)"
-			aria-label="Undo"
-			disabled={!m.canUndo}
-			onclick={() => m.undo()}
-		>
-			<Undo />
-		</Button>
-		<Button
-			size="room"
-			variant="ghost"
-			class="icon"
-			title="Redo (Ctrl Shift Z)"
-			aria-label="Redo"
-			disabled={!m.canRedo}
-			onclick={() => m.redo()}
-		>
-			<Redo />
-		</Button>
+		{#if prefs.showHistoryButtons}
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Undo (Ctrl Z)"
+				aria-label="Undo"
+				disabled={!m.canUndo}
+				onclick={() => m.undo()}
+			>
+				<Undo />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon"
+				title="Redo (Ctrl Shift Z)"
+				aria-label="Redo"
+				disabled={!m.canRedo}
+				onclick={() => m.redo()}
+			>
+				<Redo />
+			</Button>
+		{/if}
 		<Button
 			size="room"
 			variant="ghost"
@@ -274,8 +287,8 @@
 	:global(.dock) .tool-list { flex-shrink: 1; }
 	:global(.dock) .tool-list > div { flex: none; }
 	.rail :global(.icon) {
-		width: 36px;
-		min-height: 34px;
+		width: 32px;
+		min-height: 30px;
 	}
 	.rail :global(.film-toggle) {
 		margin-top: auto;
@@ -402,5 +415,14 @@
 		.tool-list > div:nth-child(2) {
 			display: none;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		:global(.dock) .rail { padding: 0 4px 4px; }
+		:global(.dock) .rail.horizontal { padding: 4px 4px 4px 0; }
+		.rail, .tool-list { gap: 2px; }
+		.rail :global(button.icon) { width: 28px; min-height: 28px; border-radius: 3px; }
+		.rail :global(button.icon svg) { width: 16px; height: 16px; }
+		.rail :global(button.tool[aria-pressed='true']) { background: var(--ink); color: var(--paper); box-shadow: none; }
+		.rail :global(.separator) { width: 22px; margin-block: 2px; }
 	}
 </style>

@@ -26,8 +26,8 @@
 	{@render line(geo.cropPath)}
 	{@render line(geo.gridPath)}
 	{#if geo.marginPath && settings.preset === 'narratives'}
-		<path d={geo.marginPath} stroke="#071417" stroke-opacity=".46" stroke-width="3" />
-		<path d={geo.marginPath} stroke="#42e4dc" stroke-opacity=".96" stroke-width="1.5" />
+		<path d={geo.marginPath} stroke="#141414" stroke-opacity=".46" stroke-width="3" />
+		<path d={geo.marginPath} stroke="#eeeeee" stroke-opacity=".96" stroke-width="1.5" />
 	{:else}
 		{@render line(geo.marginPath, '6 4')}
 	{/if}

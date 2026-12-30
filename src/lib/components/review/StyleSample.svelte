@@ -10,7 +10,7 @@
 		const shape: Shape = {
 			tool: kind === 'brush' ? 'pen' : kind,
 			appearance: value,
-			c: '#82eefe',
+			c: '#eeeeee',
 			w: kind === 'brush' ? 51 : 19,
 			pts: [[0.15, 0.5], [0.85, 0.5]]
 		};
@@ -33,6 +33,6 @@
 		height: 25px;
 		flex-shrink: 0;
 		border-radius: 5px;
-		background: #35424d;
+		background: #404040;
 	}
 </style>
