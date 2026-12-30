@@ -349,10 +349,8 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   existing wrappers in `components/app`. Theme selects, sliders, context menus and dialogs with shared
   tokens. For a missing capability, try a maintained accessible library before a custom implementation.
   Keep canvas rendering, specialised seeking and media decoding separate from general UI controls.
-- Keep the Library and project sidebar compact and icon-only. Put names, counts and storage details
-  in hover and focus hints. Support Pinned, Collapsed and Auto-hide. Keep the
-  header toggle and Ctrl/Cmd+B shortcut reachable, the left-edge reveal available in Auto-hide and
-  the mobile navigation independent of the desktop preference. Remember the choice across reloads.
+- Keep Library and project filters in the header, with one Settings button at the top right.
+  Preserve filter counts in hints and owner access to Storage and Trash.
 - Let people pin, auto-hide and hide panels. Remember separate layouts for desktop, tablet and phone.
   Keep playback controls accessible in theater and fullscreen. Preserve a way to recover hidden panels.
 - Keep the filmstrip button in the review toolbar. Open thumbnails beside the left toolbar on desktop

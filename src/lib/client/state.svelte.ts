@@ -5,7 +5,6 @@ import { guideSettings } from './review-aids.js';
 
 export type SettingsTab = 'appearance' | 'playback' | 'help' | 'storage' | 'cleanup' | 'trash';
 export type Panel = 'header' | 'tools' | 'notes' | 'transport' | 'filmstrip';
-export type LibrarySidebar = 'pinned' | 'collapsed' | 'auto';
 export type Position = 'pinned' | 'auto' | 'hidden';
 export type Device = 'wide' | 'medium' | 'narrow';
 export const panelNames: Record<Panel, string> = {
@@ -78,7 +77,6 @@ export const prefs = $state({
 	videoTrack: 'accent',
 	background: '#262629',
 	grid: true,
-	librarySidebar: 'pinned' as LibrarySidebar,
 	reviewer: 'Reviewer',
 	pressure: true,
 	smooth: 0.65,
@@ -94,7 +92,6 @@ export function settings(tab: SettingsTab = 'appearance', target: Target | null 
 }
 export function resetLayout() {
 	prefs.layout = { wide: layouts('wide'), medium: layouts('medium'), narrow: layouts('narrow') };
-	prefs.librarySidebar = 'pinned';
 	prefs.favoritesTools = [];
 	prefs.toolMembers = {};
 	prefs.toolDock = 'left';

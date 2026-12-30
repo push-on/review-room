@@ -483,8 +483,7 @@ input[type='range'] {
 .ui-motion-ready .pop.quick-tools[data-state='open'] {
 	animation: none !important;
 }
-.ui-motion-ready .room :is(.transport, .head),
-.ui-motion-ready .library.auto .sidebar-shell {
+.ui-motion-ready .room :is(.transport, .head) {
 	transition: none !important;
 }
 [data-ui-motion] {
@@ -800,13 +799,6 @@ input[type='range'] {
 .library [data-media] .version svg {
 	color: var(--poster);
 	stroke-width: 2.2;
-}
-.library .type-filter svg {
-	color: var(--media);
-}
-.library .type-filter[aria-pressed='true'] {
-	color: var(--media);
-	background: color-mix(in srgb, var(--media) 13%, transparent);
 }
 .library .tone-0 {
 	color: var(--iris);

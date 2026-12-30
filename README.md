@@ -171,7 +171,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 
 Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
-**Library sidebar** uses icons on the Projects page and inside each project. Hover or focus an icon for its name, count or storage details. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin at the bottom for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
+**Library controls** are in the top bar. Hover or focus a filter to see its name and count. Open Settings with the gear in the top-right corner. Owners can access Storage and Trash there on any screen.
 
 ## Remove projects
 

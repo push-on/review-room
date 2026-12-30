@@ -140,31 +140,6 @@ export function fadeControls(node: HTMLElement, shown: boolean) {
 	};
 }
 
-// Auto-hide is an overlay. Pinning still uses the library's layout rules.
-export function slideSidebar(node: HTMLElement, shown: boolean | null) {
-	const shell = node.parentElement;
-	if (!shell?.classList.contains('sidebar-shell')) return;
-	let position = Number(shown);
-	return {
-		update(next: boolean | null) {
-			if (next === shown) return;
-			if (shown == null || next == null || !enabled() || !gsap) {
-				finish(shell);
-				position = Number(next);
-			} else {
-				const start = running.has(shell) ? position : Number(shown);
-				animate(shell, start, Number(next), next ? .22 : .18, t => {
-					position = t;
-					shell.style.visibility = 'visible';
-					shell.style.transform = 'translateX(' + (t-1)*100 + '%)';
-				}, ['transform', 'visibility']);
-			}
-			shown = next;
-		},
-		destroy: () => finish(shell)
-	};
-}
-
 // Svelte retains a transient overlay during its exit. Never retain an in-flow
 // panel that would delay a resize of the actual media area.
 export function flyPanel(node: HTMLElement, edge: 'left'|'right'|'top'|'float', {direction}: {direction:'in'|'out'|'both'}) {

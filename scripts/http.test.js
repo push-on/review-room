@@ -295,12 +295,13 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 	assert.match(home, /aria-label="Move to Trash"/);
 	assert.match(home, /aria-label="Delete permanently"/);
 	for (const view of [home, page]) {
-		const rail = view.match(/<aside[^>]*aria-label="Library navigation"[^>]*>[\s\S]*?<\/aside>/)?.[0];
-		assert.ok(rail);
+		const header = view.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0];
+		assert.ok(header);
+		assert.doesNotMatch(view, /Library navigation|library sidebar|sidebar-shell/i);
 		assert.equal(view.match(/aria-label="Settings"/g)?.length, 1);
-		assert.equal(rail.match(/class="[^"]*library-filter/g)?.length, 4);
-		assert.match(rail, /aria-label="Favourites"/);
-		assert.doesNotMatch(rail, />\s*(?:Review Room|All assets|All projects|Needs review|Favourites|Trash|Settings)\s*</);
+		assert.equal(header.match(/class="[^"]*library-filter/g)?.length, 4);
+		for (const label of ['Favourites', 'Open notes', 'Needs review', 'Storage', 'Trash', 'Settings'])
+			assert.ok(header.includes('aria-label="' + label + '"'));
 	}
 	const remove = () => ({
 		action: 'remove', scope: 'asset', permanent: false,

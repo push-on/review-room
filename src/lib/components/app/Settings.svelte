@@ -156,18 +156,6 @@
 								]}
 							/>
 						</Label>
-						<Label class="setting">
-							Library sidebar
-							<Choice
-								label="Library sidebar"
-								bind:value={prefs.librarySidebar}
-								options={[
-									['pinned', 'Pinned'],
-									['collapsed', 'Collapsed'],
-									['auto', 'Auto-hide']
-								]}
-							/>
-						</Label>
 						<Label class="setting toggler">
 							Interface animations<Switch bind:checked={prefs.motion} />
 						</Label>

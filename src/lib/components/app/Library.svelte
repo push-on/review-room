@@ -1,15 +1,10 @@
 <script lang="ts">
 	import { titlePrefix } from '#lib/client/channel.js';
-	import { changePage, slideSidebar } from '#lib/client/ui-motion.js';
+	import { changePage } from '#lib/client/ui-motion.js';
 	import { saveGrid, savedGrid } from '#lib/client/review-motion.js';
 	import { defaults as motionDefaults, wavePath } from '#lib/client/motion-profile.js';
-	import { onDestroy, tick, untrack } from 'svelte';
-	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
+	import { untrack } from 'svelte';
 	import ToolButton from './ToolButton.svelte';
-	import Pin from '@lucide/svelte/icons/pin';
-	import Unpin from '@lucide/svelte/icons/pin-off';
-	import OpenSidebar from '@lucide/svelte/icons/panel-left-open';
-	import CloseSidebar from '@lucide/svelte/icons/panel-left-close';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import MediaIcon from './MediaIcon.svelte';
 	import FileActions from './FileActions.svelte';
@@ -265,62 +260,6 @@
 			.catch(() => { if (!stale) meter = undefined; });
 		return () => { stale = true; };
 	});
-	let peek = $state(false);
-	let sidebar = $state<HTMLElement>();
-	let trigger = $state<HTMLButtonElement | null>(null);
-	let timeout: ReturnType<typeof setTimeout>;
-	const narrow = $derived(app.device === 'narrow');
-	const auto = $derived(!narrow && prefs.librarySidebar === 'auto');
-	const settingsInRail = $derived(!narrow && prefs.librarySidebar === 'pinned');
-	const sidebarOpen = $derived(narrow || prefs.librarySidebar === 'pinned' || (auto && peek));
-	const toggleLabel = $derived(sidebarOpen ? 'Collapse library sidebar' : 'Open library sidebar');
-	onDestroy(() => clearTimeout(timeout));
-	$effect(() => {
-		if (!auto || app.dialog) peek = false;
-	});
-	function showSidebar(open: boolean) {
-		if (narrow) return;
-		clearTimeout(timeout);
-		if (auto) peek = open;
-		else prefs.librarySidebar = open ? 'pinned' : 'collapsed';
-		if (open)
-			void tick().then(() =>
-				sidebar
-					?.querySelector<HTMLElement>('.library-filter[aria-pressed="true"]')
-					?.focus({ preventScroll: true })
-			);
-		else trigger?.focus({ preventScroll: true });
-	}
-	function togglePin() {
-		clearTimeout(timeout);
-		prefs.librarySidebar = auto ? 'pinned' : 'auto';
-		peek = false;
-		if (prefs.librarySidebar === 'auto') trigger?.focus({ preventScroll: true });
-	}
-	function reveal(e: PointerEvent) {
-		if (!auto || e.pointerType !== 'mouse' || e.buttons || app.dialog) return;
-		clearTimeout(timeout);
-		peek = true;
-		// A fast fly-by can leave the edge before the sliding panel reaches the pointer.
-		if (e.currentTarget !== sidebar) leave(e);
-	}
-	function leave(e: PointerEvent) {
-		if (!auto || e.pointerType !== 'mouse') return;
-		clearTimeout(timeout);
-		timeout = setTimeout(() => {
-			if (!sidebar?.matches(':hover') && !sidebar?.querySelector(':focus-visible')) peek = false;
-		}, 250);
-	}
-	function outside(e: Event) {
-		if (
-			auto &&
-			peek &&
-			e.target instanceof Node &&
-			!sidebar?.contains(e.target) &&
-			!trigger?.contains(e.target)
-		)
-			peek = false;
-	}
 	function keys(e: KeyboardEvent) {
 		if (app.dialog || app.localRequest || prompts.current || box || typing(e) || e.defaultPrevented || e.isComposing ||
 			document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
@@ -340,16 +279,6 @@
 				if (!e.repeat) void remove(e.shiftKey);
 				return;
 			}
-		}
-		if (!narrow && !e.altKey && !e.shiftKey && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
-			e.preventDefault();
-			if (!e.repeat) showSidebar(!sidebarOpen);
-			return;
-		}
-		if (e.key === 'Escape' && auto && peek) {
-			e.preventDefault();
-			showSidebar(false);
-			return;
 		}
 		if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
 			e.preventDefault();
@@ -384,27 +313,22 @@
 	}
 </script>
 
-<svelte:window ondragover={dropFiles} ondrop={dropFiles} onkeydown={keys} onpointerdown={outside} onfocusin={outside} />
+<svelte:window ondragover={dropFiles} ondrop={dropFiles} onkeydown={keys} />
 <svelte:head><title>{titlePrefix}{title} · Review Room</title></svelte:head>
 
-<Collapsible.Root open={sidebarOpen} onOpenChange={showSidebar}>
-	<div class="library" class:auto class:collapsed={!sidebarOpen}
+<div class="library"
 		class:card-motion={prefs.motion && prefs.cardMotion}
 		style:--press-scale={motionDefaults.press}>
-		{#if auto && !peek}
-			<div class="reveal-edge" aria-hidden="true" onpointerenter={reveal}></div>
-		{/if}
-		<Collapsible.Content class="sidebar-shell" forceMount inert={!sidebarOpen}>
-			<aside
-				aria-label="Library navigation"
-				use:slideSidebar={auto ? sidebarOpen : null}
-				bind:this={sidebar}
-				onpointerenter={reveal}
-				onpointerleave={leave}
-			>
-				<div class="sidebar-head">
-					<Brand compact={!narrow} />
-				</div>
+		<main use:marquee class:selectable={owner} class:dragging={box !== null}>
+			{#if app.libraryTasks.length}
+				<div class="library-progress"><TaskProgress label={app.libraryTasks[0].label} delay={240} /></div>
+			{/if}
+			<header>
+				{#if project}
+					<a href="/" class="crumb" aria-label="Project library"><Back />Projects</a>
+				{:else}
+					<Brand compact />
+				{/if}
 				<div class="navset" role="group" aria-label={project ? 'Asset filters' : 'Project filters'}>
 					{#each buckets as bucket, i}
 						{@const label = i === 0 && project ? 'All assets' : bucket.name}
@@ -415,7 +339,7 @@
 							hint={label + ' · ' + count}
 							aria-description={String(count)}
 							aria-pressed={i === group}
-							side={narrow ? 'bottom' : 'right'}
+							side="bottom"
 							onclick={() => {
 								clear();
 								group = i;
@@ -425,85 +349,6 @@
 						</ToolButton>
 					{/each}
 				</div>
-				{#if project}
-					<div class="navset desktop-only" role="group" aria-label="Media filters">
-						{#each ['video', 'image', 'audio'] as k}
-							{@const Icon = icons[k as Kind]}
-							<ToolButton
-								class="type-filter"
-								data-media={k}
-								label={kinds[k as Kind]}
-								aria-pressed={type === k}
-								side="right"
-								onclick={() => (type = type === k ? '' : k)}
-							>
-								<Icon />
-							</ToolButton>
-						{/each}
-					</div>
-				{/if}
-				<div class="spacer desktop-only"></div>
-				<div class="navset desktop-only" role="group" aria-label="Library controls">
-					{#if owner}
-						<ToolButton
-							class={nearLimit ? 'quota warn' : 'quota'}
-							label="Storage"
-							hint={space ? 'Storage · ' + space : 'Storage'}
-							aria-description={space || undefined}
-							side="right"
-							onclick={() => settings('storage')}
-						>
-							<Drive />
-						</ToolButton>
-						<ToolButton
-							label="Trash"
-							hint={trashSize ? 'Trash · ' + trashSize : 'Trash'}
-							aria-description={trashSize || undefined}
-							side="right"
-							onclick={() => settings('trash')}
-						>
-							<Trash />
-						</ToolButton>
-					{/if}
-					{#if settingsInRail}
-						<ToolButton label="Settings" side="right" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}>
-							<Gear />
-						</ToolButton>
-					{/if}
-				</div>
-				<div class="navset desktop-only" role="group" aria-label="Sidebar controls">
-					<ToolButton
-						label={auto ? 'Pin library sidebar' : 'Auto-hide library sidebar'}
-						side="right"
-						onclick={togglePin}
-					>
-						{#if auto}<Pin />{:else}<Unpin />{/if}
-					</ToolButton>
-					{#if auto}
-						<ToolButton label="Close library sidebar" shortcut="Esc" side="right" onclick={() => showSidebar(false)}>
-							<X />
-						</ToolButton>
-					{/if}
-				</div>
-			</aside>
-		</Collapsible.Content>
-		<main use:marquee class:selectable={owner} class:dragging={box !== null}>
-			{#if app.libraryTasks.length}
-				<div class="library-progress"><TaskProgress label={app.libraryTasks[0].label} delay={240} /></div>
-			{/if}
-			<header>
-				<Collapsible.Trigger
-					bind:ref={trigger}
-					class="icon desktop-only sidebar-toggle"
-					aria-label={toggleLabel}
-					aria-keyshortcuts="Control+B Meta+B"
-					title={toggleLabel + ' · Ctrl / ⌘ B'}
-				>
-					{#if sidebarOpen}<CloseSidebar />{:else}<OpenSidebar />{/if}
-				</Collapsible.Trigger>
-				{#if project}
-					<a href="/" class="crumb" aria-label="Project library"><Back />Projects</a>
-				{/if}
 				<div class="spacer"></div>
 				<Label class="field search">
 					<Search class="symbol" /><Input
@@ -515,23 +360,34 @@
 					/>{#if !query}<Kbd>/</Kbd>{/if}
 				</Label>
 				<NoticeIndicator />
-				{#if owner}<Button
-						size="room"
-						variant="ghost"
-						class="icon mobile"
-						title="Storage"
-						aria-label="Storage"
-						onclick={() => settings('storage')}
-					>
-						<Drive />
-					</Button>{/if}
+				<div class="navset desktop-only" role="group" aria-label="Library controls">
+					{#if owner}
+						<ToolButton
+							class={nearLimit ? 'quota warn' : 'quota'}
+							label="Storage"
+							hint={space ? 'Storage · ' + space : 'Storage'}
+							aria-description={space || undefined}
+							side="bottom"
+							onclick={() => settings('storage')}
+						>
+							<Drive />
+						</ToolButton>
+						<ToolButton
+							label="Trash"
+							hint={trashSize ? 'Trash · ' + trashSize : 'Trash'}
+							aria-description={trashSize || undefined}
+							side="bottom"
+							onclick={() => settings('trash')}
+						>
+							<Trash />
+						</ToolButton>
+					{/if}
+				</div>
 				<Button size="room" variant="ghost" class="icon desktop-only" aria-label="Help"
 					aria-keyshortcuts="?" title="Help · ?" onclick={() => settings('help')}>
 					<Help />
 				</Button>
-				{#if !settingsInRail}
-					<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
-				{/if}
+				<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
 			</header>
 			<section class="content">
 				<div class="topline">
@@ -916,7 +772,6 @@
 			</section>
 		</main>
 	</div>
-</Collapsible.Root>
 
 {#if box}
 	<div class="marquee" aria-hidden="true" style:left={box.left + 'px'} style:top={box.top + 'px'}
@@ -953,50 +808,22 @@
 		color: var(--poster);
 	}
 	.library {
-		--sidebar-size: 60px;
 		position: relative;
 		background: var(--paper);
 		overflow: hidden;
 		height: 100dvh;
 		font-size: 13px;
 	}
-	aside {
-		display: flex;
-		align-items: center;
-		flex-direction: column;
-		gap: 10px;
-		padding: 10px 0 12px;
-		border-right: 1px solid var(--edge);
-		background: var(--shelf);
-		overflow: auto;
-		scrollbar-width: none;
-	}
-	.sidebar-head {
-		display: flex;
-		align-items: center;
-		min-height: 40px;
-	}
 	.navset {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
+		gap: 2px;
 		flex: none;
-		gap: 4px;
-	}
-	.navset + .navset::before {
-		content: '';
-		width: 26px;
-		height: 1px;
-		margin-bottom: 6px;
-		background: var(--edge2);
 	}
 	.navset :global(.icon) {
 		width: 40px;
 		min-height: 40px;
 		border-radius: 11px;
-	}
-	.navset :global(.icon[aria-pressed='true']) {
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--media, var(--iris)) 27%, transparent);
 	}
 	.navset :global(.quota.warn) {
 		position: relative;
@@ -1018,86 +845,8 @@
 			min-height: 44px;
 		}
 	}
-	@media (min-width: 768px) and (max-height: 650px) and (pointer: fine) {
-		aside {
-			gap: 5px;
-			padding-block: 6px;
-		}
-		.navset {
-			gap: 2px;
-		}
-		.navset :global(.icon) {
-			width: 36px;
-			min-height: 36px;
-		}
-	}
-	@media (min-width: 768px) {
-		.library :global(.sidebar-shell) {
-			position: absolute;
-			inset: 0 auto 0 0;
-			width: var(--sidebar-size);
-			z-index: 5;
-			transition:
-				transform var(--move) var(--curve),
-				visibility var(--move);
-		}
-		.library.collapsed :global(.sidebar-shell) {
-			transform: translateX(-100%);
-			visibility: hidden;
-		}
-		.library.auto:not(.collapsed) :global(.sidebar-shell) {
-			box-shadow: var(--fade);
-		}
-		.library aside {
-			height: 100%;
-			overscroll-behavior: contain;
-			overflow-x: hidden;
-		}
-		.library main {
-			height: 100%;
-			margin-left: var(--sidebar-size);
-			transition: margin-left var(--move) var(--curve);
-		}
-		.library.auto main,
-		.library.collapsed main {
-			margin-left: 0;
-		}
-		.reveal-edge {
-			position: absolute;
-			inset: 0 auto 0 0;
-			width: 10px;
-			z-index: 4;
-		}
-		.reveal-edge::after {
-			content: '';
-			position: absolute;
-			top: 50%;
-			left: 2px;
-			height: 40px;
-			width: 3px;
-			border-radius: 3px;
-			background: var(--edge2);
-			transform: translateY(-50%);
-		}
-		header :global(.sidebar-toggle) {
-			margin-left: -6px;
-		}
-		.sidebar-head :global(.wordmark img) {
-			width: 28px;
-			height: 28px;
-		}
-		/* Keep the development colour badge on the compact logo. */
-		.sidebar-head :global(.wordmark .dev) {
-			font-size: 0;
-			padding: 0;
-			width: 8px;
-			height: 8px;
-			bottom: -2px;
-			border-radius: 50%;
-			box-shadow: 0 0 0 2px var(--shelf);
-		}
-	}
 	main {
+		height: 100%;
 		overflow: auto;
 	}
 	header,
@@ -1118,7 +867,7 @@
 		height: 68px;
 		padding: 0 clamp(18px, 3vw, 54px);
 		border-bottom: 1px solid var(--edge);
-		gap: 12px;
+		gap: clamp(4px, 1vw, 12px);
 		color: var(--second);
 		font-weight: 510;
 	}
@@ -1528,51 +1277,24 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.library {
-			display: block;
-			overflow: auto;
-		}
-		aside {
-			align-items: stretch;
-			padding: calc(12px + env(safe-area-inset-top)) 14px 0;
-			gap: 8px;
-			overflow: visible;
-			background: var(--paper);
-			border: none;
-		}
 		.library :global(.desktop-only),
 		.crumb,
 		:global(kbd) {
 			display: none;
 		}
-		.navset {
-			flex-direction: row;
-			justify-content: space-around;
-			gap: 4px;
-			margin-bottom: 6px;
-		}
 		.library :global(.mobile) {
 			display: inline-flex;
 		}
 		header {
-			padding: 0 14px;
-			gap: 4px;
+			padding: calc(8px + env(safe-area-inset-top)) clamp(6px, 3vw, 12px) 0;
+			gap: 2px;
 			height: auto;
+			flex-wrap: wrap;
 			border: 0;
 		}
-		header .spacer {
-			display: none;
-		}
-		header :global(.icon) {
-			position: absolute;
-			top: calc(8px + env(safe-area-inset-top));
-			right: 12px;
-		}
-		header :global(.mobile) {
-			right: 56px;
-		}
 		header :global(.search) {
-			flex: 1;
+			order: 1;
+			flex: 0 0 100%;
 			min-height: 42px;
 		}
 		.content {
