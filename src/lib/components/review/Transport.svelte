@@ -515,7 +515,7 @@
 		--scrub-track: var(--edge2);
 	}
 	.transport.video {
-		padding: 3px clamp(12px, 1.45vw, 26px) 10px;
+		padding: 3px clamp(12px, calc(1.45vw * var(--display-scale, 1)), 26px) 10px;
 		gap: 1px;
 	}
 	.transport.watch-overlay {

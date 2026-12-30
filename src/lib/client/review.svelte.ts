@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import { mediaZoomKey } from './util.js';
 import { indexNotes } from './note-index.js';
 import {
@@ -422,7 +423,7 @@ export class Review {
 		const save = () => this.mark.flush();
 		const interrupt = () => this.motion.stop();
 		const resize = () => {
-			this.setPixelRatio(window.devicePixelRatio || 1);
+			this.setPixelRatio((window.devicePixelRatio || 1) / displayScale());
 			this.full = !!document.fullscreenElement;
 		};
 		const hide = () => {

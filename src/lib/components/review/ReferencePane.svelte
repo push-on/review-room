@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayScale } from '#lib/client/display-scale.js';
 	import { timelineScale } from '#lib/scrub.js';
 	import { onDestroy } from 'svelte';
 	import * as ContextMenu from '#lib/components/ui/context-menu/index.js';
@@ -108,7 +109,7 @@
 	});
 	function zoom(e: MouseEvent, factor: number) {
 		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		r.zoom(factor, 1, [e.clientX - rect.left, e.clientY - rect.top]);
+		r.zoom(factor, 1, [(e.clientX - rect.left) * displayScale(), (e.clientY - rect.top) * displayScale()]);
 	}
 	function down(e: PointerEvent) {
 		r.motion.stop();

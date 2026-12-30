@@ -7,6 +7,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import './layout.css';
 	import './room.css';
+	import { mountDisplay } from '#lib/client/display-scale.js';
 	import { onMount } from 'svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
@@ -21,6 +22,7 @@
 		toast.error('This panel could not load. Refresh and try again.');
 	}
 	let { children, data } = $props();
+	$effect.pre(mountDisplay);
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
 	onMount(interfaceMotion);
 	onNavigate(navigateReview);

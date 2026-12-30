@@ -104,7 +104,7 @@
 	.sound {
 		position: absolute;
 		inset: 0;
-		padding: clamp(8px, 2vw, 26px);
+		padding: clamp(8px, calc(2vw * var(--display-scale, 1)), 26px);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;

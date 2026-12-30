@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayScale } from '#lib/client/display-scale.js';
 	import { frameIndex } from '#lib/client/note-index.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
@@ -277,7 +278,7 @@
 	});
 	function coords(e: PointerEvent | WheelEvent | MouseEvent): Point {
 		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		return [e.clientX - box.left, e.clientY - box.top];
+		return [(e.clientX - box.left) * displayScale(), (e.clientY - box.top) * displayScale()];
 	}
 	function norm([x, y]: Point) {
 		return point((x - x0) / W, (y - y0) / H);

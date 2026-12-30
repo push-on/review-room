@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import type { OnNavigate } from '$app/navigation';
 import { prefersReducedMotion } from 'svelte/motion';
 import { prefs } from './state.svelte.js';
@@ -30,7 +31,7 @@ let running: Flight | undefined;
 let pending: (() => void) | undefined;
 const allowed = () => prefs.motion && prefs.cardMotion && !prefersReducedMotion.current &&
 	!document.hidden && typeof HTMLElement.prototype.animate === 'function';
-const scroller = () => document.querySelector<HTMLElement>(innerWidth < 768 ? '.library' : '.library main');
+const scroller = () => document.querySelector<HTMLElement>(innerWidth * displayScale() < 768 ? '.library' : '.library main');
 const item = (key: string) => document.querySelector<HTMLAnchorElement>('[data-review-card="' + CSS.escape(key) + '"]');
 
 export function saveGrid(state: Omit<Grid, 'offset'>) {
@@ -86,6 +87,7 @@ function playerEnd(p: Picture): Endpoint | undefined {
 // audio player draws its own sample data. Never seek or create a second video.
 function artwork(p: Picture, base: Box) {
 	const photo = document.createElement('div');
+	photo.style.zoom = String(displayScale());
 	photo.className = 'review-bridge';
 	photo.style.width = base.width + 'px';
 	photo.style.height = base.height + 'px';
@@ -244,8 +246,8 @@ function projectTravel(pid: string, opening: boolean) {
 			// Returning tiles are clipped inside the folder, so settle locally.
 			const local = !opening && node !== icon;
 			const scale = local ? 1.12 : Math.min(1.35, from.width / to.width);
-			const x = local ? 0 : from.left - to.left;
-			const y = local ? 0 : from.top - to.top;
+			const x = local ? 0 : (from.left - to.left) * displayScale();
+			const y = local ? 0 : (from.top - to.top) * displayScale();
 			animations.push(node.animate([
 				{ transformOrigin: '0 0', transform: 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + scale + ')', opacity: .4 },
 				{ transformOrigin: '0 0', transform: 'none', opacity: 1 }

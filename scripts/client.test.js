@@ -245,3 +245,19 @@ test('version arrows skip missing, deleted and compared versions without wrappin
 	assert.equal(step(list, 1, -1), undefined);
 	assert.equal(step(list, 5, 1), undefined);
 });
+
+test('desktop zoom and reset preserve the logical viewport, breakpoint and toolbar size', async () => {
+	const { displayMetrics, displayQuery } = await import('../src/lib/client/display-scale.js');
+	const query = '(width>=768px) and (pointer:fine)';
+	for (const zoom of [1, 1.25, 1.5, 2, 3, 0.8, 0.5, 1]) {
+		const browser = 1200 / zoom;
+		const { width, height, scale } = displayMetrics(browser, 900 / zoom, zoom, true);
+		assert.deepEqual([width, height], [1200, 900]);
+		assert.equal(38 / scale * zoom, 38);
+		assert.equal(displayQuery(query, scale), '(width>=' + 768 / zoom + 'px) and (pointer:fine)');
+		assert.equal(displayQuery('(max-width: 767px)', scale), '(max-width: ' + 767 / zoom + 'px)');
+		assert.equal(displayQuery('(width>=48rem)', scale), '(width>=' + 48 / zoom + 'rem)');
+	}
+	assert.deepEqual(displayMetrics(390, 844, 3, false), { width: 390, height: 844, scale: 1 });
+	assert.equal(displayMetrics(330, 400, 2, true).width, 660);
+});

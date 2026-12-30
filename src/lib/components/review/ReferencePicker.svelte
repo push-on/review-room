@@ -279,7 +279,7 @@
 		min-height: 34px;
 	}
 	.results {
-		max-height: min(330px, 40dvh);
+		max-height: min(330px, calc(40dvh * var(--display-scale, 1)));
 		overflow: auto;
 		overscroll-behavior: contain;
 	}

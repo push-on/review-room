@@ -261,7 +261,7 @@
 		max-width: none;
 		box-shadow: none;
 		border-radius: 7px;
-		max-height: min(40dvh, 320px);
+		max-height: min(calc(40dvh * var(--display-scale, 1)), 320px);
 		overflow: auto;
 		padding: 8px;
 	}

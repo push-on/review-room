@@ -286,10 +286,10 @@
 		border-radius: 12px;
 		box-shadow: var(--fade);
 		overflow: hidden;
-		width: min(960px, 94vw);
-		height: min(760px, 92dvh);
-		max-height: 100dvh;
-		max-width: 100vw;
+		width: min(960px, calc(94vw * var(--display-scale, 1)));
+		height: min(760px, calc(92dvh * var(--display-scale, 1)));
+		max-height: calc(100dvh * var(--display-scale, 1));
+		max-width: calc(100vw * var(--display-scale, 1));
 		padding: 0;
 	}
 
@@ -388,7 +388,7 @@
 		:global(.room-settings) {
 			grid-template-rows: minmax(0, 1fr);
 			width: 100%;
-			height: 100dvh;
+			height: calc(100dvh * var(--display-scale, 1));
 			border-radius: 0;
 			border: 0;
 		}
@@ -417,7 +417,7 @@
 			min-height: 52px;
 			letter-spacing: -0.02em;
 			padding: 4px 1px;
-			font-size: clamp(9px, 2.8vw, 12px);
+			font-size: clamp(9px, calc(2.8vw * var(--display-scale, 1)), 12px);
 		}
 		nav .kicker,
 		small {

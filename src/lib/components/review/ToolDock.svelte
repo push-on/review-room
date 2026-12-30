@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayScale } from '#lib/client/display-scale.js';
 	import { onDestroy } from 'svelte';
 	import { flyPanel } from '#lib/client/ui-motion.js';
 	import Grip from '@lucide/svelte/icons/grip-horizontal';
@@ -38,7 +39,7 @@
 		if (!handle || handle.getAttribute('aria-expanded') === 'true') return;
 		suppressClick = false;
 		r.motion.stop();
-		drag = { id: e.pointerId, dx: e.clientX - at.x, dy: e.clientY - at.y, x: e.clientX, y: e.clientY, handle };
+		drag = { id: e.pointerId, dx: e.clientX * displayScale() - at.x, dy: e.clientY * displayScale() - at.y, x: e.clientX, y: e.clientY, handle };
 		handle.setPointerCapture(e.pointerId);
 	}
 	function move(e: PointerEvent) {
@@ -48,7 +49,7 @@
 		e.preventDefault();
 		r.movingTools = true;
 		suppressClick = true;
-		preview = dropTools(e.clientX - drag.dx, e.clientY - drag.dy, spanX, spanY, e.shiftKey);
+		preview = dropTools(e.clientX * displayScale() - drag.dx, e.clientY * displayScale() - drag.dy, spanX, spanY, e.shiftKey);
 	}
 	function release(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.id) return;

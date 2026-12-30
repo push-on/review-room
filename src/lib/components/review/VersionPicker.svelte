@@ -138,10 +138,10 @@
 
 <style>
 	:global(.version-picker.pop) {
-		width: min(367px, calc(100vw - 20px));
+		width: min(367px, calc(calc(100vw * var(--display-scale, 1)) - 20px));
 		display: flex;
 		flex-direction: column;
-		max-height: min(540px, calc(100dvh - 75px));
+		max-height: min(540px, calc(calc(100dvh * var(--display-scale, 1)) - 75px));
 		overflow: auto;
 	}
 	.actions :global(.menu-item) {

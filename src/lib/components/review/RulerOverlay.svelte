@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayScale } from '#lib/client/display-scale.js';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import ProbeReadout from './ProbeReadout.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -36,7 +37,7 @@
 	const removing = $derived(guides.draft && guides.draft.fraction < 0 &&
 		guides.lines.some(line => line.id === guides.draft?.id));
 	const coordinate = (e: PointerEvent, axis: Axis, box: DOMRect) =>
-		axis === 'x' ? e.clientX - box.left : e.clientY - box.top;
+		axis === 'x' ? (e.clientX - box.left) * displayScale() : (e.clientY - box.top) * displayScale();
 	let snap = $state.raw<SmartSnap | null>(null);
 	const lock = $derived(guides.draft && snap?.[guides.draft.axis]);
 	let drag: { pointer: number; axis: Axis; offset: number; start: number; existing: boolean; box: DOMRect } | null = null;
@@ -51,7 +52,7 @@
 			!e.target.closest('.surface,.reference-plane') ||
 			e.target.closest('button,textarea,input,[data-label-grip]')) return;
 		const box = root.getBoundingClientRect();
-		const a = e.clientX - box.left, b = e.clientY - box.top;
+		const a = (e.clientX - box.left) * displayScale(), b = (e.clientY - box.top) * displayScale();
 		if (a < x.from || a > x.to || b < y.from || b > y.to) return;
 		let nearest: GuideLine | undefined;
 		let distance = e.pointerType === 'touch' ? 10 : 4;

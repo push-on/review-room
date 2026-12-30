@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import type { MarkStyle, Mode, Project, Target } from '#lib/types.js';
 import { api, projectWrites } from './util.js';
 import { connectFavorites } from './favorites.js';
@@ -140,7 +141,8 @@ export function usePreferences(library: string, owner: boolean) {
 		/* Defaults work when local storage is unavailable. */
 	}
 	function resize() {
-		app.device = window.innerWidth < 768 ? 'narrow' : window.innerWidth < 1200 ? 'medium' : 'wide';
+		const width = Math.round(window.innerWidth * displayScale());
+		app.device = width < 768 ? 'narrow' : width < 1200 ? 'medium' : 'wide';
 	}
 	if (prefs.brushSizeKey !== 'Alt') prefs.brushSizeKey = 'Shift';
 	// Before the split every visit saved "both", even with no choice made.

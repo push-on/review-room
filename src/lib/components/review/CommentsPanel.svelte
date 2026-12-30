@@ -1048,7 +1048,7 @@
 	}
 	.foot :global(.compose) { color: var(--second); }
 	.foot :global(.compose .mono) { font-size: 12px; color: var(--iris); }
-	.foot :global(.docked) { max-height: min(38dvh, 320px); }
+	.foot :global(.docked) { max-height: min(calc(38dvh * var(--display-scale, 1)), 320px); }
 	@media (hover: hover) and (pointer: fine) {
 		[role=feed] .who :global(button:last-child) { transition: opacity var(--quick) var(--curve); }
 		[role=feed] article:not(:hover,:focus-within,.active) .who :global(button:last-child) { opacity: .55; }

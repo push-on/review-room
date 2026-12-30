@@ -340,7 +340,7 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(186px, 100%), 1fr));
 		gap: 4px;
-		max-height: min(29dvh, 239px);
+		max-height: min(calc(29dvh * var(--display-scale, 1)), 239px);
 		min-height: 56px;
 		overflow: auto;
 		overscroll-behavior: contain;

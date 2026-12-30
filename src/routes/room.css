@@ -311,8 +311,8 @@ summary svg,
 	border: 0;
 }
 .room-question {
-	max-width: min(410px, calc(100vw - 26px));
-	max-height: calc(100dvh - 26px);
+	max-width: min(410px, calc(calc(100vw * var(--display-scale, 1)) - 26px));
+	max-height: calc(calc(100dvh * var(--display-scale, 1)) - 26px);
 	overflow-y: auto;
 	overflow-wrap: anywhere;
 	box-shadow: var(--fade);
@@ -475,14 +475,14 @@ input[type='range'] {
 	padding: 5px;
 	gap: 2px;
 	z-index: 120;
-	max-width: calc(100vw - 18px);
+	max-width: calc(calc(100vw * var(--display-scale, 1)) - 18px);
 	overscroll-behavior: contain;
 	overflow: auto;
 	line-height: 1.35;
 	animation-duration: var(--move);
 }
 .pop {
-	max-height: min(calc(100dvh - 18px), var(--bits-popover-content-available-height, 100dvh));
+	max-height: min(calc(calc(100dvh * var(--display-scale, 1)) - 18px), var(--bits-popover-content-available-height, calc(100dvh * var(--display-scale, 1))));
 	display: block;
 }
 .pop[data-state='closed'],
@@ -526,7 +526,7 @@ input[type='range'] {
 .room-options [data-slot='select-item'] > span:last-child {
 	align-items: center;
 	min-width: 0;
-	max-width: min(310px, calc(100vw - 80px));
+	max-width: min(310px, calc(calc(100vw * var(--display-scale, 1)) - 80px));
 }
 .pick[data-slot='select-trigger'] {
 	display: inline-flex;
@@ -767,7 +767,7 @@ input[type='range'] {
 }
 .room-tip {
 	z-index: 155;
-	max-width: min(300px, calc(100vw - 24px));
+	max-width: min(300px, calc(calc(100vw * var(--display-scale, 1)) - 24px));
 	overflow-wrap: anywhere;
 	white-space: normal;
 	box-shadow: var(--fade);
@@ -800,7 +800,7 @@ button:disabled[data-tooltip-trigger] {
 
 .pop.versions-list {
 	width: 310px;
-	max-height: min(430px, calc(100dvh - 22px), var(--bits-dropdown-menu-content-available-height, 100dvh));
+	max-height: min(430px, calc(calc(100dvh * var(--display-scale, 1)) - 22px), var(--bits-dropdown-menu-content-available-height, calc(100dvh * var(--display-scale, 1))));
 }
 .pop [data-slot='dropdown-menu-item'] {
 	cursor: pointer;
@@ -833,7 +833,7 @@ button:disabled[data-tooltip-trigger] {
 /* Contextual actions share the same surface and type scale as the select menus. */
 .pop.room-context {
 	width: 228px;
-	max-height: min(calc(100dvh - 18px), var(--bits-context-menu-content-available-height, 90dvh));
+	max-height: min(calc(calc(100dvh * var(--display-scale, 1)) - 18px), var(--bits-context-menu-content-available-height, calc(90dvh * var(--display-scale, 1))));
 	overflow: auto;
 	overscroll-behavior: contain;
 }

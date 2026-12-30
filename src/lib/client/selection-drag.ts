@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import type { Pin, Point, Shape } from '#lib/types.js';
 import { bounds } from '#lib/marks.js';
 import { boxOf, limit, shiftShape } from './geometry.js';
@@ -39,7 +40,7 @@ export class SelectionDrag {
 
 	at(e: Pick<PointerEvent, 'clientX' | 'clientY' | 'altKey'>, snap?: SmartSnap | null): Draft {
 		const b = this.box, limits = this.limits;
-		const dx = (e.clientX - this.x) / this.w, dy = (e.clientY - this.y) / this.h;
+		const dx = (e.clientX - this.x) * displayScale() / this.w, dy = (e.clientY - this.y) * displayScale() / this.h;
 		if (!this.members.size || (!dx && !dy)) {
 			snap?.clear();
 			return this.before;

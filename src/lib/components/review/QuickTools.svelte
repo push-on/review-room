@@ -150,7 +150,7 @@
 	.tool-anchor { display: flex; flex: none; }
 	:global(.pop.quick-tools) {
 		width: max-content;
-		max-width: calc(100vw - 16px);
+		max-width: calc(calc(100vw * var(--display-scale, 1)) - 16px);
 		border-radius: 8px;
 		padding: 4px;
 		background: var(--lift);

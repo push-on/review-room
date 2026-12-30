@@ -39,6 +39,6 @@
 	main {
 		display: grid;
 		place-items: center;
-		min-height: 100dvh;
+		min-height: calc(100dvh * var(--display-scale, 1));
 	}
 </style>

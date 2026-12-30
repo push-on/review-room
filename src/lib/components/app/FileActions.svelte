@@ -80,7 +80,7 @@
 		display: flex;
 		align-items: center;
 		gap: 7px;
-		max-width: min(235px, 72vw);
+		max-width: min(235px, calc(72vw * var(--display-scale, 1)));
 		font-size: 12px;
 		font-weight: 550;
 		color: var(--second);

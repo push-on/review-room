@@ -545,7 +545,7 @@
 		position: fixed;
 		inset: 0;
 		width: 100%;
-		height: 100dvh;
+		height: calc(100dvh * var(--display-scale, 1));
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
@@ -649,8 +649,8 @@
 		pointer-events: none;
 	}
 	.cinema .transport.overlay {
-		padding-inline: clamp(0px, 1vw, 30px);
-		padding-bottom: clamp(2px, 1.1vh, 16px);
+		padding-inline: clamp(0px, calc(1vw * var(--display-scale, 1)), 30px);
+		padding-bottom: clamp(2px, calc(1.1vh * var(--display-scale, 1)), 16px);
 	}
 	.screen-area:has(.overlay) :global(.draft) {
 		bottom: 94px;
@@ -679,12 +679,12 @@
 	.dockLeft .properties.floating { left: 64px; max-width: calc(100% - 72px); }
 	.screen-area:has(.overlay) :global(.reach) { bottom: min(94px, 28%); }
 	.screen-area.hasrange:has(.overlay) :global(.reach) { bottom: min(142px, 32%); }
-	.overlaid .canvas-area :global(.reach) { right: calc(min(var(--panel), 56vw) + 8px); }
+	.overlaid .canvas-area :global(.reach) { right: calc(min(var(--panel), calc(56vw * var(--display-scale, 1))) + 8px); }
 	.properties {
 		height: 44px;
 	}
 	.overlaid .transport {
-		margin-right: min(var(--panel), 56vw);
+		margin-right: min(var(--panel), calc(56vw * var(--display-scale, 1)));
 	}
 	.quiet :global(.float:not(.escape)) {
 		opacity: 0;
@@ -825,7 +825,7 @@
 		width: 100%;
 	}
 	.notes.temporary {
-		width: min(var(--panel), 56vw);
+		width: min(var(--panel), calc(56vw * var(--display-scale, 1)));
 		border-left: 1px solid var(--edge);
 	}
 	.temporary {
@@ -845,7 +845,7 @@
 		z-index: 9;
 	}
 	.film {
-		width: clamp(190px, 18vw, 248px);
+		width: clamp(190px, calc(18vw * var(--display-scale, 1)), 248px);
 		container: filmstrip / inline-size;
 		min-height: 0;
 		border-right: 1px solid var(--edge);
@@ -907,7 +907,7 @@
 		display: grid;
 		place-content: center;
 		justify-items: center;
-		height: 100dvh;
+		height: calc(100dvh * var(--display-scale, 1));
 		gap: 14px;
 	}
 	.missing h1 {
@@ -962,7 +962,7 @@
 			left: 0;
 			top: auto;
 			width: 100%;
-			height: var(--sheet-height, 56dvh);
+			height: var(--sheet-height, calc(56dvh * var(--display-scale, 1)));
 			border-radius: 9px 9px 0 0;
 			overflow: hidden;
 			border: 1px solid var(--edge);
@@ -991,8 +991,8 @@
 	}
 	@media (max-width: 767px) {
 		.work.sheet {
-			--sheet-height: 56dvh;
-			padding-bottom: 56dvh;
+			--sheet-height: calc(56dvh * var(--display-scale, 1));
+			padding-bottom: calc(56dvh * var(--display-scale, 1));
 		}
 		.room:global(.keyboard) .work.sheet { --sheet-height: 100%; padding-bottom: 0; }
 	}
@@ -1001,7 +1001,7 @@
 	}
 	@media (max-height: 500px) and (orientation: landscape) {
 		.work.sheet { padding-bottom: 0; }
-		.notes.temporary { top: 0; left: auto; width: min(var(--panel), 56vw); height: 100%; }
+		.notes.temporary { top: 0; left: auto; width: min(var(--panel), calc(56vw * var(--display-scale, 1))); height: 100%; }
 	}
 	@media (min-width: 768px) and (pointer: fine) {
 		.properties { height: var(--options-height); }

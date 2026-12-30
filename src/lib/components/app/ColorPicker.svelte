@@ -137,7 +137,7 @@
 	hex-color-picker {
 		display: block;
 		width: 100%;
-		height: min(188px, 42dvh);
+		height: min(188px, calc(42dvh * var(--display-scale, 1)));
 		grid-column: 1/-1;
 	}
 	hex-color-picker::part(saturation),

@@ -108,7 +108,7 @@
 		cursor: pointer;
 	}
 	:global(.version-command .version-options) {
-		max-height: min(310px, 40dvh);
+		max-height: min(310px, calc(40dvh * var(--display-scale, 1)));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		min-height: 0;
@@ -171,7 +171,7 @@
 	}
 	@media (max-height: 460px) {
 		:global(.version-command .version-options) {
-			max-height: 30dvh;
+			max-height: calc(30dvh * var(--display-scale, 1));
 		}
 	}
 </style>

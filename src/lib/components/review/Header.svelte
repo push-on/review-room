@@ -312,7 +312,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		min-width: 65px;
-		max-width: 23vw;
+		max-width: calc(23vw * var(--display-scale, 1));
 		padding-right: 4px;
 		line-height: 1.3;
 	}
@@ -380,7 +380,7 @@
 			display: none;
 		}
 		.title {
-			max-width: 21vw;
+			max-width: calc(21vw * var(--display-scale, 1));
 		}
 		header :global(.comments),
 		:global(header .compare) {

@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import { FlickSamples } from './canvas-motion.js';
 
 /** @typedef {0 | 1} Slot */
@@ -9,7 +10,8 @@ import { FlickSamples } from './canvas-motion.js';
 /** @param {Drag} drag @param {PointerEvent} event */
 function dragCamera(drag, event) {
 	const { x, y, scale } = drag.camera;
-	return { x: x - (event.clientX - drag.left) / scale, y: y - (event.clientY - drag.top) / scale, scale };
+	const unit = displayScale() / scale;
+	return { x: x - (event.clientX - drag.left) * unit, y: y - (event.clientY - drag.top) * unit, scale };
 }
 
 /** Decide once on press. A Select drag can never turn into a stroke or a pan.
@@ -109,7 +111,7 @@ export class CanvasNavigation {
 		}
 		const velocity = release ? drag.samples?.velocity(event) : undefined;
 		this.clear();
-		if (velocity) this.motion?.flick(slot, velocity);
+		if (velocity) this.motion?.flick(slot, { x: velocity.x * displayScale(), y: velocity.y * displayScale() });
 		return true;
 	}
 

@@ -27,7 +27,7 @@
 
 <style>
 	main {
-		height: 100dvh;
+		height: calc(100dvh * var(--display-scale, 1));
 		overflow: auto;
 		padding: 0 14px 24px;
 	}
@@ -41,11 +41,11 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 18px 0;
-		margin-bottom: clamp(12px, 4vh, 36px);
+		margin-bottom: clamp(12px, calc(4vh * var(--display-scale, 1)), 36px);
 		border-bottom: 1px solid var(--edge);
 	}
 	section {
-		max-width: clamp(600px, calc((100dvh - 315px) * 1.7778), 900px);
+		max-width: clamp(600px, calc((calc(100dvh * var(--display-scale, 1)) - 315px) * 1.7778), 900px);
 	}
 	@media (max-width: 440px) {
 		header :global(.wordmark > span:last-child) {

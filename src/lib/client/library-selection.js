@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 /** @typedef {{left:number, top:number, width:number, height:number}} Box */
 
 /** Shift uses the visible sort order. A missing anchor starts a new selection.
@@ -44,7 +45,8 @@ export function dragSelect(node, { read, paint }) {
 		const previous = current;
 		const blank = !hit.closest('article');
 		const scroll = getComputedStyle(node).overflowY === 'visible' ? node.parentElement || node : node;
-		const x = down.clientX, y = down.clientY + scroll.scrollTop;
+		const unit = displayScale();
+		const x = down.clientX, y = down.clientY + (scroll.scrollTop / unit);
 		const extend = down.ctrlKey || down.metaKey || down.shiftKey;
 		const base = extend ? previous : new Set();
 		const listeners = new AbortController();
@@ -57,23 +59,23 @@ export function dragSelect(node, { read, paint }) {
 			const bounds = scroll.getBoundingClientRect();
 			const px = Math.max(bounds.left, Math.min(bounds.right, last.clientX));
 			const py = Math.max(bounds.top, Math.min(bounds.bottom, last.clientY));
-			const top = Math.min(y, py + scroll.scrollTop);
+			const top = Math.min(y, py + (scroll.scrollTop / unit));
 			const box = {
 				left: Math.min(x, px), top,
-				width: Math.abs(x - px), height: Math.abs(y - py - scroll.scrollTop)
+				width: Math.abs(x - px), height: Math.abs(y - py - (scroll.scrollTop / unit))
 			};
 			const next = intersecting(box, cards, base);
 			if (next.size !== selected.size || [...next].some((key) => !selected.has(key))) selected = next;
-			paint({ ...box, top: top - scroll.scrollTop }, selected);
+			paint({ left: box.left * unit, top: top * unit - scroll.scrollTop, width: box.width * unit, height: box.height * unit }, selected);
 		};
 		function step() {
 			frame = 0;
 			const bounds = scroll.getBoundingClientRect();
 			const delta = Math.max(0, last.clientY - bounds.bottom + 38) - Math.max(0, bounds.top + 38 - last.clientY);
-			const before = scroll.scrollTop;
+			const before = (scroll.scrollTop / unit);
 			if (delta) scroll.scrollTop += Math.sign(delta) * Math.min(24, Math.ceil(Math.abs(delta) / 2));
 			draw();
-			if (scroll.scrollTop !== before) frame = requestAnimationFrame(step);
+			if (scroll.scrollTop / unit !== before) frame = requestAnimationFrame(step);
 		}
 		/** @param {PointerEvent} event */
 		function move(event) {
@@ -84,7 +86,7 @@ export function dragSelect(node, { read, paint }) {
 				// Measure once in scroll coordinates. Selection only changes paint, never card size.
 				cards = Array.from(node.querySelectorAll('[data-select-key]'), (card) => {
 					const { left, top, width, height } = card.getBoundingClientRect();
-					return { key: card.getAttribute('data-select-key') || '', left, top: top + scroll.scrollTop, width, height };
+					return { key: card.getAttribute('data-select-key') || '', left, top: top + (scroll.scrollTop / unit), width, height };
 				});
 				node.setPointerCapture?.(down.pointerId);
 			}
