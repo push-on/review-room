@@ -1,4 +1,10 @@
 <script lang="ts">
+	import ReleaseNotice from './ReleaseNotice.svelte';
+	import { page } from '$app/state';
+	import LibraryTree from './LibraryTree.svelte';
+	import NewFolder from 'phosphor-svelte/lib/FolderPlusIcon';
+	import Subproject from 'phosphor-svelte/lib/TreeStructureIcon';
+	import Move from '@lucide/svelte/icons/folder-input';
 	import { mediaZoomKey } from '#lib/client/util.js';
 	import { titlePrefix } from '#lib/client/channel.js';
 	import { changePage } from '#lib/client/ui-motion.js';
@@ -11,7 +17,7 @@
 	import FileActions from './FileActions.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
-	import { removeProjects, type LibraryCard } from '#lib/client/library-removal.js';
+	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
 	import TaskProgress from './TaskProgress.svelte';
 	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { prompts } from '#lib/client/prompts.svelte.js';
@@ -76,7 +82,7 @@
 	import Sort from '@lucide/svelte/icons/arrow-up-down';
 	import X from '@lucide/svelte/icons/x';
 
-	let { owner, projects = [], project }: { owner: boolean; projects?: Summary[]; project?: Project } = $props();
+	let { owner, projects = [], project, directory = [] }: { directory?: Pick<Summary,'id'|'title'|'parent'>[]; owner: boolean; projects?: Summary[]; project?: Project } = $props();
 	type Entry = LibraryCard & {
 		href: string;
 		detail: string;
@@ -107,10 +113,20 @@
 		if (project ? to?.params?.pid === project.id && to.params.aid : to?.params?.pid && !to.params.aid)
 			saveGrid({ pid: project?.id ?? '', query, sort, type, status });
 	});
-	const title = $derived(project?.title || 'Projects');
+	let tree: LibraryTree;
+	const folders = $derived(project?.folders || []);
+	const folderIds = $derived(new Set(folders.map(f => f.id)));
+	const current = $derived(folders.find(f => f.id === page.url.searchParams.get('folder')));
+	const folder = $derived(current?.id || '');
+	const parent = $derived(directory.find(n => n.id === project?.parent));
+	const up = $derived(current ? '/p/' + project!.id + (current.parent ? '?folder=' + current.parent : '')
+		: parent ? '/p/' + parent.id : '/');
+	const upName = $derived(current ? folders.find(n => n.id === current.parent)?.title || project!.title : parent?.title || 'Projects');
+	const roots = $derived(new Set(projects.map(p => p.id)));
+	const title = $derived(current?.title || project?.title || 'Projects');
 	const all = $derived.by((): Entry[] => {
 		if (!project)
-			return projects.map((p) => ({
+			return projects.filter(p => query.trim() || !p.parent || !roots.has(p.parent)).map((p) => ({
 				label: p.title,
 				rev: p.rev || 0,
 				versions: p.versions,
@@ -130,7 +146,7 @@
 				keep: p.keep
 			}));
 		const p = project;
-		return p.assets.map((a) => {
+		return p.assets.filter(a => query.trim() || (a.folder && folderIds.has(a.folder) ? a.folder : '') === folder).map((a) => {
 			const v = a.versions.at(-1)!;
 			const note = p.queue?.find((c) => c.asset === a.id);
 			const href = '/p/' + p.id + '/a/' + a.id;
@@ -185,7 +201,7 @@
 	let anchor = '';
 	let box = $state.raw<Box | null>(null);
 	let removing = $state(false);
-	const selectable = $derived(owner && !project);
+	const selectable = $derived(owner);
 	const order = $derived(selectable ? shown.filter((item) => !item.locked).map((item) => item.favorite) : []);
 	const chosen = $derived(shown.filter((item) => selectable && !item.locked && selection.has(item.favorite)));
 	const full = $derived(order.length > 0 && chosen.length === order.length);
@@ -226,7 +242,7 @@
 		if (!selectable || removing || box || !cards.length) return;
 		removing = true;
 		try {
-			const removed = new Set(await removeProjects(cards, permanent));
+			const removed = new Set(await removeCards(cards, permanent));
 			if (removed.size) select(new Set([...selection].filter((key) => !removed.has(key))));
 		} finally {
 			removing = false;
@@ -260,14 +276,14 @@
 	}
 	function chooseOriginal(asset?: string, options = false) {
 		if (owner && !app.localRequest)
-			app.localRequest = { pid: project?.id, project: project?.title, asset, options };
+			app.localRequest = { pid: project?.id, project: project?.title, folder: asset ? undefined : folder || undefined, asset, options };
 	}
 	function dropFiles(e: DragEvent) {
 		if (!owner || !e.dataTransfer?.types.includes('Files')) return;
 		e.preventDefault();
 		if (e.type !== 'drop' || app.localRequest || app.dialog || prompts.current || removing) return;
 		const files = Array.from(e.dataTransfer.files);
-		if (files.length) app.localRequest = { pid: project?.id, project: project?.title, files };
+		if (files.length) app.localRequest = { pid: project?.id, project: project?.title, folder: folder || undefined, files };
 	}
 	function clear() {
 		query = '';
@@ -294,6 +310,11 @@
 			try { await invalidateAll(); } finally { delete saving[key]; }
 		}
 	}
+	function moveItem(item: Entry) {
+		const aid = item.target.aid;
+		if (aid) tree.move('asset', {id: aid, title: item.label, parent: project?.assets.find(a => a.id === aid)?.folder});
+		else tree.move('project', {id: item.target.pid, title: item.label, parent: projects.find(p => p.id === item.target.pid)?.parent});
+	}
 	async function keep(item: Entry) {
 		try {
 			await protect(item.target, !item.keep);
@@ -317,7 +338,7 @@
 			{/if}
 			<header>
 				{#if project}
-					<a href="/" class="crumb" aria-label="Project library"><Back />Projects</a>
+					<a href={up} class="crumb" onclick={clear} aria-label={up === '/' ? 'Project library' : 'Back to ' + upName}><Back /><span class="cut">{upName}</span></a>
 				{:else}
 					<Brand compact />
 				{/if}
@@ -339,21 +360,21 @@
 				<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
 			</header>
 			<section class="content">
+				<ReleaseNotice />
 				<div class="topline">
 					<div class="heading">
-						{#if project}<Button
-								variant="ghost"
-								size="room"
-								class="icon mobile"
-								href="/"
-								title="Projects"
-								aria-label="All projects"
-							>
-								<Back />
-							</Button>{/if}
+
 						{#if project}<span class="folder-icon" data-project-icon={project.id}><FolderOpen aria-hidden="true" /></span>{/if}
 						<h1 title={title}>{title}</h1>
 						<span class="total">{shown.length}</span>
+						{#if owner}
+							{#if project}
+								<ToolButton label="New folder" side="bottom" onclick={() => tree.create('folder')}><NewFolder /></ToolButton>
+							{/if}
+							{#if !folder}
+								<ToolButton label={project ? 'New subproject' : 'New project'} side="bottom" onclick={() => tree.create('project')}><Subproject /></ToolButton>
+							{/if}
+						{/if}
 						{#if owner && all.length}
 							<ToolButton label="Upload media" disabled={!!app.localRequest} side="bottom"
 								hint="Upload media"
@@ -415,7 +436,7 @@
 								</Button>
 							{/if}
 							<ToolButton class={full ? 'clear-picks' : ''}
-								label={full ? 'Clear selection' : 'Select all visible projects'}
+								label={full ? 'Clear selection' : project ? 'Select all visible assets' : 'Select all visible projects'}
 								hint={full ? 'Deselect all' : 'Select all visible · drag to select a group'}
 								shortcut={full ? 'Esc' : 'Ctrl / ⌘ A'} aria-pressed={full}
 								aria-keyshortcuts={full ? 'Escape' : 'Control+A Meta+A'}
@@ -463,6 +484,7 @@
 						<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
 					</Segments>
 				</div>
+				<LibraryTree bind:this={tree} {project} projects={project ? directory : projects} {owner} {folder} {query} {clear} />
 				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0} use:changePage={prefs.grid}>
 					{#each shown as item (item.favorite)}
 						{@const checked = !item.locked && selection.has(item.favorite)}
@@ -603,6 +625,8 @@
 												</Button>
 												{#if owner}
 													<span class="hr"></span>
+													<Button size="room" variant="ghost" class="menu-item"
+														onclick={() => { close(); moveItem(item); }}><Move />Move to…</Button>
 													{#if item.target.aid}
 														<Button size="room" variant="ghost" class="menu-item"
 															onclick={() => { close(); chooseOriginal(item.target.aid); }}>
@@ -674,6 +698,7 @@
 								</Context.Item>
 								{#if owner}
 									<Context.Separator />
+									<Context.Item onSelect={() => moveItem(item)}><Move />Move to…</Context.Item>
 									<Context.Item disabled={!!project?.keep} onSelect={() => keep(item)}>
 										<Shield />{item.keep ? 'Remove protection' : 'Protect from cleanup'}
 									</Context.Item>
@@ -788,6 +813,7 @@
 		font-weight: 510;
 	}
 	.crumb {
+		max-width: 32%;
 		flex-shrink: 0;
 	}
 	.crumb:hover {
@@ -1184,9 +1210,7 @@
 	.empty :global(svg) {
 		color: var(--hint);
 	}
-	.library :global(.mobile) {
-		display: none;
-	}
+
 	@media (hover: none) {
 		.library :global(.fav:not(.star)) {
 			opacity: 1;
@@ -1202,12 +1226,11 @@
 	}
 	@media (max-width: 767px) {
 		.library :global(.desktop-only),
-		.crumb,
 		:global(kbd) {
 			display: none;
 		}
-		.library :global(.mobile) {
-			display: inline-flex;
+		.crumb {
+			min-height: 44px; max-width: 60%;
 		}
 		header {
 			padding: calc(8px + env(safe-area-inset-top)) clamp(6px, calc(3vw * var(--display-scale, 1)), 12px) 0;
@@ -1225,11 +1248,12 @@
 			padding: 20px 14px calc(30px + env(safe-area-inset-bottom));
 		}
 		.heading {
-			gap: 6px;
+			gap: 3px;
 		}
+		.heading .folder-icon { display: none; }
 		.heading h1 {
 			min-width: 0;
-			font-size: 23px;
+			font-size: clamp(16px,5vw,23px);
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;

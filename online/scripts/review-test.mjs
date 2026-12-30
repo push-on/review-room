@@ -146,3 +146,35 @@ await call("storage",{action:"capacity",size:2**31},"POST",413);
 assert.equal((await call("storage")).policy.limitGB,1);
 await call("storage",{action:"policy",limitGB:0,cleanup:false,days:30});
 console.log("Passed image, image pair, tile, audio, range note and cloud limit tests.");
+
+// Selection is frozen at the revision shown on the cards. Test a real batch
+// (including notes), cancellation guards, Trash, restoration and permanent removal.
+const pick = async () => (await call(path)).rev;
+const moveAssets = (ids,rev,extra={},status=200) => call("storage",{
+  action:"remove", scope:"asset", permanent:false,
+  items:ids.map(aid=>({pid:id,aid,rev})), ...extra
+},"POST",status);
+const selected = [still.asset,audio.asset];
+const initialRev = await pick();
+await moveAssets(selected,initialRev-1,{},409);
+await moveAssets(selected,initialRev,{permanent:true},403);
+await moveAssets([still.asset,still.asset],initialRev,{},400);
+await call("storage",{action:"protect",target:{pid:id,aid:audio.asset},enabled:true});
+await moveAssets(selected,await pick(),{},403);
+assert.ok((await call(path)).assets.some(a=>a.id===still.asset));
+await call("storage",{action:"protect",target:{pid:id,aid:audio.asset},enabled:false});
+const removed=await moveAssets(selected,await pick());
+assert.equal(removed.trash.length,2);
+assert.deepEqual(removed.removed,selected.map(aid=>id+"/"+aid));
+assert.equal((await call("storage")).assetTrash.filter(x=>x.pid===id).length,2);
+assert.equal((await call(path)).assets.some(a=>selected.includes(a.id)),false);
+const restoredBatch=await call("storage",{action:"restore",items:removed.trash});
+assert.equal(restoredBatch.done,2);
+assert.ok((await call(path+"?asset="+audio.asset)).comments.some(c=>c.id===audioNote.id));
+await call("storage",{action:"restore",items:removed.trash},"POST",404);
+const purge=await moveAssets([still.asset],await pick(),{permanent:true,confirm:"permanently-delete"});
+assert.equal(purge.trash.length,0);
+assert.equal(purge.removed.length,1);
+assert.equal((await call(path)).assets.some(a=>a.id===still.asset),false);
+assert.equal((await call("storage")).assetTrash.filter(x=>x.pid===id).length,0);
+console.log("Passed bulk selection, revision, protection, confirmation, Trash, Undo, note restoration and permanent removal.");

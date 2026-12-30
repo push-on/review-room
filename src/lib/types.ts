@@ -92,7 +92,9 @@ export type AttachedReference = {
 	version: number;
 	created: string;
 };
+export type Folder = { id: string; title: string; parent: string };
 export type Asset = {
+	folder?: string;
 	references?: AttachedReference[];
 	referenceEvent?: string;
 	id: string;
@@ -105,6 +107,8 @@ export type Asset = {
 	notes?: number;
 };
 export type Project = {
+	parent?: string;
+	folders?: Folder[];
 	id: string;
 	title: string;
 	created: string;
@@ -117,6 +121,7 @@ export type Project = {
 	queue?: Pick<Comment, 'id' | 'asset' | 'v' | 't'>[];
 };
 export type Summary = {
+	parent?: string;
 	preview?: { id: string; kind: Kind; poster: string | null }[];
 	id: string;
 	title: string;

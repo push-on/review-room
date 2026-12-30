@@ -10,6 +10,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { onMount, untrack } from 'svelte';
 	import { app, prefs, settings } from '#lib/client/state.svelte.js';
+	import { referenceDrop } from '#lib/client/reference-drop.js';
 	import { Review } from '#lib/client/review.svelte.js';
 	import { within, clock } from '#lib/client/util.js';
 	import type { Project } from '#lib/types.js';
@@ -20,6 +21,7 @@
 	import Tools from './Tools.svelte';
 	import Surface from './Surface.svelte';
 	import AudioStage from './AudioStage.svelte';
+	import FloatingNotes from './FloatingNotes.svelte';
 	import CommentsPanel from './CommentsPanel.svelte';
 	import Transport from './Transport.svelte';
 	import Filmstrip from './Filmstrip.svelte';
@@ -67,13 +69,15 @@
 	);
 	// Tool changes must never take space from the picture. Comparisons already have a fixed row.
 	const floatingProps = $derived(properties && !showCompare);
-	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
+	const floatingNotes = $derived(notes && r.tab === 'notes' && r.layout.notes === 'auto' && app.device !== 'narrow');
+	const overlaid = $derived(!floatingNotes && notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
 	const movable = $derived(tools && !narrow);
 	// Retain the dock gutter while tools auto-hide so showing the toolbar
 	// never moves a guide or blocks the strip where a drag starts.
 	const dockSpace = $derived(movable || (r.rulerSize > 0 && !narrow && !r.focus && !r.cinema && r.layout.tools === 'auto'));
 	const dockTools = $derived(!movable && tools && !narrow && (r.layout.tools === 'pinned' || film));
+	let workHeight = $state(0);
 	let workWidth = $state(0);
 	let filmWidth = $state(0);
 	let panel = $state<ReturnType<typeof Resizable.Pane>>();
@@ -325,6 +329,7 @@
 		<div
 			class="work"
 			bind:clientWidth={workWidth}
+			bind:clientHeight={workHeight}
 			class:overlaid
 			class:sheet={notes && narrow}
 			class:poptools={tools && narrow && r.layout.tools === 'auto'}
@@ -366,7 +371,7 @@
 							</div>
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
-							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0d'}>
+							<div class="canvas-area" use:referenceDrop={r} style:background={r.still ? prefs.background : '#0d0d0d'}>
 								{#if movable}<ToolDock {r} />{/if}
 								<div
 									class="stage"
@@ -560,7 +565,9 @@
 					</Resizable.Pane>
 				{/if}
 			</Resizable.PaneGroup>
-			{#if notes && !docked}
+			{#if floatingNotes}
+				<FloatingNotes {r} width={workWidth} height={workHeight} />
+			{:else if notes && !docked}
 				<aside
 					class="notes temporary"
 					transition:flyPanel={'right'}
@@ -630,8 +637,9 @@
 		outline-offset: 0;
 	}
 	.work :global(.panel-edge:after) {
-		width: 9px;
+		width: 12px;
 	}
+	.work :global(.panel-edge:before) { content: ""; position: absolute; width: 4px; height: 36px; background: var(--hint); border-radius: 4px; opacity: .65; }
 	.work :global(.panel-edge:hover),
 	.work :global(.panel-edge:focus-visible) {
 		background: var(--iris);
@@ -1080,5 +1088,20 @@
 	@media (orientation: landscape) {
 		.room:global(.composing) .work.sheet { padding-bottom: 0; }
 		.room:global(.composing) .work.sheet .notes.temporary { height: 100%; }
+	}
+	.canvas-area:global([data-reference-drop])::after {
+		content: 'Drop to compare';
+		position: absolute;
+		inset: 8px 8px 8px 50%;
+		display: grid;
+		place-items: center;
+		z-index: 40;
+		pointer-events: none;
+		background: rgb(0 0 0 / 64%);
+		color: white;
+		border: 2px dashed rgb(255 255 255 / 70%);
+		border-radius: 6px;
+		font-size: 15px;
+		font-weight: 600;
 	}
 </style>

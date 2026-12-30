@@ -13,7 +13,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.3.0';
+export const VERSION = '3.4.0';
 
 /** @param {unknown} input */
 function fileLinks(input) {
@@ -164,11 +164,10 @@ export class Store {
 	/** @param {string} name */
 	findProject(name) {
 		name = String(name || '').trim();
-		for (const id of this.ids()) {
-			const p = this.load(id);
-			if (p && (id === name || String(p.title).toLowerCase() === name.toLowerCase())) return p;
-		}
-		return null;
+		if (SAFE.test(name) && this.snapshot(name)) return this.require(name);
+		const matches = this.allIds().filter(id => this.snapshot(id)?.title.toLowerCase() === name.toLowerCase());
+		if (matches.length > 1) throw new HttpError(409, 'Multiple projects match. Use the project ID.');
+		return matches.length ? this.require(matches[0]) : null;
 	}
 	/** @param {any} p @param {string} aid */
 	static asset(p, aid) {
@@ -194,14 +193,15 @@ export class Store {
 		throw new HttpError(404, `no comment '${cid}'`);
 	}
 
-	/** @param {string} title */
-	create(title) {
+	/** @param {string} title @param {string} [parent] */
+	create(title, parent = '') {
 		title = String(title || '')
 			.trim()
 			.slice(0, 120);
 		if (!title) throw new HttpError(400, 'title required');
 		return withLock(path.join(this.root, '.lock'), () => {
-			const p = { id: slug(title, this.allIds()), title, created: now(), assets: [], comments: [] };
+			if (typeof parent !== 'string' || (parent && (!SAFE.test(parent) || !this.snapshot(parent)))) throw new HttpError(400, 'Invalid parent project');
+			const p = { id: slug(title, this.allIds()), ...(parent ? { parent } : {}), title, created: now(), assets: [], comments: [] };
 			this._save(p);
 			return p;
 		});
@@ -343,6 +343,72 @@ export class Store {
 					.slice(0, 120) || aid;
 		});
 	}
+	/** Change logical membership only. Never relocate a project directory or media.
+	 * @param {string} pid @param {any} change */
+	organize(pid, change) {
+		return this.edit(pid, (p) => {
+			/** @type {import('../types.js').Folder[]} */
+			const folders = p.folders ??= [];
+			const { action, id, parent, title } = change;
+			if (action === 'move-project') {
+				if (typeof parent !== 'string' || (parent && !SAFE.test(parent))) throw new HttpError(400, 'Choose a project');
+				const seen = new Set([pid]);
+				let next = parent;
+				while (next) {
+					if (seen.has(next)) throw new HttpError(409, 'Cannot nest a project inside itself');
+					seen.add(next);
+					const ancestor = this.snapshot(next);
+					if (!ancestor) {
+						if (next === parent) throw new HttpError(404, 'Project not found');
+						break;
+					}
+					next = ancestor.parent;
+				}
+				if (parent) p.parent = parent;
+				else delete p.parent;
+				return;
+			}
+			const folder = folders.find(f => f.id === id);
+			if (action !== 'create-folder' && action !== 'move-asset' && !folder)
+				throw new HttpError(404, 'Folder not found');
+			if (action === 'remove-folder') {
+				if (folders.some(f => f.parent === id) || p.assets.some((/** @type {any} */ a) => a.folder === id))
+					throw new HttpError(409, 'Move the contents out first');
+				p.folders = folders.filter(f => f.id !== id);
+				return;
+			}
+			const dest = action === 'rename-folder' ? folder?.parent : parent;
+			if (typeof dest !== 'string' || (dest && !folders.some(f => f.id === dest)))
+				throw new HttpError(404, 'Destination folder not found');
+			if (action === 'move-asset') {
+				const a = Store.asset(p, id);
+				if (dest) a.folder = dest;
+				else delete a.folder;
+				return;
+			}
+			const name = action === 'move-folder' ? folder?.title : typeof title === 'string' && title.trim();
+			if (!name || name.length > 120) throw new HttpError(400, 'Enter a folder name (1–120 characters)');
+			if (folders.some(f => (action === 'create-folder' || f !== folder) && f.parent === dest && f.title.toLowerCase() === name.toLowerCase()))
+				throw new HttpError(409, 'This folder name is already in use');
+			if (action === 'create-folder') {
+				const created = { id: newId(), title: name, parent: dest };
+				folders.push(created);
+				return created;
+			}
+			if (folder && action === 'rename-folder') folder.title = name;
+			else if (folder && action === 'move-folder') {
+				const seen = new Set([id]);
+				let next = dest;
+				while (next) {
+					if (seen.has(next)) throw new HttpError(409, 'Cannot nest a folder inside itself');
+					seen.add(next);
+					next = folders.find(f => f.id === next)?.parent ?? '';
+				}
+				folder.parent = dest;
+			} else throw new HttpError(400, 'Unknown organization action');
+		});
+	}
+
 	/** @param {string} pid @param {string} title */
 	renameProject(pid, title) {
 		title = String(title || '')
@@ -630,6 +696,7 @@ export class Store {
 		const c = open[0];
 		return {
 			id: p.id,
+			...(p.parent ? { parent: p.parent } : {}),
 			title: p.title,
 			updated: p.updated,
 			rev: p.rev || 0,

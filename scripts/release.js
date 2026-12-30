@@ -125,6 +125,8 @@ async function smokeTest(staging, dir) {
 			'add_comment',
 			'get_frame',
 			'list_projects',
+			'manage_library',
+			'compare_versions',
 			'list_favorites',
 			'set_favorite',
 			'list_comments',

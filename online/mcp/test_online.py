@@ -5,6 +5,13 @@ import server as s, mcp_upload as m
 real=s.http.client.HTTPConnection
 s.auth.get=lambda *args:'localQA'
 s.http.client.HTTPSConnection=lambda *args,**kw:real('127.0.0.1',8798)
+covered=set()
+real_manage=m.manage
+def managed(action,**kwargs):
+    result=real_manage(action,**kwargs)
+    covered.add(action)
+    return result
+m.manage=managed
 def get(path):
     c=real('127.0.0.1',8798)
     c.request('GET',path,headers={'oai-authenticated-user-id':'test'})
@@ -94,3 +101,70 @@ runpy.run_path('mcp_upload.py',run_name='__main__')"""],input=json.dumps(dict(js
     assert manage('delete_project',data={'rev':rev})['trash']==[pid]
     assert manage('restore_project')['done']==1
     print('PASS comment actions, append v2, trash and restore')
+
+    ids=m.call('list_online',{})
+    assert any(row['id']==pid for row in ids)
+    assert len(m.call('list_online',{'project':pid})[0]['versions'])==2
+    assert m.manage('compare_versions',project=pid,asset=aid,data={'left':1,'right':2})['url'].endswith('/compare?l=1&r=2&target=a&mode=split')
+    fail(lambda:manage('compare_versions',asset=aid,data={'left':2,'right':2}))
+    fail(lambda:manage('compare_versions',asset=aid,data={'left':1,'right':99}))
+    sub=m.manage('create_project',data={'title':'Child','parent':pid})['id']
+    assert m.manage('get_review',project=sub)['parent']==pid
+    fail(lambda:manage('move_project',data={'parent':sub}))
+    m.manage('move_project',project=sub,data={'parent':''})
+    m.manage('move_project',project=sub,data={'parent':pid})
+    assert any(row.get('parent')==pid and row['id']==sub for row in m.call('list_online',{}))
+    f=manage('create_folder',data={'title':'Cuts'})['folder']
+    nested=manage('create_folder',data={'title':'A','parent':f})['folder']
+    manage('rename_folder',data={'folder':nested,'title':'B'})
+    fail(lambda:manage('move_folder',data={'folder':f,'parent':nested}))
+    manage('move_folder',data={'folder':nested,'parent':''})
+    manage('move_asset',asset=aid,data={'parent':f})
+    fail(lambda:manage('remove_folder',data={'folder':f}))
+    extra=m.call('upload_review',{'project':pid,'folder':nested,'file':str(red)})['asset']
+    fail(lambda:m.upload(pid,blue,folder='absent'))
+    fail(lambda:m.upload(pid,blue,asset=aid,folder=f))
+    assert any(a.get('folder')==nested and a['id']==extra for a in m.call('list_online',{'project':pid}))
+    manage('move_asset',asset=extra,data={'parent':''})
+    manage('remove_folder',data={'folder':nested})
+    before_denial=manage('get_review')['rev']
+    fail(lambda:s.api('projects/'+pid,None,'PATCH'))
+    assert manage('get_review')['rev']==before_denial
+    print('PASS list, compare, nested projects, folders, moves, upload destination, cycle and permission checks')
+    manage('rename',asset=aid,data={'title':'Renamed'})
+    manage('set_status',asset=aid,data={'status':'approved','v':2})
+    manage('set_cuts',asset=aid,data={'v':2,'cuts':[{'start':0.25,'end':0.5}]})
+    words={'lines':[{'start':0,'end':0.5,'text':'test'}]}
+    manage('set_transcript',asset=aid,data={'v':2,'transcript':words})
+    assert manage('get_transcript',asset=aid,data={'v':2})['transcript']==words
+    manage('reopen',comment=c['id'])
+    manage('edit_comment',comment=c['id'],data={'text':'Edited note'})
+    rid=c['replies'][0]['id']
+    manage('edit_reply',comment=c['id'],data={'reply_id':rid,'reply_text':'Edited reply'})
+    edited=manage('list_comments',asset=aid)[0]
+    assert edited['status']=='open' and edited['text']=='Edited note' and edited['replies'][0]['text']=='Edited reply'
+    manage('delete_reply',comment=c['id'],data={'reply_id':rid})
+    assert not manage('list_comments',asset=aid)[0]['replies']
+    manage('remove_reference',asset=aid,data={'reference_id':p['assets'][0]['references'][0]['id']})
+    key=pid+'/'+aid
+    manage('set_favorite',data={'key':key,'favorite':True})
+    assert key in manage('list_favorites')['keys']
+    manage('set_favorite',data={'key':key,'favorite':False})
+    policy=manage('storage')['policy']
+    assert manage('set_storage',data=policy)==policy
+    manage('protect',asset=extra,data={'enabled':True})
+    fail(lambda:manage('delete_review',asset=extra,data={'rev':manage('get_review')['rev']}))
+    manage('protect',asset=extra,data={'enabled':False})
+    trash=manage('delete_review',asset=extra,data={'rev':manage('get_review')['rev']})
+    assert any(x['id']==trash['trash_id'] for x in manage('storage')['assetTrash'])
+    fail(lambda:manage('purge_review',data=trash))
+    manage('purge_review',data={**trash,'confirm':'permanently-delete'})
+    fail(lambda:manage('restore_review',data={'rev':manage('get_review')['rev'],'trash_id':trash['trash_id']}))
+    child_rev=m.manage('get_review',project=sub)['rev']
+    fail(lambda:m.manage('delete_project',project=sub,data={'rev':child_rev-1}))
+    m.manage('delete_project',project=sub,data={'rev':child_rev})
+    fail(lambda:m.manage('purge_project',project=sub,data={'rev':child_rev}))
+    m.manage('purge_project',project=sub,data={'rev':child_rev,'confirm':'permanently-delete'})
+    assert all(x['id']!=sub for x in manage('storage')['rows'])
+    assert covered==set(m.actions),set(m.actions)-covered
+    print('PASS all four MCP tools and',len(m.actions),'management actions including transcripts, replies, protection and purges')

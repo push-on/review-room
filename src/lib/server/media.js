@@ -22,7 +22,7 @@ import { cleanChanges } from '../history.js';
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {import('../types.js').Version} Version */
 /** @typedef {import('../types.js').Kind} Kind */
-/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string,progress?:(n:number)=>void}} ImportOptions */
+/** @typedef {{folder?:string,asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string,progress?:(n:number)=>void}} ImportOptions */
 export const VIDEO_EXT = ['.mp4', '.mov', '.webm', '.m4v'];
 export const AUDIO_EXT = ['.wav', '.mp3', '.m4a'];
 export const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -620,6 +620,11 @@ export function ingest(store, pid, source, name, opt = {}) {
 							.trim()
 							.slice(0, 120) || 'Untitled';
 					a = { id: store.assetId(p, title), title, created: now(), versions: [] };
+					if (opt.folder) {
+						if (!p.folders?.some((/** @type {any} */ f) => f.id === opt.folder))
+							throw new HttpError(409, 'Destination folder no longer exists');
+						a.folder = opt.folder;
+					}
 					p.assets.push(a);
 				}
 				const n = Math.max(a.highest || 0, ...a.versions.map((/** @type {any} */ x) => x.n)) + 1;

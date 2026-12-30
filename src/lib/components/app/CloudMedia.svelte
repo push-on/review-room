@@ -24,7 +24,7 @@
    for(let i=finished;i<items.length;i++){
     const version=await prepare(items[i],quality,(stage,n)=>{busy=stage;progress=n},pair&&canPair?files[1]:undefined);
     if(!pid)pid=(await api('POST','/api/projects',{title:title.trim()||items[0].name.replace(/\.[^.]+$/,'')})).id;
-    const res=await api('POST','/api/projects/'+pid+'/upload',{asset:request.asset,referenceFor:request.referenceFor,version});
+    const res=await api('POST','/api/projects/'+pid+'/upload',{asset:request.asset,folder:request.folder,referenceFor:request.referenceFor,version});
     finished++;href='/p/'+pid+'/a/'+res.asset+'?v='+res.v;
    }
    app.localRequest=null;

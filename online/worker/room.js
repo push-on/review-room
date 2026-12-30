@@ -1,6 +1,6 @@
 import {track,forget,videoName,sweep,checkVideo} from "./transfers.js";
 import shell from "./shell.json";
-import { Store, newId, now, HttpError } from "./model.js";
+import { Store, newId, now, HttpError, appVersion } from "./model.js";
 import { projectPreview } from "./project-preview.js";
 const json = (data, status = 200) =>
   Response.json(data ?? { ok: true }, {
@@ -43,7 +43,7 @@ async function load(db, id, trash = 0) {
   requireValue(row, "Project unavailable", 404);
   return JSON.parse(row.data);
 }
-async function write(db, p) {
+async function write(db, p, checkParent = false) {
   const before = p.rev++;
   p.updated = now();
   const data = JSON.stringify(p);
@@ -52,11 +52,15 @@ async function write(db, p) {
     "This project is full. Create another project.",
     413,
   );
+  // Recheck ancestry in the same SQL statement. Two simultaneous moves
+  // may have passed the client's cycle check against different snapshots.
+  const guard = checkParent ?
+    " AND EXISTS (SELECT 1 FROM boards WHERE id=? AND trashed=0)" +
+    " AND NOT EXISTS (WITH RECURSIVE ancestors(id) AS (SELECT ? UNION SELECT json_extract(data,'$.parent')" +
+    " FROM boards JOIN ancestors ON boards.id=ancestors.id) SELECT 1 FROM ancestors WHERE id=?)" : "";
   const result = await db
-    .prepare(
-      "UPDATE boards SET data=?,summary=?,rev=? WHERE id=? AND rev=? AND trashed=0",
-    )
-    .bind(data, summary(p), p.rev, p.id, before)
+    .prepare("UPDATE boards SET data=?,summary=?,rev=? WHERE id=? AND rev=? AND trashed=0" + guard)
+    .bind(data, summary(p), p.rev, p.id, before, ...(checkParent ? [p.parent, p.parent, p.id] : []))
     .run();
   requireValue(
     result.meta.changes,
@@ -268,6 +272,87 @@ async function checkSpace(db, extra) {
     413,
   );
 }
+// Both the private MCP and the owner's UI use the same revision-checked Trash.
+// Never accept an asset snapshot from a client. Only restore server-owned entries.
+function takeReview(p, aid, version) {
+  requireValue(typeof aid === "string" && aid, "Choose a review");
+  requireValue(version === undefined || (Number.isInteger(version) && version > 0));
+  const a = Store.asset(p, aid);
+  const versions = version === undefined ? a.versions : [Store.version(a, version)];
+  requireValue(!p.keep && !a.keep && !versions.some(v => v.keep), "Protected review", 403);
+  const affected = n => versions.some(v => v.n === n);
+  requireValue(!p.assets.some(other => other.references?.some(ref => ref.asset === a.id && affected(ref.version))),
+    "Detach this reference before moving it to Trash", 409);
+  const selected = c => c.asset === a.id && affected(c.v);
+  a.high = Math.max(a.high || 0, ...a.versions.map(v => v.n));
+  const entry = {id: newId(), asset: {...a, versions}, notes: p.comments.filter(selected), deleted: now()};
+  p.comments = p.comments.filter(c => !selected(c));
+  a.versions = a.versions.filter(v => !affected(v.n));
+  if (!a.versions.length) p.assets = p.assets.filter(other => other !== a);
+  return entry;
+}
+
+function extractTrash(p, id) {
+  const i = p.reviewTrash?.findIndex(x => x.id === id) ?? -1;
+  requireValue(i >= 0, "Review unavailable", 404);
+  return p.reviewTrash.splice(i, 1)[0];
+}
+
+function restoreReview(p, entry) {
+  const existing = p.assets.find(a => a.id === entry.asset.id);
+  if (existing) {
+    requireValue(!existing.versions.some(v => entry.asset.versions.some(old => old.n === v.n)), "Version already in use", 409);
+    existing.versions.push(...entry.asset.versions);
+    existing.versions.sort((a,b) => a.n - b.n);
+  } else {
+    if (entry.asset.folder && !p.folders?.some(f => f.id === entry.asset.folder)) delete entry.asset.folder;
+    p.assets.push(entry.asset);
+  }
+  p.comments.push(...entry.notes);
+}
+
+// Schedule deletion before the conditional board write. If it loses a race, the
+// sweeper sees the original record and retains its objects. Shared media is safe.
+async function retireReviews(db, entries) {
+  const names = new Set(entries.flatMap(e => e.asset.versions.flatMap(files)));
+  const rows = [...names].map(name => db.prepare("INSERT OR IGNORE INTO preferences VALUES (?,?,?)")
+    .bind("transfer:" + name, "retired", Date.now()));
+  for (let i = 0; i < rows.length; i += 60) await db.batch(rows.slice(i, i + 60));
+}
+
+async function removeReviews(db, b, result) {
+  const pid = b.items[0]?.pid;
+  requireValue(typeof pid === "string" && !!pid && b.items.length &&
+    b.items.every(item => item.pid === pid && item.aid && item.v === undefined && !item.trash) &&
+    new Set(b.items.map(item => item.aid)).size === b.items.length, "Choose reviews in one project");
+  requireValue(typeof b.permanent === "boolean" && (!b.permanent || b.confirm === "permanently-delete"),
+    "Explicit confirmation required", 403);
+  const p = await load(db, pid);
+  requireValue(b.items.every(item => item.rev === p.rev), "Project changed. Refresh before continuing.", 409);
+  const entries = b.items.map(item => takeReview(p, item.aid));
+  if (b.permanent) {
+    await retireReviews(db, entries);
+    result.freed = entries.reduce((sum, e) => sum + e.asset.versions.reduce((n,v) => n + (v.size || 0), 0), 0);
+  } else {
+    (p.reviewTrash ||= []).push(...entries);
+    result.trash = entries.map(e => pid + ":" + e.id);
+  }
+  await write(db, p);
+  result.removed = entries.map(e => pid + "/" + e.asset.id);
+  result.done = entries.length;
+  return json(result);
+}
+
+async function trashRows(db) {
+  const {results} = await db.prepare(`SELECT b.id AS pid,b.rev,json_extract(b.summary,'$.title') AS project,
+    json_extract(e.value,'$.asset.title') AS title, json_extract(e.value,'$.id') AS id,
+    json_extract(e.value,'$.deleted') AS deleted,
+    (SELECT SUM(json_extract(v.value,'$.size')) FROM json_each(e.value,'$.asset.versions') v) AS bytes,
+    (SELECT group_concat(json_extract(v.value,'$.n')) FROM json_each(e.value,'$.asset.versions') v) AS versions
+    FROM boards b,json_each(b.data,'$.reviewTrash') e WHERE b.trashed=0 ORDER BY deleted DESC`).all();
+  return results;
+}
+
 async function storage(db, bucket, b) {
   if (b.action === "policy") {
     const cfg = {
@@ -301,15 +386,17 @@ async function storage(db, bucket, b) {
     await db.prepare("SELECT summary,trashed FROM boards").all()
   ).results.map((r) => ({ ...JSON.parse(r.summary), trash: !!r.trashed }));
   const used = rows.reduce((sum, x) => sum + x.bytes, 0);
-  if (!b.action)
+  if (!b.action) {
+    const assetTrash = await trashRows(db);
     return json({
-      rows,
+      rows, assetTrash,
       policy: cfg,
       limit: cfg.limitGB * 1024 ** 3,
       warning: 90,
       used,
-      trash: rows.filter((x) => x.trash).reduce((s, x) => s + x.bytes, 0),
+      trash: rows.filter((x) => x.trash).reduce((s, x) => s + x.bytes, 0) + assetTrash.reduce((n,x) => n + (x.bytes || 0), 0),
     });
+  }
   if (b.action === "protect") {
     const { pid, aid, v } = b.target,
       p = await load(db, pid);
@@ -328,6 +415,16 @@ async function storage(db, bucket, b) {
     done: 0,
   };
   requireValue(Array.isArray(b.items));
+  if (b.action === "remove" && b.scope === "asset") return removeReviews(db, b, result);
+  if (b.action === "restore" && b.items.some(id => typeof id === "string" && id.includes(":"))) {
+    const [pid] = b.items[0].split(":");
+    requireValue(b.items.every(id => typeof id === "string" && id.startsWith(pid + ":")));
+    const p = await load(db, pid);
+    for (const id of b.items) restoreReview(p, extractTrash(p, id.slice(pid.length + 1)));
+    await write(db, p);
+    return json({...result, done: b.items.length});
+  }
+  requireValue(!b.scope || b.scope === "project");
   for (const item of b.items) {
     const restore = b.action === "restore",
       id = restore ? item : item.pid;
@@ -380,7 +477,7 @@ async function storage(db, bucket, b) {
       }
       result.removed.push(id);
     } catch (e) {
-      result.failures.push({ key: id, message: e.message });
+      result.failures.push(restore ? e.message : { key: id, message: e.message });
     }
   }
   return json(result);
@@ -428,7 +525,7 @@ async function route(req, env) {
   if (route === "info")
     return json({
       role: "owner",
-      version: "3.3.0",
+      version: appVersion,
       share: false,
       updates: "Managed by Sites",
     });
@@ -462,7 +559,7 @@ async function route(req, env) {
       const list = (
         await db.prepare("SELECT summary FROM boards WHERE trashed=0").all()
       ).results.map((r) => JSON.parse(r.summary));
-      if (service) return json(list.map(({ id, title }) => ({ id, title })));
+      if (service || q.has("directory")) return json(list.map(({ id, title, parent }) => ({ id, title, parent })));
       if (!cfg.cleanup) return json(list);
       const kept = [];
       for (const entry of list) {
@@ -491,15 +588,20 @@ async function route(req, env) {
       }
       return json(kept);
     }
-    requireValue(b.title?.trim());
+    requireValue(method === "POST" && typeof b.title === "string" && b.title.trim());
     const project = make(b.title.trim().slice(0, 120));
+    if (b.parent) {
+      requireValue(typeof b.parent === "string");
+      await load(db, b.parent);
+      project.parent = b.parent;
+    }
     await insert(db, project);
     return json({ id: project.id });
   }
   const p = await load(db, pid),
     store = new Store(p);
-  if (service && read && !(control && q.has("details"))) {
-    return json(p.assets.map(a => ({id:a.id, title:a.title,
+  if (service && read && !area && !(control && q.has("details"))) {
+    return json(p.assets.map(a => ({id:a.id, title:a.title, folder:a.folder,
       versions:a.versions.map(v => ({n:v.n, kind:v.kind, pair:!!v.pair, file:v.file}))})));
   }
   if (read && !area && !control) delete p.reviewTrash;
@@ -509,46 +611,32 @@ async function route(req, env) {
         ? { same: true }
         : store.view(p, q.get("asset"), true),
     );
-  if(control && area==="bin" && method==="POST"){
-    const bin=p.reviewTrash ||= [];
-    requireValue(b.rev===p.rev,"Project changed. Refresh before continuing.",409);
-    if(b.action==="restore_review" || b.action==="purge_review"){
-      const i=bin.findIndex(x=>x.id===b.trash_id);
-      requireValue(i>=0,"Review unavailable",404);
-      const [entry]=bin.splice(i,1);
-      if(b.action==="purge_review"){
-        requireValue(!p.keep && b.confirm==="permanently-delete","Explicit confirmation required",403);
-        for(const name of entry.asset.versions.flatMap(files))
-          await db.prepare("INSERT OR IGNORE INTO preferences VALUES (?,?,?)").bind("transfer:"+name,"retired",Date.now()).run();
-      }else{
-        const existing=p.assets.find(a=>a.id===entry.asset.id);
-        if(existing){
-          requireValue(!existing.versions.some(v=>entry.asset.versions.some(old=>old.n===v.n)),"Version already in use",409);
-          existing.versions.push(...entry.asset.versions);
-          existing.versions.sort((a,b)=>a.n-b.n);
-        }else p.assets.push(entry.asset);
-        p.comments.push(...entry.notes);
-      }
-      await write(db,p);
-      return json({ok:true,rev:p.rev});
+  if (!area && method === "PATCH" && (!service || control)) {
+    if (b.action === "move-project" && b.parent) {
+      const rows = await db.prepare("SELECT summary FROM boards WHERE trashed=0").all();
+      store.directory = rows.results.map(r => JSON.parse(r.summary));
     }
-    requireValue(b.action==="delete_review" && b.asset,"Select the asset to move to Trash");
-    const a=Store.asset(p,b.asset);
-    requireValue(b.v===undefined || (Number.isInteger(b.v) && b.v>0));
-    const versions=b.v===undefined ? a.versions : [Store.version(a,b.v)];
-    requireValue(!p.keep && !a.keep && !versions.some(v=>v.keep),"Protected review",403);
-    const affected=n=>versions.some(v=>v.n===n);
-    requireValue(!p.assets.some(other=>other.references?.some(ref=>ref.asset===a.id && affected(ref.version))),
-      "Detach this reference before moving it to Trash",409);
-    const selected=c=>c.asset===a.id && affected(c.v);
-    const id=newId();
-    a.high=Math.max(a.high||0,...a.versions.map(v=>v.n));
-    bin.push({id,asset:{...a,versions},notes:p.comments.filter(selected),deleted:now()});
-    p.comments=p.comments.filter(c=>!selected(c));
-    a.versions=a.versions.filter(v=>!affected(v.n));
-    if(!a.versions.length)p.assets=p.assets.filter(other=>other!==a);
-    await write(db,p);
-    return json({trash_id:id,rev:p.rev});
+    const created = store.organize(pid, b);
+    await write(db, p, b.action === "move-project" && !!b.parent);
+    return json({ok: true, rev: p.rev, ...(created && {folder: created.id})});
+  }
+  if ((!service || control) && area === "bin" && method === "POST") {
+    requireValue(b.rev === p.rev, "Project changed. Refresh before continuing.", 409);
+    if (b.action === "restore_review" || b.action === "purge_review") {
+      const entry = extractTrash(p, b.trash_id);
+      if (b.action === "purge_review") {
+        requireValue(!p.keep && !entry.asset.keep && !entry.asset.versions.some(v => v.keep) &&
+          b.confirm === "permanently-delete", "Protected review or missing confirmation", 403);
+        await retireReviews(db, [entry]);
+      } else restoreReview(p, entry);
+      await write(db, p);
+      return json({ok:true, rev:p.rev});
+    }
+    requireValue(b.action === "delete_review");
+    const entry = takeReview(p, b.asset, b.v);
+    (p.reviewTrash ||= []).push(entry);
+    await write(db, p);
+    return json({trash_id:entry.id, rev:p.rev});
   }
   if (area === "replace" && method === "POST") {
     requireValue(control && b.action==="replace_review", "Explicit replacement required",403);
@@ -702,6 +790,10 @@ async function route(req, env) {
           created: now(),
           versions: [],
         };
+    if (b.folder) {
+      requireValue(!b.asset && p.folders?.some(f => f.id === b.folder), "Choose an existing folder for a new review");
+      a.folder = b.folder;
+    }
     if (!b.asset) p.assets.push(a);
     const last = a.versions.at(-1);
     if (last)

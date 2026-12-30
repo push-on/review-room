@@ -23,6 +23,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { once } from 'node:events';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { estimate, relink } from '../src/lib/server/media.js';
+import { libraryTools, projectTree, libraryAction } from '../src/lib/server/agent-library.js';
 import { inventory } from '../src/lib/server/retention.js';
 import { startTranscript, transcriptStatus } from '../src/lib/server/transcript.js';
 import { relocate } from '../src/lib/server/migration.js';
@@ -203,6 +204,7 @@ function addMedia(project, files, options = {}, kind) {
 		mode,
 		reference: reference ? path.resolve(reference) : undefined,
 		asset: options.asset,
+	folder: options.folder,
 		title: options.title,
 		areas: readList(options.areas),
 		left: options.left,
@@ -220,6 +222,8 @@ function addMedia(project, files, options = {}, kind) {
 	}
 	const dry = options['dry-run'] || options.dry_run;
 	const p = S.findProject(project);
+	if (options.folder !== undefined && (options.asset || !p?.folders?.some(f => f.id === options.folder)))
+		throw new HttpError(400, 'Choose an existing folder for a new asset only');
 	if (options.asset && !p) throw new HttpError(404, 'Project for this revision does not exist');
 	if (dry && !p) {
 		const policy = inventory(S).policy;
@@ -396,6 +400,7 @@ async function serve() {
 
 // ---------------------------------------------------------------- MCP server (JSON-RPC 2.0 over stdio, one message per line)
 const revisionFields = {
+	folder: { type: 'string', description: 'Destination folder ID for a new asset in an existing project. Omit for revisions.' },
 	mode: {
 		type: 'string',
 		enum: ['copy', 'link'],
@@ -450,6 +455,7 @@ const pathSchema = {
 	description: 'Absolute local file references. Stores paths only. Never imports, uploads or reads the files.'
 };
 const TOOLS = [
+	...libraryTools,
 	...['get_transcript', 'generate_transcript'].map((name) => ({
 		name,
 		description: name === 'get_transcript'
@@ -552,8 +558,8 @@ const TOOLS = [
 	},
 	{
 		name: 'list_projects',
-		description: 'List projects, assets, versions and review status. For favs and starred images use list_favorites instead.',
-		inputSchema: { type: 'object', properties: {} }
+		description: 'List projects and reviews. Set structured=true for IDs, parent projects, folder IDs, revisions and links. Optionally pass an exact project ID to read one project. For favourites use list_favorites.',
+		inputSchema: { type: 'object', properties: { structured: {type:'boolean'}, project: {type:'string'} }, additionalProperties:false }
 	},
 	{
 		name: 'list_favorites',
@@ -773,8 +779,13 @@ function callTool(name, a) {
 			const result = references(name, a);
 			return { ...text(JSON.stringify(result)), structuredContent: result };
 		}
-		case 'list_projects':
-			return text(projectList());
+		case 'manage_library':
+		case 'compare_versions':
+		case 'list_projects': {
+			if (name === 'list_projects' && a.project === undefined && !a.structured) return text(projectList());
+			const result = name === 'list_projects' ? projectTree(S, a) : libraryAction(S, name, a);
+			return { ...text(JSON.stringify(result)), structuredContent: result };
+		}
 		case 'list_favorites':
 		case 'set_favorite': {
 			const fields = TOOLS.find((tool) => tool.name === name).inputSchema.properties;
@@ -874,6 +885,7 @@ function mcp() {
 						serverInfo: { name: 'review-room', version: VERSION },
 						instructions:
 							'For favs, favourites or starred images, call list_favorites with kind="image" first. Add include_paths=true if you need the original files. Only use set_favorite when explicitly asked to change a star. ' +
+							'Use list_projects with structured=true to find exact project, subproject, folder and asset IDs. Use manage_library only for requested organization or Trash operations. Never purge without explicit permission. Use compare_versions for A/B paths. Local and Online are separate. ' +
 							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
 							'Use add_reference to pin an image or video to an existing review across versions, list_references to see attachments, and remove_reference to detach by ID. Prefer a project asset. Only register approved files. ' +
 							'Use get_transcript for saved speech and installed Scribe models. Use generate_transcript with provider local for requested offline speech. Never install via MCP. Cloud transcription requires explicit permission for audio upload and possible charges. Never ask for a key in chat. ' +
@@ -1047,7 +1059,7 @@ try {
 			break;
 		}
 		case 'list':
-			console.log(projectList());
+			console.log(opt.json ? JSON.stringify(projectTree(S, {project: opt.project})) : projectList());
 			break;
 		case 'favourites':
 		case 'favorites': {

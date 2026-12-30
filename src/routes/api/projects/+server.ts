@@ -6,5 +6,7 @@ export const GET = route(() => json(store.ids().map((id) => store.summary(store.
 export const POST = route(async (e) => {
 	needOwner(e);
 	guardWrite(e);
-	return json(store.create(String((await body(e)).title || '')), { status: 201 });
+	const data = await body(e);
+	if (data.parent !== undefined && typeof data.parent !== 'string') return json({ error: 'Invalid parent project' }, { status: 400 });
+	return json(store.create(String(data.title || ''), data.parent), { status: 201 });
 });

@@ -2,6 +2,12 @@
 
 Owner-only site at https://review-room.pushon.chatgpt.site. Sign in with the same ChatGPT account. The desktop board remains isolated. Only explicitly uploaded previews travel to R2. D1 holds projects, review state and account favourites. Device layout and unsent drafts stay local.
 
+## What changed in 3.4.0
+
+The library has a dismissible update notice. Reopen it in Settings → Help. Create nested projects or folders from the project header. Move reviews without changing their links. Use the split comparison controls to change either version. Drop a file onto an open viewer for a temporary reference that stays in the tab. Desktop comments can float, resize or dock. Phone comments use a keyboard-aware sheet.
+
+Select cards and choose Move to Trash or Delete permanently. Delete moves selected items to Trash after confirmation. Shift+Delete asks before permanent removal. Undo the move or open Settings → Trash to restore a project, review or version. Protection and stale revision checks apply to all selected reviews. Permanent removal releases library capacity immediately. The storage sweep retires unreferenced review objects after 24 hours.
+
 ## Phone use
 
 - Choose Upload media in Projects or inside a project. Pick 1080p or 720p for video. Select two equal-sized images to create a comparison.
@@ -12,10 +18,10 @@ Owner-only site at https://review-room.pushon.chatgpt.site. Sign in with the sam
 
 ## Private Windows MCP
 
-Run python mcp/mcp_upload.py via stdio with FFmpeg and FFprobe on PATH. Windows Credential Manager stores separate site, upload and control credentials. Only the owner-authorized management client uses the control key. Never put secrets in source or arguments.
+See [the Online agent guide](mcp/AGENTS.md) for stdio, folder and comparison examples. Run python mcp/mcp_upload.py via stdio with FFmpeg and FFprobe on PATH. Windows Credential Manager stores separate site, upload and control credentials. Only the owner-authorized management client uses the control key. Never put secrets in source or arguments.
 
-- list_online accepts a project ID and returns assets and versions.
-- upload_review creates an asset or appends a version.
+- list_online accepts a project ID and returns assets, folder IDs and versions.
+- upload_review creates an asset with an optional folder ID or appends a version to an existing asset.
 - replace_review requires project, asset, expected_version, expected_file (the current stored file key) and file (absolute path). It verifies the new cut, checks the current file twice and commits with the board revision. The link and discussion persist. Review status resets, timed notes get a recheck flag and stale cuts and captions are archived under previousTiming.
 - manage_review exposes actions via tools/list. Read get_review before edits. Project and review deletion go to Trash with a revision check. Restore a review by trash_id. Purging needs explicit permanent-delete permission.
 - Run python test_online.py in mcp against the disposable local Wrangler test server on 8798 with RR_UPLOAD_KEY and RR_CONTROL_KEY both set to localQA. Never use fixture credentials in production.

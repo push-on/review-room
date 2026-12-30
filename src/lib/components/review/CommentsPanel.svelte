@@ -61,7 +61,7 @@
 
 	import Copy from '@lucide/svelte/icons/copy';
 
-	let { r }: { r: Review } = $props();
+	let { r, floating = false }: { r: Review; floating?: boolean } = $props();
 	// Existing notes should stay still when opening or filtering the feed.
 	const known = untrack(() => new Set(r.notes.flatMap((c) => [c.id, ...(c.replies || []).map((reply) => reply.id)])));
 	function newFeedback(node: HTMLElement, id: string) {
@@ -235,7 +235,7 @@
 	}
 </script>
 
-<div class="notes-panel" use:changePage={r.tab}>
+<div class="notes-panel" class:floating use:changePage={r.tab}>
 	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
 		<div class="tabs" class:speech>
 			<Tabs.List variant="line" aria-label="Review panel">
@@ -252,7 +252,7 @@
 				{/each}
 			</Tabs.List>
 			<span class="spacer"></span>
-			<PinToggle panel="notes" />
+			<PinToggle panel="notes" onToggle={() => r.toggle('notes')} />
 			<Button
 				size="room"
 				variant="ghost"
@@ -534,7 +534,7 @@
 					<Draft {r} docked />
 				{:else}
 					<Button size="room" variant="secondary" class="btn compose" onclick={compose}>
-						<Note />Add note<span class="spacer"></span>
+						<Note />Add comment<span class="spacer"></span>
 						{#if !r.still}<span class="mono">{clock(r.player.clock)}</span>{/if}<Kbd>C</Kbd>
 					</Button>
 				{/if}
@@ -1091,5 +1091,32 @@
 		.scroll { padding: 2px 5px; }
 		article { padding: 8px; border-radius: 3px; }
 		.who { gap: 4px; }
+	}
+	.notes-panel.floating {
+		height: auto;
+		background: transparent;
+		border-radius: 0 0 12px 12px;
+		overflow: hidden;
+	}
+	.floating :global(.review-tabs), .floating :global(.review-tab), .floating .scroll { flex: 0 1 auto; }
+	.floating .empty { padding: 16px 0; }
+	.floating .filters { padding-block: 6px; }
+	.floating .scroll { scrollbar-gutter: auto; padding: 0 7px; }
+	[role=feed].scroll article {
+		background: var(--shelf);
+		border-radius: 9px;
+		border: 0;
+		border-bottom: 6px solid transparent;
+		background-clip: padding-box;
+		border-bottom-left-radius: 12px;
+		border-bottom-right-radius: 12px;
+	}
+	[role=feed].scroll article:is(:hover, .active, .responding) { background-color: var(--well); }
+	.floating .foot { border: 0; background: transparent; padding: 2px 7px 8px; }
+	[role=feed].scroll { flex: 0 1 auto; }
+	.foot :global(button.compose) { color: var(--ink); min-height: 34px; border-radius: 7px; }
+	@media (pointer: coarse) { .foot :global(button.compose) { min-height: 44px; } }
+	@media (max-height: 440px) {
+		.floating :is(.filters,.queue) { display: none; }
 	}
 </style>
