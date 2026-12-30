@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { reviewBundle } from './fixtures/review-bundle.js';
 
-const { Playback, Review, prefs, ImageTiles } = await reviewBundle();
+const { Playback, Review, prefs, ImageTiles, imageResolution } = await reviewBundle();
+test('image footer uses the long edge and preserves original pixel order', () => {
+	assert.equal(imageResolution(1024, 768), '1K (1024 × 768)');
+	assert.equal(imageResolution(7268, 9088), '9K (7268 × 9088)');
+	assert.equal(imageResolution(24576, 19660), '24K (24576 × 19660)');
+	assert.equal(imageResolution(3840, 2160), '4K (3840 × 2160)');
+	assert.equal(imageResolution(undefined, undefined), '');
+});
+
 test('a still can move by fractional pixels without repainting every tile and returns to sharp detail', (t) => {
 	const old = { Image: globalThis.Image, requestAnimationFrame: globalThis.requestAnimationFrame,
 		cancelAnimationFrame: globalThis.cancelAnimationFrame };

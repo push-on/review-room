@@ -8,3 +8,4 @@ export { guidePath, guideSettings, guideGeometry, rulerTicks, setMargin, nextGui
 export { FrameProbe } from '#lib/client/frame-probe.svelte.js';
 export { CustomGuides, guidePosition, guideFraction, guideLabel } from '#lib/client/custom-guides.svelte.js';
 export { SmartSnap } from '#lib/client/smart-snap.svelte.js';
+export { imageResolution } from '#lib/client/util.js';
