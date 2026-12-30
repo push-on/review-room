@@ -1,5 +1,7 @@
 # Review Room
 
+Read [docs/mcp.md](docs/mcp.md) for subprojects, folder IDs, comparison links, Trash and the separate private Online adapter. Use structured list_projects for IDs and current revisions.
+
 Read [AGENTS.md](AGENTS.md) for the review loop, the MCP tools, the data format and the API.
 
 For fav images or starred stills, start with `list_favorites({"kind":"image"})`. Include
@@ -34,7 +36,7 @@ Keep each revision on the same asset and leave raw sources private unless the us
   and web use. Run expensive media work through the server job queue. Keep generated caches disposable.
 - The owner requires a loopback client and host. Guests need the share key. Preserve same-origin write checks.
   Link stable original exports by default. Use a snapshot only when deliberately selected. Treat originals as
-  read-only. Only whole projects can move to Trash or be permanently removed. Preserve partial Trash for
+  read-only. Only remove explicitly requested projects or assets. Keep older partial Trash for
   restore and keep host paths out of reviewer responses. Never release recovery copies without a separate
   project confirmation and fresh content verification.
 - Verify `npm run check`, `npm run build` and `npm test`. Use an isolated `REVIEWROOM_DATA` folder for

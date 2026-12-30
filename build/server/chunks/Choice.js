@@ -1893,14 +1893,14 @@ function Select_trigger$1($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/check.svelte
+// node_modules/@lucide/svelte/dist/icons/chevron-down.svelte
 var __iconData$2 = {
-	"name": "check",
+	"name": "chevron-down",
 	"size": 24,
-	"node": [["path", { "d": "M20 6 9 17l-5-5" }]]
+	"node": [["path", { "d": "m6 9 6 6 6-6" }]]
 };
 __iconData$2.node;
-function Check($$renderer, $$props) {
+function Chevron_down($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
@@ -1943,6 +1943,17 @@ function StackIcon($$renderer, $$props) {
 		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
 		$$renderer.push(`<!--]--></svg>`);
 	});
+}
+// node_modules/@lucide/svelte/dist/icons/check.svelte
+var __iconData$1 = {
+	"name": "check",
+	"size": 24,
+	"node": [["path", { "d": "M20 6 9 17l-5-5" }]]
+};
+__iconData$1.node;
+function Check($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
 // src/lib/types.ts
 var kindOf = (v) => v.pair ? "pair" : v.kind || "video";
@@ -2163,17 +2174,6 @@ function Select_portal($$renderer, $$props) {
 		$$renderer.push("<!--[!-->");
 		$$renderer.push("<!--]-->");
 	}
-}
-// node_modules/@lucide/svelte/dist/icons/chevron-down.svelte
-var __iconData$1 = {
-	"name": "chevron-down",
-	"size": 24,
-	"node": [["path", { "d": "m6 9 6 6 6-6" }]]
-};
-__iconData$1.node;
-function Chevron_down($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
 // src/lib/components/ui/select/select-scroll-down-button.svelte
 function Select_scroll_down_button($$renderer, $$props) {
@@ -2650,5 +2650,5 @@ function Choice($$renderer, $$props) {
 		bind_props($$props, { value });
 	});
 }
-export { DOMTypeahead as _, MediaIcon as a, srOnlyStyles as b, WaveformIcon as c, kinds as d, pinLabel as f, Floating_layer_anchor as g, Check as h, Chevron_down as i, FilmStripIcon as l, still as m, Separator as n, ImagesIcon as o, pinsOf as p, Chevron_up as r, ImageIcon as s, Choice as t, kindOf as u, Hidden_input as v, isValidIndex as y };
+export { Floating_layer_anchor as _, ImagesIcon as a, isValidIndex as b, FilmStripIcon as c, pinLabel as d, pinsOf as f, Chevron_down as g, StackIcon as h, MediaIcon as i, kindOf as l, Check as m, Separator as n, ImageIcon as o, still as p, Chevron_up as r, WaveformIcon as s, Choice as t, kinds as u, DOMTypeahead as v, srOnlyStyles as x, Hidden_input as y };
 

@@ -1,7 +1,7 @@
 import { Ft as attr, a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, t as attr_class } from "./server2.js";
 import { a as Icon, t as Button } from "./button.js";
 import { t as Input } from "./input.js";
-import { n as Popover_trigger, r as Popover_content, t as Popover } from "./popover.js";
+import { a as Popover_trigger, i as Popover, o as Popover_content } from "./NoticeIndicator.js";
 import { l as Label } from "./options.js";
 // node_modules/@lucide/svelte/dist/icons/grid-3x3.svelte
 var __iconData$4 = {

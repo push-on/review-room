@@ -5,13 +5,13 @@ import { C as ARROW_DOWN, E as ARROW_UP, S as registerBitAgent, T as ARROW_RIGHT
 import { r as goto } from "./navigation.js";
 import { t as titlePrefix } from "./channel.js";
 import { a as cssEscape, i as RovingFocusGroup, n as Segments, r as Toggle_group_item, t as Undo_2 } from "./undo-2.js";
-import { a as MediaIcon, b as srOnlyStyles$1, c as WaveformIcon, d as kinds, f as pinLabel, g as Floating_layer_anchor, h as Check, i as Chevron_down, l as FilmStripIcon, m as still, n as Separator, p as pinsOf, r as Chevron_up, t as Choice, u as kindOf } from "./Choice.js";
+import { _ as Floating_layer_anchor, c as FilmStripIcon, d as pinLabel, f as pinsOf, g as Chevron_down, h as StackIcon, i as MediaIcon, l as kindOf, m as Check, n as Separator, p as still, r as Chevron_up, s as WaveformIcon, t as Choice, u as kinds, x as srOnlyStyles$1 } from "./Choice.js";
 import { t as afterSleep } from "./after-sleep.js";
 import { n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
 import "./dialog.js";
 import { a as Chevron_right, n as Checkbox, r as Minus, t as Shield_check } from "./shield-check.js";
-import { A as ToolButton, C as Context_menu_shortcut, D as Context_menu_label, E as Context_menu_radio_group, F as MenuRootState, M as DropdownMenuTriggerState, N as MenuContentState, O as Context_menu_item, P as MenuMenuState, S as Context_menu_sub_content, T as Context_menu_radio_item, _ as File$1, a as StarIcon, b as Context_menu_sub, c as GearSixIcon, d as StatusOptions, f as StatusIcon, g as Timer, h as FileActions, i as ChatIcon, j as Menu_item, k as Context_menu_content, l as Menu$1, m as CheckCircleIcon, n as TrashIcon, o as FilePlusIcon, p as List_filter, r as HardDriveIcon, s as QuestionIcon, t as Ellipsis, u as Decisions, v as Context_menu, w as Context_menu_separator, x as Context_menu_sub_trigger, y as Context_menu_trigger } from "./ellipsis.js";
-import { i as NoticeIndicator, n as Popover_trigger, o as Info, r as Popover_content, t as Popover } from "./popover.js";
+import { A as PencilSimpleIcon, C as Context_menu_radio_item, D as Context_menu_content, E as Context_menu_item, F as MenuRootState, M as DropdownMenuTriggerState, N as MenuContentState, O as Menu$1, P as MenuMenuState, S as Context_menu_separator, T as Context_menu_label, _ as Context_menu_trigger, a as FilePlusIcon, b as Context_menu_sub_content, c as Decisions, d as List_filter, f as CheckCircleIcon, g as Context_menu, h as File$1, i as StarIcon, j as Menu_item, k as TrashIcon, l as StatusOptions, m as Timer, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, v as Context_menu_sub, w as Context_menu_radio_group, x as Context_menu_shortcut, y as Context_menu_sub_trigger } from "./ellipsis.js";
+import { a as Popover_trigger, i as Popover, o as Popover_content, r as Info, t as NoticeIndicator } from "./NoticeIndicator.js";
 import { a as speedOptions, c as stepRate, i as percent, l as Label, o as volumeLabel, r as panelOptions, s as rates, u as TaskProgress } from "./options.js";
 import { n as Slider, t as Range } from "./Range.js";
 import { t as Switch } from "./switch.js";
@@ -21,6 +21,7 @@ import { t as X } from "./x.js";
 import { t as Textarea } from "./textarea.js";
 import { t as File_question_mark } from "./file-question-mark.js";
 import { t as Trash } from "./trash.js";
+import { t as ToolButton } from "./ToolButton.js";
 import { t as Copy } from "./copy.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
@@ -5269,7 +5270,7 @@ var Review = class {
 			return;
 		}
 		const item = {
-			key: "local:" + crypto.randomUUID(),
+			key: "local:" + uid(),
 			title: file.name,
 			file,
 			video
@@ -5514,13 +5515,13 @@ var Review = class {
 		this.wake();
 		this.updateViewLink();
 	}
-	adjacent(dir) {
-		const other = this.comparing ? this.slot ? this.left.n : this.right?.n : void 0;
-		return adjacentVersion(this.asset.versions, this.version.n, dir, other);
+	adjacent(dir, slot = this.slot) {
+		const other = this.comparing ? slot ? this.left.n : this.right?.n : void 0;
+		return adjacentVersion(this.asset.versions, this.versionAt(slot).n, dir, other);
 	}
-	stepVersion(dir) {
-		const next = this.adjacent(dir);
-		if (next != null) this.switchVersion(next);
+	stepVersion(dir, slot = this.slot) {
+		const next = this.adjacent(dir, slot);
+		if (next != null) this.switchVersion(next, slot);
 	}
 	navigateQueue(step) {
 		const count = this.queueItems.length;
@@ -6017,7 +6018,7 @@ var Review = class {
 };
 // src/lib/components/app/SelectGlyph.svelte
 function SelectGlyph($$renderer) {
-	$$renderer.push(`<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 1.5 20 13h-7l3.6 7.7-3.4 1.6-3.6-7.7L4 20Z"></path></svg>`);
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3.2 4.5Q2.5 2.3 4.7 3L21 9.5Q23 10.4 21 11.3L14.4 13.8Q13.9 14 13.7 14.5L11.2 21Q10.3 23 9.4 21Z"></path></svg>`);
 }
 // node_modules/phosphor-svelte/lib/HandIcon.svelte
 function HandIcon($$renderer, $$props) {
@@ -6219,89 +6220,17 @@ function TextTIcon($$renderer, $$props) {
 		$$renderer.push(`<!--]--></svg>`);
 	});
 }
-// node_modules/phosphor-svelte/lib/PencilSimpleIcon.svelte
-function PencilSimpleIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M221.66,90.34,192,120,136,64l29.66-29.66a8,8,0,0,1,11.31,0L221.66,79A8,8,0,0,1,221.66,90.34Z" opacity="0.2"></path><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M225.9,74.78,181.21,30.09a14,14,0,0,0-19.8,0L38.1,153.41a13.94,13.94,0,0,0-4.1,9.9V208a14,14,0,0,0,14,14H92.69a13.94,13.94,0,0,0,9.9-4.1L225.9,94.58a14,14,0,0,0,0-19.8ZM94.1,209.41a2,2,0,0,1-1.41.59H48a2,2,0,0,1-2-2V163.31a2,2,0,0,1,.59-1.41L136,72.48,183.51,120ZM217.41,86.1,192,111.51,144.49,64,169.9,38.58a2,2,0,0,1,2.83,0l44.68,44.69a2,2,0,0,1,0,2.83Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M224.49,76.2,179.8,31.51a12,12,0,0,0-17,0L133.17,61.17h0L39.52,154.83A11.9,11.9,0,0,0,36,163.31V208a12,12,0,0,0,12,12H92.69a12,12,0,0,0,8.48-3.51L224.48,93.17a12,12,0,0,0,0-17Zm-129,134.63A4,4,0,0,1,92.69,212H48a4,4,0,0,1-4-4V163.31a4,4,0,0,1,1.17-2.83L136,69.65,186.34,120ZM218.83,87.51,192,114.34,141.66,64l26.82-26.83a4,4,0,0,1,5.66,0l44.69,44.68a4,4,0,0,1,0,5.66Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
+// src/lib/components/app/PenGlyph.svelte
+function PenGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 22 3.3 16.2 14 5.5 18.5 10 7.8 20.7ZM15.4 4.1 17 2.5Q18.5 1 20 2.5L21.5 4Q23 5.5 21.5 7L19.9 8.6Z"></path></svg>`);
 }
-// node_modules/phosphor-svelte/lib/HighlighterIcon.svelte
-function HighlighterIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M252.49,107.51a12,12,0,0,0-17,0L192,151,113,72l43.52-43.51a12,12,0,0,0-17-17L93.17,57.86a20,20,0,0,0-4.72,20.72L69.17,97.86a20,20,0,0,0,0,28.28L71,128,15.51,183.51a12,12,0,0,0,4.7,19.87l72,24A11.8,11.8,0,0,0,96,228a12,12,0,0,0,8.49-3.52L136,193l1.86,1.86a20,20,0,0,0,28.28,0l19.27-19.27a20.27,20.27,0,0,0,6.59,1.13,19.86,19.86,0,0,0,14.14-5.86l46.35-46.34A12,12,0,0,0,252.49,107.51ZM92.76,202.27,46.21,186.76,88,145l31,31ZM152,175,96.49,119.52h0L89,112l15-15,63,63Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M136,176,96,216,24,192l64-64Z" opacity="0.2"></path><path d="M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,109.66,74.34h0L107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.18-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM93.84,206.85l-55-18.35L88,139.31,124.69,176ZM152,180.69l-10.34-10.35h0l-48-48h0L83.31,112,104,91.31,172.69,160Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.18-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM152,180.69,83.31,112,104,91.31,172.69,160Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M252.24,107.76a6,6,0,0,0-8.48,0L193.41,158.1a2,2,0,0,1-2.82,0L105.9,73.41a2,2,0,0,1,0-2.82l50.34-50.35a6,6,0,0,0-8.48-8.48L97.41,62.1A14,14,0,0,0,95.7,79.81L73.41,102.1a14,14,0,0,0,0,19.8l6.1,6.1L19.76,187.76a6,6,0,0,0,2.34,9.93l72,24a6,6,0,0,0,6.14-1.45L136,184.49l6.1,6.1a14,14,0,0,0,19.8,0l22.28-22.29a14,14,0,0,0,17.72-1.71l50.34-50.35A6,6,0,0,0,252.24,107.76ZM94.38,209.14,35.11,189.38,88,136.49,127.51,176Zm59-27a2,2,0,0,1-2.82,0l-10.35-10.34h0l-48-48h0L81.9,113.41a2,2,0,0,1,0-2.82L104,88.49,175.51,160Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.19-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM93.84,206.85l-55-18.35L88,139.31,124.69,176ZM152,180.69,83.31,112,104,91.31,172.69,160Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M250.83,109.17a4,4,0,0,0-5.66,0l-50.34,50.34a4,4,0,0,1-5.66,0L104.49,74.83a4,4,0,0,1,0-5.66l50.34-50.34a4,4,0,0,0-5.66-5.66L98.83,63.51A12,12,0,0,0,98.37,80L74.83,103.51a12,12,0,0,0,0,17L82.34,128,21.17,189.17a4,4,0,0,0,1.57,6.62l72,24A3.92,3.92,0,0,0,96,220a4,4,0,0,0,2.83-1.17L136,181.66l7.51,7.51a12,12,0,0,0,17,0L184,165.63a12,12,0,0,0,16.47-.46l50.34-50.34A4,4,0,0,0,250.83,109.17ZM94.92,211.42,31.4,190.25,88,133.66,130.34,176Zm59.91-27.91a4,4,0,0,1-5.66,0L80.49,114.83a4,4,0,0,1,0-5.66L104,85.66,178.34,160Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
+// src/lib/components/app/MarkerGlyph.svelte
+function MarkerGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4 12.5 14.5 2Q16 0.5 17.5 2L22 6.5Q23.5 8 22 9.5L11.5 20ZM8 12.5 11.5 16 19.5 8 16 4.5ZM1 20 5 16 8 19 5 22H1ZM10 21H22V23H10Z"></path></svg>`);
 }
 // src/lib/components/app/ArrowGlyph.svelte
 function ArrowGlyph($$renderer) {
-	$$renderer.push(`<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 18.9 14.2 7.7 9 5.8 22 2 18.2 15 16.3 9.8 5.1 21Z"></path></svg>`);
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5 19.5 4.5M7.5 4.5H19.5V16.5"></path></svg>`);
 }
 // node_modules/phosphor-svelte/lib/LineSegmentIcon.svelte
 function LineSegmentIcon($$renderer, $$props) {
@@ -6343,125 +6272,17 @@ function LineSegmentIcon($$renderer, $$props) {
 		$$renderer.push(`<!--]--></svg>`);
 	});
 }
-// node_modules/phosphor-svelte/lib/SquareIcon.svelte
-function SquareIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,176H52V52H204Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M216,48V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"></path><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M208,34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34Zm2,174a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V48a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M208,36H48A12,12,0,0,0,36,48V208a12,12,0,0,0,12,12H208a12,12,0,0,0,12-12V48A12,12,0,0,0,208,36Zm4,172a4,4,0,0,1-4,4H48a4,4,0,0,1-4-4V48a4,4,0,0,1,4-4H208a4,4,0,0,1,4,4Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
+// src/lib/components/app/RectangleGlyph.svelte
+function RectangleGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 6Q2 3 5 3H19Q22 3 22 6V18Q22 21 19 21H5Q2 21 2 18ZM5 6V18H19V6Z"></path></svg>`);
 }
-// node_modules/phosphor-svelte/lib/CircleIcon.svelte
-function CircleIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"></path><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M128,28A100,100,0,1,0,228,128,100.11,100.11,0,0,0,128,28Zm0,192a92,92,0,1,1,92-92A92.1,92.1,0,0,1,128,220Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
+// src/lib/components/app/EllipseGlyph.svelte
+function EllipseGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12ZM19 12A7 7 0 1 1 5 12A7 7 0 1 1 19 12Z"></path></svg>`);
 }
-// node_modules/phosphor-svelte/lib/PentagonIcon.svelte
-function PentagonIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M228,84.38l-87.9-68.29-.26-.2a19.92,19.92,0,0,0-23.66,0l-.26.2L28,84.38a20,20,0,0,0-7.09,22l32,107.51.08.26A19.93,19.93,0,0,0,72,228H184a19.93,19.93,0,0,0,19-13.87l.08-.26,32-107.51A20,20,0,0,0,228,84.38ZM181,204H75L44.62,101.87,128,37.09l83.38,64.78Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M223.61,102.83l-32,107.62A8,8,0,0,1,184,216H72a8,8,0,0,1-7.62-5.55l-32-107.62a8,8,0,0,1,2.88-8.9l88-68.38a8,8,0,0,1,9.46,0l88,68.38A8,8,0,0,1,223.61,102.83Z" opacity="0.2"></path><path d="M225.56,87.56,137.64,19.25l-.18-.14a15.93,15.93,0,0,0-18.92,0l-.18.14L30.44,87.56a16,16,0,0,0-5.7,17.63l32,107.54.06.17A15.94,15.94,0,0,0,72,224H184a15.94,15.94,0,0,0,15.23-11.1l.06-.17,32-107.54A16,16,0,0,0,225.56,87.56Zm-9.62,13L184,208H72l-32-107.44-.06-.17h0l.18-.14L128,32l87.82,68.23.18.14Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M231.26,105.19l-32,107.54-.06.17A15.94,15.94,0,0,1,184,224H72A15.94,15.94,0,0,1,56.8,212.9l-.06-.17-32-107.54a16,16,0,0,1,5.7-17.63l87.92-68.31.18-.14a15.93,15.93,0,0,1,18.92,0l.18.14,87.92,68.31A16,16,0,0,1,231.26,105.19Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M224.35,89.15,136.41,20.82l-.13-.1a14,14,0,0,0-16.56,0l-.13.1L31.65,89.15a14,14,0,0,0-5,15.45l32,107.56c0,.05,0,.09,0,.13A14,14,0,0,0,72,222H184a14,14,0,0,0,13.33-9.71s0-.08,0-.13l32-107.56A14,14,0,0,0,224.35,89.15ZM217.9,101s0,.08,0,.12l-32,107.54A2,2,0,0,1,184,210H72a2,2,0,0,1-1.89-1.34l-32-107.54s0-.08,0-.12a2,2,0,0,1,.72-2.23l.13-.1,87.91-68.3a2,2,0,0,1,2.28,0l87.91,68.3.13.1A2,2,0,0,1,217.9,101Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M225.56,87.56,137.64,19.25l-.18-.14a15.93,15.93,0,0,0-18.92,0l-.18.14L30.44,87.56a16,16,0,0,0-5.7,17.63l32,107.54.06.17A15.94,15.94,0,0,0,72,224H184a15.94,15.94,0,0,0,15.23-11.1l.06-.17,32-107.54A16,16,0,0,0,225.56,87.56Zm-9.62,13L184,208H72l-32-107.44-.06-.17h0l.18-.14L128,32l87.82,68.23.18.14Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M223.14,90.74,135.19,22.4l-.09-.07a12,12,0,0,0-14.19,0l-.09.07L32.87,90.74A12,12,0,0,0,28.57,104l32,107.7A12,12,0,0,0,72,220H184a12,12,0,0,0,11.44-8.41l32-107.53A12,12,0,0,0,223.14,90.74Zm-3.36,11-32,107.54A4,4,0,0,1,184,212H72a4,4,0,0,1-3.79-2.69l-32-107.7a4,4,0,0,1,1.44-4.45l.09-.07,87.94-68.33a4,4,0,0,1,4.65,0l87.94,68.33.09.07A4,4,0,0,1,219.78,101.69Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
+// src/lib/components/app/PolygonGlyph.svelte
+function PolygonGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 1 23 9 19 22H5L1 9ZM12 4.7 4.5 10.2 7.2 19H16.8L19.5 10.2Z"></path></svg>`);
 }
 // node_modules/phosphor-svelte/lib/EraserIcon.svelte
 function EraserIcon($$renderer, $$props) {
@@ -6550,13 +6371,13 @@ var symbols = {
 	zoom: MagnifyingGlassPlusIcon,
 	pin: MapPinIcon,
 	text: TextTIcon,
-	pen: PencilSimpleIcon,
-	highlight: HighlighterIcon,
+	pen: PenGlyph,
+	highlight: MarkerGlyph,
 	arrow: ArrowGlyph,
 	line: LineSegmentIcon,
-	rect: SquareIcon,
-	ellipse: CircleIcon,
-	polygon: PentagonIcon,
+	rect: RectangleGlyph,
+	ellipse: EllipseGlyph,
+	polygon: PolygonGlyph,
 	eraser: EraserIcon,
 	trim: ScissorsIcon
 };
@@ -6746,7 +6567,7 @@ function PushPinSlashIcon($$renderer, $$props) {
 // src/lib/components/review/PinToggle.svelte
 function PinToggle($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { panel } = $$props;
+		let { panel, onToggle } = $$props;
 		const fixed = derived(() => prefs.layout[app.device][panel] === "pinned");
 		const label = derived(() => (fixed() ? "Unpin " : "Pin ") + panelNames[panel].toLowerCase());
 		Button($$renderer, {
@@ -6756,7 +6577,10 @@ function PinToggle($$renderer, $$props) {
 			title: fixed() ? label() + " · Allow auto-hide" : label() + " · Keep visible",
 			"aria-label": label(),
 			"aria-pressed": fixed(),
-			onclick: () => togglePin(panel),
+			onclick: () => {
+				togglePin(panel);
+				onToggle?.();
+			},
 			children: ($$renderer) => {
 				if (fixed()) {
 					$$renderer.push("<!--[0-->");
@@ -9552,20 +9376,20 @@ function VersionPicker($$renderer, $$props) {
 // src/lib/components/review/QuickVersion.svelte
 function QuickVersion($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { r } = $$props;
-		const multiple = derived(() => r.asset.versions.length > 1);
+		let { r, slot = 0 } = $$props;
+		const multiple = derived(() => r.asset.versions.length > (r.comparing ? 2 : 1));
 		const busy = derived(() => r.mark.saving || r.mark.active || r.player.dragging);
 		function step($$renderer, dir) {
-			const target = r.adjacent(dir);
-			const label = dir < 0 ? "Previous version" : "Next version";
+			const target = r.adjacent(dir, slot);
+			const label = (dir < 0 ? "Previous version" : "Next version") + (r.comparing ? slot ? " B" : " A" : "");
 			ToolButton($$renderer, {
 				label,
 				hint: target == null ? label : label + " · v" + target,
 				class: "step-version",
-				shortcut: dir < 0 ? "[" : "]",
+				shortcut: slot !== r.slot ? void 0 : dir < 0 ? "[" : "]",
 				side: "bottom",
 				disabled: busy() || target == null,
-				onclick: () => r.stepVersion(dir),
+				onclick: () => r.stepVersion(dir, slot),
 				children: ($$renderer) => {
 					if (dir < 0) {
 						$$renderer.push("<!--[0-->");
@@ -9579,7 +9403,10 @@ function QuickVersion($$renderer, $$props) {
 				$$slots: { default: true }
 			});
 		}
-		$$renderer.push(`<div${attr_class("sequence svelte-1vzisc8", void 0, { "multiple": multiple() })} role="group" aria-label="Version navigation">`);
+		$$renderer.push(`<div${attr_class("sequence svelte-1vzisc8", void 0, {
+			"multiple": multiple(),
+			"paired": r.comparing
+		})} role="group" aria-label="Version navigation">`);
 		if (multiple()) {
 			$$renderer.push("<!--[0-->");
 			step($$renderer, -1);
@@ -9587,14 +9414,14 @@ function QuickVersion($$renderer, $$props) {
 		$$renderer.push(`<!--]--> `);
 		VersionPicker($$renderer, {
 			r,
-			slot: 0
+			slot
 		});
 		$$renderer.push(`<!----> `);
 		if (multiple()) {
 			$$renderer.push("<!--[0-->");
 			step($$renderer, 1);
 		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> <span class="sr-only" aria-live="polite" aria-atomic="true">Viewing version ${escape_html(r.left.n)}</span></div>`);
+		$$renderer.push(`<!--]--> <span class="sr-only" aria-live="polite" aria-atomic="true">Viewing version ${escape_html(r.versionAt(slot).n)}</span></div>`);
 	});
 }
 // node_modules/paneforge/node_modules/svelte-toolbelt/dist/utils/is.js
@@ -11808,45 +11635,9 @@ function Resizable_pane_group($$renderer, $$props) {
 		});
 	});
 }
-// node_modules/phosphor-svelte/lib/ImagesSquareIcon.svelte
-function ImagesSquareIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M208,28H88A20,20,0,0,0,68,48V60H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V188h12a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM92,52H204v59.72l-9.86-9.86a20,20,0,0,0-28.28,0L103.72,164H92Zm80,152H52V84H68v84a20,20,0,0,0,20,20h84Zm-34.34-40L180,121.66l24,24V164ZM108,88a20,20,0,1,1,20,20A20,20,0,0,1,108,88Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M208,40H80a8,8,0,0,0-8,8V176a8,8,0,0,0,8,8H96.69l77.65-77.66a8,8,0,0,1,11.32,0L216,136.69V48A8,8,0,0,0,208,40Zm-88,64a16,16,0,1,1,16-16A16,16,0,0,1,120,104Z" opacity="0.2"></path><path d="M208,32H80A16,16,0,0,0,64,48V64H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V192h16a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48H208v69.38l-16.7-16.7a16,16,0,0,0-22.62,0L93.37,176H80Zm96,160H48V80H64v96a16,16,0,0,0,16,16h96Zm32-32H116l64-64,28,28v36Zm-88-64A24,24,0,1,0,96,88,24,24,0,0,0,120,112Zm0-32a8,8,0,1,1-8,8A8,8,0,0,1,120,80Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M208,32H80A16,16,0,0,0,64,48V64H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V192h16a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48H208v69.38l-16.7-16.7a16,16,0,0,0-22.62,0L93.37,176H80Zm96,160H48V80H64v96a16,16,0,0,0,16,16h96ZM104,88a16,16,0,1,1,16,16A16,16,0,0,1,104,88Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M208,34H80A14,14,0,0,0,66,48V66H48A14,14,0,0,0,34,80V208a14,14,0,0,0,14,14H176a14,14,0,0,0,14-14V190h18a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM78,48a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2v74.2l-20.1-20.1a14,14,0,0,0-19.8,0L94.2,178H80a2,2,0,0,1-2-2ZM178,208a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V80a2,2,0,0,1,2-2H66v98a14,14,0,0,0,14,14h98Zm30-30H111.17l67.41-67.41a2,2,0,0,1,2.83,0L210,139.17V176A2,2,0,0,1,208,178Zm-88-68A22,22,0,1,0,98,88,22,22,0,0,0,120,110Zm0-32a10,10,0,1,1-10,10A10,10,0,0,1,120,78Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M208,32H80A16,16,0,0,0,64,48V64H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V192h16a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48H208v69.38l-16.7-16.7a16,16,0,0,0-22.62,0L93.37,176H80Zm96,160H48V80H64v96a16,16,0,0,0,16,16h96Zm32-32H116l64-64,28,28v36Zm-88-64A24,24,0,1,0,96,88,24,24,0,0,0,120,112Zm0-32a8,8,0,1,1-8,8A8,8,0,0,1,120,80Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M208,36H80A12,12,0,0,0,68,48V68H48A12,12,0,0,0,36,80V208a12,12,0,0,0,12,12H176a12,12,0,0,0,12-12V188h20a12,12,0,0,0,12-12V48A12,12,0,0,0,208,36ZM76,48a4,4,0,0,1,4-4H208a4,4,0,0,1,4,4v79l-23.51-23.52a12,12,0,0,0-17,0L95,180H80a4,4,0,0,1-4-4ZM180,208a4,4,0,0,1-4,4H48a4,4,0,0,1-4-4V80a4,4,0,0,1,4-4H68V176a12,12,0,0,0,12,12H180Zm28-28H106.34l70.83-70.83a4,4,0,0,1,5.66,0L212,138.34V176A4,4,0,0,1,208,180Zm-88-72a20,20,0,1,0-20-20A20,20,0,0,0,120,108Zm0-32a12,12,0,1,1-12,12A12,12,0,0,1,120,76Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
+// src/lib/components/app/ReferenceGlyph.svelte
+function ReferenceGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3H14V5.5H5V15L9.5 10.5 14 15 16 13 19 16V12H21.5V18Q21.5 21 18.5 21H5Q2.5 21 2.5 18.5V5.5Q2.5 3 5 3ZM17.5 1H20V4H23V6.5H20V9.5H17.5V6.5H14.5V4H17.5ZM11 8A1.75 1.75 0 1 1 7.5 8A1.75 1.75 0 1 1 11 8"></path></svg>`);
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right-close.svelte
 var __iconData$44 = {
@@ -11957,7 +11748,7 @@ function ReferencePicker($$renderer, $$props) {
 			$$renderer.push(`<!----> `);
 			{
 				function trigger($$renderer) {
-					ImagesSquareIcon($$renderer, {});
+					ReferenceGlyph($$renderer, {});
 					$$renderer.push(`<!---->`);
 					if (r.attachedReferences.length) $$renderer.push(`<!--[0--><span class="count svelte-mtv7p0" aria-hidden="true">${escape_html(r.attachedReferences.length > 9 ? "9+" : r.attachedReferences.length)}</span>`);
 					else $$renderer.push("<!--[-1-->");
@@ -11998,7 +11789,7 @@ function ReferencePicker($$renderer, $$props) {
 						},
 						$$slots: { default: true }
 					});
-					$$renderer.push(`<!----> <p class="fine svelte-mtv7p0">Local files stay in this review tab. No upload or copy.</p> `);
+					$$renderer.push(`<!----> <p class="fine svelte-mtv7p0">Drop an image or video on the canvas. This tab only. No upload or copy.</p> `);
 					if (r.owner) {
 						$$renderer.push("<!--[0-->");
 						Button($$renderer, {
@@ -12166,6 +11957,10 @@ function ReferencePicker($$renderer, $$props) {
 		} while (!$$settled);
 		$$renderer.subsume($$inner_renderer);
 	});
+}
+// src/lib/components/app/SplitGlyph.svelte
+function SplitGlyph($$renderer) {
+	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 5Q2 3 4 3H10V21H4Q2 21 2 19ZM13 3H20Q22 3 22 5V19Q22 21 20 21H13ZM15.5 5.5V18.5H19.5V5.5Z"></path></svg>`);
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
 var __iconData$43 = {
@@ -12878,8 +12673,10 @@ function ColumnsIcon($$renderer, $$props) {
 function Header($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { r } = $$props;
+		const projectUrl = derived(() => "/p/" + r.pid + (r.asset.folder ? "?folder=" + r.asset.folder : ""));
 		const total = derived(() => r.project.assets.length);
 		const position = derived(() => r.project.assets.indexOf(r.asset) + 1);
+		const neighbor = derived(() => r.asset ? r.adjacent(-1, 0) ?? r.adjacent(1, 0) : void 0);
 		const versions = derived(() => [...r.asset.versions].reverse());
 		const count = derived(() => r.notes.filter((c) => c.status === "open" && (c.v === r.left.n || c.v === r.right?.n)).length);
 		function fileType($$renderer) {
@@ -12896,7 +12693,7 @@ function Header($$renderer, $$props) {
 			variant: "ghost",
 			size: "room",
 			class: "icon back",
-			href: "/p/" + r.pid,
+			href: projectUrl(),
 			title: "Back to " + r.project.title,
 			"aria-label": "Back to project",
 			children: ($$renderer) => {
@@ -12943,7 +12740,7 @@ function Header($$renderer, $$props) {
 			$$renderer.push("<!--[-1-->");
 			fileType($$renderer);
 		}
-		$$renderer.push(`<!--]--> <div class="title svelte-u72rig"><a class="cut project svelte-u72rig"${attr("href", "/p/" + r.pid)}>${escape_html(r.project.title)}</a> `);
+		$$renderer.push(`<!--]--> <div class="title svelte-u72rig"><a class="cut project svelte-u72rig"${attr("href", projectUrl())}>${escape_html(r.project.title)}</a> `);
 		if (Dropdown_menu) {
 			$$renderer.push("<!--[-->");
 			Dropdown_menu($$renderer, {
@@ -13048,12 +12845,12 @@ function Header($$renderer, $$props) {
 		$$renderer.push(`</div> <div class="versions svelte-u72rig">`);
 		if (r.comparing) {
 			$$renderer.push("<!--[0-->");
-			VersionPicker($$renderer, {
+			QuickVersion($$renderer, {
 				r,
 				slot: 0
 			});
 			$$renderer.push(`<!---->`);
-			VersionPicker($$renderer, {
+			QuickVersion($$renderer, {
 				r,
 				slot: 1
 			});
@@ -13062,6 +12859,36 @@ function Header($$renderer, $$props) {
 			$$renderer.push("<!--[-1-->");
 			QuickVersion($$renderer, { r });
 		}
+		$$renderer.push(`<!--]--> `);
+		if (r.comparing || r.external) {
+			$$renderer.push("<!--[0-->");
+			ToolButton($$renderer, {
+				label: "Close comparison",
+				side: "bottom",
+				disabled: r.mark.saving || r.mark.active,
+				onclick: () => r.external ? r.setReference() : r.goVersion(r.version.n, r.player.at(r.slot) ?? 0),
+				children: ($$renderer) => {
+					Panel_left_close($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+		} else if (neighbor() != null && !r.unavailable) {
+			$$renderer.push("<!--[1-->");
+			ToolButton($$renderer, {
+				label: "Compare with v" + neighbor(),
+				side: "bottom",
+				class: "quick-compare",
+				disabled: r.mark.saving || r.mark.active || r.player.dragging,
+				onclick: () => {
+					if (neighbor() != null) r.compare(r.left.n, neighbor(), 0);
+				},
+				children: ($$renderer) => {
+					SplitGlyph($$renderer, {});
+					$$renderer.push(`<!----><span class="neighbor svelte-u72rig">v${escape_html(neighbor())}</span>`);
+				},
+				$$slots: { default: true }
+			});
+		} else $$renderer.push("<!--[-1-->");
 		$$renderer.push(`<!--]--></div> <div class="status svelte-u72rig">`);
 		if (r.version.status !== "approved" && r.version.status !== "rejected") {
 			$$renderer.push(`<!--[0--><span class="current-status svelte-u72rig"${attr("title", STATUS[r.version.status])} role="img"${attr("aria-label", STATUS[r.version.status])}>`);
@@ -13131,7 +12958,7 @@ function Header($$renderer, $$props) {
 			$$renderer.push("<!--[0-->");
 			{
 				function trigger($$renderer) {
-					ColumnsIcon($$renderer, {});
+					StackIcon($$renderer, {});
 				}
 				function children($$renderer, close) {
 					if (r.comparing) {
@@ -13241,7 +13068,7 @@ function Header($$renderer, $$props) {
 		ToolButton($$renderer, {
 			side: "bottom",
 			class: "comments",
-			hint: "Notes",
+			hint: "Comments",
 			label: "Notes · " + count() + " open",
 			"aria-pressed": r.visible("notes"),
 			onclick: () => r.visible("notes") ? r.toggle("notes", false) : r.open(),
@@ -17154,7 +16981,7 @@ function Avatar($$renderer, $$props) {
 // src/lib/components/review/CommentsPanel.svelte
 function CommentsPanel($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { r } = $$props;
+		let { r, floating = false } = $$props;
 		run(() => new Set(r.notes.flatMap((c) => [c.id, ...(c.replies || []).map((reply) => reply.id)])));
 		const list = derived(() => r.notes.filter((c) => (r.allVersions || c.v === r.left.n || c.v === r.right?.n) && (!r.author || c.author === r.author)));
 		const authors = derived(() => [...new Set(r.notes.map((c) => c.author))]);
@@ -17283,7 +17110,7 @@ function CommentsPanel($$renderer, $$props) {
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
-			$$renderer.push(`<div class="notes-panel svelte-1l6iy95">`);
+			$$renderer.push(`<div${attr_class("notes-panel svelte-1l6iy95", void 0, { "floating": floating })}>`);
 			if (Tabs) {
 				$$renderer.push("<!--[-->");
 				Tabs($$renderer, {
@@ -17341,7 +17168,10 @@ function CommentsPanel($$renderer, $$props) {
 							$$renderer.push("<!--]-->");
 						}
 						$$renderer.push(` <span class="spacer"></span> `);
-						PinToggle($$renderer, { panel: "notes" });
+						PinToggle($$renderer, {
+							panel: "notes",
+							onToggle: () => r.toggle("notes")
+						});
 						$$renderer.push(`<!----> `);
 						Button($$renderer, {
 							size: "room",
@@ -17901,7 +17731,7 @@ function CommentsPanel($$renderer, $$props) {
 											onclick: compose,
 											children: ($$renderer) => {
 												NotePencilIcon($$renderer, {});
-												$$renderer.push(`<!---->Add note<span class="spacer"></span> `);
+												$$renderer.push(`<!---->Add comment<span class="spacer"></span> `);
 												if (!r.still) $$renderer.push(`<!--[0--><span class="mono">${escape_html(clock$1(r.player.clock))}</span>`);
 												else $$renderer.push("<!--[-1-->");
 												$$renderer.push(`<!--]-->`);
@@ -18278,6 +18108,93 @@ function CommentsPanel($$renderer, $$props) {
 			$$render_inner($$inner_renderer);
 		} while (!$$settled);
 		$$renderer.subsume($$inner_renderer);
+	});
+}
+// src/lib/components/review/FloatingNotes.svelte
+function FloatingNotes($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r, width, height } = $$props;
+		const gutter = 10;
+		const reserve = derived(() => height > 470 ? 90 : gutter);
+		const maxWidth = derived(() => within(Math.floor(width * .56), 290, 600));
+		const size = derived(() => within(r.layout.width, 290, maxWidth()));
+		const right = derived(() => within(r.layout.noteRight ?? gutter, gutter, width - size() - gutter));
+		const top = derived(() => within(r.layout.noteTop ?? gutter, gutter, height - reserve() - 340));
+		let drag = void 0;
+		function start(e, resize) {
+			if (e.button !== 0 || drag) return;
+			const grip = e.currentTarget;
+			grip.setPointerCapture(e.pointerId);
+			const work = grip.closest(".work");
+			drag = {
+				id: e.pointerId,
+				x: e.clientX,
+				y: e.clientY,
+				scale: width / work.getBoundingClientRect().width,
+				resize,
+				width: size(),
+				right: right(),
+				top: top()
+			};
+		}
+		function adjust(x, y, resize, base = {
+			width: size(),
+			right: right(),
+			top: top()
+		}) {
+			if (resize) r.layout.width = within(base.width - x, 290, Math.min(maxWidth(), width - base.right - gutter));
+			else {
+				r.layout.noteRight = within(base.right - x, gutter, width - size() - gutter);
+				r.layout.noteTop = within(base.top + y, gutter, Math.max(gutter, height - reserve() - 340));
+			}
+		}
+		function move(e) {
+			if (!drag || drag.id !== e.pointerId) return;
+			adjust(Math.round((e.clientX - drag.x) * drag.scale), Math.round((e.clientY - drag.y) * drag.scale), drag.resize, drag);
+		}
+		function key(e, resize) {
+			if (![
+				"ArrowLeft",
+				"ArrowRight",
+				"ArrowUp",
+				"ArrowDown"
+			].includes(e.key)) return;
+			e.stopPropagation();
+			e.preventDefault();
+			const step = e.shiftKey ? 32 : 8;
+			adjust(e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0, e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0, resize);
+		}
+		$$renderer.push(`<aside class="notes floating-notes svelte-q3jh48" aria-label="Review panel" data-chrome="notes"${attr_style("", {
+			width: size() + "px",
+			right: right() + "px",
+			top: top() + "px",
+			"max-height": Math.max(0, height - top() - reserve()) + "px"
+		})}><!--[-->`);
+		const each_array = ensure_array_like([false, true]);
+		for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+			let resize = each_array[$$index];
+			Button($$renderer, {
+				variant: "ghost",
+				size: "room",
+				class: resize ? "resize" : "move",
+				"aria-label": resize ? "Resize comments" : "Move comments",
+				title: (resize ? "Resize" : "Move") + " comments · Drag or use arrows · Double-click to reset",
+				onpointerdown: (e) => start(e, resize),
+				onpointermove: move,
+				onlostpointercapture: () => drag = void 0,
+				onkeydown: (e) => key(e, resize),
+				ondblclick: () => {
+					if (resize) r.layout.width = 344;
+					else r.layout.noteRight = r.layout.noteTop = gutter;
+				}
+			});
+		}
+		$$renderer.push(`<!--]--> `);
+		CommentsPanel($$renderer, {
+			r,
+			floating: true
+		});
+		$$renderer.push(`<!----></aside>`);
 	});
 }
 // src/lib/components/review/SpeedControl.svelte
@@ -20276,12 +20193,13 @@ function Filmstrip($$renderer, $$props) {
 									{
 										function render($$renderer, attributes$1) {
 											$$renderer.push(`<a${attributes({
+												draggable: a.id !== r.aid && !v.unavailable && v.kind !== "audio",
 												"aria-current": a.id === r.aid ? "page" : void 0,
 												href: "/p/" + r.pid + "/a/" + a.id + "?v=" + v.n,
 												...attributes$1,
 												"aria-label": a.title + " v" + v.n + duration
 											}, "svelte-1sybw29")}><span class="thumb svelte-1sybw29">`);
-											if (v.poster && !v.unavailable) $$renderer.push(`<!--[0--><img loading="lazy" decoding="async"${attr("src", media(r.pid, a.id, v.poster))} alt="" class="svelte-1sybw29"/>`);
+											if (v.poster && !v.unavailable) $$renderer.push(`<!--[0--><img loading="lazy" draggable="false" decoding="async"${attr("src", media(r.pid, a.id, v.poster))} alt="" class="svelte-1sybw29"/>`);
 											else if (v.kind === "audio") {
 												$$renderer.push("<!--[1-->");
 												Audio_lines($$renderer, {});
@@ -20377,11 +20295,13 @@ function Workspace($$renderer, $$props) {
 			"eraser"
 		].includes(r.mark.tool) && (r.mark.tool !== "trim" || r.mark.brushEnabled) && (r.mark.tool !== "select" || r.mark.selected.length > 0) && r.layout.tools !== "hidden");
 		const floatingProps = derived(() => properties() && !showCompare());
-		const overlaid = derived(() => notes() && r.layout.notes === "auto" && app.device !== "narrow");
+		const floatingNotes = derived(() => notes() && r.tab === "notes" && r.layout.notes === "auto" && app.device !== "narrow");
+		const overlaid = derived(() => !floatingNotes() && notes() && r.layout.notes === "auto" && app.device !== "narrow");
 		const narrow = derived(() => app.device === "narrow");
 		const movable = derived(() => tools() && !narrow());
 		const dockSpace = derived(() => movable() || r.rulerSize > 0 && !narrow() && !r.focus && !r.cinema && r.layout.tools === "auto");
 		const dockTools = derived(() => !movable() && tools() && !narrow() && (r.layout.tools === "pinned" || film()));
+		let workHeight = 0;
 		let workWidth = 0;
 		let filmWidth = 0;
 		const available = derived(() => Math.max(1, workWidth - (dockTools() ? 48 : 0) - (film() && !narrow() ? filmWidth : 0) - 1));
@@ -20835,8 +20755,15 @@ function Workspace($$renderer, $$props) {
 					$$renderer.push("<!--]-->");
 				}
 				$$renderer.push(` `);
-				if (notes() && !docked()) {
-					$$renderer.push(`<!--[0--><aside class="notes temporary svelte-we66k2" aria-label="Review panel" data-chrome="notes">`);
+				if (floatingNotes()) {
+					$$renderer.push("<!--[0-->");
+					FloatingNotes($$renderer, {
+						r,
+						width: workWidth,
+						height: workHeight
+					});
+				} else if (notes() && !docked()) {
+					$$renderer.push(`<!--[1--><aside class="notes temporary svelte-we66k2" aria-label="Review panel" data-chrome="notes">`);
 					CommentsPanel($$renderer, { r });
 					$$renderer.push(`<!----></aside>`);
 				} else $$renderer.push("<!--[-1-->");

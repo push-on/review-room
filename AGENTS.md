@@ -45,6 +45,8 @@ with or without motion. Keep the DialKit editor, experimental launcher and demo 
 
 ## 1. Connect
 
+Use local by default. Follow [the MCP quick reference](docs/mcp.md) for folder workflows, comparison links, Online and stale-client recovery. Never switch services or mirror media without an explicit request.
+
 ### Installing for a user
 
 If the user asks you to install Review Room:
@@ -71,7 +73,7 @@ running for MCP or the CLI: they read and write the same files, under the same l
 
 ### CLI (no setup)
 
-Every MCP tool has a CLI twin: `node bin/reviewroom.js <command>`. Use it from any shell or script.
+Use `node bin/reviewroom.js list --json [--project ID]` for the folder tree. For MCP-only actions, follow [the stdio examples](docs/mcp.md).
 
 ### Start the web app for the human
 
@@ -102,7 +104,9 @@ or the title.
 
 | Tool | Arguments | Use |
 |---|---|---|
-| `list_projects` | none | projects, assets, versions and status |
+| `list_projects` | `project?`, `structured?` | Use structured output for project IDs, parent relationships, folders, revisions, assets and version links |
+| `manage_library` | `action` and action-specific IDs | [Create or move subprojects and folders, move assets, use Trash](docs/mcp.md). Read the current project revision before any deletion. |
+| `compare_versions` | `project`, `asset`, `left`, `right` | Side-by-side path with two distinct version numbers. Prefix the verified server origin. |
 | `list_favorites` | `kind?`, `project?`, `query?`, `include_paths?`, `limit?`, `offset?` | find the owner's starred assets or projects across the library with exact version links |
 | `set_favorite` | `project`, `asset?`, `favorite` | only when explicitly asked, star or unstar a single asset or project |
 | `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry, ranges and private `localPaths` |
@@ -122,7 +126,7 @@ or the title.
 | `add_comment` | `project`, `asset`, `t`, `end?`, `side?`, `text?`, `version?`, `pins?`, `draw?`, `author?`, `local_paths?` | use seconds or `t: 0` for stills. Pair sides are `render`, `reference` or `both` |
 | `set_status` | `project`, `asset`, `status`, `version?` | set a version's review status (default: latest version) |
 
-Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses` (comment IDs) and `changes`.
+For a new asset, use `folder` with a folder ID in this project. For revisions, omit folder and pass the existing asset ID. Media imports accept `mode` (`link` or `copy`), `dry_run`, `summary`, `addresses` (comment IDs) and `changes`.
 Use read-only links for stable exports. Link in place is the default for video, audio, images, pairs and references. Keep revisions under separate filenames on the same asset. Preserve explicit file, project or library choices. Never silently replace a failed link with a copy. Use `mode: "copy"` or `--copy` only for an intentional snapshot. Relink only identical content.
 See [the version and import notes](docs/implementation.md). Errors return `isError: true` with a message.
 
@@ -293,7 +297,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | GET / POST | `/api/projects` | list / `{title}` |
 | GET / PATCH | `/api/projects/<p>` | full project (`?rev=N` → `{same:true}` if unchanged) / `{title}` |
 | POST | `/api/projects/<p>/upload?mode=copy&name=f.mp4[&asset=a][&title=T]` | explicit snapshot body → `{asset, v}` |
-| PATCH | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}`. Asset or version deletion is forbidden. |
+| PATCH | `/api/projects/<p>/assets/<a>` | `{title}` or `{status, v}`. Direct DELETE requests are disabled. Use the revision-checked selection API for an entire asset. |
 | POST | `/api/local-media` | Owner, same origin. Choose a local file and use its one-time selection ticket for open or relink. |
 | POST | `/api/originals` | Owner, same origin. Match snapshots within one chosen folder, link verified originals, restore snapshots or confirm releasing verified recovery copies for the whole project. |
 | GET / POST / DELETE | `/api/projects/<p>/assets/<a>/references` | List attachments. Owners can pin `{reference_asset, reference_version}` or detach `{reference_id}`. Use CLI or MCP for local file registration. |
@@ -301,7 +305,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 | PATCH / DELETE | `/api/projects/<p>/comments/<id>` | `{status}`, `{text, author}`, `{reply, author}` / owner only |
 | GET | `/api/events[?project=<p>]` | full project changes. Add `&asset=<a>` to receive revisioned patches |
 | GET | `/api/storage` | owner-only library inventory and policy |
-| POST | `/api/storage` | Owner library selection uses `action: "remove"`, scope `project`, exact items with `pid` and `rev`, and a `permanent` boolean. Permanent removal requires explicit confirmation. |
+| POST | `/api/storage` | Owner library selection uses `action: "remove"`, scope `project` or `asset`, exact items with `pid` and `rev` plus `aid` for assets, and a `permanent` boolean. Permanent removal requires explicit confirmation. |
 | GET | `/media/<p>/<a>/v<n>.<ext>` | media with Range support |
 
 ---
@@ -309,7 +313,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 ## 8. Rules
 
 - Upload only requested review exports. Keep raw footage and voice recordings private unless explicitly requested.
-- Only whole projects can go to Trash. Never delete an original, an individual asset or a version. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
+- Move only explicitly requested projects or assets to Trash. Never delete an original or a single local version. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
 - Keep replies short and specific. One reply per note you touched.
 - If a note is unclear, reply with a question instead of guessing, and leave it open.
 
@@ -434,7 +438,7 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 
 ### Storage and verification
 
-- Keep owner selection on the Projects page in grid and list layouts. Do not offer deletion inside projects. Drag or Ctrl/Cmd+A selects visible
+- Keep owner selection in grid and list layouts for both project and asset cards. Drag or Ctrl/Cmd+A selects visible
   unprotected cards. Keep text editing shortcuts local to inputs. Delete moves the selection to Trash
   with Undo. Shift+Delete always asks before permanently deleting the exact selection. Skip changed
   projects, keep linked originals intact and preserve unrelated Trash entries.

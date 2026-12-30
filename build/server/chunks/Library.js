@@ -1,20 +1,500 @@
-import { Ft as attr, Gt as escape_html, Ht as run, c as ensure_array_like, f as spread_props, l as head, n as attr_style, o as derived, r as attributes, t as attr_class } from "./server2.js";
-import { Bt as ago, Gt as errorText, It as toast, Ut as bytes, Vt as api, Wt as clock, _t as settings, a as Icon, dt as app, ht as protect, i as Control_hint, mt as prefs, qt as media, t as Button, yt as toggleLibraryFavorite, zt as STATUS } from "./button.js";
-import { t as titlePrefix } from "./channel.js";
-import { t as Input, z as getIconContext } from "./input.js";
-import { a as defaults, n as saveGrid, o as wavePath, r as savedGrid } from "./review-motion.js";
-import { A as ToolButton, C as Context_menu_shortcut, O as Context_menu_item, a as StarIcon, c as GearSixIcon, d as StatusOptions, f as StatusIcon, h as FileActions, i as ChatIcon, k as Context_menu_content, l as Menu, n as TrashIcon, o as FilePlusIcon, r as HardDriveIcon, s as QuestionIcon, t as Ellipsis, u as Decisions, v as Context_menu, w as Context_menu_separator, y as Context_menu_trigger } from "./ellipsis.js";
-import { a as MediaIcon, c as WaveformIcon, d as kinds, h as Check, l as FilmStripIcon, m as still, o as ImagesIcon, s as ImageIcon, t as Choice, u as kindOf } from "./Choice.js";
-import { a as Chevron_right, n as Checkbox, t as Shield_check } from "./shield-check.js";
+import { Ft as attr, Gt as escape_html, Ht as run, a as bind_props, c as ensure_array_like, f as spread_props, l as head, n as attr_style, o as derived, r as attributes, t as attr_class } from "./server2.js";
+import { t as ReleaseNotice } from "./ReleaseNotice.js";
+import { t as page } from "./state.js";
 import { a as onNavigate, i as invalidateAll, r as goto } from "./navigation.js";
-import { a as prepareSettings, r as confirmAction } from "./prompts.svelte.js";
+import { Bt as ago, Gt as errorText, It as toast, Ut as bytes, Vt as api, Wt as clock, _t as settings, a as Icon, dt as app, ht as protect, i as Control_hint, mt as prefs, qt as media, t as Button, yt as toggleLibraryFavorite, zt as STATUS } from "./button.js";
+import { a as Dialog_description, n as Dialog_title, o as Dialog_content, r as Dialog_header, t as Dialog } from "./dialog.js";
+import { a as prepareSettings, n as askText, r as confirmAction } from "./prompts.svelte.js";
+import { t as Input, z as getIconContext } from "./input.js";
+import { a as ImagesIcon, c as FilmStripIcon, h as StackIcon, i as MediaIcon, l as kindOf, m as Check, o as ImageIcon, p as still, s as WaveformIcon, t as Choice, u as kinds } from "./Choice.js";
+import { A as PencilSimpleIcon, D as Context_menu_content, E as Context_menu_item, O as Menu, S as Context_menu_separator, _ as Context_menu_trigger, a as FilePlusIcon, c as Decisions, g as Context_menu, i as StarIcon, k as TrashIcon, l as StatusOptions, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, x as Context_menu_shortcut } from "./ellipsis.js";
+import { t as titlePrefix } from "./channel.js";
+import { a as defaults, n as saveGrid, o as wavePath, r as savedGrid } from "./review-motion.js";
+import { t as ToolButton } from "./ToolButton.js";
+import { a as Chevron_right, n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { l as Label, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { n as Kbd } from "./tooltip.js";
-import { a as Folder_open, i as NoticeIndicator } from "./popover.js";
+import { n as Folder_open, t as NoticeIndicator } from "./NoticeIndicator.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Search } from "./search.js";
 import { t as X } from "./x.js";
+// node_modules/phosphor-svelte/lib/FolderIcon.svelte
+function FolderIcon($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const ctx = getIconContext();
+		let { children, $$slots, $$events, ...props } = $$props;
+		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
+		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
+		let size = derived(() => props.size ?? ctx.size ?? "1em");
+		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
+		function svgAttr(obj) {
+			let { weight, color, size, mirrored, ...attrs } = obj;
+			return attrs;
+		}
+		$$renderer.push(`<svg${attributes({
+			xmlns: "http://www.w3.org/2000/svg",
+			role: "img",
+			width: size(),
+			height: size(),
+			fill: color(),
+			transform: mirrored() ? "scale(-1, 1)" : void 0,
+			viewBox: "0 0 256 256",
+			...svgAttr(ctx),
+			...svgAttr(props)
+		}, void 0, void 0, void 0, 3)}>`);
+		if (children) {
+			$$renderer.push("<!--[0-->");
+			children($$renderer);
+			$$renderer.push(`<!---->`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
+		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"></path>`);
+		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M128,80H32V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34Z" opacity="0.2"></path><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Z"></path>`);
+		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z"></path>`);
+		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M216,74H130.49l-27.9-27.9a13.94,13.94,0,0,0-9.9-4.1H40A14,14,0,0,0,26,56V200.62A13.39,13.39,0,0,0,39.38,214H216.89A13.12,13.12,0,0,0,230,200.89V88A14,14,0,0,0,216,74ZM40,54H92.69a2,2,0,0,1,1.41.59L113.51,74H38V56A2,2,0,0,1,40,54ZM218,200.89a1.11,1.11,0,0,1-1.11,1.11H39.38A1.4,1.4,0,0,1,38,200.62V86H216a2,2,0,0,1,2,2Z"></path>`);
+		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"></path>`);
+		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M216,76H129.66L101.17,47.52A11.9,11.9,0,0,0,92.69,44H40A12,12,0,0,0,28,56V200.62A11.4,11.4,0,0,0,39.38,212H216.89A11.12,11.12,0,0,0,228,200.89V88A12,12,0,0,0,216,76ZM36,56a4,4,0,0,1,4-4H92.69a4,4,0,0,1,2.82,1.17L118.34,76H36ZM220,200.89a3.12,3.12,0,0,1-3.11,3.11H39.38A3.39,3.39,0,0,1,36,200.62V84H216a4,4,0,0,1,4,4Z"></path>`);
+		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
+		$$renderer.push(`<!--]--></svg>`);
+	});
+}
+// node_modules/phosphor-svelte/lib/DotsThreeIcon.svelte
+function DotsThreeIcon($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const ctx = getIconContext();
+		let { children, $$slots, $$events, ...props } = $$props;
+		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
+		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
+		let size = derived(() => props.size ?? ctx.size ?? "1em");
+		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
+		function svgAttr(obj) {
+			let { weight, color, size, mirrored, ...attrs } = obj;
+			return attrs;
+		}
+		$$renderer.push(`<svg${attributes({
+			xmlns: "http://www.w3.org/2000/svg",
+			role: "img",
+			width: size(),
+			height: size(),
+			fill: color(),
+			transform: mirrored() ? "scale(-1, 1)" : void 0,
+			viewBox: "0 0 256 256",
+			...svgAttr(ctx),
+			...svgAttr(props)
+		}, void 0, void 0, void 0, 3)}>`);
+		if (children) {
+			$$renderer.push("<!--[0-->");
+			children($$renderer);
+			$$renderer.push(`<!---->`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
+		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z"></path>`);
+		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M240,96v64a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V96A16,16,0,0,1,32,80H224A16,16,0,0,1,240,96Z" opacity="0.2"></path><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"></path>`);
+		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M224,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V96A16,16,0,0,0,224,80ZM60,140a12,12,0,1,1,12-12A12,12,0,0,1,60,140Zm68,0a12,12,0,1,1,12-12A12,12,0,0,1,128,140Zm68,0a12,12,0,1,1,12-12A12,12,0,0,1,196,140Z"></path>`);
+		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M138,128a10,10,0,1,1-10-10A10,10,0,0,1,138,128ZM60,118a10,10,0,1,0,10,10A10,10,0,0,0,60,118Zm136,0a10,10,0,1,0,10,10A10,10,0,0,0,196,118Z"></path>`);
+		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"></path>`);
+		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M136,128a8,8,0,1,1-8-8A8,8,0,0,1,136,128Zm-76-8a8,8,0,1,0,8,8A8,8,0,0,0,60,120Zm136,0a8,8,0,1,0,8,8A8,8,0,0,0,196,120Z"></path>`);
+		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
+		$$renderer.push(`<!--]--></svg>`);
+	});
+}
+// node_modules/@lucide/svelte/dist/icons/folder-input.svelte
+var __iconData$9 = {
+	"name": "folder-input",
+	"size": 24,
+	"node": [
+		["path", { "d": "M2 13h8" }],
+		["path", { "d": "M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1" }],
+		["path", { "d": "m7 16 3-3-3-3" }]
+	]
+};
+__iconData$9.node;
+function Folder_input($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
+}
+// src/lib/components/app/LibraryTree.svelte
+function LibraryTree($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { project, projects, owner, folder, query, clear } = $$props;
+		const folders = derived(() => project?.folders ?? []);
+		const path = derived(() => "/p/" + project?.id);
+		const url = (id) => path() + (id ? "?folder=" + id : "");
+		function trail(nodes, id = "") {
+			const result = [];
+			const seen = /* @__PURE__ */ new Set();
+			while (id && !seen.has(id)) {
+				seen.add(id);
+				const node = nodes.find((n) => n.id === id);
+				if (!node) break;
+				result.unshift(node);
+				id = node.parent || "";
+			}
+			return result;
+		}
+		const projectPath = derived(() => trail(projects, project?.id));
+		const folderPath = derived(() => trail(folders(), folder));
+		const term = derived(() => query.toLowerCase().trim());
+		const current = derived(() => folders().find((f) => f.id === folder));
+		const children = derived(() => project ? [...projects.filter((p) => !folder && p.parent === project?.id).map((p) => ({
+			...p,
+			kind: "project"
+		})), ...folders().filter((f) => f.parent === folder || term()).map((f) => ({
+			...f,
+			kind: "folder"
+		}))].filter((n) => n.title.toLowerCase().includes(term())).sort((a, b) => a.title.localeCompare(b.title)) : []);
+		let moving = void 0;
+		const choices = derived(() => {
+			if (!moving) return [];
+			const { node, kind } = moving;
+			const nodes = kind === "project" ? projects : folders();
+			const options = nodes.flatMap((n) => {
+				const chain = trail(nodes, n.id);
+				if (kind !== "asset" && chain.some((c) => c.id === node.id)) return [];
+				return [{
+					id: n.id,
+					title: chain.map((c) => c.title).join(" / ")
+				}];
+			});
+			return [{
+				id: "",
+				title: kind === "project" ? "All projects" : project.title + " (root)"
+			}, ...options.sort((a, b) => a.title.localeCompare(b.title))];
+		});
+		function move(kind, node) {
+			moving = {
+				kind,
+				node
+			};
+		}
+		async function change(pid, action, data) {
+			try {
+				await api("PATCH", "/api/projects/" + pid, {
+					action,
+					...data
+				});
+				moving = void 0;
+				await invalidateAll();
+				return true;
+			} catch (e) {
+				toast.error(errorText(e));
+				return false;
+			}
+		}
+		async function create(kind) {
+			const p = project;
+			const name = await askText(kind === "folder" ? "New folder" : p ? "New subproject" : "New project", kind === "folder" ? "Organize assets inside " + (current()?.title ?? p?.title) : p ? "Separate assets and feedback inside " + p.title : "Name your project", "Create", "", { limit: 120 });
+			if (!name?.trim()) return;
+			clear();
+			if (kind === "folder" && p) await change(p.id, "create-folder", {
+				title: name,
+				parent: folder
+			});
+			else try {
+				const child = await api("POST", "/api/projects", {
+					title: name,
+					parent: p?.id
+				});
+				await goto("/p/" + child.id);
+			} catch (e) {
+				toast.error(errorText(e));
+			}
+		}
+		async function rename(node) {
+			const title = await askText("Rename folder", "Folder name", "Rename", node.title, { limit: 120 });
+			if (title?.trim()) await change(project.id, "rename-folder", {
+				id: node.id,
+				title
+			});
+		}
+		async function remove(node) {
+			if (await confirmAction("Remove empty folder?", node.title, "Remove")) await change(project.id, "remove-folder", { id: node.id });
+		}
+		if (project && (projectPath().length > 1 || folder)) {
+			$$renderer.push(`<!--[0--><nav aria-label="Project path" class="svelte-v7nkmv"><a href="/" class="svelte-v7nkmv">Projects</a> <!--[-->`);
+			const each_array = ensure_array_like(projectPath());
+			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+				let n = each_array[$$index];
+				$$renderer.push(`<a${attr("href", "/p/" + n.id)} class="svelte-v7nkmv">${escape_html(n.title)}</a>`);
+			}
+			$$renderer.push(`<!--]--> <!--[-->`);
+			const each_array_1 = ensure_array_like(folderPath());
+			for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+				let n = each_array_1[$$index_1];
+				$$renderer.push(`<a${attr("href", url(n.id))} class="svelte-v7nkmv">${escape_html(n.title)}</a>`);
+			}
+			$$renderer.push(`<!--]--></nav>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (children().length) {
+			$$renderer.push(`<!--[0--><div class="branches svelte-v7nkmv"><!--[-->`);
+			const each_array_2 = ensure_array_like(children());
+			for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
+				let n = each_array_2[$$index_2];
+				$$renderer.push(`<div class="branch svelte-v7nkmv"><a${attr("href", n.kind === "project" ? "/p/" + n.id : url(n.id))} class="svelte-v7nkmv">`);
+				if (n.kind === "project") {
+					$$renderer.push("<!--[0-->");
+					StackIcon($$renderer, {});
+				} else {
+					$$renderer.push("<!--[-1-->");
+					FolderIcon($$renderer, {});
+				}
+				$$renderer.push(`<!--]--> <span class="cut">${escape_html(n.title)}</span> <small class="svelte-v7nkmv">${escape_html(n.kind === "project" ? "Subproject" : "Folder")}</small></a> `);
+				if (owner) {
+					$$renderer.push("<!--[0-->");
+					{
+						function trigger($$renderer) {
+							DotsThreeIcon($$renderer, {});
+						}
+						function children($$renderer, close) {
+							Button($$renderer, {
+								variant: "ghost",
+								size: "room",
+								class: "menu-item",
+								onclick: () => {
+									close();
+									move(n.kind, n);
+								},
+								children: ($$renderer) => {
+									Folder_input($$renderer, {});
+									$$renderer.push(`<!---->Move to…`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							if (n.kind === "folder") {
+								$$renderer.push("<!--[0-->");
+								Button($$renderer, {
+									variant: "ghost",
+									size: "room",
+									class: "menu-item",
+									onclick: () => {
+										close();
+										rename(n);
+									},
+									children: ($$renderer) => {
+										PencilSimpleIcon($$renderer, {});
+										$$renderer.push(`<!---->Rename`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Button($$renderer, {
+									variant: "ghost",
+									size: "room",
+									class: "menu-item",
+									onclick: () => {
+										close();
+										remove(n);
+									},
+									children: ($$renderer) => {
+										TrashIcon($$renderer, {});
+										$$renderer.push(`<!---->Remove empty folder`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!---->`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						}
+						Menu($$renderer, {
+							label: "Organize " + n.title,
+							class: "icon small",
+							trigger,
+							children,
+							$$slots: {
+								trigger: true,
+								default: true
+							}
+						});
+					}
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--></div>`);
+			}
+			$$renderer.push(`<!--]--></div>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (moving) {
+			$$renderer.push("<!--[0-->");
+			const target = moving;
+			if (Dialog) {
+				$$renderer.push("<!--[-->");
+				Dialog($$renderer, {
+					open: true,
+					onOpenChange: (open) => {
+						if (!open) moving = void 0;
+					},
+					children: ($$renderer) => {
+						if (Dialog_content) {
+							$$renderer.push("<!--[-->");
+							Dialog_content($$renderer, {
+								class: "room-question",
+								children: ($$renderer) => {
+									if (Dialog_header) {
+										$$renderer.push("<!--[-->");
+										Dialog_header($$renderer, {
+											children: ($$renderer) => {
+												if (Dialog_title) {
+													$$renderer.push("<!--[-->");
+													Dialog_title($$renderer, {
+														children: ($$renderer) => {
+															$$renderer.push(`<!---->Move ${escape_html(target.kind)}`);
+														},
+														$$slots: { default: true }
+													});
+													$$renderer.push("<!--]-->");
+												} else {
+													$$renderer.push("<!--[!-->");
+													$$renderer.push("<!--]-->");
+												}
+												$$renderer.push(` `);
+												if (Dialog_description) {
+													$$renderer.push("<!--[-->");
+													Dialog_description($$renderer, {
+														children: ($$renderer) => {
+															$$renderer.push(`<!---->${escape_html(target.node.title)} · Choose destination`);
+														},
+														$$slots: { default: true }
+													});
+													$$renderer.push("<!--]-->");
+												} else {
+													$$renderer.push("<!--[!-->");
+													$$renderer.push("<!--]-->");
+												}
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+									$$renderer.push(` <div class="destinations svelte-v7nkmv"><!--[-->`);
+									const each_array_3 = ensure_array_like(choices());
+									for (let $$index_3 = 0, $$length = each_array_3.length; $$index_3 < $$length; $$index_3++) {
+										let n = each_array_3[$$index_3];
+										Button($$renderer, {
+											variant: "ghost",
+											size: "room",
+											class: "menu-item",
+											disabled: n.id === (target.node.parent || ""),
+											onclick: () => change(target.kind === "project" ? target.node.id : project.id, "move-" + target.kind, {
+												id: target.node.id,
+												parent: n.id
+											}),
+											children: ($$renderer) => {
+												FolderIcon($$renderer, {});
+												$$renderer.push(`<!----><span class="svelte-v7nkmv">${escape_html(n.title)}</span>`);
+											},
+											$$slots: { default: true }
+										});
+									}
+									$$renderer.push(`<!--]--></div>`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push("<!--]-->");
+			} else {
+				$$renderer.push("<!--[!-->");
+				$$renderer.push("<!--]-->");
+			}
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]-->`);
+		bind_props($$props, {
+			move,
+			create
+		});
+	});
+}
+// node_modules/phosphor-svelte/lib/FolderPlusIcon.svelte
+function FolderPlusIcon($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const ctx = getIconContext();
+		let { children, $$slots, $$events, ...props } = $$props;
+		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
+		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
+		let size = derived(() => props.size ?? ctx.size ?? "1em");
+		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
+		function svgAttr(obj) {
+			let { weight, color, size, mirrored, ...attrs } = obj;
+			return attrs;
+		}
+		$$renderer.push(`<svg${attributes({
+			xmlns: "http://www.w3.org/2000/svg",
+			role: "img",
+			width: size(),
+			height: size(),
+			fill: color(),
+			transform: mirrored() ? "scale(-1, 1)" : void 0,
+			viewBox: "0 0 256 256",
+			...svgAttr(ctx),
+			...svgAttr(props)
+		}, void 0, void 0, void 0, 3)}>`);
+		if (children) {
+			$$renderer.push("<!--[0-->");
+			children($$renderer);
+			$$renderer.push(`<!---->`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
+		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM90.61,56l10.67,12H44V56ZM212,196H44V92H212Zm-72-76v12h12a12,12,0,0,1,0,24H140v12a12,12,0,0,1-24,0V156H104a12,12,0,0,1,0-24h12V120a12,12,0,0,1,24,0Z"></path>`);
+		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M128,80H32V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34Z" opacity="0.2"></path><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Zm-88-88a8,8,0,0,1,8,8v16h16a8,8,0,0,1,0,16H136v16a8,8,0,0,1-16,0V152H104a8,8,0,0,1,0-16h16V120A8,8,0,0,1,128,112Z"></path>`);
+		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Zm112,96H136v16a8,8,0,0,1-16,0V152H104a8,8,0,0,1,0-16h16V120a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16Z"></path>`);
+		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M216,74H130.49l-27.9-27.9a13.94,13.94,0,0,0-9.9-4.1H40A14,14,0,0,0,26,56V200.62A13.39,13.39,0,0,0,39.38,214H216.89A13.12,13.12,0,0,0,230,200.89V88A14,14,0,0,0,216,74ZM40,54H92.69a2,2,0,0,1,1.41.59L113.51,74H38V56A2,2,0,0,1,40,54ZM218,200.89a1.11,1.11,0,0,1-1.11,1.11H39.38A1.4,1.4,0,0,1,38,200.62V86H216a2,2,0,0,1,2,2ZM158,144a6,6,0,0,1-6,6H134v18a6,6,0,0,1-12,0V150H104a6,6,0,0,1,0-12h18V120a6,6,0,0,1,12,0v18h18A6,6,0,0,1,158,144Z"></path>`);
+		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Zm-88-88a8,8,0,0,1,8,8v16h16a8,8,0,0,1,0,16H136v16a8,8,0,0,1-16,0V152H104a8,8,0,0,1,0-16h16V120A8,8,0,0,1,128,112Z"></path>`);
+		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M216,76H129.66L101.17,47.52A11.9,11.9,0,0,0,92.69,44H40A12,12,0,0,0,28,56V200.62A11.4,11.4,0,0,0,39.38,212H216.89A11.12,11.12,0,0,0,228,200.89V88A12,12,0,0,0,216,76ZM40,52H92.69a4,4,0,0,1,2.82,1.17L118.34,76H36V56A4,4,0,0,1,40,52ZM220,200.89a3.12,3.12,0,0,1-3.11,3.11H39.38A3.39,3.39,0,0,1,36,200.62V84H216a4,4,0,0,1,4,4ZM156,144a4,4,0,0,1-4,4H132v20a4,4,0,0,1-8,0V148H104a4,4,0,0,1,0-8h20V120a4,4,0,0,1,8,0v20h20A4,4,0,0,1,156,144Z"></path>`);
+		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
+		$$renderer.push(`<!--]--></svg>`);
+	});
+}
+// node_modules/phosphor-svelte/lib/TreeStructureIcon.svelte
+function TreeStructureIcon($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const ctx = getIconContext();
+		let { children, $$slots, $$events, ...props } = $$props;
+		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
+		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
+		let size = derived(() => props.size ?? ctx.size ?? "1em");
+		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
+		function svgAttr(obj) {
+			let { weight, color, size, mirrored, ...attrs } = obj;
+			return attrs;
+		}
+		$$renderer.push(`<svg${attributes({
+			xmlns: "http://www.w3.org/2000/svg",
+			role: "img",
+			width: size(),
+			height: size(),
+			fill: color(),
+			transform: mirrored() ? "scale(-1, 1)" : void 0,
+			viewBox: "0 0 256 256",
+			...svgAttr(ctx),
+			...svgAttr(props)
+		}, void 0, void 0, void 0, 3)}>`);
+		if (children) {
+			$$renderer.push("<!--[0-->");
+			children($$renderer);
+			$$renderer.push(`<!---->`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
+		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M160,116h48a20,20,0,0,0,20-20V48a20,20,0,0,0-20-20H160a20,20,0,0,0-20,20V60H128a28,28,0,0,0-28,28v28H76v-4A20,20,0,0,0,56,92H24A20,20,0,0,0,4,112v32a20,20,0,0,0,20,20H56a20,20,0,0,0,20-20v-4h24v28a28,28,0,0,0,28,28h12v12a20,20,0,0,0,20,20h48a20,20,0,0,0,20-20V160a20,20,0,0,0-20-20H160a20,20,0,0,0-20,20v12H128a4,4,0,0,1-4-4V88a4,4,0,0,1,4-4h12V96A20,20,0,0,0,160,116ZM52,140H28V116H52Zm112,24h40v40H164Zm0-112h40V92H164Z"></path>`);
+		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M64,112v32a8,8,0,0,1-8,8H24a8,8,0,0,1-8-8V112a8,8,0,0,1,8-8H56A8,8,0,0,1,64,112ZM208,40H160a8,8,0,0,0-8,8V96a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm0,112H160a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V160A8,8,0,0,0,208,152Z" opacity="0.2"></path><path d="M160,112h48a16,16,0,0,0,16-16V48a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16V64H128a24,24,0,0,0-24,24v32H72v-8A16,16,0,0,0,56,96H24A16,16,0,0,0,8,112v32a16,16,0,0,0,16,16H56a16,16,0,0,0,16-16v-8h32v32a24,24,0,0,0,24,24h16v16a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V160a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16v16H128a8,8,0,0,1-8-8V88a8,8,0,0,1,8-8h16V96A16,16,0,0,0,160,112ZM56,144H24V112H56v32Zm104,16h48v48H160Zm0-112h48V96H160Z"></path>`);
+		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M144,96V80H128a8,8,0,0,0-8,8v80a8,8,0,0,0,8,8h16V160a16,16,0,0,1,16-16h48a16,16,0,0,1,16,16v48a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V192H128a24,24,0,0,1-24-24V136H72v8a16,16,0,0,1-16,16H24A16,16,0,0,1,8,144V112A16,16,0,0,1,24,96H56a16,16,0,0,1,16,16v8h32V88a24,24,0,0,1,24-24h16V48a16,16,0,0,1,16-16h48a16,16,0,0,1,16,16V96a16,16,0,0,1-16,16H160A16,16,0,0,1,144,96Z"></path>`);
+		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M160,110h48a14,14,0,0,0,14-14V48a14,14,0,0,0-14-14H160a14,14,0,0,0-14,14V66H128a22,22,0,0,0-22,22v34H70V112A14,14,0,0,0,56,98H24a14,14,0,0,0-14,14v32a14,14,0,0,0,14,14H56a14,14,0,0,0,14-14V134h36v34a22,22,0,0,0,22,22h18v18a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V160a14,14,0,0,0-14-14H160a14,14,0,0,0-14,14v18H128a10,10,0,0,1-10-10V88a10,10,0,0,1,10-10h18V96A14,14,0,0,0,160,110ZM58,144a2,2,0,0,1-2,2H24a2,2,0,0,1-2-2V112a2,2,0,0,1,2-2H56a2,2,0,0,1,2,2Zm100,16a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2v48a2,2,0,0,1-2,2H160a2,2,0,0,1-2-2Zm0-112a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2V96a2,2,0,0,1-2,2H160a2,2,0,0,1-2-2Z"></path>`);
+		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M160,112h48a16,16,0,0,0,16-16V48a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16V64H128a24,24,0,0,0-24,24v32H72v-8A16,16,0,0,0,56,96H24A16,16,0,0,0,8,112v32a16,16,0,0,0,16,16H56a16,16,0,0,0,16-16v-8h32v32a24,24,0,0,0,24,24h16v16a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V160a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16v16H128a8,8,0,0,1-8-8V88a8,8,0,0,1,8-8h16V96A16,16,0,0,0,160,112ZM56,144H24V112H56v32Zm104,16h48v48H160Zm0-112h48V96H160Z"></path>`);
+		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M160,108h48a12,12,0,0,0,12-12V48a12,12,0,0,0-12-12H160a12,12,0,0,0-12,12V68H128a20,20,0,0,0-20,20v36H68V112a12,12,0,0,0-12-12H24a12,12,0,0,0-12,12v32a12,12,0,0,0,12,12H56a12,12,0,0,0,12-12V132h40v36a20,20,0,0,0,20,20h20v20a12,12,0,0,0,12,12h48a12,12,0,0,0,12-12V160a12,12,0,0,0-12-12H160a12,12,0,0,0-12,12v20H128a12,12,0,0,1-12-12V88a12,12,0,0,1,12-12h20V96A12,12,0,0,0,160,108ZM60,144a4,4,0,0,1-4,4H24a4,4,0,0,1-4-4V112a4,4,0,0,1,4-4H56a4,4,0,0,1,4,4Zm96,16a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4v48a4,4,0,0,1-4,4H160a4,4,0,0,1-4-4Zm0-112a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V96a4,4,0,0,1-4,4H160a4,4,0,0,1-4-4Z"></path>`);
+		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
+		$$renderer.push(`<!--]--></svg>`);
+	});
+}
 // src/lib/client/library-selection.js
 /** @typedef {{left:number, top:number, width:number, height:number}} Box */
 /** Shift uses the visible sort order. A missing anchor starts a new selection.
@@ -63,9 +543,9 @@ async function undo(ids) {
 	}
 }
 /** Keep the exact targets shown at confirmation, even if a live update arrives. */
-async function removeProjects(cards, permanent) {
-	const scope = "project";
-	if (!cards.length || cards.some((c) => c.locked || c.target.aid !== void 0 || c.target.v !== void 0)) return [];
+async function removeCards(cards, permanent) {
+	const scope = cards[0]?.target.aid ? "asset" : "project";
+	if (!cards.length || cards.some((c) => c.locked || scope === "asset" !== !!c.target.aid || c.target.v !== void 0)) return [];
 	const items = cards.map((c) => ({
 		...c.target,
 		rev: c.rev
@@ -74,7 +554,7 @@ async function removeProjects(cards, permanent) {
 	const titles = cards.slice(0, 2).map((card) => "“" + (card.label.length > 46 ? card.label.slice(0, 45) + "…" : card.label) + "”").join(", ") + (cards.length > 2 ? " and " + (cards.length - 2) + " more" : "");
 	const versions = amount(cards.reduce((n, c) => n + c.versions, 0), "version");
 	const notes = amount(cards.reduce((n, c) => n + c.notes, 0), "note");
-	const message = titles + ". " + versions + ", " + notes + ", replies and any stored snapshots " + (permanent ? "will be deleted permanently. This cannot be undone." : "will move to Trash.") + " Original files stay where they are.";
+	const message = titles + ". " + versions + ", " + notes + ", replies and any stored snapshots " + (permanent ? "will be deleted permanently. This cannot be undone." : "will move to Trash.") + (scope === "project" ? " Subprojects stay in the library." : "") + " Original files stay where they are.";
 	if (!await confirmAction(permanent ? "Delete " + count + " permanently?" : "Move " + count + " to Trash?", message, permanent ? "Delete permanently" : "Move to Trash")) return [];
 	try {
 		const result = await send("remove", {
@@ -259,46 +739,6 @@ function Archive($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
-// node_modules/phosphor-svelte/lib/FolderIcon.svelte
-function FolderIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M128,80H32V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34Z" opacity="0.2"></path><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM92.69,56l16,16H40V56ZM216,200H40V88H216Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M216,72H131.31L104,44.69A15.88,15.88,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.41,15.41,0,0,0,39.39,216h177.5A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M216,74H130.49l-27.9-27.9a13.94,13.94,0,0,0-9.9-4.1H40A14,14,0,0,0,26,56V200.62A13.39,13.39,0,0,0,39.38,214H216.89A13.12,13.12,0,0,0,230,200.89V88A14,14,0,0,0,216,74ZM40,54H92.69a2,2,0,0,1,1.41.59L113.51,74H38V56A2,2,0,0,1,40,54ZM218,200.89a1.11,1.11,0,0,1-1.11,1.11H39.38A1.4,1.4,0,0,1,38,200.62V86H216a2,2,0,0,1,2,2Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M216,76H129.66L101.17,47.52A11.9,11.9,0,0,0,92.69,44H40A12,12,0,0,0,28,56V200.62A11.4,11.4,0,0,0,39.38,212H216.89A11.12,11.12,0,0,0,228,200.89V88A12,12,0,0,0,216,76ZM36,56a4,4,0,0,1,4-4H92.69a4,4,0,0,1,2.82,1.17L118.34,76H36ZM220,200.89a3.12,3.12,0,0,1-3.11,3.11H39.38A3.39,3.39,0,0,1,36,200.62V84H216a4,4,0,0,1,4,4Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
-}
 // node_modules/phosphor-svelte/lib/FolderOpenIcon.svelte
 function FolderOpenIcon($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -421,7 +861,7 @@ function Arrow_up_down($$renderer, $$props) {
 // src/lib/components/app/Library.svelte
 function Library($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { owner, projects = [], project } = $$props;
+		let { owner, projects = [], project, directory = [] } = $$props;
 		const icons = {
 			image: ImageIcon,
 			video: FilmStripIcon,
@@ -443,9 +883,18 @@ function Library($$renderer, $$props) {
 				status
 			});
 		});
-		const title = derived(() => project?.title || "Projects");
+		let tree;
+		const folders = derived(() => project?.folders || []);
+		const folderIds = derived(() => new Set(folders().map((f) => f.id)));
+		const current = derived(() => folders().find((f) => f.id === page.url.searchParams.get("folder")));
+		const folder = derived(() => current()?.id || "");
+		const parent = derived(() => directory.find((n) => n.id === project?.parent));
+		const up = derived(() => current() ? "/p/" + project.id + (current().parent ? "?folder=" + current().parent : "") : parent() ? "/p/" + parent().id : "/");
+		const upName = derived(() => current() ? folders().find((n) => n.id === current().parent)?.title || project.title : parent()?.title || "Projects");
+		const roots = derived(() => new Set(projects.map((p) => p.id)));
+		const title = derived(() => current()?.title || project?.title || "Projects");
 		const all = derived(() => {
-			if (!project) return projects.map((p) => ({
+			if (!project) return projects.filter((p) => query.trim() || !p.parent || !roots().has(p.parent)).map((p) => ({
 				label: p.title,
 				rev: p.rev || 0,
 				versions: p.versions,
@@ -465,7 +914,7 @@ function Library($$renderer, $$props) {
 				keep: p.keep
 			}));
 			const p = project;
-			return p.assets.map((a) => {
+			return p.assets.filter((a) => query.trim() || (a.folder && folderIds().has(a.folder) ? a.folder : "") === folder()).map((a) => {
 				const v = a.versions.at(-1);
 				const note = p.queue?.find((c) => c.asset === a.id);
 				const href = "/p/" + p.id + "/a/" + a.id;
@@ -505,7 +954,7 @@ function Library($$renderer, $$props) {
 		let selection = /* @__PURE__ */ new Set();
 		let anchor = "";
 		let removing = false;
-		const selectable = derived(() => owner && !project);
+		const selectable = derived(() => owner);
 		const order = derived(() => selectable() ? shown().filter((item) => !item.locked).map((item) => item.favorite) : []);
 		const chosen = derived(() => shown().filter((item) => selectable() && !item.locked && selection.has(item.favorite)));
 		const full = derived(() => order().length > 0 && chosen().length === order().length);
@@ -526,7 +975,7 @@ function Library($$renderer, $$props) {
 			if (!selectable() || removing || !cards.length) return;
 			removing = true;
 			try {
-				const removed = new Set(await removeProjects(cards, permanent));
+				const removed = new Set(await removeCards(cards, permanent));
 				if (removed.size) select(new Set([...selection].filter((key) => !removed.has(key))));
 			} finally {
 				removing = false;
@@ -536,6 +985,7 @@ function Library($$renderer, $$props) {
 			if (owner && !app.localRequest) app.localRequest = {
 				pid: project?.id,
 				project: project?.title,
+				folder: asset ? void 0 : folder() || void 0,
 				asset,
 				options
 			};
@@ -574,6 +1024,19 @@ function Library($$renderer, $$props) {
 				}
 			}
 		}
+		function moveItem(item) {
+			const aid = item.target.aid;
+			if (aid) tree.move("asset", {
+				id: aid,
+				title: item.label,
+				parent: project?.assets.find((a) => a.id === aid)?.folder
+			});
+			else tree.move("project", {
+				id: item.target.pid,
+				title: item.label,
+				parent: projects.find((p) => p.id === item.target.pid)?.parent
+			});
+		}
 		async function keep(item) {
 			try {
 				await protect(item.target, !item.keep);
@@ -605,9 +1068,9 @@ function Library($$renderer, $$props) {
 			} else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]--> <header class="svelte-1e7uaob">`);
 			if (project) {
-				$$renderer.push(`<!--[0--><a href="/" class="crumb svelte-1e7uaob" aria-label="Project library">`);
+				$$renderer.push(`<!--[0--><a${attr("href", up())} class="crumb svelte-1e7uaob"${attr("aria-label", up() === "/" ? "Project library" : "Back to " + upName())}>`);
 				Arrow_left($$renderer, {});
-				$$renderer.push(`<!---->Projects</a>`);
+				$$renderer.push(`<!----><span class="cut">${escape_html(upName())}</span></a>`);
 			} else {
 				$$renderer.push("<!--[-1-->");
 				Brand($$renderer, { compact: true });
@@ -679,29 +1142,45 @@ function Library($$renderer, $$props) {
 				},
 				$$slots: { default: true }
 			});
-			$$renderer.push(`<!----></header> <section class="content svelte-1e7uaob"><div class="topline svelte-1e7uaob"><div class="heading svelte-1e7uaob">`);
-			if (project) {
-				$$renderer.push("<!--[0-->");
-				Button($$renderer, {
-					variant: "ghost",
-					size: "room",
-					class: "icon mobile",
-					href: "/",
-					title: "Projects",
-					"aria-label": "All projects",
-					children: ($$renderer) => {
-						Arrow_left($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> `);
+			$$renderer.push(`<!----></header> <section class="content svelte-1e7uaob">`);
+			ReleaseNotice($$renderer, {});
+			$$renderer.push(`<!----> <div class="topline svelte-1e7uaob"><div class="heading svelte-1e7uaob">`);
 			if (project) {
 				$$renderer.push(`<!--[0--><span class="folder-icon svelte-1e7uaob"${attr("data-project-icon", project.id)}>`);
 				FolderOpenIcon($$renderer, { "aria-hidden": "true" });
 				$$renderer.push(`<!----></span>`);
 			} else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]--> <h1${attr("title", title())} class="svelte-1e7uaob">${escape_html(title())}</h1> <span class="total svelte-1e7uaob">${escape_html(shown().length)}</span> `);
+			if (owner) {
+				$$renderer.push("<!--[0-->");
+				if (project) {
+					$$renderer.push("<!--[0-->");
+					ToolButton($$renderer, {
+						label: "New folder",
+						side: "bottom",
+						onclick: () => tree.create("folder"),
+						children: ($$renderer) => {
+							FolderPlusIcon($$renderer, {});
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
+				if (!folder()) {
+					$$renderer.push("<!--[0-->");
+					ToolButton($$renderer, {
+						label: project ? "New subproject" : "New project",
+						side: "bottom",
+						onclick: () => tree.create("project"),
+						children: ($$renderer) => {
+							TreeStructureIcon($$renderer, {});
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
 			if (owner && all().length) {
 				$$renderer.push("<!--[0-->");
 				ToolButton($$renderer, {
@@ -797,7 +1276,7 @@ function Library($$renderer, $$props) {
 				$$renderer.push(`<!--]--> `);
 				ToolButton($$renderer, {
 					class: full() ? "clear-picks" : "",
-					label: full() ? "Clear selection" : "Select all visible projects",
+					label: full() ? "Clear selection" : project ? "Select all visible assets" : "Select all visible projects",
 					hint: full() ? "Deselect all" : "Select all visible · drag to select a group",
 					shortcut: full() ? "Esc" : "Ctrl / ⌘ A",
 					"aria-pressed": full(),
@@ -924,7 +1403,16 @@ function Library($$renderer, $$props) {
 				},
 				$$slots: { default: true }
 			});
-			$$renderer.push(`<!----></div> <div${attr_class("collection svelte-1e7uaob", void 0, {
+			$$renderer.push(`<!----></div> `);
+			LibraryTree($$renderer, {
+				project,
+				projects: project ? directory : projects,
+				owner,
+				folder: folder(),
+				query,
+				clear
+			});
+			$$renderer.push(`<!----> <div${attr_class("collection svelte-1e7uaob", void 0, {
 				"rows": !prefs.grid,
 				"picking": chosen().length > 0
 			})}>`);
@@ -1002,12 +1490,12 @@ function Library($$renderer, $$props) {
 												$$renderer.push("<!--[0-->");
 												const sourceHint = item.linked ? "Linked original · read only" : "Snapshot stored in Review Room";
 												{
-													function render($$renderer, attributes$2) {
+													function render($$renderer, attributes$1) {
 														$$renderer.push(`<span${attributes({
 															class: "source-state",
 															role: "img",
 															"aria-label": sourceHint,
-															...attributes$2
+															...attributes$1
 														}, "svelte-1e7uaob")}>`);
 														if (item.linked) {
 															$$renderer.push("<!--[0-->");
@@ -1066,11 +1554,11 @@ function Library($$renderer, $$props) {
 											if (item.open) {
 												$$renderer.push("<!--[0-->");
 												{
-													function render($$renderer, attributes$1) {
+													function render($$renderer, attributes$2) {
 														$$renderer.push(`<a${attributes({
 															class: "open-count",
 															href: item.first || item.href,
-															...attributes$1,
+															...attributes$2,
 															"aria-label": item.open + (item.open === 1 ? " open note in " : " open notes in ") + item.label
 														}, "svelte-1e7uaob")}>`);
 														ChatIcon($$renderer, {});
@@ -1147,6 +1635,21 @@ function Library($$renderer, $$props) {
 													$$renderer.push(`<!----> `);
 													if (owner) {
 														$$renderer.push(`<!--[0--><span class="hr"></span> `);
+														Button($$renderer, {
+															size: "room",
+															variant: "ghost",
+															class: "menu-item",
+															onclick: () => {
+																close();
+																moveItem(item);
+															},
+															children: ($$renderer) => {
+																Folder_input($$renderer, {});
+																$$renderer.push(`<!---->Move to…`);
+															},
+															$$slots: { default: true }
+														});
+														$$renderer.push(`<!----> `);
 														if (item.target.aid) {
 															$$renderer.push("<!--[0-->");
 															Button($$renderer, {
@@ -1358,6 +1861,22 @@ function Library($$renderer, $$props) {
 												if (Context_menu_separator) {
 													$$renderer.push("<!--[-->");
 													Context_menu_separator($$renderer, {});
+													$$renderer.push("<!--]-->");
+												} else {
+													$$renderer.push("<!--[!-->");
+													$$renderer.push("<!--]-->");
+												}
+												$$renderer.push(` `);
+												if (Context_menu_item) {
+													$$renderer.push("<!--[-->");
+													Context_menu_item($$renderer, {
+														onSelect: () => moveItem(item),
+														children: ($$renderer) => {
+															Folder_input($$renderer, {});
+															$$renderer.push(`<!---->Move to…`);
+														},
+														$$slots: { default: true }
+													});
 													$$renderer.push("<!--]-->");
 												} else {
 													$$renderer.push("<!--[!-->");

@@ -11,7 +11,7 @@ import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { t as Textarea } from "./textarea.js";
 import { a as Dialog_description, n as Dialog_title, o as Dialog_content, t as Dialog } from "./dialog.js";
 import { n as setMode, r as userPrefersMode } from "./dist.js";
-import { i as NoticeIndicator } from "./popover.js";
+import { t as NoticeIndicator } from "./NoticeIndicator.js";
 import { t as X } from "./x.js";
 import { n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { t as Trash } from "./trash.js";

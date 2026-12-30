@@ -100,6 +100,8 @@ var GET = ({ url, request, getClientAddress, locals }) => {
 						title: p.title,
 						keep: !!p.keep,
 						mode: p.mode,
+						parent: p.parent || "",
+						folders: p.folders || [],
 						assets: diff(old.assets, p.assets),
 						comments: diff(old.comments, p.comments),
 						queue: JSON.stringify(p.queue) !== JSON.stringify(old.queue) ? p.queue : void 0

@@ -469,7 +469,7 @@ function reapJobs(root) {
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {import('../types.js').Version} Version */
 /** @typedef {import('../types.js').Kind} Kind */
-/** @typedef {{asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string,progress?:(n:number)=>void}} ImportOptions */
+/** @typedef {{folder?:string,asset?:string|null,title?:string|null,mode?:'copy'|'link',stage?:string,areas?:unknown,left?:string,right?:string,summary?:string,changes?:unknown,addresses?:string[],reference?:string,referenceFor?:string,progress?:(n:number)=>void}} ImportOptions */
 var VIDEO_EXT = [
 	".mp4",
 	".mov",
@@ -979,6 +979,10 @@ function ingest(store, pid, source, name, opt = {}) {
 						created: now(),
 						versions: []
 					};
+					if (opt.folder) {
+						if (!p.folders?.some((f) => f.id === opt.folder)) throw new HttpError(409, "Destination folder no longer exists");
+						a.folder = opt.folder;
+					}
 					p.assets.push(a);
 				}
 				const n = Math.max(a.highest || 0, ...a.versions.map((x) => x.n)) + 1;
@@ -1380,7 +1384,12 @@ function recover(store, m) {
 /** @param {Store} store @param {Target & {rev?:number}} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function moveToTrash(store, target, time = Date.now(), automatic) {
 	requireProject(target);
-	const { pid } = target;
+	return transferSelection(store, target, time, automatic);
+}
+/** Asset removal is only reachable through the revision-checked selection route.
+* @param {Store} store @param {Target & {rev?:number}} target @param {number} time @param {{daily?:boolean,busy:Set<string>}} [automatic] */
+function transferSelection(store, target, time, automatic) {
+	const { pid, aid } = target;
 	return withLock(path.join(store.root, ".lock"), () => {
 		const p = store.require(pid);
 		if (target.rev !== void 0 && (p.rev || 0) !== target.rev) throw new HttpError(409, "The project changed. Review your selection and try again.");
@@ -1396,6 +1405,7 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 		const moves = [];
 		if (p.keep) throw new HttpError(409, "Remove project protection first");
 		for (const a of p.assets) {
+			if (aid && a.id !== aid) continue;
 			const versions = a.versions;
 			if (!versions.length) continue;
 			if (a.keep || versions.some((x) => x.keep)) throw new HttpError(409, "Remove protection first");
@@ -1417,7 +1427,8 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 			}
 		}
 		const id = newId() + newId(), dir = trashPath(store, id);
-		const comments = p.comments;
+		if (aid && !assets.length) throw new HttpError(404, "Review no longer exists");
+		const comments = aid ? p.comments.filter((c) => c.asset === aid) : p.comments;
 		const m = {
 			format: 3,
 			id,
@@ -1432,13 +1443,14 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 				title: p.title,
 				created: p.created
 			},
-			whole: true,
-			title: p.title
+			whole: !aid,
+			...aid ? { selectedAsset: aid } : {},
+			title: aid ? assets[0].title : p.title
 		};
 		p.reserved = [.../* @__PURE__ */ new Set([...p.reserved || [], ...assets.map((a) => a.id)])];
-		p.assets = [];
-		p.comments = [];
-		p.archived = id;
+		p.assets = aid ? p.assets.filter((a) => a.id !== aid) : [];
+		p.comments = aid ? p.comments.filter((c) => c.asset !== aid) : [];
+		if (!aid) p.archived = id;
 		p.lastTransfer = m.token;
 		fs.mkdirSync(dir, { recursive: true });
 		writeJSON(path.join(dir, "removed.json"), m);
@@ -1466,7 +1478,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.3.0";
+var VERSION = "3.4.0";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -1601,11 +1613,10 @@ var Store = class Store {
 	/** @param {string} name */
 	findProject(name) {
 		name = String(name || "").trim();
-		for (const id of this.ids()) {
-			const p = this.load(id);
-			if (p && (id === name || String(p.title).toLowerCase() === name.toLowerCase())) return p;
-		}
-		return null;
+		if (SAFE.test(name) && this.snapshot(name)) return this.require(name);
+		const matches = this.allIds().filter((id) => this.snapshot(id)?.title.toLowerCase() === name.toLowerCase());
+		if (matches.length > 1) throw new HttpError(409, "Multiple projects match. Use the project ID.");
+		return matches.length ? this.require(matches[0]) : null;
 	}
 	/** @param {any} p @param {string} aid */
 	static asset(p, aid) {
@@ -1633,13 +1644,15 @@ var Store = class Store {
 		}
 		throw new HttpError(404, `no comment '${cid}'`);
 	}
-	/** @param {string} title */
-	create(title) {
+	/** @param {string} title @param {string} [parent] */
+	create(title, parent = "") {
 		title = String(title || "").trim().slice(0, 120);
 		if (!title) throw new HttpError(400, "title required");
 		return withLock(path.join(this.root, ".lock"), () => {
+			if (typeof parent !== "string" || parent && (!SAFE.test(parent) || !this.snapshot(parent))) throw new HttpError(400, "Invalid parent project");
 			const p = {
 				id: slug$1(title, this.allIds()),
+				...parent ? { parent } : {},
 				title,
 				created: now(),
 				assets: [],
@@ -1771,6 +1784,71 @@ var Store = class Store {
 	renameAsset(pid, aid, title) {
 		return this.edit(pid, (p) => {
 			Store.asset(p, aid).title = String(title || "").trim().slice(0, 120) || aid;
+		});
+	}
+	/** Change logical membership only. Never relocate a project directory or media.
+	* @param {string} pid @param {any} change */
+	organize(pid, change) {
+		return this.edit(pid, (p) => {
+			/** @type {import('../types.js').Folder[]} */
+			const folders = p.folders ??= [];
+			const { action, id, parent, title } = change;
+			if (action === "move-project") {
+				if (typeof parent !== "string" || parent && !SAFE.test(parent)) throw new HttpError(400, "Choose a project");
+				const seen = /* @__PURE__ */ new Set([pid]);
+				let next = parent;
+				while (next) {
+					if (seen.has(next)) throw new HttpError(409, "Cannot nest a project inside itself");
+					seen.add(next);
+					const ancestor = this.snapshot(next);
+					if (!ancestor) {
+						if (next === parent) throw new HttpError(404, "Project not found");
+						break;
+					}
+					next = ancestor.parent;
+				}
+				if (parent) p.parent = parent;
+				else delete p.parent;
+				return;
+			}
+			const folder = folders.find((f) => f.id === id);
+			if (action !== "create-folder" && action !== "move-asset" && !folder) throw new HttpError(404, "Folder not found");
+			if (action === "remove-folder") {
+				if (folders.some((f) => f.parent === id) || p.assets.some((a) => a.folder === id)) throw new HttpError(409, "Move the contents out first");
+				p.folders = folders.filter((f) => f.id !== id);
+				return;
+			}
+			const dest = action === "rename-folder" ? folder?.parent : parent;
+			if (typeof dest !== "string" || dest && !folders.some((f) => f.id === dest)) throw new HttpError(404, "Destination folder not found");
+			if (action === "move-asset") {
+				const a = Store.asset(p, id);
+				if (dest) a.folder = dest;
+				else delete a.folder;
+				return;
+			}
+			const name = action === "move-folder" ? folder?.title : typeof title === "string" && title.trim();
+			if (!name || name.length > 120) throw new HttpError(400, "Enter a folder name (1–120 characters)");
+			if (folders.some((f) => (action === "create-folder" || f !== folder) && f.parent === dest && f.title.toLowerCase() === name.toLowerCase())) throw new HttpError(409, "This folder name is already in use");
+			if (action === "create-folder") {
+				const created = {
+					id: newId(),
+					title: name,
+					parent: dest
+				};
+				folders.push(created);
+				return created;
+			}
+			if (folder && action === "rename-folder") folder.title = name;
+			else if (folder && action === "move-folder") {
+				const seen = /* @__PURE__ */ new Set([id]);
+				let next = dest;
+				while (next) {
+					if (seen.has(next)) throw new HttpError(409, "Cannot nest a folder inside itself");
+					seen.add(next);
+					next = folders.find((f) => f.id === next)?.parent ?? "";
+				}
+				folder.parent = dest;
+			} else throw new HttpError(400, "Unknown organization action");
 		});
 	}
 	/** @param {string} pid @param {string} title */
@@ -2043,6 +2121,7 @@ var Store = class Store {
 		const c = open[0];
 		return {
 			id: p.id,
+			...p.parent ? { parent: p.parent } : {},
 			title: p.title,
 			updated: p.updated,
 			rev: p.rev || 0,

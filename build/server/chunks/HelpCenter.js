@@ -1,4 +1,5 @@
 import { Ft as attr, Gt as escape_html, c as ensure_array_like, f as spread_props, o as derived } from "./server2.js";
+import { t as ReleaseNotice } from "./ReleaseNotice.js";
 import { a as Icon, ln as tick, t as Button } from "./button.js";
 import { t as Input } from "./input.js";
 import { t as Range } from "./Range.js";
@@ -171,7 +172,7 @@ var lessons = [
 		"Feedback",
 		"add-note",
 		"Add a note",
-		"Click the note icon on the toolbar or press C. Type your feedback and post it.",
+		"Open Notes and click Add comment, or press C. On desktop, drag the top handle to move the window or its left edge to resize. Pin it to dock on the right.",
 		"feedback comment audio video image timecode annotation",
 		false
 	],
@@ -331,7 +332,7 @@ var lessons = [
 		"Compare",
 		"wipe",
 		"Compare versions",
-		"Choose Compare and an earlier version. Use Wipe to slide between the two pictures.",
+		"Click the split icon beside the version to compare. Step through A or B independently, or click a number to pick any revision.",
 		"before after split target blink compare differences A B",
 		false
 	],
@@ -339,7 +340,7 @@ var lessons = [
 		"Compare",
 		"reference",
 		"Use a reference",
-		"Open Reference and choose an image or video. Local files stay in this tab.",
+		"Drag one image or video from your device or filmstrip onto the canvas. Local files stay in this tab without an upload or copy. On touch screens, tap Reference.",
 		"compare source reference image video pair attachment",
 		false
 	],
@@ -569,7 +570,9 @@ function HelpCenter($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			$$renderer.push(`<div class="heading svelte-j9k1e2"><h2 class="svelte-j9k1e2">Video guide</h2> <span class="svelte-j9k1e2">${escape_html(clips().length)} lessons · v${escape_html(version)}</span> `);
 			$$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div> <div class="player svelte-j9k1e2"><div class="screen svelte-j9k1e2"><!---->`);
+			$$renderer.push(`<!--]--></div> `);
+			ReleaseNotice($$renderer, { history: true });
+			$$renderer.push(`<!----> <div class="player svelte-j9k1e2"><div class="screen svelte-j9k1e2"><!---->`);
 			$$renderer.push(`<video${attr("src", "/help/" + clip().id + ".webm")} muted="" playsinline="" preload="metadata"${attr("aria-label", clip().hint)} class="svelte-j9k1e2"></video>`);
 			$$renderer.push(`<!----> `);
 			if (failed) {

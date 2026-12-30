@@ -80,16 +80,19 @@ function localImports(store, run, pick = pickLocal, resolve = resolveDrop) {
 			"mode",
 			"asset",
 			"pair",
-			"referenceFor"
+			"referenceFor",
+			"folder"
 		]);
 		const { mode, pair } = data;
 		if (mode !== "link" && mode !== "copy") throw new HttpError(400, "Choose a read-only link or a snapshot.");
 		if (pair !== void 0 && typeof pair !== "boolean") throw new HttpError(400, "Invalid pair option.");
 		const asset = data.asset === void 0 ? void 0 : id(data.asset);
+		const folder = data.folder === void 0 ? void 0 : id(data.folder);
 		const referenceFor = data.referenceFor === void 0 ? void 0 : id(data.referenceFor);
 		if (referenceFor && (asset || pair)) throw new HttpError(400, "Choose a single reference.");
 		if (data.pid !== void 0 && data.project !== void 0) throw new HttpError(400, "Choose one project.");
 		const existing = data.pid !== void 0 ? store.require(id(data.pid)) : null;
+		if (folder && (asset || referenceFor || !existing?.folders?.some((f) => f.id === folder))) throw new HttpError(400, "Choose an existing folder in this project.");
 		if (!existing && (asset || referenceFor || typeof data.project !== "string" || !data.project.trim())) throw new HttpError(400, "Choose a project.");
 		const files = tickets.take(ticket);
 		if (pair && (files.length !== 2 || files.some((item) => !/\.png$/i.test(item.name)))) throw new HttpError(400, "Select two matching PNG files.");
@@ -111,6 +114,7 @@ function localImports(store, run, pick = pickLocal, resolve = resolveDrop) {
 						options: {
 							mode,
 							asset,
+							...folder ? { folder } : {},
 							referenceFor,
 							reference: pair ? files[1].file : void 0
 						}

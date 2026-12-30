@@ -47,7 +47,7 @@ or set `REVIEWROOM_SIGNING_KEY` to the private PEM file path. Keep a secure offl
 this trust anchor or the native dependency contract requires an explicit installer upgrade.
 
 1. Increment the stable three-part version in the npm manifests and `src/lib/server/core.js`.
-   Add release notes at `docs/release-<version>.md` and update the [Help clips](help-videos.md) as needed.
+   Add plain-text bullet points at `docs/release-<version>.md`. The build displays the first bullet in the library and all bullets in the expandable notice and Help. Keep the text free of Markdown formatting. Update the [Help clips](help-videos.md) as needed.
 2. Run `npm run check` and `npm run release -- --dry-run`. The dry run uses a disposable signing key.
 3. Push the tested commit to main. Run `npm run release` from a clean main or development checkout
    at the exact GitHub main commit. This builds, runs the test suite and checks the installed app,

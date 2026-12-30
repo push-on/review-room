@@ -8,7 +8,8 @@ function _page($$renderer, $$props) {
 		let { data } = $$props;
 		Library($$renderer, {
 			owner: data.role === "owner",
-			project: data.project
+			directory: data.directory,
+			project: void 0 === data.project.id ? void 0 : data.project
 		});
 	});
 }

@@ -186,6 +186,7 @@ function binList(store, info, cfg, time) {
 			id,
 			legacy,
 			whole,
+			manualPurge: whole || (!legacy && selectedAssetEntry(m)),
 			title: legacy ? m.asset.title || id : m.title,
 			project: m.project?.title || '',
 			date,
@@ -330,7 +331,13 @@ export function recoverLibrary(store) {
 /** @param {Store} store @param {Target & {rev?:number}} target @param {number} [time] @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 export function moveToTrash(store, target, time = Date.now(), automatic) {
 	requireProject(target);
-	const { pid } = target;
+	return transferSelection(store, target, time, automatic);
+}
+
+/** Asset removal is only reachable through the revision-checked selection route.
+ * @param {Store} store @param {Target & {rev?:number}} target @param {number} time @param {{daily?:boolean,busy:Set<string>}} [automatic] */
+function transferSelection(store, target, time, automatic) {
+	const { pid, aid } = target;
 	return withLock(path.join(store.root, '.lock'), () => {
 		const p = store.require(pid);
 		if (target.rev !== undefined && (p.rev || 0) !== target.rev)
@@ -356,6 +363,7 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 		const moves = [];
 		if (p.keep) throw new HttpError(409, 'Remove project protection first');
 		for (const a of p.assets) {
+			if (aid && a.id !== aid) continue;
 			const versions = a.versions;
 			if (!versions.length) continue;
 			if (a.keep || versions.some((/** @type {any} */ x) => x.keep))
@@ -380,7 +388,8 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 		}
 		const id = newId() + newId(),
 			dir = trashPath(store, id);
-		const comments = p.comments;
+		if (aid && !assets.length) throw new HttpError(404, 'Review no longer exists');
+		const comments = aid ? p.comments.filter((/** @type {any} */ c) => c.asset === aid) : p.comments;
 		const m = {
 			format: 3,
 			id,
@@ -392,13 +401,14 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 			assets,
 			comments,
 			project: { title: p.title, created: p.created },
-			whole: true,
-			title: p.title
+			whole: !aid,
+			...(aid ? { selectedAsset: aid } : {}),
+			title: aid ? assets[0].title : p.title
 		};
 		p.reserved = [...new Set([...(p.reserved || []), ...assets.map((a) => a.id)])];
-		p.assets = [];
-		p.comments = [];
-		p.archived = id;
+		p.assets = aid ? p.assets.filter((/** @type {any} */ a) => a.id !== aid) : [];
+		p.comments = aid ? p.comments.filter((/** @type {any} */ c) => c.asset !== aid) : [];
+		if (!aid) p.archived = id;
 		p.lastTransfer = m.token;
 		fs.mkdirSync(dir, { recursive: true });
 		writeJSON(path.join(dir, 'removed.json'), m);
@@ -418,18 +428,27 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
  * @param {Store} store
  * @param {{scope:'asset'|'project',items:(Target & {rev:number})[], permanent:boolean, confirm?:string}} request */
 export function removeSelection(store, { scope, items, permanent, confirm }) {
-	if (scope !== 'project') throw new HttpError(403, PROJECTS_ONLY);
+	if (scope !== 'project' && scope !== 'asset') throw new HttpError(403, PROJECTS_ONLY);
 	if (typeof permanent !== 'boolean' || !Array.isArray(items) || !items.length)
-		throw new HttpError(400, 'Select projects first');
+		throw new HttpError(400, 'Select projects or assets first');
 	if (permanent && confirm !== 'permanently-delete')
 		throw new HttpError(400, 'Confirm permanent deletion');
 	const keys = new Set();
-	// Validate every target before changing the first project in a batch.
+	// Every card in an asset batch must be from the same project revision.
+	let movedAssets = 0;
 	for (const item of items) {
-		requireProject(item);
-		if (item.rev === undefined || keys.has(item.pid))
+		if (scope === 'project') requireProject(item);
+		else {
+			if (!item || typeof item !== 'object' || Array.isArray(item) ||
+				Object.keys(item).some(k => !['pid','aid','rev'].includes(k)) ||
+				!item.aid || !Number.isSafeInteger(item.rev) || item.rev < 0 ||
+				item.pid !== items[0].pid || item.rev !== items[0].rev)
+				throw new HttpError(400, 'Select assets in one current project');
+			guard(item);
+		}
+		if (item.rev === undefined || keys.has(keyOf(item)))
 			throw new HttpError(400, 'Select each project once with its current revision');
-		keys.add(item.pid);
+		keys.add(keyOf(item));
 	}
 	/** @type {string[]} */
 	const removed = [], trash = [];
@@ -439,7 +458,8 @@ export function removeSelection(store, { scope, items, permanent, confirm }) {
 	for (const item of items) {
 		const key = keyOf(item);
 		try {
-			const id = moveToTrash(store, item);
+			const id = transferSelection(store, { ...item, rev: item.rev + movedAssets }, Date.now());
+			if (scope === 'asset') movedAssets++;
 			removed.push(key);
 			if (!permanent) trash.push(id);
 			else freed += purge(store, id);
@@ -479,6 +499,7 @@ export function restore(store, id) {
 			let asset = assetOf(p, saved.id);
 			if (!asset) {
 				asset = { ...saved, versions: [] };
+				if (asset.folder && !p.folders?.some((/** @type {any} */ f) => f.id === asset.folder)) delete asset.folder;
 				p.assets.push(asset);
 			}
 			for (const v of saved.versions) {
@@ -516,6 +537,12 @@ export function restore(store, id) {
 	});
 }
 
+/** @param {any} m */
+function selectedAssetEntry(m) {
+	return m.whole === false && typeof m.selectedAsset === 'string' && SAFE.test(m.selectedAsset) &&
+		m.assets?.length === 1 && m.assets[0].id === m.selectedAsset;
+}
+
 /** Purge only recognised entries, preserving a retryable manifest until all media is gone.
  * @param {Store} store @param {string} id @param {number} [time] */
 export function purge(store, id, time) {
@@ -531,7 +558,7 @@ export function purge(store, id, time) {
 				: m.format !== 3 || m.id !== id || !['stored', 'purging'].includes(m.phase))
 		)
 			throw new HttpError(409, 'Unrecognised or incomplete Trash entry');
-		if (legacy || m.whole !== true) throw new HttpError(403, PROJECTS_ONLY);
+		if (legacy || (m.whole !== true && (time !== undefined || !selectedAssetEntry(m)))) throw new HttpError(403, PROJECTS_ONLY);
 		if (time !== undefined) {
 			const cfg = settings(store.root);
 			if (

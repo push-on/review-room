@@ -3,7 +3,7 @@ import { Gt as errorText, Ut as bytes, Vt as api, Xt as stamp, a as Icon, dt as 
 import { i as Folder_search, n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Segments, r as Toggle_group_item, t as Undo_2 } from "./undo-2.js";
-import { a as MediaIcon, h as Check, t as Choice } from "./Choice.js";
+import { i as MediaIcon, m as Check, t as Choice } from "./Choice.js";
 import { d as Progress, l as Label, n as modeOptions, o as volumeLabel, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
 import { t as Input } from "./input.js";
@@ -416,7 +416,7 @@ function Storage($$renderer, $$props) {
 				message = bytes(result.freed) + " freed from cache";
 			} else {
 				if (task === "trash" && (!projectSelection() || selected().some((r) => r.target.aid || !canRemove(r)))) return;
-				if (task === "purge" && trashed().some((t) => !t.whole)) return;
+				if (task === "purge" && trashed().some((t) => !t.manualPurge)) return;
 				const items = task === "trash" ? selected().map((r) => ({
 					...r.target,
 					rev: data.projects.find((p) => p.pid === r.id)?.rev
@@ -535,7 +535,7 @@ function Storage($$renderer, $$props) {
 					$$renderer.push(`<!--]-->`);
 				} else {
 					$$renderer.push("<!--[-1-->");
-					if (confirm === "purge") $$renderer.push(`<!--[0--><p class="svelte-2d6qid">This permanently removes the listed projects, snapshots, notes and replies. It cannot be undone.
+					if (confirm === "purge") $$renderer.push(`<!--[0--><p class="svelte-2d6qid">This permanently removes the selected reviews, snapshots, notes and replies. It cannot be undone.
 						External source files stay in place.</p> <p class="fine svelte-2d6qid">${escape_html(bytes(reclaimable(data, [], trashed())))} reclaimable across this selection. Shared files still
 						in use are excluded.</p>`);
 					else $$renderer.push("<!--[-1-->");
@@ -981,7 +981,7 @@ function Storage($$renderer, $$props) {
 						});
 						$$renderer.push(`<!----></div>`);
 					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> <p class="fine">Only whole projects can be removed. Original files stay in place. Sizes include previews.</p> <div class="rows svelte-2d6qid">`);
+					$$renderer.push(`<!--]--> <p class="fine">Use the project grid to remove individual reviews. Originals stay in place. Sizes include previews.</p> <div class="rows svelte-2d6qid">`);
 					const each_array_9 = ensure_array_like(rows());
 					if (each_array_9.length !== 0) {
 						$$renderer.push("<!--[-->");
@@ -1270,7 +1270,7 @@ function Storage($$renderer, $$props) {
 					} else $$renderer.push(`<!--[!--><p class="fine">No cleanup runs yet.</p>`);
 					$$renderer.push(`<!--]-->`);
 				} else {
-					$$renderer.push(`<!--[-1--><p class="fine">${escape_html(bytes(data.bytes.trash))} on disk. Only whole projects can be permanently removed. Earlier individual entries are kept for recovery.</p> <div class="buttons svelte-2d6qid">`);
+					$$renderer.push(`<!--[-1--><p class="fine">${escape_html(bytes(data.bytes.trash))} on disk. Project and asset entries can be restored. Earlier individual entries are kept for recovery.</p> <div class="buttons svelte-2d6qid">`);
 					Button($$renderer, {
 						size: "room",
 						variant: "secondary",
@@ -1288,7 +1288,7 @@ function Storage($$renderer, $$props) {
 						size: "room",
 						variant: "destructive",
 						class: "btn danger",
-						disabled: busy || !trashed().length || trashed().some((t) => !t.whole),
+						disabled: busy || !trashed().length || trashed().some((t) => !t.manualPurge),
 						onclick: () => confirm = "purge",
 						children: ($$renderer) => {
 							$$renderer.push(`<!---->Delete permanently`);
@@ -1323,7 +1323,7 @@ function Storage($$renderer, $$props) {
 										checked: selection.includes(t.id),
 										onCheckedChange: () => toggle(t.id)
 									});
-									$$renderer.push(`<!----> <div class="svelte-2d6qid"><strong class="svelte-2d6qid">${escape_html(t.title)}</strong> <p class="fine">${escape_html(t.project)} · ${escape_html(count(t.names.length, "version"))} · ${escape_html(count(t.comments, "note"))} · ${escape_html(fmt(t.date))}</p> <p class="fine">${escape_html(t.legacy ? "Legacy entry. Restore manually from the data folder." : !t.whole ? "Individual review · restore only" : t.phase === "purging" ? "Deletion interrupted. Retry permanent deletion." : t.due ? "Permanent deletion " + fmt(t.due) : "Kept until removed")}</p></div>`);
+									$$renderer.push(`<!----> <div class="svelte-2d6qid"><strong class="svelte-2d6qid">${escape_html(t.title)}</strong> <p class="fine">${escape_html(t.project)} · ${escape_html(count(t.names.length, "version"))} · ${escape_html(count(t.comments, "note"))} · ${escape_html(fmt(t.date))}</p> <p class="fine">${escape_html(t.legacy ? "Legacy entry. Restore manually from the data folder." : !t.manualPurge ? "Earlier review · restore only" : t.phase === "purging" ? "Deletion interrupted. Retry permanent deletion." : t.due ? "Permanent deletion " + fmt(t.due) : "Kept until removed")}</p></div>`);
 								},
 								$$slots: { default: true }
 							});

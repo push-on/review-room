@@ -50,6 +50,7 @@
     "name": "HelpCenter",
     "imports": [
       "_server2.js",
+      "_ReleaseNotice.js",
       "_button.js",
       "_input.js",
       "_Range.js",
@@ -64,35 +65,59 @@
       "_app/immutable/assets/HelpCenter.BLY6xE27.css"
     ]
   },
-  "_Library.DIFJPncs.css": {
-    "file": "_app/immutable/assets/Library.DIFJPncs.css",
-    "src": "_Library.DIFJPncs.css"
+  "_Library.C9qBKXJf.css": {
+    "file": "_app/immutable/assets/Library.C9qBKXJf.css",
+    "src": "_Library.C9qBKXJf.css"
   },
   "_Library.js": {
     "file": "chunks/Library.js",
     "name": "Library",
     "imports": [
       "_server2.js",
-      "_button.js",
-      "_channel.js",
-      "_input.js",
-      "_review-motion.js",
-      "_ellipsis.js",
-      "_Choice.js",
-      "_shield-check.js",
+      "_ReleaseNotice.js",
+      "_state.js",
       "_navigation.js",
+      "_button.js",
+      "_dialog.js",
       "_prompts.svelte.js",
+      "_input.js",
+      "_Choice.js",
+      "_ellipsis.js",
+      "_channel.js",
+      "_review-motion.js",
+      "_ToolButton.js",
+      "_shield-check.js",
       "_options.js",
       "_undo-2.js",
       "_tooltip.js",
-      "_popover.js",
+      "_NoticeIndicator.js",
       "_arrow-left.js",
       "_search.js",
       "_x.js"
     ],
     "css": [
-      "_app/immutable/assets/Library.DIFJPncs.css"
+      "_app/immutable/assets/Library.C9qBKXJf.css"
     ]
+  },
+  "_NoticeIndicator.js": {
+    "file": "chunks/NoticeIndicator.js",
+    "name": "NoticeIndicator",
+    "imports": [
+      "_server2.js",
+      "_button.js",
+      "_input.js",
+      "_undo-2.js",
+      "_Choice.js",
+      "_tooltip.js",
+      "_trash.js"
+    ],
+    "css": [
+      "_app/immutable/assets/NoticeIndicator.pWD3keaK.css"
+    ]
+  },
+  "_NoticeIndicator.pWD3keaK.css": {
+    "file": "_app/immutable/assets/NoticeIndicator.pWD3keaK.css",
+    "src": "_NoticeIndicator.pWD3keaK.css"
   },
   "_Range.js": {
     "file": "chunks/Range.js",
@@ -104,9 +129,38 @@
       "_Choice.js"
     ]
   },
-  "_Workspace.6BR4OcaY.css": {
-    "file": "_app/immutable/assets/Workspace.6BR4OcaY.css",
-    "src": "_Workspace.6BR4OcaY.css"
+  "_ReleaseNotice.BbkcN2Q6.css": {
+    "file": "_app/immutable/assets/ReleaseNotice.BbkcN2Q6.css",
+    "src": "_ReleaseNotice.BbkcN2Q6.css"
+  },
+  "_ReleaseNotice.js": {
+    "file": "chunks/ReleaseNotice.js",
+    "name": "ReleaseNotice",
+    "imports": [
+      "_server2.js",
+      "_button.js",
+      "_state.js",
+      "_ToolButton.js",
+      "_x.js",
+      "_Choice.js",
+      "_input.js"
+    ],
+    "css": [
+      "_app/immutable/assets/ReleaseNotice.BbkcN2Q6.css"
+    ]
+  },
+  "_ToolButton.js": {
+    "file": "chunks/ToolButton.js",
+    "name": "ToolButton",
+    "imports": [
+      "_server2.js",
+      "_button.js",
+      "_tooltip.js"
+    ]
+  },
+  "_Workspace.0ltvB9ei.css": {
+    "file": "_app/immutable/assets/Workspace.0ltvB9ei.css",
+    "src": "_Workspace.0ltvB9ei.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -125,7 +179,7 @@
       "_dialog.js",
       "_shield-check.js",
       "_ellipsis.js",
-      "_popover.js",
+      "_NoticeIndicator.js",
       "_options.js",
       "_Range.js",
       "_switch.js",
@@ -135,6 +189,7 @@
       "_textarea.js",
       "_file-question-mark.js",
       "_trash.js",
+      "_ToolButton.js",
       "_copy.js",
       "_link-horizontal.js",
       "_arrow-left.js",
@@ -149,7 +204,7 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.6BR4OcaY.css"
+      "_app/immutable/assets/Workspace.0ltvB9ei.css"
     ]
   },
   "__page.server.js": {
@@ -280,8 +335,8 @@
       "_undo-2.js",
       "_Choice.js",
       "_shield-check.js",
-      "_popover.js",
-      "_tooltip.js",
+      "_NoticeIndicator.js",
+      "_ToolButton.js",
       "_copy.js",
       "_link-horizontal.js"
     ],
@@ -367,7 +422,7 @@
       "_server2.js",
       "_button.js",
       "_input.js",
-      "_popover.js",
+      "_NoticeIndicator.js",
       "_options.js"
     ],
     "css": [
@@ -404,26 +459,6 @@
       "_server2.js",
       "_button.js"
     ]
-  },
-  "_popover.js": {
-    "file": "chunks/popover.js",
-    "name": "popover",
-    "imports": [
-      "_server2.js",
-      "_button.js",
-      "_input.js",
-      "_undo-2.js",
-      "_Choice.js",
-      "_tooltip.js",
-      "_trash.js"
-    ],
-    "css": [
-      "_app/immutable/assets/popover.pWD3keaK.css"
-    ]
-  },
-  "_popover.pWD3keaK.css": {
-    "file": "_app/immutable/assets/popover.pWD3keaK.css",
-    "src": "_popover.pWD3keaK.css"
   },
   "_prompts.svelte.js": {
     "file": "chunks/prompts.svelte.js",
@@ -770,7 +805,7 @@
       "_textarea.js",
       "_dialog.js",
       "_dist.js",
-      "_popover.js",
+      "_NoticeIndicator.js",
       "_x.js",
       "_clock-3.js",
       "_trash.js",
