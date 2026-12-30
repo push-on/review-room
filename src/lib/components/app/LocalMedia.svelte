@@ -92,7 +92,7 @@
 				if (!stopped) relink.connected?.();
 				toast.success('Original reconnected');
 			} else {
-				const result = await send<Result>({ action: 'open', ticket, pid,
+				const result = await send<Result>({ action: 'open', ticket, pid, folder: request.folder,
 					project: pid ? undefined : project.trim(), mode, asset, referenceFor, pair });
 				const good = result.results.filter((item) => 'asset' in item);
 				const bad = result.results.filter((item) => 'error' in item);
@@ -100,6 +100,7 @@
 				if (referenceFor) toast.success('Reference attached');
 				else if (good.length && !stopped) {
 					href = '/p/' + result.pid;
+					if (request.folder && result.results.length !== 1) href += '?folder=' + request.folder;
 					if (result.results.length === 1) href += '/a/' + good[0].asset + '?v=' + good[0].v;
 					toast.success(mode === 'link' ? 'Linked · original stays in place' : 'Snapshot saved');
 				}

@@ -34,6 +34,7 @@
 	import { app, settings } from '#lib/client/state.svelte.js';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	let { r }: { r: Review } = $props();
+	const projectUrl = $derived('/p/' + r.pid + (r.asset.folder ? '?folder=' + r.asset.folder : ''));
 	const total = $derived(r.project.assets.length);
 	const position = $derived(r.project.assets.indexOf(r.asset) + 1);
 	const neighbor = $derived(r.asset ? r.adjacent(-1, 0) ?? r.adjacent(1, 0) : undefined);
@@ -49,7 +50,7 @@
 		variant="ghost"
 		size="room"
 		class="icon back"
-		href={'/p/' + r.pid}
+		href={projectUrl}
 		title={'Back to ' + r.project.title}
 		aria-label="Back to project"
 	>
@@ -85,7 +86,7 @@
 		{@render fileType()}
 	{/if}
 	<div class="title">
-		<a class="cut project" href={'/p/' + r.pid}>{r.project.title}</a>
+		<a class="cut project" href={projectUrl}>{r.project.title}</a>
 		<Dropdown.Root>
 			<Dropdown.Trigger>
 				{#snippet child({ props })}

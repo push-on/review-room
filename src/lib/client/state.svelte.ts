@@ -27,6 +27,7 @@ export const layouts = (device: Device) =>
 	}) as Record<Panel, Position> & { width: number; noteRight?: number; noteTop?: number };
 export const REVIEWER = 'Reviewer';
 export type LocalRequest = {
+	folder?: string;
 	pid?: string;
 	project?: string;
 	asset?: string;
