@@ -1,5 +1,5 @@
 import type { Mode } from '#lib/types.js';
-import Cursor from 'phosphor-svelte/lib/CursorIcon';
+import Cursor from '#lib/components/app/SelectGlyph.svelte';
 import Hand from 'phosphor-svelte/lib/HandIcon';
 import Zoom from 'phosphor-svelte/lib/MagnifyingGlassPlusIcon';
 import Minus from 'phosphor-svelte/lib/MagnifyingGlassMinusIcon';
@@ -7,7 +7,7 @@ import Pin from 'phosphor-svelte/lib/MapPinIcon';
 import Text from 'phosphor-svelte/lib/TextTIcon';
 import Pen from 'phosphor-svelte/lib/PencilSimpleIcon';
 import Marker from 'phosphor-svelte/lib/HighlighterIcon';
-import Arrow from 'phosphor-svelte/lib/ArrowUpRightIcon';
+import Arrow from '#lib/components/app/ArrowGlyph.svelte';
 import Line from 'phosphor-svelte/lib/LineSegmentIcon';
 import Rectangle from 'phosphor-svelte/lib/SquareIcon';
 import Ellipse from 'phosphor-svelte/lib/CircleIcon';

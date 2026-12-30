@@ -15,7 +15,7 @@
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
 	import { navigationIcon, symbols, tools } from '#lib/client/tool-icons.js';
-	import Cursor from 'phosphor-svelte/lib/CursorIcon';
+	import Cursor from '#lib/components/app/SelectGlyph.svelte';
 	import Gallery from 'phosphor-svelte/lib/FilmStripIcon';
 	import Undo from '@lucide/svelte/icons/undo-2';
 	import Redo from '@lucide/svelte/icons/redo-2';
@@ -37,10 +37,14 @@
 	const ordered = $derived([...favorite, ...railTools.filter((t) => !favorite.includes(t))]);
 	// When a video range has started, O marks its end instead of selecting Ellipse.
 	const showKeys = $derived(prefs.showToolKeys);
-	const slots = $derived(groupedTools(
-		app.device === 'narrow' ? [m.tool, ...favorite, 'select', 'pen', 'text', ...railTools] : ordered,
-		m.tool, prefs.toolMembers
-	));
+	const slots = $derived.by(() => {
+		if (app.device !== 'narrow') return groupedTools(ordered, m.tool, prefs.toolMembers);
+		// Keep visible buttons stationary while a group opens under the pointer.
+		const compact = groupedTools([...favorite, 'select', 'pen', 'text', ...railTools], m.tool, prefs.toolMembers);
+		const current = compact.findIndex(slot => slot.tool === m.tool);
+		if (current >= 3) compact.splice(2, 0, ...compact.splice(current, 1));
+		return compact;
+	});
 	$effect(() => {
 		if (r.audio) return;
 		const first = familyOf(m.tool)?.members[0];

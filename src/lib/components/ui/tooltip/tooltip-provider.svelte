@@ -12,7 +12,7 @@
 <TooltipPrimitive.Provider {delayDuration} disableHoverableContent ignoreNonKeyboardFocus {...restProps}>
 	<Root {tether}>
 		{#snippet children({ payload })}
-			<Content class="room-tip" sideOffset={7} collisionPadding={10} hideWhenDetached>
+			<Content class="room-tip" sideOffset={5} collisionPadding={10} hideWhenDetached>
 				{payload?.text}{#if payload?.key}<Kbd>{payload.key}</Kbd>{/if}
 			</Content>
 		{/snippet}

@@ -30,7 +30,7 @@
 	}
 	function leave(e: PointerEvent) {
 		stop();
-		if (!open || e.pointerType !== 'mouse') return;
+		if (!open || e.pointerType !== 'mouse' || app.device === 'narrow') return;
 		timer = setTimeout(() => {
 			if (panel?.querySelector('[data-advanced], :focus-visible') || panel?.matches(':hover')) return;
 			close();

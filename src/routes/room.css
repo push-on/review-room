@@ -482,7 +482,7 @@ input[type='range'] {
 	animation-duration: var(--move);
 }
 .pop {
-	max-height: min(calc(calc(100dvh * var(--display-scale, 1)) - 18px), var(--bits-popover-content-available-height, calc(100dvh * var(--display-scale, 1))));
+	max-height: min(calc(calc(100dvh * var(--display-scale, 1)) - 18px), calc(var(--bits-popover-content-available-height, 100dvh) * var(--display-scale, 1)));
 	display: block;
 }
 .pop[data-state='closed'],
@@ -491,8 +491,8 @@ input[type='range'] {
 }
 .room-options {
 	padding: 4px;
-	min-width: max(140px, var(--bits-select-anchor-width));
-	max-height: min(390px, var(--bits-select-content-available-height));
+	min-width: max(140px, calc(var(--bits-select-anchor-width) * var(--display-scale, 1)));
+	max-height: min(390px, calc(var(--bits-select-content-available-height) * var(--display-scale, 1)));
 	width: max-content;
 }
 .room-options [data-slot='select-item'] {
@@ -800,7 +800,7 @@ button:disabled[data-tooltip-trigger] {
 
 .pop.versions-list {
 	width: 310px;
-	max-height: min(430px, calc(calc(100dvh * var(--display-scale, 1)) - 22px), var(--bits-dropdown-menu-content-available-height, calc(100dvh * var(--display-scale, 1))));
+	max-height: min(430px, calc(calc(100dvh * var(--display-scale, 1)) - 22px), calc(var(--bits-dropdown-menu-content-available-height, 100dvh) * var(--display-scale, 1)));
 }
 .pop [data-slot='dropdown-menu-item'] {
 	cursor: pointer;
@@ -833,7 +833,7 @@ button:disabled[data-tooltip-trigger] {
 /* Contextual actions share the same surface and type scale as the select menus. */
 .pop.room-context {
 	width: 228px;
-	max-height: min(calc(calc(100dvh * var(--display-scale, 1)) - 18px), var(--bits-context-menu-content-available-height, calc(90dvh * var(--display-scale, 1))));
+	max-height: min(calc(calc(100dvh * var(--display-scale, 1)) - 18px), calc(var(--bits-context-menu-content-available-height, 90dvh) * var(--display-scale, 1)));
 	overflow: auto;
 	overscroll-behavior: contain;
 }
@@ -869,6 +869,11 @@ button:disabled[data-tooltip-trigger] {
 		min-height: 44px;
 	}
 }
+
+/* Floating UI positions portal wrappers in viewport coordinates. Undo the
+ * body zoom for placement, then restore it for the actual controls. */
+[data-bits-floating-content-wrapper] { zoom: var(--display-scale, 1); }
+[data-bits-floating-content-wrapper] > * { zoom: calc(1 / var(--display-scale, 1)); }
 
 /* Desktop density. Size the controls directly so media and pointer coordinates stay native. */
 @media (min-width: 768px) and (pointer: fine) {

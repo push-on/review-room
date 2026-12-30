@@ -615,7 +615,7 @@
 				class="tool-pointer"
 				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag || !!m.selectionDrag || !!movable ||
 					(!cue && (!!m.inline || r.player.playing || r.gesturing))}
-				hidden={!!tipAt || !onPicture}
+				hidden={(!cue && mode === 'select') || !!tipAt || !onPicture}
 				style:transform={badgeTransform}
 				aria-hidden="true"
 				data-cursor={cue ?? mode}
