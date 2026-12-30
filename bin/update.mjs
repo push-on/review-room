@@ -245,11 +245,8 @@ export function readState(host) {
 	try {
 		const value = JSON.parse(fs.readFileSync(path.join(host.cache, 'state.json'), 'utf8'));
 		return Object.fromEntries(
-			['active', 'previous', 'pending', 'blocked']
-				.filter(
-					(k) =>
-						newer(value[k], host.version) || ((k === 'active' || k === 'previous') && value[k] === host.version)
-				)
+			['active', 'pending']
+				.filter((k) => newer(value[k], host.version) || (k === 'active' && value[k] === host.version))
 				.map((k) => [k, value[k]])
 		);
 	} catch {
@@ -269,13 +266,13 @@ export function writeState(host, state) {
 }
 
 export function current(host, state = readState(host), key) {
-	return (
-		cached(host, state.active, key) ||
-		cached(host, state.previous, key) || { version: host.version, app: host.install }
-	);
+	const active = cached(host, state.active, key);
+	if (active) return active;
+	if (newer(state.active, host.version)) throw Error('Missing or damaged Review Room v' + state.active);
+	return { version: host.version, app: host.install };
 }
 
-// Retain the previous good release. Only retire verified, inactive updater-owned directories.
+// Only retire verified, inactive updater-owned directories.
 export function prune(host, state, key) {
 	for (const entry of fs.readdirSync(host.cache, { withFileTypes: true })) {
 		const version = entry.name.slice(1);
@@ -283,7 +280,7 @@ export function prune(host, state, key) {
 			!entry.isDirectory() ||
 			!entry.name.startsWith('v') ||
 			!stable(version) ||
-			Object.values(state).includes(version) ||
+			state.pending === version ||
 			!newer(state.active || host.version, version)
 		)
 			continue;

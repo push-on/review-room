@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { freemem } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import {
@@ -68,6 +69,18 @@ export const ff = () => (installed ??= { ffmpeg: available('ffmpeg'), ffprobe: a
 
 /** @param {string} file @param {boolean} [audioOnly] @returns {Partial<Version>} */
 export function probe(file, audioOnly = false) {
+	// FFmpeg may reject large PNG dimensions before reporting their header.
+	if (!audioOnly && /\.png$/i.test(file)) {
+		const header = Buffer.alloc(24);
+		const fd = fs.openSync(file, 'r');
+		try {
+			if (fs.readSync(fd, header, 0, 24, 0) === 24 &&
+				header.toString('hex', 0, 16) === '89504e470d0a1a0a0000000d49484452')
+				return { w: header.readUInt32BE(16), h: header.readUInt32BE(20), codec: 'png' };
+		} finally {
+			fs.closeSync(fd);
+		}
+	}
 	if (!ff().ffprobe) return {};
 	const p = spawnSync(
 		'ffprobe',
@@ -130,6 +143,42 @@ function picture(file, filter, t = 0, format = 'png') {
 	]);
 }
 
+// One decoded original per media worker. A tile must never reopen and rescale
+// the entire PNG. Keep half-size steps for antialiasing thin detail at fit.
+// The worker pool retires idle workers and releases their native surfaces.
+/** @type {{key:string, levels:(import('@napi-rs/canvas').Image|import('@napi-rs/canvas').Canvas)[]}|undefined} */
+let decoded;
+/** @type {NodeJS.Timeout | undefined} */
+let expire;
+/** @param {string} source @param {number} w @param {number} h @param {number} level */
+function mip(source, w, h, level) {
+	const stat = fs.statSync(source);
+	const key = JSON.stringify([source, stat.dev, stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs, w, h]);
+	const { Image, createCanvas } = canvas();
+	if (decoded?.key !== key) {
+		decoded = undefined;
+		if (w * h > 100_000_000 && freemem() < w * h * 7 + stat.size + 512 * 1024 ** 2)
+			throw new HttpError(503, 'Free some memory before opening this large image.');
+		const image = new Image();
+		image.src = fs.readFileSync(source);
+		if (image.width !== w || image.height !== h) throw new HttpError(422, 'Image dimensions changed');
+		decoded = { key, levels: [image] };
+	}
+	// MCP and busy workers can outlive the viewer.
+	clearTimeout(expire);
+	expire = setTimeout(() => { decoded = undefined; }, 30000).unref();
+	const levels = decoded.levels;
+	while (levels.length <= level) {
+		const previous = levels[levels.length - 1];
+		const next = createCanvas(Math.ceil(previous.width / 2), Math.ceil(previous.height / 2));
+		const ctx = next.getContext('2d', { colorSpace: 'srgb' });
+		ctx.imageSmoothingQuality = 'high';
+		ctx.drawImage(previous, 0, 0, next.width, next.height);
+		levels.push(next);
+	}
+	return levels[level];
+}
+
 /** @param {string} source @param {number} w @param {number} h @param {number} level @param {number} index */
 function tile(source, w, h, level, index) {
 	const width = Math.ceil(w / 2 ** level),
@@ -138,6 +187,16 @@ function tile(source, w, h, level, index) {
 		rows = Math.ceil(height / TILE);
 	if (!Number.isSafeInteger(index) || index < 0 || index >= cols * rows)
 		throw new HttpError(404, 'Tile outside the image');
+	if (w * h >= 2500000 && /\.(png|jpe?g|webp)$/i.test(source)) {
+		const image = mip(source, w, h, level);
+		const x = (index % cols) * TILE, y = Math.floor(index / cols) * TILE;
+		const tw = Math.min(TILE, width - x), th = Math.min(TILE, height - y);
+		const out = canvas().createCanvas(cols * rows === 1 ? width : TILE, cols * rows === 1 ? height : TILE);
+		const ctx = out.getContext('2d', { colorSpace: 'srgb' });
+		ctx.imageSmoothingEnabled = false;
+		ctx.drawImage(image, x, y, tw, th, 0, 0, tw, th);
+		return out.encodeSync('png', { compressionLevel: 1, filters: 16 });
+	}
 	const filters = ['format=rgba'];
 	if (level) filters.push(`scale=${width}:${height}:flags=lanczos`);
 	if (cols * rows > 1) {
@@ -468,7 +527,7 @@ export function ingest(store, pid, source, name, opt = {}) {
 				!h ||
 				w > 32768 ||
 				h > 32768 ||
-				w * h > 200000000
+				w * h > 500_000_000
 			)
 				throw new HttpError(
 					422,
@@ -491,7 +550,19 @@ export function ingest(store, pid, source, name, opt = {}) {
 		// and audio peaks are generated lazily on a bounded worker queue.
 		const previews = new Map();
 		if (isImage) {
-			previews.set('poster.jpg', poster(main, areas, -1));
+			if (w * h >= 2500000) {
+				const crop = areas[0] || { x: 0, y: 0, width: w, height: h };
+				const small = mip(main, w, h, areas.length ? 0 : levels);
+				const card = canvas().createCanvas(640, 360);
+				const ctx = card.getContext('2d');
+				ctx.fillStyle = '#e6e5e3';
+				ctx.fillRect(0, 0, 640, 360);
+				const scale = Math.min(624 / crop.width, 344 / crop.height);
+				const cw = crop.width * scale, ch = crop.height * scale;
+				ctx.drawImage(small, crop.x, crop.y, crop.width * small.width / w, crop.height * small.height / h,
+					(640 - cw) / 2, (360 - ch) / 2, cw, ch);
+				previews.set('poster.jpg', card.encodeSync('jpeg', 92));
+			} else previews.set('poster.jpg', poster(main, areas, -1));
 			for (const [side, file] of [
 				['render', main],
 				['reference', ref]
@@ -771,19 +842,22 @@ export function frame(store, id, out, clean = false) {
 	ctx.fillRect(0, 0, panel.width, H);
 	for (const reference of v.pair ? [false, true] : [false]) {
 		const source = sourceOf(store, p.id, a.id, v, reference);
-		const image = new Image();
-		const when = v.dur ? Math.min(c.t, Math.max(0, v.dur - 1 / (v.fps || 30))) : 0;
-		image.src = picture(
-			source,
-			`format=rgba,crop=${width}:${height}:${x}:${y},scale=${W}:${H}:flags=lanczos`,
-			when
-		);
 		ctx.save();
 		ctx.translate(reference ? W : 0, 0);
 		ctx.beginPath();
 		ctx.rect(0, 0, W, H);
 		ctx.clip();
-		ctx.drawImage(image, 0, 0, W, H);
+		if ((v.image || v.pair) && w * h >= 2500000) {
+			const level = Math.max(0, Math.floor(Math.log2(1 / scale)));
+			const image = mip(source, w, h, level);
+			const sx = image.width / w, sy = image.height / h;
+			ctx.drawImage(image, x * sx, y * sy, width * sx, height * sy, 0, 0, W, H);
+		} else {
+			const image = new Image();
+			const when = v.dur ? Math.min(c.t, Math.max(0, v.dur - 1 / (v.fps || 30))) : 0;
+			image.src = picture(source, `format=rgba,crop=${width}:${height}:${x}:${y},scale=${W}:${H}:flags=lanczos`, when);
+			ctx.drawImage(image, 0, 0, W, H);
+		}
 		if (!clean && (!c.side || c.side === 'both' || c.side === (reference ? 'reference' : 'render'))) {
 			ctx.translate((-x * W) / width, (-y * H) / height);
 			const target = /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (ctx));
