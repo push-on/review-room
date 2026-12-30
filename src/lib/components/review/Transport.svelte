@@ -116,7 +116,7 @@
 	<Button
 		size="room"
 		variant="ghost"
-		class="icon"
+		class="icon fit-view"
 		aria-label="Fit to window"
 		title="Fit (0)"
 		onclick={() => r.fit()}
@@ -306,7 +306,7 @@
 {/snippet}
 <Context.Root>
 	<Context.Trigger class="transport-context">
-		<div class="transport" class:video={!r.audio && !r.still} class:watch-overlay={r.overlay}>
+		<div class="transport" class:still={r.still} class:video={!r.audio && !r.still} class:watch-overlay={r.overlay}>
 			{#if !r.still}
 				{#if p.valid}
 					<div class="selection mono" class:dragging={p.dragging}>
@@ -747,5 +747,15 @@
 			padding-block: 4px;
 			gap: 2px;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.transport:not(.watch-overlay) { padding: 3px 6px; gap: 2px; }
+		.transport.still { padding: 1px 5px; }
+		.still .row, .still .group { gap: 2px; }
+		.still .resolution { flex: 0 0 auto; font-size: 11px; margin-inline: 6px; }
+		.still .group, .still :global(.fit-view) { order: -1; }
+		.still :global(.scale) { padding: 1px 3px; min-height: 24px; min-width: 7ch; font-size: 11px; color: var(--ink); }
+		.still .row :global(.icon) { min-height: 24px; width: 24px; }
+		.still .row :global(.icon svg) { width: 14px; height: 14px; }
 	}
 </style>

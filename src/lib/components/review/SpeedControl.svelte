@@ -125,4 +125,9 @@
 			width: 48px;
 		}
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.rate, .rate :global(button.icon) { border-radius: 4px; }
+		.rate :global(button.icon), :global(.watch) .rate :global(button.icon) { width: 26px; height: 30px; min-height: 30px; }
+		.rate :global(button.icon.factor) { width: 42px; font-size: 11px; }
+	}
 </style>

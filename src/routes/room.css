@@ -869,3 +869,30 @@ button:disabled[data-tooltip-trigger] {
 		min-height: 44px;
 	}
 }
+
+/* Desktop density. Size the controls directly so media and pointer coordinates stay native. */
+@media (min-width: 768px) and (pointer: fine) {
+	:root {
+		--control: 26px;
+		--glyph: 15px;
+		--radius: 4px;
+		--rail-size: 38px;
+		--options-height: 34px;
+	}
+	.room, .library { font-size: 12px; }
+	:is(.room, .library) :is(.icon, .btn, .action, .pick, .field, .switcher button),
+	.menu-item {
+		min-height: var(--control);
+		font-size: 12px;
+		border-radius: 3px;
+		gap: 4px;
+	}
+	:is(.room, .library) :is(.btn, .action, .switcher button), .menu-item { padding: 3px 7px; }
+	:is(.room, .library) :is(.field, .pick) { padding-block: 3px; }
+	:is(.room, .library) .icon { width: var(--control); }
+	:is(.room, .library) :is(.icon, .btn, .action) svg, .menu-item svg {
+		width: var(--glyph);
+		height: var(--glyph);
+	}
+	:is(.room, .library) .fine, .room-tip { font-size: 11px; }
+}

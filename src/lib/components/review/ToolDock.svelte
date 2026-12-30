@@ -172,4 +172,11 @@
 	.snap.left { inset: 12% auto 12% -5px; width: 3px; }
 	.snap.top { inset: -5px 12% auto; height: 3px; }
 	.snap.active { opacity: 1; box-shadow: 0 0 6px var(--iris); }
+	@media (min-width: 768px) and (pointer: fine) {
+		.reach { inset: 4px; }
+		.dock { width: var(--rail-size); border-radius: 4px; background: var(--shelf); box-shadow: 0 2px 8px #0002; }
+		.dock.row { width: max-content; height: var(--rail-size); }
+		.grip :global(.dock-handle) { width: 30px; height: 18px; min-height: 18px; }
+		.row .grip :global(.dock-handle) { width: 18px; height: 30px; }
+	}
 </style>

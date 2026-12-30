@@ -375,4 +375,13 @@
 			display: none;
 		}
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.watch { gap: 6px; }
+		.playback { gap: 4px; }
+		.watch :global(button.icon) { width: 30px; height: 30px; min-height: 30px; border-radius: 4px; }
+		.watch :global(.timestamp) { height: 30px; min-height: 30px; font-size: 12px; }
+		.watch :global(button.icon svg) { width: 16px; height: 16px; }
+		.watch :global(button.primary svg) { width: 18px; height: 18px; }
+		.review, .screen { padding: 0 3px; border-radius: 4px; }
+	}
 </style>

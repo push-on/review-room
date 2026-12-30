@@ -1003,4 +1003,13 @@
 		.work.sheet { padding-bottom: 0; }
 		.notes.temporary { top: 0; left: auto; width: min(var(--panel), 56vw); height: 100%; }
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.properties { height: var(--options-height); }
+		.properties.floating { border: 0; border-radius: 4px; }
+		.dockTop .properties.floating { top: calc(var(--rail-size) + 10px); }
+		.dockLeft .properties.floating { left: calc(var(--rail-size) + 10px); max-width: calc(100% - var(--rail-size) - 18px); }
+		.measuring.dockLeft .stage { left: calc(var(--rail-size) + 8px); }
+		.measuring.dockTop .stage { top: calc(var(--rail-size) + 8px); }
+		.measuring.dockTop .properties.floating { top: calc(var(--rail-size) + 16px + var(--ruler)); }
+	}
 </style>

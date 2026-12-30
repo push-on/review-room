@@ -1066,4 +1066,14 @@
 		.reply-to { margin: 0; }
 		.notes-panel:has(.foot:focus-within) :is(.queue,.filters) { display: none; }
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.notes-panel { font-size: 12px; }
+		.tabs { height: 32px; padding-inline: 5px; gap: 2px; }
+		.notes-panel :global(.tab) { font-size: 11px; min-width: 28px; padding: 0 5px; }
+		.filters { padding: 5px 8px 4px; gap: 4px; }
+		.queue { padding: 0 8px 4px; }
+		.scroll { padding: 2px 5px; }
+		article { padding: 8px; border-radius: 3px; }
+		.who { gap: 4px; }
+	}
 </style>

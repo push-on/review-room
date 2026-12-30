@@ -412,4 +412,13 @@
 			display: none;
 		}
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		:global(.dock) .rail { padding: 0 4px 4px; }
+		:global(.dock) .rail.horizontal { padding: 4px 4px 4px 0; }
+		.rail, .tool-list { gap: 2px; }
+		.rail :global(button.icon) { width: 28px; min-height: 28px; border-radius: 3px; }
+		.rail :global(button.icon svg) { width: 16px; height: 16px; }
+		.rail :global(button.tool[aria-pressed='true']) { background: var(--ink); color: var(--paper); box-shadow: none; }
+		.rail :global(.separator) { width: 22px; margin-block: 2px; }
+	}
 </style>

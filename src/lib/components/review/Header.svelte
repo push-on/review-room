@@ -493,4 +493,15 @@
 			display: none;
 		}
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		header { min-height: 36px; padding: 3px 7px; gap: 3px; }
+		.title { line-height: 1.15; padding-right: 2px; }
+		.title :global(.asset-name) { font-size: 12px; letter-spacing: 0; }
+		.project { font-size: 10px; }
+		.status { min-width: 84px; --status-size: 14px; }
+		.current-status { --status-size: 14px; }
+		header :global(.media-icon.tile) { width: 26px; height: 26px; border-radius: 3px; }
+		header :global(.media-icon.tile svg) { width: 15px; height: 15px; }
+		.assets, .queue { border-radius: 3px; gap: 1px; }
+	}
 </style>

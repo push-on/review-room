@@ -1335,4 +1335,22 @@
 			display: none;
 		}
 	}
+	@media (min-width: 768px) and (pointer: fine) {
+		header { height: 38px; padding-inline: 12px; gap: 5px; }
+		header :global(.search) { min-height: 27px; }
+		header :global(.search input) { font-size: 12px; }
+		.content { padding: 14px clamp(12px, 1.4vw, 24px); }
+		.topline { margin-bottom: 8px; }
+		.heading { gap: 7px; }
+		.heading .folder-icon { width: 18px; }
+		h1 { font-size: 19px; letter-spacing: -.03em; }
+		.toolbar { gap: 5px; padding-block: 5px; margin: -5px 0 7px; }
+		.collection:not(.rows) { gap: 10px; }
+		article:not(.row) { border-radius: 5px; }
+		article:not(.row) .copy { padding: 8px 10px; }
+		.name strong { font-size: 12px; }
+		.info { margin-top: 3px; font-size: 11px; gap: 4px; }
+		article:not(.row) .actions, article:not(.row):has(.decide) .actions { right: 5px; bottom: 28px; }
+		.decide { right: 5px; bottom: 3px; }
+	}
 </style>
