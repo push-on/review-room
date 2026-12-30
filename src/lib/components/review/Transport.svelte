@@ -26,7 +26,7 @@
 	import Range from '../app/Range.svelte';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { prefs } from '#lib/client/state.svelte.js';
-	import { clock, tcode } from '#lib/client/util.js';
+	import { clock, imageResolution, tcode } from '#lib/client/util.js';
 	import { askText } from '#lib/client/prompts.svelte.js';
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
@@ -50,6 +50,11 @@
 	let { r }: { r: Review } = $props();
 	const p = $derived(r.player),
 		view = $derived(r.getView(r.slot));
+	const resolution = $derived.by(() => {
+		if (!r.still) return '';
+		const source = r.slot && r.external ? r.comparisonSize : r.versionAt(r.slot);
+		return imageResolution(source?.w, source?.h);
+	});
 	const percent = $derived(Math.round(view.dpr * view.scale * 1000) / 10);
 	const captionTrack = $derived(p.tracks[r.slot]);
 	// An open notes panel can narrow the audio controls without resizing the waveform.
@@ -372,7 +377,9 @@
 								onchange={(n) => r.fit(n)}
 							/>
 						{/if}
-						<div class="spacer"></div>
+						<div class="spacer resolution mono" title={resolution || undefined}>
+							{resolution}
+						</div>
 						{@render zoom()}
 						<div class="spacer"></div>
 						{#if r.reference && r.display === 'split'}<span class="fine mono coords">
@@ -615,6 +622,21 @@
 		min-width: calc(7ch + 10px);
 		color: var(--second);
 		padding: 5px;
+	}
+	.resolution {
+		color: var(--second);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		min-width: max-content;
+		padding-inline-start: 4px;
+	}
+	@container (max-width: 560px) {
+		.resolution {
+			font-size: 11px;
+			min-width: min-content;
+			white-space: normal;
+			line-height: 1.3;
+		}
 	}
 	.coords {
 		width: 12ch;

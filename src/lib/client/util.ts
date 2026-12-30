@@ -1,5 +1,12 @@
 import type { Status } from '#lib/types.js';
 
+export function imageResolution(width?: number, height?: number) {
+	if (!width || !height) return '';
+	const edge = Math.max(width, height);
+	const tier = edge < 1000 ? '<1K' : Math.round(edge / 1024) + 'K';
+	return tier + ' (' + width + ' × ' + height + ')';
+}
+
 export const STATUS: Record<Status, string> = {
 	'': 'No status',
 	'needs-review': 'Needs review',
