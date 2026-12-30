@@ -4,27 +4,28 @@
 	import ToolButton from '../app/ToolButton.svelte';
 	import VersionPicker from './VersionPicker.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
+	import type { Slot } from '#lib/client/playback.svelte.js';
 
-	let { r }: { r: Review } = $props();
-	const multiple = $derived(r.asset.versions.length > 1);
+	let { r, slot = 0 }: { r: Review; slot?: Slot } = $props();
+	const multiple = $derived(r.asset.versions.length > (r.comparing ? 2 : 1));
 	const busy = $derived(r.mark.saving || r.mark.active || r.player.dragging);
 </script>
 
 {#snippet step(dir: -1 | 1)}
-	{@const target = r.adjacent(dir)}
-	{@const label = dir < 0 ? 'Previous version' : 'Next version'}
+	{@const target = r.adjacent(dir, slot)}
+	{@const label = (dir < 0 ? 'Previous version' : 'Next version') + (r.comparing ? (slot ? ' B' : ' A') : '')}
 	<ToolButton {label} hint={target == null ? label : label + ' · v' + target} class="step-version"
-		shortcut={dir < 0 ? '[' : ']'} side="bottom" disabled={busy || target == null}
-		onclick={() => r.stepVersion(dir)}>
+		shortcut={slot !== r.slot ? undefined : dir < 0 ? '[' : ']'} side="bottom" disabled={busy || target == null}
+		onclick={() => r.stepVersion(dir, slot)}>
 		{#if dir < 0}<Previous />{:else}<Next />{/if}
 	</ToolButton>
 {/snippet}
 
-<div class="sequence" class:multiple role="group" aria-label="Version navigation">
+<div class="sequence" class:multiple class:paired={r.comparing} role="group" aria-label="Version navigation">
 	{#if multiple}{@render step(-1)}{/if}
-	<VersionPicker {r} slot={0} />
+	<VersionPicker {r} {slot} />
 	{#if multiple}{@render step(1)}{/if}
-	<span class="sr-only" aria-live="polite" aria-atomic="true">Viewing version {r.left.n}</span>
+	<span class="sr-only" aria-live="polite" aria-atomic="true">Viewing version {r.versionAt(slot).n}</span>
 </div>
 
 <style>
@@ -38,4 +39,5 @@
 	@media (max-width: 767px), (pointer: coarse) {
 		.sequence :global(.step-version) { width: 44px; min-height: 44px; }
 	}
+	@media (max-width: 900px), (max-width: 1100px) and (pointer: coarse) { .paired :global(.step-version) { display: none; } }
 </style>

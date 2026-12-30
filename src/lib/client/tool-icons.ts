@@ -5,13 +5,13 @@ import Zoom from 'phosphor-svelte/lib/MagnifyingGlassPlusIcon';
 import Minus from 'phosphor-svelte/lib/MagnifyingGlassMinusIcon';
 import Pin from 'phosphor-svelte/lib/MapPinIcon';
 import Text from 'phosphor-svelte/lib/TextTIcon';
-import Pen from 'phosphor-svelte/lib/PencilSimpleIcon';
-import Marker from 'phosphor-svelte/lib/HighlighterIcon';
+import Pen from '#lib/components/app/PenGlyph.svelte';
+import Marker from '#lib/components/app/MarkerGlyph.svelte';
 import Arrow from '#lib/components/app/ArrowGlyph.svelte';
 import Line from 'phosphor-svelte/lib/LineSegmentIcon';
-import Rectangle from 'phosphor-svelte/lib/SquareIcon';
-import Ellipse from 'phosphor-svelte/lib/CircleIcon';
-import Polygon from 'phosphor-svelte/lib/PentagonIcon';
+import Rectangle from '#lib/components/app/RectangleGlyph.svelte';
+import Ellipse from '#lib/components/app/EllipseGlyph.svelte';
+import Polygon from '#lib/components/app/PolygonGlyph.svelte';
 import Eraser from 'phosphor-svelte/lib/EraserIcon';
 import Scissors from 'phosphor-svelte/lib/ScissorsIcon';
 export const symbols = {

@@ -37,6 +37,7 @@ import { nextGuide, type Grid, type Guide } from './review-aids.js';
 import { FrameProbe } from './frame-probe.svelte.js';
 import { CustomGuides } from './custom-guides.svelte.js';
 import { SmartSnap, type SnapMarks, type SnapOmit } from './smart-snap.svelte.js';
+import { uid } from './geometry.js';
 import { Playback, type Slot } from './playback.svelte.js';
 import { app, prefs, watchProject, type Panel } from './state.svelte.js';
 
@@ -621,7 +622,7 @@ export class Review {
 			toast.error('Choose an image or video.');
 			return;
 		}
-		const item = { key: 'local:' + crypto.randomUUID(), title: file.name, file, video };
+		const item = { key: 'local:' + uid(), title: file.name, file, video };
 		this.localReferences = [item, ...this.localReferences].slice(0, 6);
 		this.setReference(item);
 	}
@@ -869,13 +870,13 @@ export class Review {
 		this.wake();
 		this.updateViewLink();
 	}
-	adjacent(dir: number) {
-		const other = this.comparing ? (this.slot ? this.left.n : this.right?.n) : undefined;
-		return adjacentVersion(this.asset.versions, this.version.n, dir, other);
+	adjacent(dir: number, slot: Slot = this.slot) {
+		const other = this.comparing ? (slot ? this.left.n : this.right?.n) : undefined;
+		return adjacentVersion(this.asset.versions, this.versionAt(slot).n, dir, other);
 	}
-	stepVersion(dir: number) {
-		const next = this.adjacent(dir);
-		if (next != null) this.switchVersion(next);
+	stepVersion(dir: number, slot: Slot = this.slot) {
+		const next = this.adjacent(dir, slot);
+		if (next != null) this.switchVersion(next, slot);
 	}
 	navigateQueue(step: number) {
 		const count = this.queueItems.length;

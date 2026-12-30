@@ -10,6 +10,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { onMount, untrack } from 'svelte';
 	import { app, prefs, settings } from '#lib/client/state.svelte.js';
+	import { referenceDrop } from '#lib/client/reference-drop.js';
 	import { Review } from '#lib/client/review.svelte.js';
 	import { within, clock } from '#lib/client/util.js';
 	import type { Project } from '#lib/types.js';
@@ -330,7 +331,7 @@
 							</div>
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
-							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0d'}>
+							<div class="canvas-area" use:referenceDrop={r} style:background={r.still ? prefs.background : '#0d0d0d'}>
 								{#if movable}<ToolDock {r} />{/if}
 								<div
 									class="stage"
@@ -1011,5 +1012,20 @@
 		.measuring.dockLeft .stage { left: calc(var(--rail-size) + 8px); }
 		.measuring.dockTop .stage { top: calc(var(--rail-size) + 8px); }
 		.measuring.dockTop .properties.floating { top: calc(var(--rail-size) + 16px + var(--ruler)); }
+	}
+	.canvas-area:global([data-reference-drop])::after {
+		content: 'Drop to compare';
+		position: absolute;
+		inset: 8px 8px 8px 50%;
+		display: grid;
+		place-items: center;
+		z-index: 40;
+		pointer-events: none;
+		background: rgb(0 0 0 / 64%);
+		color: white;
+		border: 2px dashed rgb(255 255 255 / 70%);
+		border-radius: 6px;
+		font-size: 15px;
+		font-weight: 600;
 	}
 </style>
