@@ -330,7 +330,7 @@
 							</div>
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
-							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0f'}>
+							<div class="canvas-area" style:background={r.still ? prefs.background : '#0d0d0d'}>
 								{#if movable}<ToolDock {r} />{/if}
 								<div
 									class="stage"
@@ -338,7 +338,7 @@
 									bind:this={stage}
 									bind:clientWidth={r.width}
 									bind:clientHeight={r.height}
-									style:background={r.still ? prefs.background : '#0d0d0f'}
+									style:background={r.still ? prefs.background : '#0d0d0d'}
 									class:split={stagger}
 									class:stacked={r.stacked}
 								>
@@ -356,7 +356,7 @@
 													style:clip-path={i === 1 && r.display === 'wipe'
 														? 'inset(0 0 0 calc(' + r.divider + '% + ' + r.rulerSize * (1 - r.divider/100) + 'px))'
 														: undefined}
-													style:background={r.still ? prefs.background : '#0d0d0f'}
+													style:background={r.still ? prefs.background : '#0d0d0d'}
 												>
 													<div class="picture">
 														{#if i && r.external}
@@ -545,7 +545,7 @@
 		position: fixed;
 		inset: 0;
 		width: 100%;
-		height: 100dvh;
+		height: calc(100dvh * var(--display-scale, 1));
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
@@ -556,7 +556,7 @@
 		color: var(--ink);
 	}
 	.room.review-video {
-		background: #0d0d0f;
+		background: #0d0d0d;
 	}
 	.head {
 		z-index: 8;
@@ -649,8 +649,8 @@
 		pointer-events: none;
 	}
 	.cinema .transport.overlay {
-		padding-inline: clamp(0px, 1vw, 30px);
-		padding-bottom: clamp(2px, 1.1vh, 16px);
+		padding-inline: clamp(0px, calc(1vw * var(--display-scale, 1)), 30px);
+		padding-bottom: clamp(2px, calc(1.1vh * var(--display-scale, 1)), 16px);
 	}
 	.screen-area:has(.overlay) :global(.draft) {
 		bottom: 94px;
@@ -679,12 +679,12 @@
 	.dockLeft .properties.floating { left: 64px; max-width: calc(100% - 72px); }
 	.screen-area:has(.overlay) :global(.reach) { bottom: min(94px, 28%); }
 	.screen-area.hasrange:has(.overlay) :global(.reach) { bottom: min(142px, 32%); }
-	.overlaid .canvas-area :global(.reach) { right: calc(min(var(--panel), 56vw) + 8px); }
+	.overlaid .canvas-area :global(.reach) { right: calc(min(var(--panel), calc(56vw * var(--display-scale, 1))) + 8px); }
 	.properties {
 		height: 44px;
 	}
 	.overlaid .transport {
-		margin-right: min(var(--panel), 56vw);
+		margin-right: min(var(--panel), calc(56vw * var(--display-scale, 1)));
 	}
 	.quiet :global(.float:not(.escape)) {
 		opacity: 0;
@@ -726,7 +726,6 @@
 	}
 	.split .pane {
 		position: relative;
-		outline: 1px solid var(--edge2);
 	}
 	.off {
 		visibility: hidden;
@@ -742,8 +741,8 @@
 		position: absolute;
 		top: 10px;
 		left: 11px;
-		background: #15151bdd;
-		border-radius: 7px;
+		background: #151515dd;
+		border-radius: 4px;
 		color: white;
 		font-size: 11px;
 		line-height: 1.4;
@@ -759,7 +758,7 @@
 		right: 11px;
 	}
 	.tag b {
-		color: #d6d1ff;
+		color: #d5d5d5;
 	}
 	.tag .mono {
 		opacity: 0.8;
@@ -793,7 +792,7 @@
 		width: 2px;
 		inset-block: 0;
 		background: white;
-		box-shadow: 0 0 3px #10101880;
+		box-shadow: 0 0 3px #11111180;
 	}
 	.stage :global(.wipe [data-slot='slider-thumb']:after) {
 		content: '‹ ›';
@@ -806,7 +805,7 @@
 		background: white;
 		box-shadow: 0 1px 8px #0003;
 		font-size: 17px;
-		color: #17171c;
+		color: #171717;
 		font-weight: 620;
 	}
 	.tools,
@@ -826,7 +825,7 @@
 		width: 100%;
 	}
 	.notes.temporary {
-		width: min(var(--panel), 56vw);
+		width: min(var(--panel), calc(56vw * var(--display-scale, 1)));
 		border-left: 1px solid var(--edge);
 	}
 	.temporary {
@@ -846,7 +845,7 @@
 		z-index: 9;
 	}
 	.film {
-		width: clamp(190px, 18vw, 248px);
+		width: clamp(190px, calc(18vw * var(--display-scale, 1)), 248px);
 		container: filmstrip / inline-size;
 		min-height: 0;
 		border-right: 1px solid var(--edge);
@@ -858,9 +857,9 @@
 		align-items: center;
 		background: color-mix(in srgb, var(--lift) 92%, transparent);
 		border: 1px solid var(--edge);
-		box-shadow: 0 2px 8px #12111a17;
+		box-shadow: 0 2px 8px #12121217;
 		z-index: 4;
-		border-radius: 10px;
+		border-radius: 6px;
 	}
 	.room :global(.exit-pinned) {
 		right: 10px;
@@ -908,7 +907,7 @@
 		display: grid;
 		place-content: center;
 		justify-items: center;
-		height: 100dvh;
+		height: calc(100dvh * var(--display-scale, 1));
 		gap: 14px;
 	}
 	.missing h1 {
@@ -963,8 +962,8 @@
 			left: 0;
 			top: auto;
 			width: 100%;
-			height: var(--sheet-height, 56dvh);
-			border-radius: 16px 16px 0 0;
+			height: var(--sheet-height, calc(56dvh * var(--display-scale, 1)));
+			border-radius: 9px 9px 0 0;
 			overflow: hidden;
 			border: 1px solid var(--edge);
 		}
@@ -992,8 +991,8 @@
 	}
 	@media (max-width: 767px) {
 		.work.sheet {
-			--sheet-height: 56dvh;
-			padding-bottom: 56dvh;
+			--sheet-height: calc(56dvh * var(--display-scale, 1));
+			padding-bottom: calc(56dvh * var(--display-scale, 1));
 		}
 		.room:global(.keyboard) .work.sheet { --sheet-height: 100%; padding-bottom: 0; }
 	}
@@ -1002,6 +1001,15 @@
 	}
 	@media (max-height: 500px) and (orientation: landscape) {
 		.work.sheet { padding-bottom: 0; }
-		.notes.temporary { top: 0; left: auto; width: min(var(--panel), 56vw); height: 100%; }
+		.notes.temporary { top: 0; left: auto; width: min(var(--panel), calc(56vw * var(--display-scale, 1))); height: 100%; }
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.properties { height: var(--options-height); }
+		.properties.floating { border: 0; border-radius: 4px; }
+		.dockTop .properties.floating { top: calc(var(--rail-size) + 10px); }
+		.dockLeft .properties.floating { left: calc(var(--rail-size) + 10px); max-width: calc(100% - var(--rail-size) - 18px); }
+		.measuring.dockLeft .stage { left: calc(var(--rail-size) + 8px); }
+		.measuring.dockTop .stage { top: calc(var(--rail-size) + 8px); }
+		.measuring.dockTop .properties.floating { top: calc(var(--rail-size) + 16px + var(--ruler)); }
 	}
 </style>

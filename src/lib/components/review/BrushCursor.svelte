@@ -26,7 +26,7 @@
 		style:transform={'translate3d(' + at[0] + 'px,' + at[1] + 'px,0)'}
 		class:small={diameter < 384}>
 		<g>
-			{#each ['#08090dde', 'white'] as contrast, index}
+			{#each ['#141414de', 'white'] as contrast, index}
 				<g stroke={contrast} stroke-width={index ? 1 : 3}>
 					{#if flat}
 						<rect x={-radius} y={-radius} width={diameter} height={diameter}
@@ -83,9 +83,9 @@
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: white;
-		background: #121318ee;
+		background: #131313ee;
 		border: 1px solid #ffffff4a;
-		border-radius: 7px;
+		border-radius: 4px;
 	}
 	.readout :global(svg) { color: var(--iris); }
 	.readout span { text-align: right; padding-right: 2px; white-space: nowrap; }

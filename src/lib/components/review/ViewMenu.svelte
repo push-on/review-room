@@ -10,7 +10,7 @@
 	import GuideTool from './GuideTool.svelte';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import { panels, panelNames, prefs, settings, resetLayout } from '#lib/client/state.svelte.js';
-	import Sliders from '@lucide/svelte/icons/panels-top-left';
+	import Sliders from 'phosphor-svelte/lib/LayoutIcon';
 	import Focus from '@lucide/svelte/icons/scan';
 	import Expand from '@lucide/svelte/icons/maximize';
 	import Reset from '@lucide/svelte/icons/rotate-ccw';
@@ -19,9 +19,9 @@
 	import Link from '@lucide/svelte/icons/link-2';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
 	import Flask from '@lucide/svelte/icons/flask-conical';
-	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import { lab } from '#lib/client/channel.js';
-	import Message from '@lucide/svelte/icons/message-square';
+	import EyeOff from 'phosphor-svelte/lib/EyeSlashIcon';
+	import Message from 'phosphor-svelte/lib/ChatIcon';
 	import X from '@lucide/svelte/icons/x';
 	let { r }: { r: Review } = $props();
 	let keys = $state(false);

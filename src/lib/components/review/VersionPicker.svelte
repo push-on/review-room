@@ -17,7 +17,7 @@
 	import Prev from '@lucide/svelte/icons/chevron-left';
 	import Next from '@lucide/svelte/icons/chevron-right';
 	import Latest from '@lucide/svelte/icons/chevrons-right';
-	import Trash from '@lucide/svelte/icons/trash-2';
+	import Trash from 'phosphor-svelte/lib/TrashIcon';
 	let { r, slot }: { r: Review; slot: Slot } = $props();
 	let open = $state(false);
 	let results = $state<VersionResults>();
@@ -138,10 +138,10 @@
 
 <style>
 	:global(.version-picker.pop) {
-		width: min(367px, calc(100vw - 20px));
+		width: min(367px, calc(calc(100vw * var(--display-scale, 1)) - 20px));
 		display: flex;
 		flex-direction: column;
-		max-height: min(540px, calc(100dvh - 75px));
+		max-height: min(540px, calc(calc(100dvh * var(--display-scale, 1)) - 75px));
 		overflow: auto;
 	}
 	.actions :global(.menu-item) {
@@ -166,7 +166,7 @@
 		flex: 1;
 		font-size: 12px;
 		font-weight: 600;
-		border-radius: 7px;
+		border-radius: 4px;
 	}
 	.nearby :global(.jump[aria-pressed='true']) {
 		color: var(--iris);

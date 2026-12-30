@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Reject from '@lucide/svelte/icons/circle-x';
-	import Restore from '@lucide/svelte/icons/undo-2';
+	import Decisions from '../app/Decisions.svelte';
+	import StatusIcon from '../app/StatusIcon.svelte';
 	import ReferencePicker from './ReferencePicker.svelte';
 	import QuickVersion from './QuickVersion.svelte';
 	import VersionPicker from './VersionPicker.svelte';
@@ -10,14 +10,12 @@
 	import ToolButton from '../app/ToolButton.svelte';
 	import Exit from '@lucide/svelte/icons/panel-left-close';
 	import * as Dropdown from '#lib/components/ui/dropdown-menu/index.js';
-	import Choice from '../app/Choice.svelte';
-	import { statusOptions } from '#lib/client/options.js';
 	import { goto } from '$app/navigation';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import { STATUS } from '#lib/client/util.js';
-	import { type Status, kindOf } from '#lib/types.js';
+	import { kindOf } from '#lib/types.js';
 	import Brand from '../app/Brand.svelte';
 	import Menu from '../app/Menu.svelte';
 	import ViewMenu from './ViewMenu.svelte';
@@ -28,14 +26,13 @@
 	import More from '@lucide/svelte/icons/chevron-down';
 	import Link from '@lucide/svelte/icons/link-2';
 	import Check from '@lucide/svelte/icons/check';
-	import Compare from '@lucide/svelte/icons/columns-2';
-	import Notes from '@lucide/svelte/icons/message-square';
-	import Gear from '@lucide/svelte/icons/settings';
-	import Help from '@lucide/svelte/icons/circle-question-mark';
+	import Compare from 'phosphor-svelte/lib/ColumnsIcon';
+	import Notes from 'phosphor-svelte/lib/ChatIcon';
+	import Gear from 'phosphor-svelte/lib/GearSixIcon';
+	import Help from 'phosphor-svelte/lib/QuestionIcon';
 	import { app, settings } from '#lib/client/state.svelte.js';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
 	let { r }: { r: Review } = $props();
-	const rejected = $derived(r.version.status === 'rejected');
 	const total = $derived(r.project.assets.length);
 	const position = $derived(r.project.assets.indexOf(r.asset) + 1);
 	const versions = $derived([...r.asset.versions].reverse());
@@ -114,27 +111,20 @@
 		</Dropdown.Root>
 	</div>
 	<div class="versions">
-		<VersionPicker {r} slot={0} />
-		{#if r.comparing}<VersionPicker {r} slot={1} />{:else}<QuickVersion {r} />{/if}
+		{#if r.comparing}
+			<VersionPicker {r} slot={0} /><VersionPicker {r} slot={1} />
+		{:else}
+			<QuickVersion {r} />
+		{/if}
 	</div>
 	<div class="status">
-		<Choice
-			label={'Status for v' + r.version.n + ' · ' + STATUS[r.version.status]}
-			value={r.version.status}
-			options={statusOptions}
-			status
-			onchange={(v) => r.status(v as Status)}
-		/>
+		{#if r.version.status !== 'approved' && r.version.status !== 'rejected'}
+			<span class="current-status" title={STATUS[r.version.status]} role="img" aria-label={STATUS[r.version.status]}>
+				<StatusIcon status={r.version.status} />
+			</span>
+		{/if}
+		<Decisions version={r.version} pending={r.statusPending} change={(next) => r.status(next)} />
 	</div>
-	<ToolButton
-		label={(rejected ? 'Undo rejection of v' : 'Reject v') + r.version.n}
-		side="bottom"
-		class={'reject' + (rejected ? ' rejected' : '')}
-		disabled={r.statusPending}
-		onclick={() => r.toggleRejection()}
-	>
-		{#if rejected}<Restore />{:else}<Reject />{/if}
-	</ToolButton>
 	<span class="spacer"></span>
 	{#if app.device === 'wide'}<NoticeIndicator />{/if}
 	{#if r.queue}
@@ -294,12 +284,12 @@
 	.pin {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 4px;
 		min-width: 0;
 	}
 	header {
-		min-height: 58px;
-		padding: 7px 12px;
+		min-height: 48px;
+		padding: 4px 9px;
 		width: 100%;
 	}
 	.logo,
@@ -311,19 +301,8 @@
 	.logo {
 		margin-right: 3px;
 	}
-	header :global(.icon.reject) {
-		color: var(--red);
-	}
-	header :global(.icon.reject:hover),
-	header :global(.icon.reject.rejected) {
-		color: var(--red);
-		background: color-mix(in srgb, var(--red) 14%, transparent);
-	}
-	.status :global(.pick) {
-		font-size: 12px;
-		padding: 4px 9px;
-		min-height: 28px;
-	}
+	.current-status { display: inline-flex; --status-size: 16px; }
+	.status { min-width: 104px; justify-content: flex-end; }
 	.versions :global(button[data-state='open']) {
 		background: var(--tint);
 		color: var(--iris);
@@ -333,7 +312,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		min-width: 65px;
-		max-width: 23vw;
+		max-width: calc(23vw * var(--display-scale, 1));
 		padding-right: 4px;
 		line-height: 1.3;
 	}
@@ -362,7 +341,7 @@
 	.assets,
 	.queue {
 		background: var(--well);
-		border-radius: 9px;
+		border-radius: 5px;
 		gap: 2px;
 		flex: none;
 		white-space: nowrap;
@@ -385,22 +364,15 @@
 		line-height: 16px;
 		min-width: 16px;
 		padding: 0 3px;
-		border-radius: 8px;
+		border-radius: 5px;
 		font-size: 10px;
 		font-variant-numeric: tabular-nums;
-	}
-	@media (max-width: 1340px) {
-		header:has(.queue) .status :global(.pick .current) {
-			display: none;
-		}
 	}
 	@media (max-width: 1250px) {
 		header :global(.gear) {
 			display: none;
 		}
-		.status :global(.pick .current) {
-			display: none;
-		}
+
 	}
 	@media (max-width: 1050px) {
 		.logo,
@@ -408,7 +380,7 @@
 			display: none;
 		}
 		.title {
-			max-width: 21vw;
+			max-width: calc(21vw * var(--display-scale, 1));
 		}
 		header :global(.comments),
 		:global(header .compare) {
@@ -441,7 +413,8 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.status,
+		.status { min-width: 0; }
+		.current-status,
 		.amount {
 			display: none;
 		}
@@ -486,22 +459,12 @@
 		}
 		.versions,
 		.status,
-		header :global(.icon.reject),
 		header :global(.icon.reference-picker),
 		header :global(.icon.compare) {
 			order: 2;
 		}
 		.versions {
 			margin-right: auto;
-		}
-		.status {
-			display: flex;
-		}
-		.status :global(.pick) {
-			min-width: 44px;
-			padding: 4px 7px;
-			gap: 5px;
-			justify-content: center;
 		}
 		.title :global(.asset-name) {
 			font-size: 13px;
@@ -520,9 +483,6 @@
 	}
 	@media (max-width: 355px) {
 		header :global(.guide-button) { order: 2; }
-		.status {
-			display: none;
-		}
 	}
 	@media (max-height: 500px) {
 		header {
@@ -532,5 +492,16 @@
 		.project {
 			display: none;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		header { min-height: 36px; padding: 3px 7px; gap: 3px; }
+		.title { line-height: 1.15; padding-right: 2px; }
+		.title :global(.asset-name) { font-size: 12px; letter-spacing: 0; }
+		.project { font-size: 10px; }
+		.status { min-width: 84px; --status-size: 14px; }
+		.current-status { --status-size: 14px; }
+		header :global(.media-icon.tile) { width: 26px; height: 26px; border-radius: 3px; }
+		header :global(.media-icon.tile svg) { width: 15px; height: 15px; }
+		.assets, .queue { border-radius: 3px; gap: 1px; }
 	}
 </style>

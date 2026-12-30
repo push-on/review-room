@@ -129,21 +129,11 @@
 							<Choice
 								label="Accent colour"
 								swatches={{
-									cyan: '#22d3ee',
-									blue: '#1e7df6',
-									teal: '#0aab93',
-									violet: '#8657ed',
-									rose: '#e53673',
-									amber: '#dd8119'
+									gray: '#909090', graphite: '#606060', silver: '#bebebe'
 								}}
 								bind:value={prefs.accent}
 								options={[
-									['cyan', 'Cyan'],
-									['blue', 'Ocean blue'],
-									['teal', 'Lagoon'],
-									['violet', 'Violet'],
-									['rose', 'Raspberry'],
-									['amber', 'Amber']
+									['gray', 'Neutral'], ['graphite', 'Graphite'], ['silver', 'Silver']
 								]}
 							/>
 						</Label>
@@ -154,19 +144,7 @@
 								bind:value={prefs.videoTrack}
 								options={[
 									['accent', 'Match accent'],
-									['red', 'Video red']
-								]}
-							/>
-						</Label>
-						<Label class="setting">
-							Library sidebar
-							<Choice
-								label="Library sidebar"
-								bind:value={prefs.librarySidebar}
-								options={[
-									['pinned', 'Pinned'],
-									['collapsed', 'Collapsed'],
-									['auto', 'Auto-hide']
+									['silver', 'Silver']
 								]}
 							/>
 						</Label>
@@ -307,18 +285,18 @@
 		background: var(--paper);
 		color: var(--ink);
 		border: 1px solid var(--edge2);
-		border-radius: 20px;
+		border-radius: 12px;
 		box-shadow: var(--fade);
 		overflow: hidden;
-		width: min(960px, 94vw);
-		height: min(760px, 92dvh);
-		max-height: 100dvh;
-		max-width: 100vw;
+		width: min(960px, calc(94vw * var(--display-scale, 1)));
+		height: min(760px, calc(92dvh * var(--display-scale, 1)));
+		max-height: calc(100dvh * var(--display-scale, 1));
+		max-width: calc(100vw * var(--display-scale, 1));
 		padding: 0;
 	}
 
 	:global([data-slot='dialog-overlay']) {
-		background: #07071082;
+		background: #08080882;
 		backdrop-filter: blur(5px);
 	}
 	.settings-frame {
@@ -382,7 +360,7 @@
 	}
 	.settings-body :global(.group-box) {
 		background: var(--shelf);
-		border-radius: 14px;
+		border-radius: 8px;
 		border: 1px solid var(--edge);
 		padding: 0 16px;
 		margin: 14px 0;
@@ -412,7 +390,7 @@
 		:global(.room-settings) {
 			grid-template-rows: minmax(0, 1fr);
 			width: 100%;
-			height: 100dvh;
+			height: calc(100dvh * var(--display-scale, 1));
 			border-radius: 0;
 			border: 0;
 		}
@@ -441,7 +419,7 @@
 			min-height: 52px;
 			letter-spacing: -0.02em;
 			padding: 4px 1px;
-			font-size: clamp(9px, 2.8vw, 12px);
+			font-size: clamp(9px, calc(2.8vw * var(--display-scale, 1)), 12px);
 		}
 		nav .kicker,
 		small {

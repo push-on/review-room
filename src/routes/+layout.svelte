@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconContext from 'phosphor-svelte/lib/IconContext';
 	import { onNavigate } from '$app/navigation';
 	import { navigateReview, stopTravel, watchTravel } from '#lib/client/review-motion.js';
 	import { lab, titlePrefix } from '#lib/client/channel.js';
@@ -6,6 +7,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import './layout.css';
 	import './room.css';
+	import { mountDisplay } from '#lib/client/display-scale.js';
 	import { onMount } from 'svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
@@ -21,6 +23,7 @@
 		toast.error('This panel could not load. Refresh and try again.');
 	}
 	let { children, data } = $props();
+	$effect.pre(mountDisplay);
 	onMount(() => usePreferences(data.library, data.role === 'owner'));
 	onMount(interfaceMotion);
 	const motionDials = import.meta.env.MODE === 'experimental' ? () => import('#lib/components/app/MotionDials.svelte') : null;
@@ -58,13 +61,14 @@
 	<title>{titlePrefix}Review Room</title>
 	<link rel="icon" href="/icon.svg" />
 	<link rel="manifest" href="/manifest.webmanifest" />
-	<meta name="theme-color" content="#141416" />
+	<meta name="theme-color" content="#141414" />
 </svelte:head>
 
 <ModeWatcher defaultMode="dark" />
 <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
 	{#if $notice}{$notice.message} {$notice.description || ''} {$notice.action?.label || ''}{/if}
 </span>
+<IconContext values={{ weight: 'fill', size: 16 }}>
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
 	{#if app.dialog}
@@ -90,6 +94,7 @@
 	{/if}
 	<Prompts />
 </Tooltip.Provider>
+</IconContext>
 
 <style>
 	:global(html[data-review-return] [data-slot="tooltip-content"]) { visibility: hidden; }
@@ -100,6 +105,6 @@
 		position: absolute; width: 100%; height: 100%; max-width: none; max-height: none;
 		left: 50%; top: 50%; transform: translate(-50%,-50%);
 	}
-	:global(.review-bridge.review-wave) { display: grid; place-items: center; background: linear-gradient(125deg,#2c2a53,#212134); }
+	:global(.review-bridge.review-wave) { display: grid; place-items: center; background: linear-gradient(125deg,#343434,#212121); }
 	:global(.review-wave svg) { width: 100%; height: 68%; stroke: var(--iris); stroke-linecap: round; stroke-width: 1.1; }
 </style>

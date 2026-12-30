@@ -1,3 +1,4 @@
+import { displayScale } from './display-scale.js';
 import type { Comment, MarkStyle, Mode, Pin, Point, Shape, Side, Tool } from '#lib/types.js';
 import { pinsOf } from '#lib/types.js';
 import { bounds, markStyle, styleMenu } from '#lib/marks.js';
@@ -455,7 +456,7 @@ export class Markup {
 	adjustLabel(e: PointerEvent, snap?: SmartSnap | null) {
 		const d = this.labelDrag;
 		if (!d || e.pointerId !== d.id) return;
-		const dx = e.clientX - d.x, dy = e.clientY - d.y;
+		const dx = (e.clientX - d.x) * displayScale(), dy = (e.clientY - d.y) * displayScale();
 		if (!d.moved) {
 			if (Math.hypot(dx, dy) < 3) return;
 			d.moved = true;
@@ -583,7 +584,7 @@ export class Markup {
 	adjustBrush(clientX: number, commit = false) {
 		const drag = this.sizing;
 		if (!drag) return;
-		const value = adjustedWidth(this.tool, drag.initial, clientX - drag.left);
+		const value = adjustedWidth(this.tool, drag.initial, (clientX - drag.left) * displayScale());
 		if (!commit) {
 			if (value !== drag.value) this.sizing = { ...drag, value };
 			return;

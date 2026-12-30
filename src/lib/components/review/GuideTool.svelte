@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { app, prefs } from '#lib/client/state.svelte.js';
 	import type { Review } from '#lib/client/review.svelte.js';
-	import Safe from '@lucide/svelte/icons/ratio';
-	import Ruler from '@lucide/svelte/icons/ruler';
+	import Safe from 'phosphor-svelte/lib/BoundingBoxIcon';
+	import Ruler from 'phosphor-svelte/lib/RulerIcon';
 	import QuickTools from './QuickTools.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
 	import InspectionTools from './InspectionTools.svelte';

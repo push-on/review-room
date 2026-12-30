@@ -47,7 +47,7 @@
 	}
 	img {
 		border-radius: 24%;
-		box-shadow: 0 3px 7px #02032215;
+		box-shadow: 0 3px 7px #05050515;
 	}
 	.compact img {
 		width: 26px;

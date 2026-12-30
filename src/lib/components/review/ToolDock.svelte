@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayScale } from '#lib/client/display-scale.js';
 	import { onDestroy } from 'svelte';
 	import { flyPanel } from '#lib/client/ui-motion.js';
 	import Grip from '@lucide/svelte/icons/grip-horizontal';
@@ -38,7 +39,7 @@
 		if (!handle || handle.getAttribute('aria-expanded') === 'true') return;
 		suppressClick = false;
 		r.motion.stop();
-		drag = { id: e.pointerId, dx: e.clientX - at.x, dy: e.clientY - at.y, x: e.clientX, y: e.clientY, handle };
+		drag = { id: e.pointerId, dx: e.clientX * displayScale() - at.x, dy: e.clientY * displayScale() - at.y, x: e.clientX, y: e.clientY, handle };
 		handle.setPointerCapture(e.pointerId);
 	}
 	function move(e: PointerEvent) {
@@ -48,7 +49,7 @@
 		e.preventDefault();
 		r.movingTools = true;
 		suppressClick = true;
-		preview = dropTools(e.clientX - drag.dx, e.clientY - drag.dy, spanX, spanY, e.shiftKey);
+		preview = dropTools(e.clientX * displayScale() - drag.dx, e.clientY * displayScale() - drag.dy, spanX, spanY, e.shiftKey);
 	}
 	function release(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.id) return;
@@ -132,8 +133,8 @@
 		max-height: 100%;
 		max-width: 100%;
 		pointer-events: auto;
-		border-radius: 16px;
-		border: 1px solid var(--edge2);
+		border-radius: 9px;
+		border: 1px solid transparent;
 		background: color-mix(in srgb, var(--paper) 97%, transparent);
 		box-shadow: 0 2px 4px #0002, 0 8px 24px #0002;
 	}
@@ -143,7 +144,7 @@
 		height: 48px;
 	}
 	.dock.dragging {
-		border-color: var(--iris);
+		background-color: var(--well);
 		will-change: transform;
 		user-select: none;
 	}
@@ -155,7 +156,7 @@
 		min-height: 0;
 		cursor: grab;
 		color: var(--hint);
-		border-radius: 12px;
+		border-radius: 7px;
 		touch-action: none;
 	}
 	.row .grip :global(.dock-handle) { width: 24px; height: 40px; }
@@ -172,4 +173,11 @@
 	.snap.left { inset: 12% auto 12% -5px; width: 3px; }
 	.snap.top { inset: -5px 12% auto; height: 3px; }
 	.snap.active { opacity: 1; box-shadow: 0 0 6px var(--iris); }
+	@media (min-width: 768px) and (pointer: fine) {
+		.reach { inset: 4px; }
+		.dock { width: var(--rail-size); border-radius: 4px; background: var(--shelf); box-shadow: 0 2px 8px #0002; }
+		.dock.row { width: max-content; height: var(--rail-size); }
+		.grip :global(.dock-handle) { width: 30px; height: 18px; min-height: 18px; }
+		.row .grip :global(.dock-handle) { width: 18px; height: 30px; }
+	}
 </style>

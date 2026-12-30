@@ -290,18 +290,28 @@ test('owner can only remove whole projects, stale asset endpoints fail without c
 	const page = await (await get('/p/' + pid)).text();
 	assert.doesNotMatch(page, /aria-label="(?:Select all visible assets|Move to Trash|Delete permanently)"|data-select-key=/);
 	assert.match(page, /aria-label="Open original"/);
+	assert.match(page, /aria-label="Approve first v1"/);
+	assert.match(page, /aria-label="Reject first v1"/);
+	assert.match(page, /aria-label="Filter by status"/);
+	assert.doesNotMatch(page, /status-dot/);
 	const home = await (await get('/')).text();
+	assert.doesNotMatch(home, /aria-label="Approve Batch/);
 	assert.match(home, /aria-label="Select all visible projects"/);
 	assert.match(home, /aria-label="Move to Trash"/);
 	assert.match(home, /aria-label="Delete permanently"/);
 	for (const view of [home, page]) {
-		const rail = view.match(/<aside[^>]*aria-label="Library navigation"[^>]*>[\s\S]*?<\/aside>/)?.[0];
-		assert.ok(rail);
+		const header = view.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0];
+		assert.ok(header);
+		assert.doesNotMatch(view, /Library navigation|library sidebar|sidebar-shell/i);
 		assert.equal(view.match(/aria-label="Settings"/g)?.length, 1);
-		assert.equal(rail.match(/class="[^"]*library-filter/g)?.length, 4);
-		assert.match(rail, /aria-label="Favourites"/);
-		assert.doesNotMatch(rail, />\s*(?:Review Room|All assets|All projects|Needs review|Favourites|Trash|Settings)\s*</);
+		assert.doesNotMatch(header, /library-filter|Library controls|aria-label="(?:Storage|Trash|Favourites|Open notes|Needs review)"/);
+		for (const label of ['Search', 'Help', 'Settings'])
+			assert.ok(header.includes('aria-label="' + label + '"'));
 	}
+	const filters = page.match(/aria-label="Filter by status"[\s\S]*?<\/div>/)?.[0];
+	assert.ok(filters);
+	assert.doesNotMatch(filters, /Needs review|In progress|Changes requested/);
+	assert.match(filters, /All statuses[\s\S]*Approved[\s\S]*Rejected/);
 	const remove = () => ({
 		action: 'remove', scope: 'asset', permanent: false,
 		items: ['first', 'second'].map((aid) => ({ pid, aid, rev: store.require(pid).rev }))

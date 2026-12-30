@@ -104,7 +104,7 @@
 	.sound {
 		position: absolute;
 		inset: 0;
-		padding: clamp(8px, 2vw, 26px);
+		padding: clamp(8px, calc(2vw * var(--display-scale, 1)), 26px);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
@@ -120,10 +120,10 @@
 		padding: 12px 14px;
 		background: var(--paper);
 		border: 1px solid var(--edge);
-		border-radius: 15px;
+		border-radius: 9px;
 	}
 	.double section.audible {
-		border-color: var(--iris);
+		background-color: var(--well);
 	}
 	.row,
 	.foot {

@@ -126,8 +126,7 @@
 		border: 1px solid var(--edge2);
 	}
 	.recent span.chosen {
-		outline: 2px solid var(--iris);
-		outline-offset: 1px;
+		scale: 1.15;
 	}
 	.spectrum :global(.hex) {
 		display: flex;
@@ -138,12 +137,12 @@
 	hex-color-picker {
 		display: block;
 		width: 100%;
-		height: min(188px, 42dvh);
+		height: min(188px, calc(42dvh * var(--display-scale, 1)));
 		grid-column: 1/-1;
 	}
 	hex-color-picker::part(saturation),
 	hex-color-picker::part(hue) {
-		border-radius: 8px;
+		border-radius: 5px;
 	}
 	@media (pointer: coarse), (max-width: 767px) {
 		:global(.icon.pigment) {

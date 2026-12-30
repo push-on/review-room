@@ -12,14 +12,14 @@
 {#if a != null || b != null}
 	<svg width="100%" height="100%" aria-hidden="true" data-snap-hints
 		data-snap-x={snap.x?.kind} data-snap-y={snap.y?.kind}>
-		{#each ['#1c160c99', '#ffcf67'] as stroke, i}
+		{#each ['#14141499', '#eeeeee'] as stroke, i}
 			<g {stroke} stroke-width={i ? 1.25 : 2.5} stroke-dasharray="5 3">
 				{#if a != null}<line x1={a} x2={a} y1={y.from} y2={y.to} />{/if}
 				{#if b != null}<line x1={x.from} x2={x.to} y1={b} y2={b} />{/if}
 			</g>
 		{/each}
 		{#if a != null && b != null}
-			<circle cx={a} cy={b} r="3.5" fill="#ffcf67" stroke="#382b10" />
+			<circle cx={a} cy={b} r="3.5" fill="#eeeeee" stroke="#141414" />
 		{/if}
 	</svg>
 {/if}

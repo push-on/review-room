@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayScale } from '#lib/client/display-scale.js';
 	import { frameIndex } from '#lib/client/note-index.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import CanvasText from './CanvasText.svelte';
@@ -185,7 +186,7 @@
 				q.x * W,
 				q.y * H,
 				pinLabel(n, idx, pins.length),
-				r.comment === c.id ? '#ffcf36' : userColor(c.author),
+				r.comment === c.id ? '#eeeeee' : userColor(c.author),
 				r.comment === c.id ? 14 : 11
 			);
 		}
@@ -208,7 +209,7 @@
 				q.x * W,
 				q.y * H,
 				String.fromCharCode(97 + j),
-				'#ffce3b',
+				'#eeeeee',
 				m.selected.includes(q.id!) ? 14 : 11
 			)
 		);
@@ -218,7 +219,7 @@
 			ctx.beginPath();
 			for (const [x, y] of corners) ctx.lineTo(x * W, y * H);
 			ctx.closePath();
-			ctx.strokeStyle = '#282345';
+			ctx.strokeStyle = '#141414';
 			ctx.lineWidth = 2;
 			ctx.stroke();
 			ctx.setLineDash([5, 3]);
@@ -264,7 +265,7 @@
 					y = guide[1] * H;
 				ctx.beginPath();
 				ctx.arc(x, y, 5, 0, 2 * Math.PI);
-				ctx.strokeStyle = '#15151bc2';
+				ctx.strokeStyle = '#141414c2';
 				ctx.lineWidth = 2.5;
 				ctx.stroke();
 				ctx.lineWidth = 1;
@@ -278,7 +279,7 @@
 	});
 	function coords(e: PointerEvent | WheelEvent | MouseEvent): Point {
 		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		return [e.clientX - box.left, e.clientY - box.top];
+		return [(e.clientX - box.left) * displayScale(), (e.clientY - box.top) * displayScale()];
 	}
 	function norm([x, y]: Point) {
 		return point((x - x0) / W, (y - y0) / H);
@@ -615,7 +616,7 @@
 				class="tool-pointer"
 				class:quiet={!canDraw || menuOpen || r.probing || !!m.sizing || !!m.labelDrag || !!m.selectionDrag || !!movable ||
 					(!cue && (!!m.inline || r.player.playing || r.gesturing))}
-				hidden={!!tipAt || !onPicture}
+				hidden={(!cue && mode === 'select') || !!tipAt || !onPicture}
 				style:transform={badgeTransform}
 				aria-hidden="true"
 				data-cursor={cue ?? mode}
@@ -662,8 +663,8 @@
 		width: 24px;
 		height: 24px;
 		color: white;
-		background: #15161bec;
-		border-radius: 8px;
+		background: #161616ec;
+		border-radius: 5px;
 		border: 1px solid #ffffff65;
 		box-shadow: 0 1px 5px #0006;
 		pointer-events: none;
@@ -717,8 +718,8 @@
 		justify-content: center;
 		flex-direction: column;
 		gap: 12px;
-		background: #171719;
-		color: #eeeef4;
+		background: #171717;
+		color: #eeeeee;
 		font-size: 14px;
 		text-align: center;
 		padding: 20px;
@@ -731,9 +732,9 @@
 		min-width: min(162px, 70%);
 		bottom: 12px;
 		left: 12px;
-		background: #14131ad9;
+		background: #141414d9;
 		color: white;
-		border-radius: 7px;
+		border-radius: 4px;
 		padding: 5px 9px;
 		font-size: 12px;
 	}

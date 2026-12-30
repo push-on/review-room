@@ -6,14 +6,14 @@
 	import type { AttachedReference } from '#lib/types.js';
 	import { app } from '#lib/client/state.svelte.js';
 	import { toast } from '#lib/client/notices.js';
-	import Pin from '@lucide/svelte/icons/pin';
-	import PinOff from '@lucide/svelte/icons/pin-off';
+	import Pin from 'phosphor-svelte/lib/PushPinIcon';
+	import PinOff from 'phosphor-svelte/lib/PushPinSlashIcon';
 	import Missing from '@lucide/svelte/icons/file-question-mark';
 	import { api, media } from '#lib/client/util.js';
 	import Menu from '../app/Menu.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
-	import Reference from '@lucide/svelte/icons/gallery-horizontal-end';
-	import FilePlus from '@lucide/svelte/icons/file-plus-2';
+	import Reference from 'phosphor-svelte/lib/ImagesSquareIcon';
+	import FilePlus from 'phosphor-svelte/lib/FilePlusIcon';
 	import Exit from '@lucide/svelte/icons/panel-right-close';
 	import Check from '@lucide/svelte/icons/check';
 	let { r }: { r: Review } = $props();
@@ -236,7 +236,7 @@
 		line-height: 13px;
 		background: var(--solid);
 		color: white;
-		border-radius: 7px;
+		border-radius: 4px;
 		min-width: 13px;
 		padding: 0 2px;
 	}
@@ -279,7 +279,7 @@
 		min-height: 34px;
 	}
 	.results {
-		max-height: min(330px, 40dvh);
+		max-height: min(330px, calc(40dvh * var(--display-scale, 1)));
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
@@ -312,7 +312,7 @@
 		width: 48px;
 		height: 36px;
 		object-fit: cover;
-		border-radius: 6px;
+		border-radius: 4px;
 	}
 	p {
 		padding: 4px 8px;

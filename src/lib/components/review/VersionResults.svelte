@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StatusIcon from '../app/StatusIcon.svelte';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import { kindOf } from '#lib/types.js';
 	import * as Command from '#lib/components/ui/command/index.js';
@@ -58,7 +59,7 @@
 				<span class="info">
 					<span class="cut">{version.summary || version.name}</span>
 					<span class="meta">
-						<i class="status-dot" data-status={version.status}></i>{STATUS[version.status]} · {stamp(
+						<StatusIcon status={version.status} />{STATUS[version.status]} · {stamp(
 							Date.parse(version.created)
 						)}
 					</span>
@@ -89,8 +90,7 @@
 		color: var(--ink);
 	}
 	:global(.version-command [data-slot='input-group']:focus-within) {
-		outline: 2px solid var(--iris);
-		outline-offset: 1px;
+		background-color: var(--tint);
 	}
 	:global(.version-command [data-slot='input-group'] input) {
 		outline: none;
@@ -108,7 +108,7 @@
 		cursor: pointer;
 	}
 	:global(.version-command .version-options) {
-		max-height: min(310px, 40dvh);
+		max-height: min(310px, calc(40dvh * var(--display-scale, 1)));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		min-height: 0;
@@ -118,7 +118,7 @@
 		min-height: 51px;
 		align-items: center;
 		gap: 8px;
-		border-radius: 8px;
+		border-radius: 5px;
 		padding: 6px 9px;
 		cursor: pointer;
 		color: var(--ink);
@@ -171,7 +171,7 @@
 	}
 	@media (max-height: 460px) {
 		:global(.version-command .version-options) {
-			max-height: 30dvh;
+			max-height: calc(30dvh * var(--display-scale, 1));
 		}
 	}
 </style>

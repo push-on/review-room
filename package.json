@@ -1,6 +1,6 @@
 {
 	"name": "review-room",
-	"version": "3.2.3",
+	"version": "3.3.0",
 	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
@@ -60,6 +60,7 @@
 		"media-captions": "^0.0.18",
 		"mode-watcher": "^1.1.0",
 		"paneforge": "^1.0.2",
+		"phosphor-svelte": "^3.1.1",
 		"qrcode-terminal": "0.12.0",
 		"shadcn-svelte": "^1.8.2",
 		"svelte": "^5.57.3",

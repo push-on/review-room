@@ -113,7 +113,7 @@ Click **Rulers** and drag from either scale to place a guide. Press **Q** to tog
 
 Click **↔ v2** beside the version picker to show the indicated version. Click again to go back. The button starts with the two newest available versions when you open the latest. Pick another version to change the pair. Video and audio keep their playback position and pause state, up to the end of a shorter cut. Notes and drafts stay with their own versions.
 
-Click the red **Reject** icon in the top bar to mark just the current version **Rejected**. Use **Undo** in the notification or the return arrow in its place to restore the previous status. Rejection keeps the file and its notes. Filter the project by **Rejected** to find those reviews.
+Use the check to **Approve** or the X to **Reject**. Asset cards target the latest version. The review header targets the selected version. Click the active decision again to restore the previous status. Use the status icons in Details for other states and the project toolbar to show all, approved or rejected assets. Storage and Trash are available in Settings.
 
 **Reference** in the top bar opens a separate image or video comparison. Search another asset in this project by name or version, or choose **Open image or video** for a local file. Project references appear in recent selections and in copied view links. Temporary references stay in this review until you leave or reload. The owner can also choose **Pin original** to register a stable export across versions.
 
@@ -142,6 +142,7 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | Shift + T, F, Backslash | Theater mode, fullscreen, focus mode |
 | Shift + M, M | Mute playback, show or hide marks |
 | C, P, B, A, V | Write a note, pin, pen, arrow, select |
+| Ctrl/⌘ + plus or minus | Zoom the media or audio waveform. Ctrl/⌘ + 0 resets browser zoom. |
 | H, Z, − / + | Pan, zoom tool, zoom out / in |
 | Ctrl or Cmd + Z, Shift + Ctrl or Cmd + Z | Undo, redo |
 | 0 / 1, comma / period | Fit, native resolution, previous or next saved image detail |
@@ -149,7 +150,7 @@ Each version has a file type icon. Search the version picker, comparison picker 
 | S | Quick switch versions in single view, switch A/B in comparisons and image pairs |
 | Shift + S | Quick switch versions of an image pair |
 
-Review Room starts in **dark mode with cyan**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay red. Pin, hide or auto-hide the header, tools, notes and controls. Narrow windows keep a separate layout. Appearance, playback, image and drawing preferences stay in this browser.
+Review Room starts in **dark mode with neutral gray controls**. In **Settings → Appearance** choose the theme, accent and panel behaviour. The video progress bar follows the accent or can stay silver. Pin, hide or auto-hide the header, tools, notes and controls. Tools start pinned. Show Undo and Redo from the three-dot tools menu. Use the arrows around the version number to step through available revisions. Click the number to search. On mouse-based desktops the interface uses display pixels to compensate for browser zoom and reset. This also neutralizes OS display scaling. Touch layouts keep native scaling. Manual media zoom keeps its pixel scale across browser zoom changes. Fit follows the window. Appearance, playback, image and drawing preferences stay in this browser.
 
 **Filmstrip** opens when you click its icon near the bottom of the left toolbar. Thumbnails appear beside the tools on desktop and above the compact toolbar on phones. Click the icon again or use the close button to dismiss it. **Esc** closes an unpinned filmstrip. In **View and settings → Panels**, choose **On click**, **Pinned** or **Hidden**. Moving the pointer does not open or close the filmstrip.
 
@@ -168,7 +169,7 @@ Review Room starts in **dark mode with cyan**. In **Settings → Appearance** ch
 
 Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
 
-**Library sidebar** uses icons on the Projects page and inside each project. Hover or focus an icon for its name, count or storage details. Click the panel icon beside the breadcrumb or press **Ctrl+B** (**⌘B** on Mac) to collapse or reopen it. Click the pin at the bottom for **Auto-hide**. Move to the left edge or use the panel icon to open it over the grid. Move away, click outside or press **Esc** to close it. Pin it again to keep it open. **Settings → Appearance → Library sidebar** remembers your choice in this browser. On phones the filters stay above the library.
+**Library controls** are in the top bar. Hover or focus a filter to see its name and count. Open Settings with the gear in the top-right corner. Owners can access Storage and Trash there on any screen.
 
 ## Remove projects
 

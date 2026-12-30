@@ -9,7 +9,6 @@
 		disabled = false,
 		onchange,
 		class: className = '',
-		status = false,
 		media = false,
 		swatches
 	}: {
@@ -19,7 +18,6 @@
 		disabled?: boolean;
 		onchange?: (v: T) => void;
 		class?: string;
-		status?: boolean;
 		media?: boolean;
 		swatches?: Record<string, string>;
 	} = $props();
@@ -37,7 +35,6 @@
 
 {#snippet indicator(id: T)}
 	{#if media}<span class="inline-flex" aria-hidden="true"><MediaIcon kind={String(id) as Kind | ''} small /></span>{/if}
-	{#if status}<span class="status-dot" data-status={id}></span>{/if}
 	{#if swatches}<span class="colour-option" style:background={swatches[String(id)]}></span>{/if}
 {/snippet}
 

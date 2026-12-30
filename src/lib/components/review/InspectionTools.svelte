@@ -137,11 +137,11 @@
 {/if}
 
 <style>
-	.inspector { display: grid; width: min(280px, calc(100vw - 32px)); gap: 5px; padding: 6px; font-size: 13px; }
+	.inspector { display: grid; width: min(280px, calc(calc(100vw * var(--display-scale, 1)) - 32px)); gap: 5px; padding: 6px; font-size: 13px; }
 	.row { display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 0 3px; }
 	.inspector :global(svg) { width: 16px; height: 16px; flex: none; }
 	.inspector :global(.pick) { min-height: 28px; font-size: 12px; }
-	.preset { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--well); border-radius: 9px; padding: 3px; }
+	.preset { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--well); border-radius: 5px; padding: 3px; }
 	.preset :global(button) { padding: 4px; font-size: 12px; min-height: 30px; }
 
 	.inspector :global([aria-pressed='true']) { color: var(--iris); background: var(--tint); }

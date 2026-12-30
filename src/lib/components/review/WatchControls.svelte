@@ -14,16 +14,16 @@
 	import Play from '@lucide/svelte/icons/play';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Replay from '@lucide/svelte/icons/rotate-ccw';
-	import Left from '@lucide/svelte/icons/step-back';
-	import Right from '@lucide/svelte/icons/step-forward';
-	import Volume from '@lucide/svelte/icons/volume-2';
-	import Mute from '@lucide/svelte/icons/volume-x';
+	import Left from 'phosphor-svelte/lib/SkipBackIcon';
+	import Right from 'phosphor-svelte/lib/SkipForwardIcon';
+	import Volume from 'phosphor-svelte/lib/SpeakerHighIcon';
+	import Mute from 'phosphor-svelte/lib/SpeakerSlashIcon';
 	import Fullscreen from '@lucide/svelte/icons/maximize';
 	import Collapse from '@lucide/svelte/icons/minimize';
 	import Theater from '@lucide/svelte/icons/rectangle-horizontal';
-	import Panels from '@lucide/svelte/icons/panels-top-left';
-	import Captions from '@lucide/svelte/icons/captions';
-	import Note from '@lucide/svelte/icons/message-square-plus';
+	import Panels from 'phosphor-svelte/lib/LayoutIcon';
+	import Captions from 'phosphor-svelte/lib/ClosedCaptioningIcon';
+	import Note from 'phosphor-svelte/lib/NotePencilIcon';
 
 	let {
 		r,
@@ -168,7 +168,7 @@
 	.volume-wrap,
 	.watch :global(.round),
 	.watch :global(.timestamp) {
-		border-radius: 99px;
+		border-radius: 6px;
 		background: var(--player-well);
 	}
 	.review,
@@ -177,7 +177,7 @@
 	}
 	.watch :global(.icon),
 	.watch :global(.timestamp) {
-		border-radius: 99px;
+		border-radius: 6px;
 		background: none;
 		display: inline-flex;
 		align-items: center;
@@ -264,7 +264,7 @@
 		--player-hover: rgba(255, 255, 255, 0.16);
 		--solid: #fff;
 		--ink: #fff;
-		--paper: #111113;
+		--paper: #111111;
 		--second: #fffe;
 		--iris: #fff;
 		--tint: #fff3;
@@ -374,5 +374,14 @@
 		.review {
 			display: none;
 		}
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.watch { gap: 6px; }
+		.playback { gap: 4px; }
+		.watch :global(button.icon) { width: 30px; height: 30px; min-height: 30px; border-radius: 4px; }
+		.watch :global(.timestamp) { height: 30px; min-height: 30px; font-size: 12px; }
+		.watch :global(button.icon svg) { width: 16px; height: 16px; }
+		.watch :global(button.primary svg) { width: 18px; height: 18px; }
+		.review, .screen { padding: 0 3px; border-radius: 4px; }
 	}
 </style>
