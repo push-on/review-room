@@ -1,42 +1,6 @@
-import { Ft as attr, Gt as escape_html, It as clsx, a as bind_props, f as spread_props, o as derived, r as attributes, t as attr_class, u as props_id } from "./server2.js";
+import { Gt as escape_html, It as clsx, a as bind_props, f as spread_props, o as derived, r as attributes, u as props_id } from "./server2.js";
 import { Z as mergeProps, c as cn, d as TooltipRootState, it as boxWith, l as TooltipContentState, s as provideHints, u as TooltipProviderState, v as createId } from "./button.js";
-import { S as noop, a as getFloatingContentCSSVars, i as FloatingArrowState, n as Popper_layer_force_mount, o as Floating_layer, r as Popper_layer, y as Portal } from "./input.js";
-// node_modules/bits-ui/dist/bits/utilities/arrow/arrow.svelte
-function Arrow($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const uid = props_id($$renderer);
-		let { id = createId(uid), children, child, width = 10, height = 5, $$slots, $$events, ...restProps } = $$props;
-		const mergedProps = derived(() => mergeProps(restProps, { id }));
-		if (child) {
-			$$renderer.push("<!--[0-->");
-			child($$renderer, { props: mergedProps() });
-			$$renderer.push(`<!---->`);
-		} else {
-			$$renderer.push(`<!--[-1--><span${attributes({ ...mergedProps() })}>`);
-			if (children) {
-				$$renderer.push("<!--[0-->");
-				children?.($$renderer);
-				$$renderer.push(`<!---->`);
-			} else $$renderer.push(`<!--[-1--><svg${attr("width", width)}${attr("height", height)} viewBox="0 0 30 10" preserveAspectRatio="none" data-arrow=""><polygon points="0,0 30,0 15,10" fill="currentColor"></polygon></svg>`);
-			$$renderer.push(`<!--]--></span>`);
-		}
-		$$renderer.push(`<!--]-->`);
-	});
-}
-// node_modules/bits-ui/dist/bits/utilities/floating-layer/components/floating-layer-arrow.svelte
-function Floating_layer_arrow($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const uid = props_id($$renderer);
-		let { id = createId(uid), ref = null, $$slots, $$events, ...restProps } = $$props;
-		const arrowState = FloatingArrowState.create({
-			id: boxWith(() => id),
-			ref: boxWith(() => ref, (v) => ref = v)
-		});
-		const mergedProps = derived(() => mergeProps(restProps, arrowState.props));
-		Arrow($$renderer, spread_props([mergedProps()]));
-		bind_props($$props, { ref });
-	});
-}
+import { a as Floating_layer, i as getFloatingContentCSSVars, n as Popper_layer_force_mount, r as Popper_layer, v as Portal, x as noop } from "./input.js";
 // node_modules/bits-ui/dist/bits/tooltip/components/tooltip.svelte
 function Tooltip$1($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -184,32 +148,6 @@ function Tooltip_content$1($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-// node_modules/bits-ui/dist/bits/tooltip/components/tooltip-arrow.svelte
-function Tooltip_arrow($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, $$slots, $$events, ...restProps } = $$props;
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			Floating_layer_arrow($$renderer, spread_props([restProps, {
-				get ref() {
-					return ref;
-				},
-				set ref($$value) {
-					ref = $$value;
-					$$settled = false;
-				}
-			}]));
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-		bind_props($$props, { ref });
-	});
-}
 // node_modules/bits-ui/dist/bits/tooltip/components/tooltip-provider.svelte
 function Tooltip_provider$1($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -241,7 +179,7 @@ function Tooltip_portal($$renderer, $$props) {
 // src/lib/components/ui/tooltip/tooltip-content.svelte
 function Tooltip_content($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, sideOffset = 0, side = "top", children, arrowClasses, portalProps, $$slots, $$events, ...restProps } = $$props;
+		let { ref = null, class: className, sideOffset = 0, side = "top", children, portalProps, $$slots, $$events, ...restProps } = $$props;
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
@@ -268,23 +206,7 @@ function Tooltip_content($$renderer, $$props) {
 								},
 								children: ($$renderer) => {
 									children?.($$renderer);
-									$$renderer.push(`<!----> `);
-									{
-										function child($$renderer, { props }) {
-											$$renderer.push(`<div${attributes({ ...props })}><div${attr_class(clsx(cn("size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] z-50 translate-y-[calc(-50%_-_2px)] bg-foreground fill-foreground", arrowClasses)))}${attr("data-side", props["data-side"])}></div></div>`);
-										}
-										if (Tooltip_arrow) {
-											$$renderer.push("<!--[-->");
-											Tooltip_arrow($$renderer, {
-												child,
-												$$slots: { child: true }
-											});
-											$$renderer.push("<!--]-->");
-										} else {
-											$$renderer.push("<!--[!-->");
-											$$renderer.push("<!--]-->");
-										}
-									}
+									$$renderer.push(`<!---->`);
 								},
 								$$slots: { default: true }
 							}
@@ -374,7 +296,7 @@ function Tooltip_provider($$renderer, $$props) {
 							function children($$renderer, { payload }) {
 								Tooltip_content($$renderer, {
 									class: "room-tip",
-									sideOffset: 7,
+									sideOffset: 5,
 									collisionPadding: 10,
 									hideWhenDetached: true,
 									children: ($$renderer) => {

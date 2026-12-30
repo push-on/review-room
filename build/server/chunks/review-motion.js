@@ -1,5 +1,5 @@
-import { L as arrive, z as prefersReducedMotion } from "./input.js";
-import { vt as prefs } from "./button.js";
+import { mt as prefs, on as displayScale } from "./button.js";
+import { I as arrive, R as prefersReducedMotion } from "./input.js";
 // src/lib/client/motion-profile.js
 var defaults = Object.freeze({
 	open: 250,
@@ -53,7 +53,7 @@ var original;
 var running;
 var pending;
 var allowed = () => prefs.motion && prefs.cardMotion && !prefersReducedMotion.current && !document.hidden && typeof HTMLElement.prototype.animate === "function";
-var scroller = () => document.querySelector(innerWidth < 768 ? ".library" : ".library main");
+var scroller = () => document.querySelector(innerWidth * displayScale() < 768 ? ".library" : ".library main");
 var item = (key) => document.querySelector("[data-review-card=\"" + CSS.escape(key) + "\"]");
 function saveGrid(state) {
 	const grid = {
@@ -119,6 +119,7 @@ function playerEnd(p) {
 }
 function artwork(p, base) {
 	const photo = document.createElement("div");
+	photo.style.zoom = String(displayScale());
 	photo.className = "review-bridge";
 	photo.style.width = base.width + "px";
 	photo.style.height = base.height + "px";
@@ -283,8 +284,8 @@ function projectTravel(pid, opening) {
 		for (const { node, from, to } of moves) {
 			const local = !opening && node !== icon;
 			const scale = local ? 1.12 : Math.min(1.35, from.width / to.width);
-			const x = local ? 0 : from.left - to.left;
-			const y = local ? 0 : from.top - to.top;
+			const x = local ? 0 : (from.left - to.left) * displayScale();
+			const y = local ? 0 : (from.top - to.top) * displayScale();
 			animations.push(node.animate([{
 				transformOrigin: "0 0",
 				transform: "translate3d(" + x + "px," + y + "px,0) scale(" + scale + ")",

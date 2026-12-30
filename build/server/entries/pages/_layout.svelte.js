@@ -1,15 +1,24 @@
 import { Gt as escape_html, It as clsx, a as bind_props, f as spread_props, i as await_block, l as head, m as unsubscribe_stores, o as derived, p as store_get, r as attributes, u as props_id } from "../../chunks/server2.js";
+import { B as setIconContext, c as Text_selection_layer, h as Dismissible_layer, l as Focus_scope, m as Escape_layer, s as Scroll_lock, t as Input, v as Portal, x as noop$1 } from "../../chunks/input.js";
 import { a as onNavigate, n as beforeNavigate } from "../../chunks/navigation.js";
 import { t as navigateReview } from "../../chunks/review-motion.js";
 import { t as titlePrefix } from "../../chunks/channel.js";
-import { S as noop$1, c as Scroll_lock, g as Dismissible_layer, h as Escape_layer, l as Text_selection_layer, t as Input, u as Focus_scope, y as Portal } from "../../chunks/input.js";
-import { Z as mergeProps, c as cn, ht as app, it as boxWith, n as buttonVariants, t as Button, v as createId, zt as notice } from "../../chunks/button.js";
+import { Ft as notice, Z as mergeProps, c as cn, dt as app, it as boxWith, n as buttonVariants, t as Button, v as createId } from "../../chunks/button.js";
 import { t as Mode_watcher } from "../../chunks/dist.js";
 import { t as Tooltip_provider } from "../../chunks/tooltip.js";
 import { i as prompts, o as settingsPanel, t as answer } from "../../chunks/prompts.svelte.js";
 import { a as Dialog_description$1, c as Dialog_overlay, d as DialogActionState, f as DialogContentState, i as Dialog_footer, l as Dialog_title, n as Dialog_title$1, o as Dialog_content, p as DialogRootState, r as Dialog_header, s as Dialog_description, t as Dialog, u as AlertDialogCancelState } from "../../chunks/dialog.js";
 import { t as Textarea } from "../../chunks/textarea.js";
 import { t as afterSleep } from "../../chunks/after-sleep.js";
+// node_modules/phosphor-svelte/lib/IconContext.svelte
+function IconContext($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { children, values } = $$props;
+		setIconContext(values);
+		children?.($$renderer);
+		$$renderer.push(`<!---->`);
+	});
+}
 // node_modules/bits-ui/dist/bits/alert-dialog/components/alert-dialog.svelte
 function Alert_dialog$1($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -796,7 +805,7 @@ function _layout($$renderer, $$props) {
 		let { children, data } = $$props;
 		onNavigate(navigateReview);
 		head("12qhfyh", $$renderer, ($$renderer) => {
-			$$renderer.push(`<link rel="icon" href="/icon.svg"/> <link rel="manifest" href="/manifest.webmanifest"/> <meta name="theme-color" content="#141416"/>`);
+			$$renderer.push(`<link rel="icon" href="/icon.svg"/> <link rel="manifest" href="/manifest.webmanifest"/> <meta name="theme-color" content="#141414"/>`);
 			$$renderer.title(($$renderer) => {
 				$$renderer.push(`<title>${escape_html(titlePrefix)}Review Room</title>`);
 			});
@@ -806,56 +815,66 @@ function _layout($$renderer, $$props) {
 		if (store_get($$store_subs ??= {}, "$notice", notice)) $$renderer.push(`<!--[0-->${escape_html(store_get($$store_subs ??= {}, "$notice", notice).message)} ${escape_html(store_get($$store_subs ??= {}, "$notice", notice).description || "")} ${escape_html(store_get($$store_subs ??= {}, "$notice", notice).action?.label || "")}`);
 		else $$renderer.push("<!--[-1-->");
 		$$renderer.push(`<!--]--></span> `);
-		if (Tooltip_provider) {
-			$$renderer.push("<!--[-->");
-			Tooltip_provider($$renderer, {
-				delayDuration: 300,
-				children: ($$renderer) => {
-					children($$renderer);
-					$$renderer.push(`<!----> `);
-					if (app.dialog) {
-						$$renderer.push("<!--[0-->");
-						await_block($$renderer, settingsPanel(), () => {}, ({ default: Settings }) => {
-							if (Settings) {
-								$$renderer.push("<!--[-->");
-								Settings($$renderer, {
-									owner: data.role === "owner",
-									version: data.version
+		IconContext($$renderer, {
+			values: {
+				weight: "fill",
+				size: 16
+			},
+			children: ($$renderer) => {
+				if (Tooltip_provider) {
+					$$renderer.push("<!--[-->");
+					Tooltip_provider($$renderer, {
+						delayDuration: 300,
+						children: ($$renderer) => {
+							children($$renderer);
+							$$renderer.push(`<!----> `);
+							if (app.dialog) {
+								$$renderer.push("<!--[0-->");
+								await_block($$renderer, settingsPanel(), () => {}, ({ default: Settings }) => {
+									if (Settings) {
+										$$renderer.push("<!--[-->");
+										Settings($$renderer, {
+											owner: data.role === "owner",
+											version: data.version
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
 								});
-								$$renderer.push("<!--]-->");
-							} else {
-								$$renderer.push("<!--[!-->");
-								$$renderer.push("<!--]-->");
-							}
-						});
-						$$renderer.push(`<!--]-->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (data.role === "owner" && app.localRequest) {
-						$$renderer.push("<!--[0-->");
-						await_block($$renderer, import("../../chunks/LocalMedia.js"), () => {}, ({ default: LocalMedia }) => {
-							if (LocalMedia) {
-								$$renderer.push("<!--[-->");
-								LocalMedia($$renderer, { request: app.localRequest });
-								$$renderer.push("<!--]-->");
-							} else {
-								$$renderer.push("<!--[!-->");
-								$$renderer.push("<!--]-->");
-							}
-						});
-						$$renderer.push(`<!--]-->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					Prompts($$renderer, {});
-					$$renderer.push(`<!---->`);
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push("<!--]-->");
-		} else {
-			$$renderer.push("<!--[!-->");
-			$$renderer.push("<!--]-->");
-		}
+								$$renderer.push(`<!--]-->`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							if (data.role === "owner" && app.localRequest) {
+								$$renderer.push("<!--[0-->");
+								await_block($$renderer, import("../../chunks/LocalMedia.js"), () => {}, ({ default: LocalMedia }) => {
+									if (LocalMedia) {
+										$$renderer.push("<!--[-->");
+										LocalMedia($$renderer, { request: app.localRequest });
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+								});
+								$$renderer.push(`<!--]-->`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							Prompts($$renderer, {});
+							$$renderer.push(`<!---->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push("<!--]-->");
+				} else {
+					$$renderer.push("<!--[!-->");
+					$$renderer.push("<!--]-->");
+				}
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!---->`);
 		if ($$store_subs) unsubscribe_stores($$store_subs);
 	});
 }

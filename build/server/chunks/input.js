@@ -1,5 +1,18 @@
-import { Ht as run, It as clsx, a as bind_props, f as spread_props, g as getAllContexts, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { $ as executeCallbacks, B as watch, C as isElementOrSVGElement, E as isNotNull, G as getActiveElement, H as attachRef, J as afterTick, Q as styleToString, T as isIOS, U as DOMContext, V as Context, W as contains, Z as mergeProps, _ as isEventTargetWithin, an as on, b as isBrowser, c as cn, ct as simpleBox, dt as mount, et as cssToStyleObj, g as getEventTargetClosest, h as copyEventPath, it as boxWith, m as captureEventPath, mt as unmount, on as MediaQuery, q as getWindow$1, rt as boxFrom, sn as SvelteMap, v as createId, vt as prefs, w as isHTMLElement$1, z as ElementSize } from "./button.js";
+import { Ht as run, It as clsx, _ as getContext, a as bind_props, f as spread_props, g as getAllContexts, o as derived, r as attributes, u as props_id, v as hasContext, y as setContext } from "./server2.js";
+import { $ as executeCallbacks, B as watch, C as isElementOrSVGElement, E as isNotNull, G as getActiveElement, H as attachRef, J as afterTick, Q as styleToString, T as isIOS, U as DOMContext, V as Context, W as contains, Z as mergeProps, _ as isEventTargetWithin, b as isBrowser, c as cn, ct as simpleBox, et as cssToStyleObj, g as getEventTargetClosest, h as copyEventPath, in as SvelteMap, it as boxWith, m as captureEventPath, mt as prefs, nn as on, q as getWindow$1, rn as MediaQuery, rt as boxFrom, sn as mount, un as unmount, v as createId, w as isHTMLElement$1, z as ElementSize } from "./button.js";
+// node_modules/phosphor-svelte/lib/context.js
+var contextKey = Symbol.for("phosphor-svelte:ctx");
+function setIconContext(value) {
+	setContext(contextKey, value);
+}
+/**
+*
+* @returns {import("./shared").IconContextProps["values"]}
+*/
+function getIconContext() {
+	if (hasContext(contextKey)) return getContext(contextKey);
+	return {};
+}
 // node_modules/svelte/src/motion/index.js
 /**
 * A [media query](https://svelte.dev/docs/svelte/svelte-reactivity#MediaQuery) that matches if the user [prefers reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion).
@@ -3305,29 +3318,6 @@ var FloatingContentState = class FloatingContentState {
 		});
 	}
 };
-var FloatingArrowState = class FloatingArrowState {
-	static create(opts) {
-		return new FloatingArrowState(opts, FloatingContentContext.get());
-	}
-	opts;
-	content;
-	constructor(opts, content) {
-		this.opts = opts;
-		this.content = content;
-	}
-	#props = derived(() => ({
-		id: this.opts.id.current,
-		style: this.content.arrowStyle,
-		"data-side": this.content.placedSide,
-		...this.content.arrowAttachment
-	}));
-	get props() {
-		return this.#props();
-	}
-	set props($$value) {
-		return this.#props($$value);
-	}
-};
 function transformOrigin(options) {
 	return {
 		name: "transformOrigin",
@@ -3661,5 +3651,5 @@ function Input($$renderer, $$props) {
 		});
 	});
 }
-export { ENTER as A, registerBitAgent as C, ARROW_UP as D, ARROW_RIGHT as E, PAGE_UP as F, SHIFT as I, arrive as L, HOME as M, META as N, CAPS_LOCK as O, PAGE_DOWN as P, interfaceMotion as R, noop as S, ARROW_LEFT as T, CONTEXT_MENU_TRIGGER_ATTR as _, getFloatingContentCSSVars as a, resolveDirProp as b, Scroll_lock as c, focusable as d, isFocusable as f, Dismissible_layer as g, Escape_layer as h, FloatingArrowState as i, ESCAPE as j, CONTROL as k, Text_selection_layer as l, tabbable as m, Popper_layer_force_mount as n, Floating_layer as o, isTabbable as p, Popper_layer as r, FloatingAnchorState as s, Input as t, Focus_scope as u, getFirstNonCommentChild as v, ARROW_DOWN as w, getBitsConfig as x, Portal as y, prefersReducedMotion as z };
+export { ESCAPE as A, setIconContext as B, ARROW_DOWN as C, CAPS_LOCK as D, ARROW_UP as E, SHIFT as F, arrive as I, interfaceMotion as L, META as M, PAGE_DOWN as N, CONTROL as O, PAGE_UP as P, prefersReducedMotion as R, registerBitAgent as S, ARROW_RIGHT as T, getFirstNonCommentChild as _, Floating_layer as a, getBitsConfig as b, Text_selection_layer as c, isFocusable as d, isTabbable as f, CONTEXT_MENU_TRIGGER_ATTR as g, Dismissible_layer as h, getFloatingContentCSSVars as i, HOME as j, ENTER as k, Focus_scope as l, Escape_layer as m, Popper_layer_force_mount as n, FloatingAnchorState as o, tabbable as p, Popper_layer as r, Scroll_lock as s, Input as t, focusable as u, Portal as v, ARROW_LEFT as w, noop as x, resolveDirProp as y, getIconContext as z };
 

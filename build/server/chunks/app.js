@@ -1466,7 +1466,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.2.3";
+var VERSION = "3.3.0";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -1758,6 +1758,8 @@ var Store = class Store {
 		return this.edit(pid, (p) => {
 			const v = Store.version(Store.asset(p, aid), n);
 			if (expected !== void 0 && (v.status || "") !== expected) throw new HttpError(409, "The review status changed. Check the current status and try again.");
+			if (status === "approved" && v.status !== "approved") v.beforeApproval = v.status || "";
+			else if (status !== "approved") delete v.beforeApproval;
 			if (status === "rejected" && v.status !== "rejected") v.beforeRejection = v.status || "";
 			else if (status !== "rejected") delete v.beforeRejection;
 			v.status = status;

@@ -1,23 +1,23 @@
 import { Gt as escape_html, c as ensure_array_like, f as spread_props, i as await_block, o as derived } from "./server2.js";
 import { t as Input } from "./input.js";
-import { Bt as toast, _t as panels, a as Icon, bt as resetLayout, gt as panelNames, ht as app, t as Button, vt as prefs } from "./button.js";
+import { It as toast, a as Icon, dt as app, ft as panelNames, gt as resetLayout, mt as prefs, pt as panels, t as Button } from "./button.js";
 import { t as Switch } from "./switch.js";
-import { a as speedOptions, d as TaskProgress, r as panelOptions, s as volumeLabel, u as Label } from "./options.js";
+import { a as speedOptions, l as Label, o as volumeLabel, r as panelOptions, u as TaskProgress } from "./options.js";
 import { n as Kbd } from "./tooltip.js";
-import { a as Grid_3x3, i as Sliders_horizontal, n as Monitor, o as Zoom_in, r as ColorPicker, s as Hand, t as Palette } from "./palette.js";
+import { a as Grid_3x3, i as Sliders_horizontal, n as Zoom_in, r as ColorPicker, t as Monitor } from "./monitor.js";
 import { t as Range } from "./Range.js";
 import { t as Choice } from "./Choice.js";
-import { a as NoticeIndicator, t as Circle_question_mark } from "./circle-question-mark.js";
-import { i as Toggle_group_item, r as Segments, t as Hard_drive } from "./hard-drive.js";
+import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { t as Textarea } from "./textarea.js";
 import { a as Dialog_description, n as Dialog_title, o as Dialog_content, t as Dialog } from "./dialog.js";
 import { n as setMode, r as userPrefersMode } from "./dist.js";
+import { i as NoticeIndicator } from "./popover.js";
 import { t as X } from "./x.js";
+import { n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { t as Trash } from "./trash.js";
-import { t as Clock_3 } from "./clock-3.js";
 import { t as Rotate_ccw } from "./rotate-ccw.js";
 // node_modules/@lucide/svelte/dist/icons/expand.svelte
-var __iconData$4 = {
+var __iconData$7 = {
 	"name": "expand",
 	"size": 24,
 	"node": [
@@ -31,13 +31,13 @@ var __iconData$4 = {
 		["path", { "d": "M9 9 3 3" }]
 	]
 };
-__iconData$4.node;
+__iconData$7.node;
 function Expand($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/circle-play.svelte
-var __iconData$3 = {
+var __iconData$6 = {
 	"name": "circle-play",
 	"size": 24,
 	"node": [["path", { "d": "M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" }], ["circle", {
@@ -47,13 +47,29 @@ var __iconData$3 = {
 	}]],
 	"aliases": ["play-circle"]
 };
-__iconData$3.node;
+__iconData$6.node;
 function Circle_play($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/hand.svelte
+var __iconData$5 = {
+	"name": "hand",
+	"size": 24,
+	"node": [
+		["path", { "d": "M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" }],
+		["path", { "d": "M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" }],
+		["path", { "d": "M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" }],
+		["path", { "d": "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" }]
+	]
+};
+__iconData$5.node;
+function Hand($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/brush.svelte
-var __iconData$2 = {
+var __iconData$4 = {
 	"name": "brush",
 	"size": 24,
 	"node": [
@@ -62,10 +78,10 @@ var __iconData$2 = {
 		["path", { "d": "M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" }]
 	]
 };
-__iconData$2.node;
+__iconData$4.node;
 function Brush($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // src/lib/components/app/ReviewPreferences.svelte
 function ReviewPreferences($$renderer, $$props) {
@@ -371,6 +387,63 @@ function ReviewPreferences($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/circle-question-mark.svelte
+var __iconData$3 = {
+	"name": "circle-question-mark",
+	"size": 24,
+	"node": [
+		["circle", {
+			"cx": "12",
+			"cy": "12",
+			"r": "10"
+		}],
+		["path", { "d": "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" }],
+		["path", { "d": "M12 17h.01" }]
+	],
+	"aliases": ["help-circle", "circle-help"]
+};
+__iconData$3.node;
+function Circle_question_mark($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/palette.svelte
+var __iconData$2 = {
+	"name": "palette",
+	"size": 24,
+	"node": [
+		["path", { "d": "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" }],
+		["circle", {
+			"cx": "13.5",
+			"cy": "6.5",
+			"r": ".5",
+			"fill": "currentColor"
+		}],
+		["circle", {
+			"cx": "17.5",
+			"cy": "10.5",
+			"r": ".5",
+			"fill": "currentColor"
+		}],
+		["circle", {
+			"cx": "6.5",
+			"cy": "12.5",
+			"r": ".5",
+			"fill": "currentColor"
+		}],
+		["circle", {
+			"cx": "8.5",
+			"cy": "7.5",
+			"r": ".5",
+			"fill": "currentColor"
+		}]
+	]
+};
+__iconData$2.node;
+function Palette($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
 // node_modules/@lucide/svelte/dist/icons/sun.svelte
 var __iconData$1 = {
 	"name": "sun",
@@ -605,20 +678,14 @@ function Settings($$renderer, $$props) {
 												Choice($$renderer, {
 													label: "Accent colour",
 													swatches: {
-														cyan: "#22d3ee",
-														blue: "#1e7df6",
-														teal: "#0aab93",
-														violet: "#8657ed",
-														rose: "#e53673",
-														amber: "#dd8119"
+														gray: "#909090",
+														graphite: "#606060",
+														silver: "#bebebe"
 													},
 													options: [
-														["cyan", "Cyan"],
-														["blue", "Ocean blue"],
-														["teal", "Lagoon"],
-														["violet", "Violet"],
-														["rose", "Raspberry"],
-														["amber", "Amber"]
+														["gray", "Neutral"],
+														["graphite", "Graphite"],
+														["silver", "Silver"]
 													],
 													get value() {
 														return prefs.accent;
@@ -639,36 +706,12 @@ function Settings($$renderer, $$props) {
 												$$renderer.push(`<!---->Video progress `);
 												Choice($$renderer, {
 													label: "Video progress",
-													options: [["accent", "Match accent"], ["red", "Video red"]],
+													options: [["accent", "Match accent"], ["silver", "Silver"]],
 													get value() {
 														return prefs.videoTrack;
 													},
 													set value($$value) {
 														prefs.videoTrack = $$value;
-														$$settled = false;
-													}
-												});
-												$$renderer.push(`<!---->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push(`<!----> `);
-										Label($$renderer, {
-											class: "setting",
-											children: ($$renderer) => {
-												$$renderer.push(`<!---->Library sidebar `);
-												Choice($$renderer, {
-													label: "Library sidebar",
-													options: [
-														["pinned", "Pinned"],
-														["collapsed", "Collapsed"],
-														["auto", "Auto-hide"]
-													],
-													get value() {
-														return prefs.librarySidebar;
-													},
-													set value($$value) {
-														prefs.librarySidebar = $$value;
 														$$settled = false;
 													}
 												});

@@ -1,5 +1,5 @@
 import { a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, r as attributes, u as props_id } from "./server2.js";
-import { H as attachRef, N as createBitsAttrs, Ut as STATUS, Z as mergeProps, c as cn, it as boxWith, v as createId } from "./button.js";
+import { H as attachRef, N as createBitsAttrs, Z as mergeProps, c as cn, it as boxWith, v as createId } from "./button.js";
 import { d as kinds } from "./Choice.js";
 // node_modules/bits-ui/dist/bits/label/label.svelte.js
 var labelAttrs = createBitsAttrs({
@@ -265,9 +265,8 @@ var panelOptions = (panel) => [
 ];
 var speedOptions = rates.map((n) => [n, n + "×"]);
 var modeOptions = [["link", "Link in place"], ["copy", "Save a snapshot"]];
-var statusOptions = Object.entries(STATUS);
 var kindOptions = [["", "All media"], ...Object.entries(kinds)];
 var percent = (n) => Math.round(n * 100) + "%";
 var volumeLabel = (n) => Math.round(n) + "%";
-export { speedOptions as a, rates as c, TaskProgress as d, Progress as f, percent as i, stepRate as l, modeOptions as n, statusOptions as o, panelOptions as r, volumeLabel as s, kindOptions as t, Label as u };
+export { speedOptions as a, stepRate as c, Progress as d, percent as i, Label as l, modeOptions as n, volumeLabel as o, panelOptions as r, rates as s, kindOptions as t, TaskProgress as u };
 

@@ -1,10 +1,10 @@
 import { Ft as attr, Gt as escape_html, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, t as attr_class } from "./server2.js";
-import { $t as stamp, Gt as api, Ut as STATUS, Yt as errorText, a as Icon, ht as app, qt as bytes, t as Button, yt as protect } from "./button.js";
+import { Gt as errorText, Ut as bytes, Vt as api, Xt as stamp, a as Icon, dt as app, ht as protect, t as Button, zt as STATUS } from "./button.js";
 import { i as Folder_search, n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
-import { i as Toggle_group_item, n as Undo_2, r as Segments, t as Hard_drive } from "./hard-drive.js";
+import { n as Segments, r as Toggle_group_item, t as Undo_2 } from "./undo-2.js";
 import { a as MediaIcon, h as Check, t as Choice } from "./Choice.js";
-import { d as TaskProgress, f as Progress, n as modeOptions, s as volumeLabel, t as kindOptions, u as Label } from "./options.js";
+import { d as Progress, l as Label, n as modeOptions, o as volumeLabel, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
 import { t as Input } from "./input.js";
 import { t as Switch } from "./switch.js";
@@ -12,7 +12,7 @@ import { t as Range } from "./Range.js";
 import { i as invalidateAll, r as goto } from "./navigation.js";
 import { t as page } from "./state.js";
 import { t as Trash } from "./trash.js";
-import { t as Clock_3 } from "./clock-3.js";
+import { n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { t as Play } from "./play.js";
 import { t as Search } from "./search.js";
 // src/lib/components/app/Originals.svelte
@@ -260,17 +260,17 @@ function Storage($$renderer, $$props) {
 			{
 				key: "previews",
 				text: "Previews",
-				color: "#41b8b2"
+				color: "#9f9f9f"
 			},
 			{
 				key: "trash",
 				text: "Trash",
-				color: "#e39e44"
+				color: "#a6a6a6"
 			},
 			{
 				key: "temporary",
 				text: "Temporary",
-				color: "#dc718a"
+				color: "#898989"
 			},
 			{
 				key: "records",

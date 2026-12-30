@@ -1,5 +1,5 @@
 import { Ft as attr, Ht as run, h as html, l as head, o as derived } from "./server2.js";
-import { an as on, cn as createSubscriber, on as MediaQuery } from "./button.js";
+import { an as createSubscriber, nn as on, rn as MediaQuery } from "./button.js";
 // node_modules/runed/dist/internal/configurable-globals.js
 var defaultWindow$1 = void 0;
 // node_modules/runed/dist/internal/utils/dom.js

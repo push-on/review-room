@@ -1,6 +1,6 @@
 import { Ft as attr, Gt as escape_html, Ht as run, It as clsx, a as bind_props, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id } from "./server2.js";
 import { A as boolToStr, B as watch, C as isElementOrSVGElement, H as attachRef, N as createBitsAttrs, U as DOMContext, V as Context, Z as mergeProps, c as cn, it as boxWith, k as boolToEmptyStrOrUndef, q as getWindow, v as createId } from "./button.js";
-import { C as registerBitAgent, D as ARROW_UP, E as ARROW_RIGHT, M as HOME, S as noop, T as ARROW_LEFT, b as resolveDirProp, w as ARROW_DOWN, x as getBitsConfig } from "./input.js";
+import { C as ARROW_DOWN, E as ARROW_UP, S as registerBitAgent, T as ARROW_RIGHT, b as getBitsConfig, j as HOME, w as ARROW_LEFT, x as noop, y as resolveDirProp } from "./input.js";
 import { y as isValidIndex } from "./Choice.js";
 // node_modules/bits-ui/dist/internal/svelte-resize-observer.svelte.js
 var pools = /* @__PURE__ */ new WeakMap();

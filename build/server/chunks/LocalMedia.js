@@ -1,8 +1,8 @@
 import { o as derived } from "./server2.js";
-import { ht as app } from "./button.js";
+import { dt as app } from "./button.js";
 import { n as beforeNavigate } from "./navigation.js";
 import "./input.js";
-import { d as TaskProgress } from "./options.js";
+import { u as TaskProgress } from "./options.js";
 import "./switch.js";
 import "./dialog.js";
 import "./link-horizontal.js";

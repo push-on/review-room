@@ -1,12 +1,12 @@
 import { Ft as attr, Gt as escape_html, c as ensure_array_like, f as spread_props, o as derived } from "./server2.js";
-import { a as Icon, pt as tick, t as Button } from "./button.js";
+import { a as Icon, ln as tick, t as Button } from "./button.js";
 import { t as Input } from "./input.js";
 import { t as Range } from "./Range.js";
-import { c as Audio_lines, t as Choice } from "./Choice.js";
+import { t as Choice } from "./Choice.js";
 import { t as Search } from "./search.js";
 import { t as X } from "./x.js";
+import { n as Maximize, r as Pause, t as Audio_lines } from "./audio-lines.js";
 import { t as Play } from "./play.js";
-import { n as Pause, t as Maximize } from "./maximize.js";
 import { t as Rotate_ccw } from "./rotate-ccw.js";
 // src/lib/help.js
 /** Keep whole seconds exactly representable within the shared slider budget.
@@ -67,7 +67,7 @@ var lessons = [
 		"Framing",
 		"instagram",
 		"Social - Vertical posts",
-		"Click Safe zones for vertical posts. Keep text and logos inside the cyan line. Hover for Social ads.",
+		"Click Safe zones for vertical posts. Keep text and logos inside the white line. Hover for Social ads.",
 		"safezone safe area 9:16 safe margins shorts Instagram Narratives Reels Stories",
 		false
 	],
@@ -187,7 +187,7 @@ var lessons = [
 		"Playback",
 		"glide",
 		"Zoom and glide",
-		"Scroll over a detail. Drag with the middle button, then release to glide. Press 0 to fit.",
+		"Use Ctrl + plus or minus to zoom the media, or scroll over a detail. Drag with the middle button, then release to glide. Press 0 to fit.",
 		"mouse wheel pan flick momentum smooth",
 		false
 	],
@@ -251,8 +251,8 @@ var lessons = [
 		"Library",
 		"layout",
 		"Personalise the room",
-		"Set the theme and accent in Settings. Pin panels or let them hide from the layout menu.",
-		"dark light cyan theme appearance settings shortcut auto-hide sidebar",
+		"Choose a gray accent in Settings. Tools start pinned. Show Undo and Redo from the three-dot tools menu.",
+		"dark light gray theme appearance settings shortcut auto-hide sidebar",
 		false
 	],
 	[
@@ -323,7 +323,7 @@ var lessons = [
 		"Compare",
 		"versions",
 		"Find a version",
-		"Search version history by name, status or revision. Use S to switch back quickly.",
+		"Step with the arrows beside the version. Click the number to search by name, status or revision.",
 		"history changes previous search compare quick switch",
 		false
 	],
@@ -435,7 +435,7 @@ var lessons = [
 		"Feedback",
 		"decision",
 		"Approve or reject",
-		"Change the current version’s status in the header. The red X rejects it in one click.",
+		"Click the green check or red X on a card or in the header. Click it again to undo. Set other statuses in Details.",
 		"status approval needs review rejected decision",
 		false
 	],

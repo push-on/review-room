@@ -8,9 +8,9 @@
       "_config.js"
     ]
   },
-  "_Choice.Cr_XEt3h.css": {
-    "file": "_app/immutable/assets/Choice.Cr_XEt3h.css",
-    "src": "_Choice.Cr_XEt3h.css"
+  "_Choice.CQysoNCz.css": {
+    "file": "_app/immutable/assets/Choice.CQysoNCz.css",
+    "src": "_Choice.CQysoNCz.css"
   },
   "_Choice.js": {
     "file": "chunks/Choice.js",
@@ -21,7 +21,7 @@
       "_input.js"
     ],
     "css": [
-      "_app/immutable/assets/Choice.Cr_XEt3h.css"
+      "_app/immutable/assets/Choice.CQysoNCz.css"
     ]
   },
   "_Disclosure.DsLkknyg.css": {
@@ -34,15 +34,16 @@
     "imports": [
       "_server2.js",
       "_button.js",
+      "_input.js",
       "_shield-check.js"
     ],
     "css": [
       "_app/immutable/assets/Disclosure.DsLkknyg.css"
     ]
   },
-  "_HelpCenter.DyjJAmzO.css": {
-    "file": "_app/immutable/assets/HelpCenter.DyjJAmzO.css",
-    "src": "_HelpCenter.DyjJAmzO.css"
+  "_HelpCenter.BLY6xE27.css": {
+    "file": "_app/immutable/assets/HelpCenter.BLY6xE27.css",
+    "src": "_HelpCenter.BLY6xE27.css"
   },
   "_HelpCenter.js": {
     "file": "chunks/HelpCenter.js",
@@ -55,45 +56,43 @@
       "_Choice.js",
       "_search.js",
       "_x.js",
+      "_audio-lines.js",
       "_play.js",
-      "_maximize.js",
       "_rotate-ccw.js"
     ],
     "css": [
-      "_app/immutable/assets/HelpCenter.DyjJAmzO.css"
+      "_app/immutable/assets/HelpCenter.BLY6xE27.css"
     ]
+  },
+  "_Library.DIFJPncs.css": {
+    "file": "_app/immutable/assets/Library.DIFJPncs.css",
+    "src": "_Library.DIFJPncs.css"
   },
   "_Library.js": {
     "file": "chunks/Library.js",
     "name": "Library",
     "imports": [
       "_server2.js",
+      "_button.js",
       "_channel.js",
       "_input.js",
       "_review-motion.js",
-      "_button.js",
-      "_shield-check.js",
       "_ellipsis.js",
       "_Choice.js",
+      "_shield-check.js",
       "_navigation.js",
       "_prompts.svelte.js",
       "_options.js",
-      "_hard-drive.js",
+      "_undo-2.js",
       "_tooltip.js",
-      "_circle-question-mark.js",
+      "_popover.js",
       "_arrow-left.js",
-      "_clock-3.js",
-      "_trash.js",
       "_search.js",
       "_x.js"
     ],
     "css": [
-      "_app/immutable/assets/Library.nPI2q6TS.css"
+      "_app/immutable/assets/Library.DIFJPncs.css"
     ]
-  },
-  "_Library.nPI2q6TS.css": {
-    "file": "_app/immutable/assets/Library.nPI2q6TS.css",
-    "src": "_Library.nPI2q6TS.css"
   },
   "_Range.js": {
     "file": "chunks/Range.js",
@@ -105,9 +104,9 @@
       "_Choice.js"
     ]
   },
-  "_Workspace.BoR1IFYm.css": {
-    "file": "_app/immutable/assets/Workspace.BoR1IFYm.css",
-    "src": "_Workspace.BoR1IFYm.css"
+  "_Workspace.6BR4OcaY.css": {
+    "file": "_app/immutable/assets/Workspace.6BR4OcaY.css",
+    "src": "_Workspace.6BR4OcaY.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -115,21 +114,22 @@
     "imports": [
       "_local-paths.js",
       "_server2.js",
-      "_navigation.js",
       "_button.js",
       "_input.js",
+      "_navigation.js",
       "_channel.js",
-      "_hard-drive.js",
+      "_undo-2.js",
       "_Choice.js",
       "_after-sleep.js",
-      "_shield-check.js",
+      "_Disclosure.js",
       "_dialog.js",
-      "_tooltip.js",
+      "_shield-check.js",
       "_ellipsis.js",
-      "_circle-question-mark.js",
+      "_popover.js",
       "_options.js",
       "_Range.js",
       "_switch.js",
+      "_tooltip.js",
       "_prompts.svelte.js",
       "_x.js",
       "_textarea.js",
@@ -139,18 +139,17 @@
       "_link-horizontal.js",
       "_arrow-left.js",
       "_search.js",
-      "_palette.js",
+      "_monitor.js",
       "_rotate-ccw.js",
       "_play.js",
-      "_maximize.js",
-      "_Disclosure.js"
+      "_audio-lines.js"
     ],
     "dynamicImports": [
       "node_modules/media-captions/dist/server.js",
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.BoR1IFYm.css"
+      "_app/immutable/assets/Workspace.6BR4OcaY.css"
     ]
   },
   "__page.server.js": {
@@ -187,9 +186,9 @@
       "_server.js"
     ]
   },
-  "_arrow-left.PhfTV4nw.css": {
-    "file": "_app/immutable/assets/arrow-left.PhfTV4nw.css",
-    "src": "_arrow-left.PhfTV4nw.css"
+  "_arrow-left.aT6GyBPB.css": {
+    "file": "_app/immutable/assets/arrow-left.aT6GyBPB.css",
+    "src": "_arrow-left.aT6GyBPB.css"
   },
   "_arrow-left.js": {
     "file": "chunks/arrow-left.js",
@@ -199,7 +198,15 @@
       "_button.js"
     ],
     "css": [
-      "_app/immutable/assets/arrow-left.PhfTV4nw.css"
+      "_app/immutable/assets/arrow-left.aT6GyBPB.css"
+    ]
+  },
+  "_audio-lines.js": {
+    "file": "chunks/audio-lines.js",
+    "name": "audio-lines",
+    "imports": [
+      "_server2.js",
+      "_button.js"
     ]
   },
   "_button.js": {
@@ -212,26 +219,6 @@
   "_channel.js": {
     "file": "chunks/channel.js",
     "name": "channel"
-  },
-  "_circle-question-mark.js": {
-    "file": "chunks/circle-question-mark.js",
-    "name": "circle-question-mark",
-    "imports": [
-      "_server2.js",
-      "_button.js",
-      "_input.js",
-      "_hard-drive.js",
-      "_Choice.js",
-      "_tooltip.js",
-      "_trash.js"
-    ],
-    "css": [
-      "_app/immutable/assets/circle-question-mark.pWD3keaK.css"
-    ]
-  },
-  "_circle-question-mark.pWD3keaK.css": {
-    "file": "_app/immutable/assets/circle-question-mark.pWD3keaK.css",
-    "src": "_circle-question-mark.pWD3keaK.css"
   },
   "_clock-3.js": {
     "file": "chunks/clock-3.js",
@@ -279,9 +266,9 @@
       "_local-paths.js"
     ]
   },
-  "_ellipsis.BeFatHgM.css": {
-    "file": "_app/immutable/assets/ellipsis.BeFatHgM.css",
-    "src": "_ellipsis.BeFatHgM.css"
+  "_ellipsis.BnPYvDSU.css": {
+    "file": "_app/immutable/assets/ellipsis.BnPYvDSU.css",
+    "src": "_ellipsis.BnPYvDSU.css"
   },
   "_ellipsis.js": {
     "file": "chunks/ellipsis.js",
@@ -290,16 +277,16 @@
       "_server2.js",
       "_button.js",
       "_input.js",
-      "_hard-drive.js",
+      "_undo-2.js",
       "_Choice.js",
       "_shield-check.js",
+      "_popover.js",
       "_tooltip.js",
-      "_circle-question-mark.js",
       "_copy.js",
       "_link-horizontal.js"
     ],
     "css": [
-      "_app/immutable/assets/ellipsis.BeFatHgM.css"
+      "_app/immutable/assets/ellipsis.BnPYvDSU.css"
     ]
   },
   "_exports.js": {
@@ -323,15 +310,6 @@
     "name": "functions",
     "imports": [
       "_server-errors.js"
-    ]
-  },
-  "_hard-drive.js": {
-    "file": "chunks/hard-drive.js",
-    "name": "hard-drive",
-    "imports": [
-      "_server2.js",
-      "_button.js",
-      "_input.js"
     ]
   },
   "_input.js": {
@@ -378,12 +356,22 @@
       "_app.js"
     ]
   },
-  "_maximize.js": {
-    "file": "chunks/maximize.js",
-    "name": "maximize",
+  "_monitor.CArnQ8o4.css": {
+    "file": "_app/immutable/assets/monitor.CArnQ8o4.css",
+    "src": "_monitor.CArnQ8o4.css"
+  },
+  "_monitor.js": {
+    "file": "chunks/monitor.js",
+    "name": "monitor",
     "imports": [
       "_server2.js",
-      "_button.js"
+      "_button.js",
+      "_input.js",
+      "_popover.js",
+      "_options.js"
+    ],
+    "css": [
+      "_app/immutable/assets/monitor.CArnQ8o4.css"
     ]
   },
   "_navigation.js": {
@@ -409,24 +397,6 @@
       "_app/immutable/assets/options.CxdHVqDL.css"
     ]
   },
-  "_palette.Dw9ghA3a.css": {
-    "file": "_app/immutable/assets/palette.Dw9ghA3a.css",
-    "src": "_palette.Dw9ghA3a.css"
-  },
-  "_palette.js": {
-    "file": "chunks/palette.js",
-    "name": "palette",
-    "imports": [
-      "_server2.js",
-      "_button.js",
-      "_input.js",
-      "_circle-question-mark.js",
-      "_options.js"
-    ],
-    "css": [
-      "_app/immutable/assets/palette.Dw9ghA3a.css"
-    ]
-  },
   "_play.js": {
     "file": "chunks/play.js",
     "name": "play",
@@ -434,6 +404,26 @@
       "_server2.js",
       "_button.js"
     ]
+  },
+  "_popover.js": {
+    "file": "chunks/popover.js",
+    "name": "popover",
+    "imports": [
+      "_server2.js",
+      "_button.js",
+      "_input.js",
+      "_undo-2.js",
+      "_Choice.js",
+      "_tooltip.js",
+      "_trash.js"
+    ],
+    "css": [
+      "_app/immutable/assets/popover.pWD3keaK.css"
+    ]
+  },
+  "_popover.pWD3keaK.css": {
+    "file": "_app/immutable/assets/popover.pWD3keaK.css",
+    "src": "_popover.pWD3keaK.css"
   },
   "_prompts.svelte.js": {
     "file": "chunks/prompts.svelte.js",
@@ -449,8 +439,8 @@
     "file": "chunks/review-motion.js",
     "name": "review-motion",
     "imports": [
-      "_input.js",
-      "_button.js"
+      "_button.js",
+      "_input.js"
     ]
   },
   "_rotate-ccw.js": {
@@ -552,6 +542,15 @@
     "imports": [
       "_server2.js",
       "_button.js"
+    ]
+  },
+  "_undo-2.js": {
+    "file": "chunks/undo-2.js",
+    "name": "undo-2",
+    "imports": [
+      "_server2.js",
+      "_button.js",
+      "_input.js"
     ]
   },
   "_uneval.js": {
@@ -749,7 +748,7 @@
       "_Choice.js"
     ],
     "css": [
-      "_app/immutable/assets/LocalMedia.9tljkXuD.css"
+      "_app/immutable/assets/LocalMedia.DjkSFnmb.css"
     ]
   },
   "src/lib/components/app/Settings.svelte": {
@@ -764,17 +763,17 @@
       "_switch.js",
       "_options.js",
       "_tooltip.js",
-      "_palette.js",
+      "_monitor.js",
       "_Range.js",
       "_Choice.js",
-      "_circle-question-mark.js",
-      "_hard-drive.js",
+      "_undo-2.js",
       "_textarea.js",
       "_dialog.js",
       "_dist.js",
+      "_popover.js",
       "_x.js",
-      "_trash.js",
       "_clock-3.js",
+      "_trash.js",
       "_rotate-ccw.js"
     ],
     "dynamicImports": [
@@ -782,7 +781,7 @@
       "src/lib/components/app/Storage.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Settings.DCqJwI1-.css"
+      "_app/immutable/assets/Settings.liUvtvZs.css"
     ]
   },
   "src/lib/components/app/Storage.svelte": {
@@ -795,7 +794,7 @@
       "_button.js",
       "_shield-check.js",
       "_link-horizontal.js",
-      "_hard-drive.js",
+      "_undo-2.js",
       "_Choice.js",
       "_options.js",
       "_Disclosure.js",
@@ -810,7 +809,7 @@
       "_search.js"
     ],
     "css": [
-      "_app/immutable/assets/Storage.ers9iPl0.css"
+      "_app/immutable/assets/Storage.DLQkKxvm.css"
     ]
   },
   "src/lib/components/review/Captions.svelte": {
@@ -838,7 +837,7 @@
       "_trash.js"
     ],
     "css": [
-      "_app/immutable/assets/_error.DAxfwHJ3.css"
+      "_app/immutable/assets/_error.dmGSNJwf.css"
     ]
   },
   "src/routes/+layout.server.ts": {
@@ -857,10 +856,10 @@
     "isEntry": true,
     "imports": [
       "_server2.js",
+      "_input.js",
       "_navigation.js",
       "_review-motion.js",
       "_channel.js",
-      "_input.js",
       "_button.js",
       "_dist.js",
       "_tooltip.js",
@@ -873,7 +872,7 @@
       "src/lib/components/app/LocalMedia.svelte"
     ],
     "css": [
-      "_app/immutable/assets/_layout.tt08J7cT.css"
+      "_app/immutable/assets/_layout.CTbcZEj3.css"
     ],
     "assets": [
       "_app/immutable/assets/inter-cyrillic-ext-wght-normal.BOeWTOD4.woff2",
@@ -1162,7 +1161,7 @@
       "_button.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.D8Ji56X1.css"
+      "_app/immutable/assets/_page.CADEd2Dz.css"
     ]
   }
 }

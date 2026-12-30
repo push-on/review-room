@@ -1,4 +1,21 @@
 import { Bt as noop, C as active_effect, D as set_active_reaction, E as set_active_effect, Ht as run, It as clsx$1, Kt as ATTACHMENT_KEY, Mt as EFFECT_TRANSPARENT, O as without_reactive_context, R as add_event_listener, Rt as define_property, Ut as to_array, Wt as clsx, Z as remove_event_listener, _ as getContext, _t as safe_not_equal, a as bind_props, b as ssr_context, c as ensure_array_like, f as spread_props, it as current_renderer, jt as EFFECT_PRESERVED, o as derived, r as attributes, s as element, u as props_id, v as hasContext, w as active_reaction, x as lifecycle_function_unavailable, y as setContext, zt as fallback } from "./server2.js";
+// node_modules/svelte/src/index-server.js
+/** @import { SSRContext } from '#server' */
+/** @import { Renderer } from './internal/server/renderer.js' */
+/** @param {() => void} fn */
+function onDestroy(fn) {
+	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
+}
+function mount$1() {
+	lifecycle_function_unavailable("mount");
+}
+function unmount$1() {
+	lifecycle_function_unavailable("unmount");
+}
+async function tick() {}
+// src/lib/client/display-scale.js
+var factor = 1;
+var displayScale = () => factor;
 globalThis.Date;
 globalThis.Set;
 var SvelteMap = globalThis.Map;
@@ -303,7 +320,7 @@ var hue = (s) => {
 	for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360;
 	return h;
 };
-var userColor = (s) => `hsl(${hue(s)} 70% 66%)`;
+var userColor = (s) => `hsl(${hue(s)} 0% ${62 + hue(s) % 25}%)`;
 var media = (pid, aid, f) => `/media/${pid}/${aid}/${f}`;
 var projectWrites = new EventTarget();
 async function api(method, url, body) {
@@ -341,6 +358,12 @@ var stamp = (time) => time ? new Date(time).toLocaleDateString(void 0, {
 	year: "numeric"
 }) : "—";
 var errorText = (e) => e instanceof Error ? e.message : "Something went wrong";
+function mediaZoomKey(e) {
+	if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || e.defaultPrevented) return 0;
+	if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") return 1.25;
+	if (e.key === "-" || e.key === "_" || e.code === "NumpadSubtract") return .8;
+	return 0;
+}
 var typing = (e) => e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
 var byTime = (a, b) => a.t - b.t || a.created.localeCompare(b.created);
 var within = (x, min, max) => Math.max(min, Math.min(x, max));
@@ -735,7 +758,7 @@ var panelNames = {
 var panels = Object.keys(panelNames);
 var layouts = (device) => ({
 	header: "auto",
-	tools: device === "narrow" ? "auto" : "pinned",
+	tools: "pinned",
 	notes: "auto",
 	transport: "auto",
 	filmstrip: "auto",
@@ -756,6 +779,7 @@ var prefs = {
 	favorites: [],
 	favoritesTools: [],
 	showToolKeys: false,
+	showHistoryButtons: false,
 	smoothZoom: true,
 	flickPan: true,
 	glide: 100,
@@ -784,11 +808,10 @@ var prefs = {
 	wave: false,
 	preview: true,
 	frameClock: false,
-	accent: "cyan",
+	accent: "gray",
 	videoTrack: "accent",
-	background: "#262629",
+	background: "#262626",
 	grid: true,
-	librarySidebar: "pinned",
 	reviewer: "Reviewer",
 	pressure: true,
 	smooth: .65,
@@ -811,7 +834,7 @@ function resetLayout() {
 		medium: layouts("medium"),
 		narrow: layouts("narrow")
 	};
-	prefs.librarySidebar = "pinned";
+	prefs.showHistoryButtons = false;
 	prefs.favoritesTools = [];
 	prefs.toolMembers = {};
 	prefs.toolDock = "left";
@@ -841,13 +864,19 @@ function usePreferences(library, owner) {
 	try {
 		const saved = JSON.parse(localStorage.getItem(key) || "{}");
 		if (!("videoTrack" in saved)) {
-			if (saved.accent === "blue") delete saved.accent;
 			if (saved.background === "#e6e5e3") delete saved.background;
+		}
+		if (saved.background === "#262629") delete saved.background;
+		if (!("showHistoryButtons" in saved)) {
+			delete saved.accent;
+			delete saved.videoTrack;
+			if (saved.layout?.narrow?.tools === "auto") saved.layout.narrow.tools = "pinned";
 		}
 		for (const prop of Object.keys(prefs)) if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null) Object.assign(prefs, { [prop]: saved[prop] });
 	} catch {}
 	function resize() {
-		app.device = window.innerWidth < 768 ? "narrow" : window.innerWidth < 1200 ? "medium" : "wide";
+		const width = Math.round(window.innerWidth * displayScale());
+		app.device = width < 768 ? "narrow" : width < 1200 ? "medium" : "wide";
 	}
 	if (prefs.brushSizeKey !== "Alt") prefs.brushSizeKey = "Shift";
 	const previous = prefs.guides;
@@ -932,20 +961,6 @@ async function protect(target, enabled) {
 	});
 	app.generation++;
 }
-// node_modules/svelte/src/index-server.js
-/** @import { SSRContext } from '#server' */
-/** @import { Renderer } from './internal/server/renderer.js' */
-/** @param {() => void} fn */
-function onDestroy(fn) {
-	/** @type {Renderer} */ ssr_context.r.on_destroy(fn);
-}
-function mount() {
-	lifecycle_function_unavailable("mount");
-}
-function unmount() {
-	lifecycle_function_unavailable("unmount");
-}
-async function tick() {}
 // node_modules/inline-style-parser/esm/index.mjs
 var COMMENT_REGEX = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
 var NEWLINE_REGEX = /\n/g;
@@ -9088,5 +9103,5 @@ function Button($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-export { executeCallbacks as $, stamp as $t, boolToStr as A, measurement as At, watch as B, toast as Bt, isElementOrSVGElement as C, toggleLibraryFavorite as Ct, isSelectableInput as D, guideAxis as Dt, isNotNull as E, watchProject as Et, getDataChecked as F, sides as Ft, getActiveElement$1 as G, api as Gt, attachRef as H, COLORS as Ht, getDataOpenClosed as I, toScreen as It, afterTick as J, clock as Jt, getDocument as K, byTime as Kt, getDataTransitionAttrs as L, toSource as Lt, boolToTrueOrUndef as M, rulerTicks as Mt, createBitsAttrs as N, sampleColor as Nt, isTouch as O, guideGeometry as Ot, getAriaChecked as P, setMargin as Pt, styleToString as Q, projectWrites as Qt, Previous as R, verticalPreset as Rt, isElement as S, switchFavorite as St, isIOS as T, usePreferences as Tt, DOMContext as U, STATUS as Ut, Context as V, useNotice as Vt, contains as W, ago as Wt, onDestroyEffect as X, imageResolution as Xt, onMountEffect as Y, errorText as Yt, mergeProps as Z, media as Zt, isEventTargetWithin as _, panels as _t, Icon as a, on as an, isBox as at, isBrowser as b, resetLayout as bt, cn as c, createSubscriber as cn, simpleBox as ct, TooltipRootState as d, mount as dt, tcode as en, cssToStyleObj as et, SafePolygon as f, onDestroy as ft, getEventTargetClosest as g, panelNames as gt, copyEventPath as h, app as ht, Control_hint as i, createAttachmentKey as in, boxWith as it, boolToStrTrueOrUndef as j, nextGuide as jt, boolToEmptyStrOrUndef as k, guideSettings as kt, TooltipContentState as l, toReadonlyBox as lt, captureEventPath as m, unmount as mt, buttonVariants as n, userColor as nn, boxFlatten as nt, Tooltip_trigger as o, MediaQuery as on, isWritableBox as ot, CustomEventDispatcher as p, tick as pt, getWindow as q, bytes as qt, tv as r, within as rn, boxFrom as rt, provideHints as s, SvelteMap as sn, isWritableSymbol as st, Button as t, typing as tn, BoxSymbol as tt, TooltipProviderState as u, StyleToObject as ut, createId as v, prefs as vt, isHTMLElement as w, togglePin as wt, isDisabledElement as x, settings as xt, PresenceManager as y, protect as yt, ElementSize as z, notice as zt };
+export { executeCallbacks as $, userColor as $t, boolToStr as A, setMargin as At, watch as B, ago as Bt, isElementOrSVGElement as C, guideAxis as Ct, isSelectableInput as D, nextGuide as Dt, isNotNull as E, measurement as Et, getDataChecked as F, notice as Ft, getActiveElement$1 as G, errorText as Gt, attachRef as H, byTime as Ht, getDataOpenClosed as I, toast as It, afterTick as J, mediaZoomKey as Jt, getDocument as K, imageResolution as Kt, getDataTransitionAttrs as L, useNotice as Lt, boolToTrueOrUndef as M, toScreen as Mt, createBitsAttrs as N, toSource as Nt, isTouch as O, rulerTicks as Ot, getAriaChecked as P, verticalPreset as Pt, styleToString as Q, typing as Qt, Previous as R, COLORS as Rt, isElement as S, watchProject as St, isIOS as T, guideSettings as Tt, DOMContext as U, bytes as Ut, Context as V, api as Vt, contains as W, clock as Wt, onDestroyEffect as X, stamp as Xt, onMountEffect as Y, projectWrites as Yt, mergeProps as Z, tcode as Zt, isEventTargetWithin as _, settings as _t, Icon as a, createSubscriber as an, isBox as at, isBrowser as b, togglePin as bt, cn as c, onDestroy as cn, simpleBox as ct, TooltipRootState as d, app as dt, within as en, cssToStyleObj as et, SafePolygon as f, panelNames as ft, getEventTargetClosest as g, resetLayout as gt, copyEventPath as h, protect as ht, Control_hint as i, SvelteMap as in, boxWith as it, boolToStrTrueOrUndef as j, sides as jt, boolToEmptyStrOrUndef as k, sampleColor as kt, TooltipContentState as l, tick as ln, toReadonlyBox as lt, captureEventPath as m, prefs as mt, buttonVariants as n, on as nn, boxFlatten as nt, Tooltip_trigger as o, displayScale as on, isWritableBox as ot, CustomEventDispatcher as p, panels as pt, getWindow as q, media as qt, tv as r, MediaQuery as rn, boxFrom as rt, provideHints as s, mount$1 as sn, isWritableSymbol as st, Button as t, createAttachmentKey as tn, BoxSymbol as tt, TooltipProviderState as u, unmount$1 as un, StyleToObject as ut, createId as v, switchFavorite as vt, isHTMLElement as w, guideGeometry as wt, isDisabledElement as x, usePreferences as xt, PresenceManager as y, toggleLibraryFavorite as yt, ElementSize as z, STATUS as zt };
 
