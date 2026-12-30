@@ -6,7 +6,7 @@ const routes='.cloud-routes';
 fs.cpSync('src/routes',routes,{recursive:true,filter:s=>!s.endsWith('.ts')&&!['api','media'].includes(path.basename(s))});
 function load(route,code){fs.writeFileSync(path.join(routes,route+'.ts'),code)}
 load('+layout',`export const ssr=false;
-export const load=()=>({role:'owner' as const,library:'cloud',version:'3.2.1 · Online'});`);
+export const load=()=>({role:'owner' as const,library:'cloud',version:'3.2.3 · Online'});`);
 load('+page',`import {api} from '#lib/client/util.js';
 import {redirect} from '@sveltejs/kit';
 export async function load(){
