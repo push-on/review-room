@@ -21,6 +21,7 @@
 	import Tools from './Tools.svelte';
 	import Surface from './Surface.svelte';
 	import AudioStage from './AudioStage.svelte';
+	import FloatingNotes from './FloatingNotes.svelte';
 	import CommentsPanel from './CommentsPanel.svelte';
 	import Transport from './Transport.svelte';
 	import Filmstrip from './Filmstrip.svelte';
@@ -68,13 +69,15 @@
 	);
 	// Tool changes must never take space from the picture. Comparisons already have a fixed row.
 	const floatingProps = $derived(properties && !showCompare);
-	const overlaid = $derived(notes && r.layout.notes === 'auto' && app.device !== 'narrow');
+	const floatingNotes = $derived(notes && r.tab === 'notes' && r.layout.notes === 'auto' && app.device !== 'narrow');
+	const overlaid = $derived(!floatingNotes && notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
 	const movable = $derived(tools && !narrow);
 	// Retain the dock gutter while tools auto-hide so showing the toolbar
 	// never moves a guide or blocks the strip where a drag starts.
 	const dockSpace = $derived(movable || (r.rulerSize > 0 && !narrow && !r.focus && !r.cinema && r.layout.tools === 'auto'));
 	const dockTools = $derived(!movable && tools && !narrow && (r.layout.tools === 'pinned' || film));
+	let workHeight = $state(0);
 	let workWidth = $state(0);
 	let filmWidth = $state(0);
 	let panel = $state<ReturnType<typeof Resizable.Pane>>();
@@ -290,6 +293,7 @@
 		<div
 			class="work"
 			bind:clientWidth={workWidth}
+			bind:clientHeight={workHeight}
 			class:overlaid
 			class:sheet={notes && narrow}
 			class:poptools={tools && narrow && r.layout.tools === 'auto'}
@@ -525,7 +529,9 @@
 					</Resizable.Pane>
 				{/if}
 			</Resizable.PaneGroup>
-			{#if notes && !docked}
+			{#if floatingNotes}
+				<FloatingNotes {r} width={workWidth} height={workHeight} />
+			{:else if notes && !docked}
 				<aside
 					class="notes temporary"
 					transition:flyPanel={'right'}
@@ -595,8 +601,9 @@
 		outline-offset: 0;
 	}
 	.work :global(.panel-edge:after) {
-		width: 9px;
+		width: 12px;
 	}
+	.work :global(.panel-edge:before) { content: ""; position: absolute; width: 4px; height: 36px; background: var(--hint); border-radius: 4px; opacity: .65; }
 	.work :global(.panel-edge:hover),
 	.work :global(.panel-edge:focus-visible) {
 		background: var(--iris);

@@ -29,7 +29,7 @@ const entries = [
 	["Markup", "move-shapes", "Move selected shapes", "Press V, click a draft mark, then drag it. Shift-click another mark to move both. Esc cancels the drag.", "move box rectangle ellipse oval drawing pin reposition selected group multi select", false],
 	["Markup", "pen-tools", "Pen, Arrow and Line", "Click or hover over Pen for Highlighter, Arrow or Line. Press B to return to Pen.", "group toolbar straight draw tools A N U", false],
 	["Markup", "straight-pen", "Draw a straight stroke", "With Pen selected, hold Ctrl and drag from the start point. Add Shift to snap the angle.", "straight line ctrl drag pencil mark brush constrain", false],
-	["Feedback", "add-note", "Add a note", "Click the note icon on the toolbar or press C. Type your feedback and post it.", "feedback comment audio video image timecode annotation", false],
+	["Feedback", "add-note", "Add a note", "Open Notes and click Add comment, or press C. On desktop, drag the top handle to move the window or its left edge to resize. Pin it to dock on the right.", "feedback comment audio video image timecode annotation", false],
 	["Framing", "inspect", "Measure and sample", "Pause in Select. Alt-click for a colour or Alt-drag to measure in source pixels. Esc clears it.", "inspect pixel color eyedropper ruler distance angle", false],
 	["Playback", "glide", "Zoom and glide", "Use Ctrl + plus or minus to zoom the media, or scroll over a detail. Drag with the middle button, then release to glide. Press 0 to fit.", "mouse wheel pan flick momentum smooth", false],
 	["Playback", "pause-hide", "Hide the player", "Let the video controls fade. Move the pointer or press Tab to bring them back. Pin to keep them visible.", "auto hide pause idle pin playback", false],

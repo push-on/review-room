@@ -253,7 +253,7 @@
 	<ToolButton
 		side="bottom"
 		class="comments"
-		hint="Notes"
+		hint="Comments"
 		label={'Notes · ' + count + ' open'}
 		aria-pressed={r.visible('notes')}
 		onclick={() => (r.visible('notes') ? r.toggle('notes', false) : r.open())}

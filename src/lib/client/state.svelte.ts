@@ -24,7 +24,7 @@ export const layouts = (device: Device) =>
 		transport: 'auto',
 		filmstrip: 'auto',
 		width: 344
-	}) as Record<Panel, Position> & { width: number };
+	}) as Record<Panel, Position> & { width: number; noteRight?: number; noteTop?: number };
 export const REVIEWER = 'Reviewer';
 export type LocalRequest = {
 	pid?: string;
