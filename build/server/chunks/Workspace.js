@@ -1,7 +1,7 @@
 import { a as alignedTime, c as TOOLS, d as isTap, f as markStyle, g as tapDiameter, h as styleMenu, i as pathName, l as bounds, m as strokeWidth, n as copiedPaths, r as localPaths, s as cutMap } from "./local-paths.js";
 import { Ft as attr, Gt as escape_html, Ht as run, It as clsx$1, Wt as clsx, _ as getContext, a as bind_props, c as ensure_array_like, f as spread_props, i as await_block, l as head, mt as snapshot, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as hasContext, y as setContext } from "./server2.js";
 import { r as goto } from "./navigation.js";
-import { $t as tcode, A as boolToStr, At as measurement, B as watch$2, Bt as toast, Dt as guideAxis, Et as watchProject, Ft as sides, Gt as api, H as attachRef$1, Ht as COLORS, It as toScreen, J as afterTick$1, Jt as clock$1, Kt as byTime, Lt as toSource, M as boolToTrueOrUndef, Mt as rulerTicks, N as createBitsAttrs, Nt as sampleColor, Ot as guideGeometry, Pt as setMargin, Qt as stamp, Rt as verticalPreset, St as switchFavorite, U as DOMContext$1, Ut as STATUS, V as Context$1, Wt as ago, Xt as media, Yt as errorText, Z as mergeProps$1, _t as panels, a as Icon, bt as resetLayout, c as cn, en as typing, ft as onDestroy, g as getEventTargetClosest, gt as panelNames, ht as app, i as Control_hint, in as on, it as boxWith$1, jt as nextGuide, k as boolToEmptyStrOrUndef, kt as guideSettings, nn as within, on as SvelteMap, pt as tick, qt as bytes, r as tv, rn as createAttachmentKey, sn as createSubscriber, t as Button, tn as userColor, ut as StyleToObject, v as createId, vt as prefs, wt as togglePin, xt as settings, yt as protect } from "./button.js";
+import { $t as stamp, A as boolToStr, At as measurement, B as watch$2, Bt as toast, Dt as guideAxis, Et as watchProject, Ft as sides, Gt as api, H as attachRef$1, Ht as COLORS, It as toScreen, J as afterTick$1, Jt as clock$1, Kt as byTime, Lt as toSource, M as boolToTrueOrUndef, Mt as rulerTicks, N as createBitsAttrs, Nt as sampleColor, Ot as guideGeometry, Pt as setMargin, Rt as verticalPreset, St as switchFavorite, U as DOMContext$1, Ut as STATUS, V as Context$1, Wt as ago, Xt as imageResolution, Yt as errorText, Z as mergeProps$1, Zt as media, _t as panels, a as Icon, an as on, bt as resetLayout, c as cn, cn as createSubscriber, en as tcode, ft as onDestroy, g as getEventTargetClosest, gt as panelNames, ht as app, i as Control_hint, in as createAttachmentKey, it as boxWith$1, jt as nextGuide, k as boolToEmptyStrOrUndef, kt as guideSettings, nn as userColor, pt as tick, qt as bytes, r as tv, rn as within, sn as SvelteMap, t as Button, tn as typing, ut as StyleToObject, v as createId, vt as prefs, wt as togglePin, xt as settings, yt as protect } from "./button.js";
 import { A as ENTER, C as registerBitAgent, D as ARROW_UP, E as ARROW_RIGHT, M as HOME, S as noop$2, T as ARROW_LEFT, a as getFloatingContentCSSVars, b as resolveDirProp, n as Popper_layer_force_mount, o as Floating_layer, r as Popper_layer, t as Input, v as getFirstNonCommentChild, w as ARROW_DOWN, y as Portal } from "./input.js";
 import { t as titlePrefix } from "./channel.js";
 import { a as RovingFocusGroup, i as Toggle_group_item, n as Undo_2, o as cssEscape, r as Segments, t as Hard_drive } from "./hard-drive.js";
@@ -18376,6 +18376,11 @@ function Transport($$renderer, $$props) {
 		let { r } = $$props;
 		const p = derived(() => r.player);
 		const view = derived(() => r.getView(r.slot));
+		const resolution = derived(() => {
+			if (!r.still) return "";
+			const source = r.slot && r.external ? r.comparisonSize : r.versionAt(r.slot);
+			return imageResolution(source?.w, source?.h);
+		});
 		const percent = derived(() => Math.round(view().dpr * view().scale * 1e3) / 10);
 		const captionTrack = derived(() => p().tracks[r.slot]);
 		const directTranscript = derived(() => r.owner && !r.still && (r.audio ? false : r.width >= 880));
@@ -18964,7 +18969,7 @@ function Transport($$renderer, $$props) {
 													onchange: (n) => r.fit(n)
 												});
 											} else $$renderer.push("<!--[-1-->");
-											$$renderer.push(`<!--]--> <div class="spacer"></div> `);
+											$$renderer.push(`<!--]--> <div class="spacer resolution mono svelte-9d36ry"${attr("title", resolution() || void 0)}>${escape_html(resolution())}</div> `);
 											zoom($$renderer);
 											$$renderer.push(`<!----> <div class="spacer"></div> `);
 											if (r.reference && r.display === "split") {

@@ -1,5 +1,5 @@
 import { Ft as attr, Gt as escape_html, c as ensure_array_like, f as spread_props, n as attr_style, o as derived, t as attr_class } from "./server2.js";
-import { Gt as api, Qt as stamp, Ut as STATUS, Yt as errorText, a as Icon, ht as app, qt as bytes, t as Button, yt as protect } from "./button.js";
+import { $t as stamp, Gt as api, Ut as STATUS, Yt as errorText, a as Icon, ht as app, qt as bytes, t as Button, yt as protect } from "./button.js";
 import { i as Folder_search, n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
 import { i as Toggle_group_item, n as Undo_2, r as Segments, t as Hard_drive } from "./hard-drive.js";

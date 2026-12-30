@@ -105,9 +105,9 @@
       "_Choice.js"
     ]
   },
-  "_Workspace.Dzwx1vn1.css": {
-    "file": "_app/immutable/assets/Workspace.Dzwx1vn1.css",
-    "src": "_Workspace.Dzwx1vn1.css"
+  "_Workspace.BoR1IFYm.css": {
+    "file": "_app/immutable/assets/Workspace.BoR1IFYm.css",
+    "src": "_Workspace.BoR1IFYm.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -150,7 +150,7 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.Dzwx1vn1.css"
+      "_app/immutable/assets/Workspace.BoR1IFYm.css"
     ]
   },
   "__page.server.js": {

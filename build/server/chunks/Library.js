@@ -2,7 +2,7 @@ import { Ft as attr, Gt as escape_html, Ht as run, c as ensure_array_like, f as 
 import { t as titlePrefix } from "./channel.js";
 import { t as Input } from "./input.js";
 import { a as defaults, n as saveGrid, o as wavePath, r as savedGrid } from "./review-motion.js";
-import { Bt as toast, Ct as toggleLibraryFavorite, Gt as api, Jt as clock, Ut as STATUS, Wt as ago, Xt as media, Yt as errorText, a as Icon, ft as onDestroy, ht as app, i as Control_hint, pt as tick, qt as bytes, t as Button, vt as prefs, xt as settings, yt as protect } from "./button.js";
+import { Bt as toast, Ct as toggleLibraryFavorite, Gt as api, Jt as clock, Ut as STATUS, Wt as ago, Yt as errorText, Zt as media, a as Icon, ft as onDestroy, ht as app, i as Control_hint, pt as tick, qt as bytes, t as Button, vt as prefs, xt as settings, yt as protect } from "./button.js";
 import { a as Chevron_right, c as Collapsible_content, n as Checkbox, o as Collapsible, s as Collapsible_trigger, t as Shield_check } from "./shield-check.js";
 import { C as Pin_off, S as Panel_left_close, T as ToolButton, a as Settings, b as Context_menu_item, d as Context_menu_trigger, g as Context_menu_separator, h as Context_menu_shortcut, i as File_plus_corner, n as Message_square, o as Menu, r as Star, s as FileActions, t as Ellipsis, u as Context_menu, w as Pin, x as Context_menu_content } from "./ellipsis.js";
 import { a as MediaIcon, c as Audio_lines, d as kinds, h as Check, l as Film, m as still, o as Images, s as Image, t as Choice, u as kindOf } from "./Choice.js";
