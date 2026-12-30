@@ -37,16 +37,17 @@ export class ImageTiles {
 	// Translate the complete raster, including its transparent tile boundaries,
 	// at subpixel precision. Redraw only on a new scale, tile arrival or edge.
 	private raster?: { view: Viewport; left: number; top: number; pad: number };
-	private translate(view: Viewport, left: number, top: number) {
-		const dx = view.width / 2 - view.x * view.scale - left / view.dpr;
-		const dy = view.height / 2 - view.y * view.scale - top / view.dpr;
-		this.canvas.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+	private translate(view: Viewport, left: number, top: number, ratio = 1) {
+		const dx = view.width / 2 - view.x * view.scale - left * ratio / view.dpr;
+		const dy = view.height / 2 - view.y * view.scale - top * ratio / view.dpr;
+		this.canvas.style.transformOrigin = '0 0';
+		this.canvas.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${ratio})`;
 	}
 	private resetRaster() {
 		if (!this.raster) return;
 		this.raster = undefined;
 		const style = this.canvas.style;
-		style.width = style.height = style.maxWidth = style.transform = '';
+		style.width = style.height = style.maxWidth = style.transformOrigin = style.transform = '';
 	}
 	private disposed = false;
 	constructor(
@@ -74,12 +75,21 @@ export class ImageTiles {
 		const wasMoving = this.inFrame;
 		this.inFrame = inFrame;
 		if (inFrame && this.raster && !this.animation) {
-			const { view, left, top, pad } = this.raster;
-			if (rect.dpr === view.dpr && rect.scale === view.scale &&
-				rect.width === view.width && rect.height === view.height &&
-				Math.max(Math.abs(rect.x - view.x), Math.abs(rect.y - view.y)) *
-					view.scale * view.dpr < pad - 1) {
-				this.translate(rect, left, top);
+			const { view, left, top } = this.raster;
+			const ratio = rect.scale / view.scale;
+			// Reuse the composited bitmap while it covers the visible photo. Blank
+			// letterbox space does not require extra pixels when zooming out.
+			const dx = (rect.width / 2 - rect.x * rect.scale) * rect.dpr;
+			const dy = (rect.height / 2 - rect.y * rect.scale) * rect.dpr;
+			const tx = dx - left * ratio, ty = dy - top * ratio;
+			if (rect.dpr === view.dpr && rect.width === view.width && rect.height === view.height &&
+				ratio >= 0.65 && ratio <= 1.55 &&
+				(tx <= -1 || left >= 0) && (ty <= -1 || top >= 0) &&
+				(tx + this.canvas.width * ratio >= rect.width * rect.dpr + 1 ||
+					left + this.source.w * view.scale * view.dpr <= this.canvas.width) &&
+				(ty + this.canvas.height * ratio >= rect.height * rect.dpr + 1 ||
+					top + this.source.h * view.scale * view.dpr <= this.canvas.height)) {
+				this.translate(rect, left, top, ratio);
 				return;
 			}
 		}
@@ -156,10 +166,25 @@ export class ImageTiles {
 			y1 = Math.min(Math.ceil(lh / tile), Math.ceil((H - dy) / sy / tile));
 		let state: 'loading' | 'ready' | 'error' = 'ready';
 		ctx.clearRect(0, 0, W, H);
-		ctx.imageSmoothingEnabled = zoom < 1;
-		ctx.imageSmoothingQuality = 'high';
-		if (preview.status === 'ready')
-			ctx.drawImage(preview.img, dx, dy, Math.round(w * zoom), Math.round(h * zoom));
+		ctx.imageSmoothingEnabled = zoom < 1 || this.inFrame;
+		ctx.imageSmoothingQuality = this.inFrame ? 'low' : 'high';
+		// Keep the closest decoded parent under each missing detail tile.
+		// Paint only missing regions, including alpha, never a giant zoomed poster.
+		const fallback = (col: number, row: number, X: number, Y: number, rw: number, rh: number) => {
+			for (let k = level + 1; k <= levels; k++) {
+				const factor = 2 ** (k - level);
+				const pw = Math.ceil(w / 2 ** k), ph = Math.ceil(h / 2 ** k);
+				const pc = Math.floor(col / factor), pr = Math.floor(row / factor);
+				const parent = k === levels ? preview :
+					this.cache.get(k + '.' + (pr * Math.ceil(pw / tile) + pc));
+				if (parent?.status !== 'ready') continue;
+				const px = (col / factor - pc) * tile, py = (row / factor - pr) * tile;
+				const sw = Math.min(tile / factor, pw - pc * tile - px);
+				const sh = Math.min(tile / factor, ph - pr * tile - py);
+				ctx.drawImage(parent.img, px, py, sw, sh, X, Y, rw, rh);
+				return;
+			}
+		};
 		for (let row = y0; row < y1; row++)
 			for (let col = x0; col < x1; col++) {
 				const l = col * tile,
@@ -172,6 +197,7 @@ export class ImageTiles {
 					rh = dy + Math.round((t + th) * sy) - Y;
 				const p = this.get(level, row * cols + col);
 				if (p.status !== 'ready') {
+					fallback(col, row, X, Y, rw, rh);
 					// Missing offscreen detail should never mask the picture with an error.
 					if (X + rw > pad && X < W - pad && Y + rh > pad && Y < H - pad) {
 						if (p.status === 'error') state = 'error';
@@ -179,8 +205,6 @@ export class ImageTiles {
 					}
 					continue;
 				}
-				// Clear the preview first so partially transparent edges are not composited twice.
-				ctx.clearRect(X, Y, rw, rh);
 				ctx.drawImage(p.img, 0, 0, tw, th, X, Y, rw, rh);
 			}
 		this.schedule((x1 - x0) * (y1 - y0));

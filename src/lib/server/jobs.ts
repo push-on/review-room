@@ -11,7 +11,7 @@ type Task = {
 	signal?: AbortSignal;
 	progress?: (bytes: number) => void;
 };
-type Slot = { worker: Worker; current?: Task; idle?: NodeJS.Timeout };
+type Slot = { image?: string; worker: Worker; current?: Task; idle?: NodeJS.Timeout };
 const slots = new Set<Slot>();
 export const sidebarMeter = makeMeter(() => job({ type: 'meter' }));
 const changesStorage = new Set(['import', 'generate', 'cleanup', 'cache', 'trash', 'remove',
@@ -59,14 +59,29 @@ function start() {
 
 function pump() {
 	while (pending.length) {
-		const slot = [...slots].find((s) => !s.current) || (slots.size < 2 ? start() : null);
-		if (!slot) return;
-		const task = pending.shift()!;
+		// Keep one image's pyramid on one worker. Other images and unrelated
+		// media jobs can continue on the second worker without queue blocking.
+		let slot: Slot | undefined, image: string | undefined;
+		const index = pending.findIndex(({ payload, signal }) => {
+			const side = payload.type === 'generate' && /^v\d+\.(render|reference)\./.exec(String(payload.name));
+			image = side ? [payload.pid, payload.aid, side[0]].join('/') : undefined;
+			const owner = image && [...slots].find((s) => s.image === image);
+			if (owner && !signal?.aborted) {
+				slot = owner;
+				return !owner.current;
+			}
+			slot = [...slots].find((s) => !s.current && !s.image) ||
+				[...slots].find((s) => !s.current) || (slots.size < 2 ? start() : undefined);
+			return !!slot;
+		});
+		if (index < 0 || !slot) return;
+		const [task] = pending.splice(index, 1);
 		if (task.signal?.aborted) {
 			task.reject(new HttpError(499, 'Request cancelled'));
 			continue;
 		}
 		clearTimeout(slot.idle);
+		if (image || task.payload.type === 'import') slot.image = image;
 		slot.current = task;
 		slot.worker.postMessage(task.payload);
 	}

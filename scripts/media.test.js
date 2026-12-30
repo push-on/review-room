@@ -386,3 +386,29 @@ test('simultaneous CLI imports share one managed reference and leave no reservat
 	assert.equal(report.bytes.temporary, 0);
 	assert.equal(report.bytes.media, fs.statSync(source).size);
 });
+
+test('large linked images keep native RGB, tile boundaries and transparent padding', (t) => {
+	const { store, pid, dir, add } = workspace(t);
+	const file = path.join(dir, 'detail.png');
+	const original = createCanvas(2101, 1401);
+	const brush = original.getContext('2d');
+	brush.fillStyle = '#1347cd';
+	brush.fillRect(0, 0, 2101, 1401);
+	brush.fillStyle = '#f51727';
+	brush.fillRect(2048, 0, 1, 1401);
+	fs.writeFileSync(file, original.encodeSync('png'));
+	const { asset } = add(file, { mode: 'link' });
+	const name = 'v1.render.0.5.png';
+	generate(store, pid, asset, name);
+	const image = new Image();
+	image.src = fs.readFileSync(locate(store, pid, asset, name).file);
+	const ctx = createCanvas(1024, 1024).getContext('2d');
+	ctx.drawImage(image, 0, 0);
+	const pixel = (x, y) => [...ctx.getImageData(x, y, 1, 1).data];
+	assert.deepEqual(pixel(0, 376), [245, 23, 39, 255]);
+	assert.deepEqual(pixel(52, 376), [19, 71, 205, 255]);
+	assert.equal(pixel(53, 376)[3], 0);
+	assert.equal(pixel(52, 377)[3], 0);
+	fs.appendFileSync(file, 'changed');
+	assert.throws(() => generate(store, pid, asset, 'v1.render.0.4.png'), /missing or changed/);
+});

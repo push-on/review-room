@@ -33,6 +33,11 @@ test('a still can move by fractional pixels without repainting every tile and re
 		assert.equal(offset(), initial - .75 * n / 4);
 	}
 	assert.equal(draws, count);
+	for (let n = 1; n <= 80; n++) {
+		layer.update({ ...view, scale: view.scale * (1 + n / 200) }, true);
+	}
+	assert.equal(draws, count);
+	assert.match(canvas.style.transform, /scale\(1\.399|scale\(1\.4/);
 	layer.update({ ...view, x: view.x + 140 }, true);
 	assert.ok(draws > count);
 	layer.update(view, false);
