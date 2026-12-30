@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ReleaseNotice from './ReleaseNotice.svelte';
 	import { dev } from '$app/env';
 	import { onMount, tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
@@ -142,6 +143,7 @@
 	<span>{clips.length} lessons · v{version}</span>
 	{#if owner && updates}<small role="status">{updates}</small>{/if}
 </div>
+<ReleaseNotice history />
 <div class="player" bind:this={player}>
 	<div class="screen">
 		{#key index}

@@ -13,7 +13,7 @@ export { TOOLS };
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
 import { EventEmitter } from 'node:events';
 
-export const VERSION = '3.3.0';
+export const VERSION = '3.4.0';
 
 /** @param {unknown} input */
 function fileLinks(input) {
@@ -164,11 +164,10 @@ export class Store {
 	/** @param {string} name */
 	findProject(name) {
 		name = String(name || '').trim();
-		for (const id of this.ids()) {
-			const p = this.load(id);
-			if (p && (id === name || String(p.title).toLowerCase() === name.toLowerCase())) return p;
-		}
-		return null;
+		if (SAFE.test(name) && this.snapshot(name)) return this.require(name);
+		const matches = this.allIds().filter(id => this.snapshot(id)?.title.toLowerCase() === name.toLowerCase());
+		if (matches.length > 1) throw new HttpError(409, 'Multiple projects match. Use the project ID.');
+		return matches.length ? this.require(matches[0]) : null;
 	}
 	/** @param {any} p @param {string} aid */
 	static asset(p, aid) {

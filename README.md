@@ -16,6 +16,14 @@ Open [Review Room](http://127.0.0.1:8765). Use `reviewroom setup` without `--no-
 
 An npm install uses `~/ReviewRoom`. A source checkout uses `data` in the repo. To keep an existing library, pass the same `--data <folder>` or set `REVIEWROOM_DATA` for the web server, CLI and MCP. Back up the complete folder before upgrading. The first start leaves automatic deletion off.
 
+## What’s new
+
+The library shows a compact release notice after an update. Expand it to see the changes. Dismiss it once per browser and library. Reopen the notes under **Settings → Help**. Reviewing media stays uninterrupted.
+
+Use **New subproject** for a separate set of reviews, or **New folder** for a group of assets. Use **Move to…** on a card to reorganize without changing links. The split button compares adjacent revisions and each side can step independently. Drop a file on the canvas for a temporary reference. Drag the comments grip to move the window, resize from its left edge, or pin it to the right.
+
+See the [MCP quick reference](docs/mcp.md) for agent operations.
+
 ## Automatic updates
 
 Starting with 3.0.8, the production server checks [GitHub Releases](https://github.com/push-on/review-room/releases)
@@ -174,21 +182,21 @@ Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** 
 
 **Library controls** are in the top bar. Hover or focus a filter to see its name and count. Open Settings with the gear in the top-right corner. Owners can access Storage and Trash there on any screen.
 
-## Remove projects
+## Remove projects and reviews
 
-On the Projects page, drag a box around project cards or rows. On touch screens, tap the checkboxes.
+Drag a box around visible projects or assets in grid or list view. On touch screens, tap the checkboxes.
 Only the local owner sees these controls. Protected items stay in place.
 
 | Shortcut | Action |
 | --- | --- |
-| Ctrl+A or ⌘A | Select all visible, unprotected projects. Search and filters limit the selection. |
-| Ctrl-click or ⌘-click | Toggle a project. Once a selection exists, a plain click also toggles. |
+| Ctrl+A or ⌘A | Select all visible, unprotected cards. Search and filters limit the selection. |
+| Ctrl-click or ⌘-click | Toggle a card. Once a selection exists, a plain click also toggles. |
 | Shift-click | Select a range in the current sort order. |
 | Esc | Cancel a drag or clear the selection. |
 | Delete | Move to Trash. Choose **Undo** right away or restore later from **Settings → Trash**. |
 | Shift+Delete | Review the selection and confirm **Delete permanently**. |
 
-The bin and shredder buttons above the grid perform the same actions. Only whole projects can be removed. A project includes all its assets, versions, notes and replies. Linked originals stay on disk.
+The bin and shredder buttons above the grid perform the same actions. An asset includes all its versions, notes and replies. Removing a parent project leaves its subprojects in the library. Linked originals stay on disk.
 Deleting permanently cannot be undone and leaves earlier Trash entries alone.
 
 ## Link original media
@@ -204,7 +212,7 @@ The host file picker works on Windows and macOS. Linux desktops need Zenity. Use
 1. **Open original** links local media in place by default. Pick files with the folder icon or drop them on the project. An ambiguous drop offers the file picker. Shift-click the icon to choose **Save a snapshot** when an export will be overwritten or you need to work with a drive disconnected. The app shows the copy size before saving. File choices override project and library settings.
 2. **Set limits.** Choose a library cap, cache budget, drive free-space reserve and warning percentage. Zero disables a size limit. Trash and temporary imports count toward usage. Review Room can evict generated cache first, then decline a new copy if it still cannot fit. You can continue writing notes.
 3. **Recover existing space.** Close reviews of the project. In **Project storage → Find originals** choose an export folder. Review Room compares file contents and skips ambiguous matches. Choose **Link matches** to try the originals while keeping the snapshots. Check playback, then return to project storage to **Restore snapshots** or free the verified copies. This last step is permanent and requires confirmation. The original files, review links and feedback stay intact.
-4. **Remove whole projects only.** Use the shield to protect work. In **Settings → Cleanup**, preview your rule before enabling it. The suggested 30 days count from the last review activity. Cleanup skips projects with attached references, approvals, protected items, open notes or active work. Automatic cleanup is off by default. Old single-item Trash entries remain available for restore.
+4. **Automatic cleanup applies to whole projects.** Use the shield to protect work. In **Settings → Cleanup**, preview your rule before enabling it. The suggested 30 days count from the last review activity. Cleanup skips projects with attached references, approvals, protected items, open notes or active work. Automatic cleanup is off by default. Old single-item Trash entries remain available for restore.
 5. **Reclaim space.** Moving to Trash alone frees no space. Automatic permanent deletion is a separate opt-in for future Trash entries. With a 30-day inactivity rule and seven days in Trash, the earliest automatic reclamation is day 37. Existing Trash stays excluded when you enable the rule.
 
 ```sh

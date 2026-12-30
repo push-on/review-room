@@ -39,7 +39,7 @@ export function dragSelect(node, { read, paint }) {
 		if (down.button !== 0 || down.pointerType === 'touch' || !down.isPrimary || down.defaultPrevented) return;
 		const hit = down.target;
 		if (!(hit instanceof Element) ||
-			hit.closest('button, input, label, header, .toolbar, .topline, .actions, .open-count, .empty, [role="checkbox"]')) return;
+			hit.closest('button, input, label, header, nav, .branches, .release, .toolbar, .topline, .actions, .open-count, .empty, [role="checkbox"]')) return;
 		const current = read();
 		if (!current) return;
 		const previous = current;

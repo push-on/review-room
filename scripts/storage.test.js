@@ -108,7 +108,9 @@ test('invalid selection scope, duplicate keys and stale confirmation cannot remo
 	for (const invalid of [null, {}, { pid }, { pid, aid }, { ...asset, v: 2 }, item,
 		{ ...asset, aid: '../other' }, { ...asset, pid: 'other' }, { ...asset, aid: 'next', rev: rev + 1 }])
 		assert.throws(() => remove([item, invalid]), /whole projects|each project|valid project/);
-	assert.throws(() => removeSelection(store, { scope: 'asset', items:[asset], permanent:false }), /whole projects/);
+	for (const invalid of [null, {}, {pid, rev}, {...asset,aid:''}, {...asset,v:1}, asset,
+		{...asset, aid:'../x'}, {...asset,pid:'other'}, {...asset,aid:'next',rev:rev+1}])
+		assert.throws(() => removeSelection(store, {scope:'asset',items:[asset,invalid],permanent:false}));
 	assert.equal(store.require(pid).rev, rev);
 	store.addComment(pid, { asset: aid, v: 1, text: 'arrived during confirmation', t: 0 });
 	const result = removeSelection(store, {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ReleaseNotice from './ReleaseNotice.svelte';
 	import { page } from '$app/state';
 	import LibraryTree from './LibraryTree.svelte';
 	import NewFolder from 'phosphor-svelte/lib/FolderPlusIcon';
@@ -16,7 +17,7 @@
 	import FileActions from './FileActions.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { dragSelect, pick, type Box } from '#lib/client/library-selection.js';
-	import { removeProjects, type LibraryCard } from '#lib/client/library-removal.js';
+	import { removeCards, type LibraryCard } from '#lib/client/library-removal.js';
 	import TaskProgress from './TaskProgress.svelte';
 	import ControlHint from '../ui/tooltip/control-hint.svelte';
 	import { prompts } from '#lib/client/prompts.svelte.js';
@@ -200,7 +201,7 @@
 	let anchor = '';
 	let box = $state.raw<Box | null>(null);
 	let removing = $state(false);
-	const selectable = $derived(owner && !project);
+	const selectable = $derived(owner);
 	const order = $derived(selectable ? shown.filter((item) => !item.locked).map((item) => item.favorite) : []);
 	const chosen = $derived(shown.filter((item) => selectable && !item.locked && selection.has(item.favorite)));
 	const full = $derived(order.length > 0 && chosen.length === order.length);
@@ -241,7 +242,7 @@
 		if (!selectable || removing || box || !cards.length) return;
 		removing = true;
 		try {
-			const removed = new Set(await removeProjects(cards, permanent));
+			const removed = new Set(await removeCards(cards, permanent));
 			if (removed.size) select(new Set([...selection].filter((key) => !removed.has(key))));
 		} finally {
 			removing = false;
@@ -359,18 +360,10 @@
 				<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
 			</header>
 			<section class="content">
+				<ReleaseNotice />
 				<div class="topline">
 					<div class="heading">
-						{#if project}<Button
-								variant="ghost"
-								size="room"
-								class="icon mobile"
-								href={up}
-								title={upName}
-								aria-label={'Back to ' + upName}
-							>
-								<Back />
-							</Button>{/if}
+
 						{#if project}<span class="folder-icon" data-project-icon={project.id}><FolderOpen aria-hidden="true" /></span>{/if}
 						<h1 title={title}>{title}</h1>
 						<span class="total">{shown.length}</span>
@@ -443,7 +436,7 @@
 								</Button>
 							{/if}
 							<ToolButton class={full ? 'clear-picks' : ''}
-								label={full ? 'Clear selection' : 'Select all visible projects'}
+								label={full ? 'Clear selection' : project ? 'Select all visible assets' : 'Select all visible projects'}
 								hint={full ? 'Deselect all' : 'Select all visible · drag to select a group'}
 								shortcut={full ? 'Esc' : 'Ctrl / ⌘ A'} aria-pressed={full}
 								aria-keyshortcuts={full ? 'Escape' : 'Control+A Meta+A'}
@@ -1217,9 +1210,7 @@
 	.empty :global(svg) {
 		color: var(--hint);
 	}
-	.library :global(.mobile) {
-		display: none;
-	}
+
 	@media (hover: none) {
 		.library :global(.fav:not(.star)) {
 			opacity: 1;
@@ -1235,12 +1226,11 @@
 	}
 	@media (max-width: 767px) {
 		.library :global(.desktop-only),
-		.crumb,
 		:global(kbd) {
 			display: none;
 		}
-		.library :global(.mobile) {
-			display: inline-flex;
+		.crumb {
+			min-height: 44px; max-width: 60%;
 		}
 		header {
 			padding: calc(8px + env(safe-area-inset-top)) clamp(6px, calc(3vw * var(--display-scale, 1)), 12px) 0;
@@ -1258,11 +1248,12 @@
 			padding: 20px 14px calc(30px + env(safe-area-inset-bottom));
 		}
 		.heading {
-			gap: 6px;
+			gap: 3px;
 		}
+		.heading .folder-icon { display: none; }
 		.heading h1 {
 			min-width: 0;
-			font-size: 23px;
+			font-size: clamp(16px,5vw,23px);
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
