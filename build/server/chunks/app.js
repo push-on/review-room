@@ -1299,6 +1299,8 @@ function evaluate(p, cfg, busy, time) {
 				asset: a.title,
 				name: v.name,
 				status: v.status,
+				rev: p.rev || 0,
+				canTrashVersion: v.status === "rejected" && a.versions.length > 1 && !protectedBy && !v.recoveryCopy && !referenced.has(aid + "/" + v.n),
 				kind: v.pair ? "pair" : v.kind || "video",
 				linked: !!v.linked,
 				recoveryCopy: !!v.recoveryCopy,
@@ -1389,7 +1391,7 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 /** Asset removal is only reachable through the revision-checked selection route.
 * @param {Store} store @param {Target & {rev?:number}} target @param {number} time @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function transferSelection(store, target, time, automatic) {
-	const { pid, aid } = target;
+	const { pid, aid, v } = target;
 	return withLock(path.join(store.root, ".lock"), () => {
 		const p = store.require(pid);
 		if (target.rev !== void 0 && (p.rev || 0) !== target.rev) throw new HttpError(409, "The project changed. Review your selection and try again.");
@@ -1406,7 +1408,13 @@ function transferSelection(store, target, time, automatic) {
 		if (p.keep) throw new HttpError(409, "Remove project protection first");
 		for (const a of p.assets) {
 			if (aid && a.id !== aid) continue;
-			const versions = a.versions;
+			const versions = v === void 0 ? a.versions : a.versions.filter((x) => x.n === v);
+			if (v !== void 0 && versions.length) {
+				if (a.versions.length === 1) throw new HttpError(409, "Cannot remove the last version");
+				if (versions[0].status !== "rejected") throw new HttpError(409, "Only rejected versions can be moved");
+				if (versions[0].recoveryCopy) throw new HttpError(409, "Recovery copy pending");
+				for (const source of p.assets) for (const ref of source.references || []) if (ref.asset === aid && ref.version === v) throw new HttpError(409, "Attached reference");
+			}
 			if (!versions.length) continue;
 			if (a.keep || versions.some((x) => x.keep)) throw new HttpError(409, "Remove protection first");
 			const highest = Math.max(a.highest || 0, ...a.versions.map((x) => x.n));
@@ -1428,7 +1436,8 @@ function transferSelection(store, target, time, automatic) {
 		}
 		const id = newId() + newId(), dir = trashPath(store, id);
 		if (aid && !assets.length) throw new HttpError(404, "Review no longer exists");
-		const comments = aid ? p.comments.filter((c) => c.asset === aid) : p.comments;
+		const matches = (c) => c.asset === aid && (v === void 0 || c.v === v);
+		const comments = aid ? p.comments.filter(matches) : p.comments;
 		const m = {
 			format: 3,
 			id,
@@ -1444,12 +1453,17 @@ function transferSelection(store, target, time, automatic) {
 				created: p.created
 			},
 			whole: !aid,
-			...aid ? { selectedAsset: aid } : {},
-			title: aid ? assets[0].title : p.title
+			...v !== void 0 ? { selectedVersion: v } : aid ? { selectedAsset: aid } : {},
+			title: v !== void 0 ? assets[0].title + " · V" + v : aid ? assets[0].title : p.title
 		};
-		p.reserved = [.../* @__PURE__ */ new Set([...p.reserved || [], ...assets.map((a) => a.id)])];
-		p.assets = aid ? p.assets.filter((a) => a.id !== aid) : [];
-		p.comments = aid ? p.comments.filter((c) => c.asset !== aid) : [];
+		if (v !== void 0) {
+			const asset = assetOf(p, String(aid));
+			asset.versions = asset.versions.filter((x) => x.n !== v);
+		} else {
+			p.reserved = [.../* @__PURE__ */ new Set([...p.reserved || [], ...assets.map((a) => a.id)])];
+			p.assets = aid ? p.assets.filter((a) => a.id !== aid) : [];
+		}
+		p.comments = aid ? p.comments.filter((c) => !matches(c)) : [];
 		if (!aid) p.archived = id;
 		p.lastTransfer = m.token;
 		fs.mkdirSync(dir, { recursive: true });
@@ -1478,7 +1492,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.4.0";
+var VERSION = "3.4.1";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -3064,6 +3078,7 @@ var changesStorage = /* @__PURE__ */ new Set([
 	"cleanup",
 	"cache",
 	"trash",
+	"trash-version",
 	"remove",
 	"purge",
 	"restore",

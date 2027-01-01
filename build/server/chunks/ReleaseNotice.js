@@ -50,13 +50,9 @@ function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
 		const lines = [
-			"Organize work in subprojects and folders without changing review links.",
-			"Compare two versions with the split button. Switch either side independently.",
-			"Drop a reference image or video onto the viewer to compare in this tab without uploading it.",
-			"Move comments with the top grip, resize from the left edge or pin them to the right. Add a comment just below the thread.",
-			"Select review cards and move them to Trash with Delete. Shift+Delete asks before permanent removal. Original files stay in place.",
-			"Spot Select, Highlighter and Arrow more easily with updated tool icons.",
-			"Agents can inspect folder paths, organize reviews and prepare comparison links through MCP."
+			"Move a rejected version to Trash from Settings > Storage > Versions while keeping other versions and their numbers intact.",
+			"Restore the version with its notes and replies from Settings > Trash. Linked originals stay in place.",
+			"Agents can move one rejected version at a time with the new trash_version action in manage_library."
 		];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);

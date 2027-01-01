@@ -232,6 +232,7 @@ function Storage($$renderer, $$props) {
 		let age = 0;
 		let sort = "size";
 		let group = "project";
+		let pendingVersion = void 0;
 		let selection = [];
 		let confirm = "";
 		let preview = void 0;
@@ -407,7 +408,17 @@ function Storage($$renderer, $$props) {
 		}
 		async function execute() {
 			const task = confirm;
-			if (task === "run") {
+			if (task === "trash-version") {
+				if (!pendingVersion) return;
+				const { pid, aid, v, rev } = pendingVersion;
+				await admin(task, { target: {
+					pid,
+					aid,
+					v,
+					rev
+				} });
+				message = "V" + v + " moved to Trash. Restore it from Settings > Trash.";
+			} else if (task === "run") {
 				const result = await admin("run", { token: valid()?.token });
 				message = `${result.moved.length} moved to Trash · ${result.skipped.length} skipped · ${bytes(result.freed)} freed`;
 				error = result.errors.join(" · ");
@@ -440,6 +451,7 @@ function Storage($$renderer, $$props) {
 			} else await invalidateAll();
 		}
 		const actionTitle = {
+			"trash-version": "Move rejected version to Trash",
 			trash: "Move projects to Trash",
 			restore: "Restore",
 			purge: "Delete permanently",
@@ -493,8 +505,10 @@ function Storage($$renderer, $$props) {
 				$$renderer.push(`<!--]-->`);
 			} else if (confirm) {
 				$$renderer.push(`<!--[1--><div class="confirmation svelte-2d6qid"><h2 class="svelte-2d6qid">${escape_html(actionTitle[confirm])}?</h2> `);
-				if (confirm === "trash") {
-					$$renderer.push(`<!--[0--><p class="svelte-2d6qid">These projects, their snapshots and feedback will move to Trash. Original files stay in place.</p> <p class="fine svelte-2d6qid">Moving to Trash frees 0 B. Permanent deletion could later free ${escape_html(bytes(reclaimable(data, selectedVersions())))} of media and previews. Shared files stay until the last copy is removed.</p> <!--[-->`);
+				if (confirm === "trash-version" && pendingVersion) $$renderer.push(`<!--[0--><h3>${escape_html(pendingVersion.project)} / ${escape_html(pendingVersion.asset)} / V${escape_html(pendingVersion.v)}</h3> <p class="svelte-2d6qid">${escape_html(pendingVersion.name)}</p> <p class="svelte-2d6qid">Only this version and its ${escape_html(count(pendingVersion.comments, "note"))} will move to Trash.
+					You can restore them together. Other versions and linked originals stay in place.</p>`);
+				else if (confirm === "trash") {
+					$$renderer.push(`<!--[1--><p class="svelte-2d6qid">These projects, their snapshots and feedback will move to Trash. Original files stay in place.</p> <p class="fine svelte-2d6qid">Moving to Trash frees 0 B. Permanent deletion could later free ${escape_html(bytes(reclaimable(data, selectedVersions())))} of media and previews. Shared files stay until the last copy is removed.</p> <!--[-->`);
 					const each_array = ensure_array_like(selected());
 					for (let $$index_1 = 0, $$length = each_array.length; $$index_1 < $$length; $$index_1++) {
 						let row = each_array[$$index_1];
@@ -516,10 +530,10 @@ function Storage($$renderer, $$props) {
 					if (data.policy.purge) $$renderer.push(`<!--[0--><p class="danger svelte-2d6qid">Automatic deletion after ${escape_html(data.policy.trashDays)} days in Trash.</p>`);
 					else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]-->`);
-				} else if (confirm === "cache") $$renderer.push(`<!--[1--><p class="svelte-2d6qid">Remove generated tiles, audio waveforms and old playback copies. Original media and transcripts stay intact. Up
+				} else if (confirm === "cache") $$renderer.push(`<!--[2--><p class="svelte-2d6qid">Remove generated tiles, audio waveforms and old playback copies. Original media and transcripts stay intact. Up
 					to ${escape_html(bytes(data.evictable))} can be freed.</p>`);
 				else if (confirm === "run") {
-					$$renderer.push(`<!--[2--><p class="svelte-2d6qid">Move ${escape_html(retiring().length)} inactive projects to Trash and permanently delete ${escape_html(expiring().length)} expired
+					$$renderer.push(`<!--[3--><p class="svelte-2d6qid">Move ${escape_html(retiring().length)} inactive projects to Trash and permanently delete ${escape_html(expiring().length)} expired
 					Trash entries. Newly active reviews will be skipped.</p> <!--[-->`);
 					const each_array_2 = ensure_array_like(retiring());
 					for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
@@ -569,7 +583,7 @@ function Storage($$renderer, $$props) {
 				Button($$renderer, {
 					size: "room",
 					variant: "default",
-					class: "action" + (confirm === "purge" || confirm === "trash" || confirm === "run" && !!expiring().length ? " danger" : ""),
+					class: "action" + (confirm === "purge" || confirm === "trash-version" || confirm === "trash" || confirm === "run" && !!expiring().length ? " danger" : ""),
 					disabled: busy,
 					onclick: () => run(execute),
 					children: ($$renderer) => {
@@ -981,7 +995,7 @@ function Storage($$renderer, $$props) {
 						});
 						$$renderer.push(`<!----></div>`);
 					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> <p class="fine">Use the project grid to remove individual reviews. Originals stay in place. Sizes include previews.</p> <div class="rows svelte-2d6qid">`);
+					$$renderer.push(`<!--]--> <p class="fine">Use the project grid to remove individual reviews. In Versions, you can move a rejected version to Trash if another version remains. Originals stay in place. Sizes include previews.</p> <div class="rows svelte-2d6qid">`);
 					const each_array_9 = ensure_array_like(rows());
 					if (each_array_9.length !== 0) {
 						$$renderer.push("<!--[-->");
@@ -1012,6 +1026,26 @@ function Storage($$renderer, $$props) {
 								$$slots: { default: true }
 							});
 							$$renderer.push(`<!----> <span class="mono svelte-2d6qid">${escape_html(bytes(r.bytes))}</span> `);
+							if (r.target.v && r.versions[0]?.canTrashVersion) {
+								$$renderer.push("<!--[0-->");
+								Button($$renderer, {
+									size: "room",
+									variant: "ghost",
+									class: "icon",
+									disabled: busy,
+									"aria-label": "Move rejected " + r.name + " to Trash",
+									title: "Move rejected version to Trash",
+									onclick: () => {
+										pendingVersion = r.versions[0];
+										confirm = "trash-version";
+									},
+									children: ($$renderer) => {
+										Trash($$renderer, {});
+									},
+									$$slots: { default: true }
+								});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
 							if (!scope && projectSelection() && r.versions.some((v) => v.recoveryCopy || !v.linked && !v.protectedBy)) {
 								$$renderer.push("<!--[0-->");
 								Button($$renderer, {
@@ -1270,7 +1304,7 @@ function Storage($$renderer, $$props) {
 					} else $$renderer.push(`<!--[!--><p class="fine">No cleanup runs yet.</p>`);
 					$$renderer.push(`<!--]-->`);
 				} else {
-					$$renderer.push(`<!--[-1--><p class="fine">${escape_html(bytes(data.bytes.trash))} on disk. Project and asset entries can be restored. Earlier individual entries are kept for recovery.</p> <div class="buttons svelte-2d6qid">`);
+					$$renderer.push(`<!--[-1--><p class="fine">${escape_html(bytes(data.bytes.trash))} on disk. You can restore projects, assets and individual versions. Individual versions are restore-only.</p> <div class="buttons svelte-2d6qid">`);
 					Button($$renderer, {
 						size: "room",
 						variant: "secondary",
