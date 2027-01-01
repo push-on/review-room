@@ -49,7 +49,7 @@ function MegaphoneSimpleIcon($$renderer, $$props) {
 function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
-		const lines = ["Project folders show full names and item counts, with wider cards in grid view and compact rows in list view.", "Projects containing only folders keep the upload area compact so the folders stay in focus."];
+		const lines = ["Folders use the same thumbnail grid and neutral icons as project cards. Each shows up to four recent asset covers from that folder and its subfolders."];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);
 		let visible = false;

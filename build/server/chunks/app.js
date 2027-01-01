@@ -1782,7 +1782,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.5.3";
+var VERSION = "3.5.4";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);

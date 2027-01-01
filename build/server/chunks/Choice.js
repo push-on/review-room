@@ -1944,17 +1944,6 @@ function StackIcon($$renderer, $$props) {
 		$$renderer.push(`<!--]--></svg>`);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/check.svelte
-var __iconData$1 = {
-	"name": "check",
-	"size": 24,
-	"node": [["path", { "d": "M20 6 9 17l-5-5" }]]
-};
-__iconData$1.node;
-function Check($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
-}
 // src/lib/types.ts
 var kindOf = (v) => v.pair ? "pair" : v.kind || "video";
 var still = (v) => !!v.pair || v.kind === "image";
@@ -2162,6 +2151,17 @@ function MediaIcon($$renderer, $$props) {
 		else $$renderer.push("<!--[-1-->");
 		$$renderer.push(`<!--]--></span>`);
 	});
+}
+// node_modules/@lucide/svelte/dist/icons/check.svelte
+var __iconData$1 = {
+	"name": "check",
+	"size": 24,
+	"node": [["path", { "d": "M20 6 9 17l-5-5" }]]
+};
+__iconData$1.node;
+function Check($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
 // src/lib/components/ui/select/select-portal.svelte
 function Select_portal($$renderer, $$props) {
@@ -2650,5 +2650,5 @@ function Choice($$renderer, $$props) {
 		bind_props($$props, { value });
 	});
 }
-export { Floating_layer_anchor as _, ImagesIcon as a, isValidIndex as b, FilmStripIcon as c, pinLabel as d, pinsOf as f, Chevron_down as g, StackIcon as h, MediaIcon as i, kindOf as l, Check as m, Separator as n, ImageIcon as o, still as p, Chevron_up as r, WaveformIcon as s, Choice as t, kinds as u, DOMTypeahead as v, srOnlyStyles as x, Hidden_input as y };
+export { Floating_layer_anchor as _, MediaIcon as a, isValidIndex as b, WaveformIcon as c, kinds as d, pinLabel as f, Chevron_down as g, StackIcon as h, Check as i, FilmStripIcon as l, still as m, Separator as n, ImagesIcon as o, pinsOf as p, Chevron_up as r, ImageIcon as s, Choice as t, kindOf as u, DOMTypeahead as v, srOnlyStyles as x, Hidden_input as y };
 

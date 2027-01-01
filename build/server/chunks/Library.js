@@ -6,16 +6,17 @@ import { a as onNavigate, i as invalidateAll, r as goto } from "./navigation.js"
 import { a as Dialog_description, n as Dialog_title, o as Dialog_content, r as Dialog_header, t as Dialog } from "./dialog.js";
 import { a as prepareSettings, n as askText, r as confirmAction } from "./prompts.svelte.js";
 import { t as Input, z as getIconContext } from "./input.js";
-import { a as ImagesIcon, c as FilmStripIcon, h as StackIcon, i as MediaIcon, l as kindOf, m as Check, o as ImageIcon, p as still, s as WaveformIcon, t as Choice, u as kinds } from "./Choice.js";
+import { a as MediaIcon, c as WaveformIcon, d as kinds, h as StackIcon, i as Check, l as FilmStripIcon, m as still, o as ImagesIcon, s as ImageIcon, t as Choice, u as kindOf } from "./Choice.js";
 import { A as PencilSimpleIcon, D as Context_menu_content, E as Context_menu_item, O as Menu, S as Context_menu_separator, _ as Context_menu_trigger, a as FilePlusIcon, c as Decisions, g as Context_menu, i as StarIcon, k as TrashIcon, l as StatusOptions, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, x as Context_menu_shortcut } from "./ellipsis.js";
-import { t as titlePrefix } from "./channel.js";
+import { o as Folder_open, t as NoticeIndicator } from "./NoticeIndicator.js";
 import { a as defaults, n as saveGrid, o as wavePath, r as savedGrid } from "./review-motion.js";
+import { t as folderPreviews } from "./project-preview.js";
+import { t as titlePrefix } from "./channel.js";
 import { t as ToolButton } from "./ToolButton.js";
 import { a as Chevron_right, n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { l as Label, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { n as Kbd } from "./tooltip.js";
-import { n as Folder_open, t as NoticeIndicator } from "./NoticeIndicator.js";
 import { r as coverVersion } from "./history.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Search } from "./search.js";
@@ -115,6 +116,78 @@ function Folder_input($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$9 }]));
 }
+// src/lib/components/app/ProjectCover.svelte
+function ProjectCover($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { tiles = [] } = $$props;
+		$$renderer.push(`<div class="mosaic svelte-lnw7ps"${attr("data-count", tiles.length)} aria-hidden="true">`);
+		const each_array = ensure_array_like(tiles);
+		if (each_array.length !== 0) {
+			$$renderer.push("<!--[-->");
+			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+				let tile = each_array[$$index];
+				$$renderer.push(`<div class="tile svelte-lnw7ps"${attr("data-preview-asset", tile.id)}${attr("data-media", tile.kind)}>`);
+				if (tile.kind === "audio") $$renderer.push(`<!--[0--><svg viewBox="0 0 120 36" preserveAspectRatio="none" class="svelte-lnw7ps"><path${attr("d", wavePath)}></path></svg>`);
+				else {
+					$$renderer.push("<!--[-1-->");
+					MediaIcon($$renderer, { kind: tile.kind });
+				}
+				$$renderer.push(`<!--]--> `);
+				if (tile.poster) {
+					$$renderer.push(`<!--[0--><!---->`);
+					$$renderer.push(`<img${attr("src", tile.poster)} loading="lazy" decoding="async" alt="" draggable="false" class="svelte-lnw7ps" onerror="this.__e=event"/>`);
+					$$renderer.push(`<!---->`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--></div>`);
+			}
+		} else {
+			$$renderer.push("<!--[!-->");
+			Folder_open($$renderer, {});
+			$$renderer.push(`<!---->`);
+		}
+		$$renderer.push(`<!--]--></div>`);
+	});
+}
+// node_modules/phosphor-svelte/lib/FolderOpenIcon.svelte
+function FolderOpenIcon($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		const ctx = getIconContext();
+		let { children, $$slots, $$events, ...props } = $$props;
+		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
+		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
+		let size = derived(() => props.size ?? ctx.size ?? "1em");
+		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
+		function svgAttr(obj) {
+			let { weight, color, size, mirrored, ...attrs } = obj;
+			return attrs;
+		}
+		$$renderer.push(`<svg${attributes({
+			xmlns: "http://www.w3.org/2000/svg",
+			role: "img",
+			width: size(),
+			height: size(),
+			fill: color(),
+			transform: mirrored() ? "scale(-1, 1)" : void 0,
+			viewBox: "0 0 256 256",
+			...svgAttr(ctx),
+			...svgAttr(props)
+		}, void 0, void 0, void 0, 3)}>`);
+		if (children) {
+			$$renderer.push("<!--[0-->");
+			children($$renderer);
+			$$renderer.push(`<!---->`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
+		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M248.23,112.31A20,20,0,0,0,232,104H220V88a20,20,0,0,0-20-20H132L105.34,48a20.12,20.12,0,0,0-12-4H40A20,20,0,0,0,20,64V208a12,12,0,0,0,12,12H211.1a12,12,0,0,0,11.33-8l28.49-81.47.06-.17A20,20,0,0,0,248.23,112.31ZM92,68l28.8,21.6A12,12,0,0,0,128,92h68v12H69.77a20,20,0,0,0-18.94,13.58L44,137.15V68ZM202.59,196H48.89l23.72-68H226.37Z"></path>`);
+		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M208,88v24H69.77a8,8,0,0,0-7.59,5.47L32,208V64a8,8,0,0,1,8-8H93.33a8,8,0,0,1,4.8,1.6L128,80h72A8,8,0,0,1,208,88Z" opacity="0.2"></path><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"></path>`);
+		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z"></path>`);
+		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M243.36,111.81A14,14,0,0,0,232,106H214V88a14,14,0,0,0-14-14H130L101.74,52.8a14.06,14.06,0,0,0-8.4-2.8H40A14,14,0,0,0,26,64V208a6,6,0,0,0,6,6H211.1a6,6,0,0,0,5.69-4.1l28.49-85.47A14,14,0,0,0,243.36,111.81ZM40,62H93.34a2,2,0,0,1,1.2.4L124.4,84.8A6,6,0,0,0,128,86h72a2,2,0,0,1,2,2v18H69.77a14,14,0,0,0-13.28,9.57L38,171V64A2,2,0,0,1,40,62Zm193.9,58.63L206.78,202H40.33l27.54-82.63a2,2,0,0,1,1.9-1.37H232a2,2,0,0,1,1.9,2.63Z"></path>`);
+		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"></path>`);
+		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M241.72,113a11.88,11.88,0,0,0-9.73-5H212V88a12,12,0,0,0-12-12H129.33l-28.8-21.6a12.05,12.05,0,0,0-7.2-2.4H40A12,12,0,0,0,28,64V208a4,4,0,0,0,4,4H211.09a4,4,0,0,0,3.79-2.74l28.49-85.47A11.86,11.86,0,0,0,241.72,113ZM40,60H93.33a4,4,0,0,1,2.4.8L125.6,83.2a4,4,0,0,0,2.4.8h72a4,4,0,0,1,4,4v20H69.76a12,12,0,0,0-11.38,8.21L36,183.35V64A4,4,0,0,1,40,60Zm195.78,61.26L208.2,204H37.55L66,118.74A4,4,0,0,1,69.76,116H232a4,4,0,0,1,3.79,5.26Z"></path>`);
+		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
+		$$renderer.push(`<!--]--></svg>`);
+	});
+}
 // src/lib/components/app/LibraryTree.svelte
 function LibraryTree($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -145,6 +218,7 @@ function LibraryTree($$renderer, $$props) {
 			...f,
 			kind: "folder"
 		}))].filter((n) => n.title.toLowerCase().includes(term())).sort((a, b) => a.title.localeCompare(b.title)) : []);
+		const previews = derived(() => project ? folderPreviews(project) : void 0);
 		const counts = derived(() => {
 			const items = /* @__PURE__ */ new Map();
 			for (const asset of project?.assets ?? []) if (asset.folder) items.set(asset.folder, (items.get(asset.folder) ?? 0) + 1);
@@ -240,17 +314,20 @@ function LibraryTree($$renderer, $$props) {
 			for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
 				let n = each_array_2[$$index_2];
 				const count = counts().get(n.id) ?? 0;
-				$$renderer.push(`<div class="branch svelte-v7nkmv"><a${attr("href", n.kind === "project" ? "/p/" + n.id : url(n.id))} class="svelte-v7nkmv"><span class="symbol svelte-v7nkmv" aria-hidden="true">`);
+				$$renderer.push(`<div class="branch svelte-v7nkmv"><a${attr("href", n.kind === "project" ? "/p/" + n.id : url(n.id))} class="svelte-v7nkmv"><div class="poster svelte-v7nkmv">`);
+				ProjectCover($$renderer, { tiles: n.kind === "folder" ? previews()?.get(n.id) : void 0 });
+				$$renderer.push(`<!----></div> <div class="description svelte-v7nkmv"><div class="name svelte-v7nkmv"><span class="symbol svelte-v7nkmv" aria-hidden="true">`);
 				if (n.kind === "project") {
 					$$renderer.push("<!--[0-->");
 					StackIcon($$renderer, {});
 				} else {
-					$$renderer.push(`<!--[-1--><svg viewBox="0 0 48 40" fill="none"><path fill="#bf8433" d="M2 9a5 5 0 0 1 5-5h11c3 0 4 5 8 5h15a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"></path>`);
-					if (count) $$renderer.push(`<!--[0--><rect x="6" y="11" width="36" height="17" rx="3" fill="#fff5de"></rect>`);
-					else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--><path class="front svelte-v7nkmv" fill="#efbb65" d="M2 18a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v14a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"></path></svg>`);
+					$$renderer.push("<!--[-1-->");
+					FolderIcon($$renderer, {});
+					$$renderer.push(`<!---->`);
+					FolderOpenIcon($$renderer, {});
+					$$renderer.push(`<!---->`);
 				}
-				$$renderer.push(`<!--]--></span> <span class="description svelte-v7nkmv"><span class="name svelte-v7nkmv">${escape_html(n.title)}</span> <small class="svelte-v7nkmv">${escape_html(n.kind === "project" ? "Subproject" : count === 0 ? "Empty" : count === 1 ? "1 item" : count + " items")}</small></span></a> `);
+				$$renderer.push(`<!--]--></span> <strong class="svelte-v7nkmv">${escape_html(n.title)}</strong></div> <small class="svelte-v7nkmv">${escape_html(n.kind === "project" ? "Subproject" : count === 0 ? "Empty" : count === 1 ? "1 item" : count + " items")}</small></div></a> `);
 				if (owner) {
 					$$renderer.push("<!--[0-->");
 					{
@@ -748,78 +825,6 @@ __iconData$3.node;
 function Archive($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
-}
-// node_modules/phosphor-svelte/lib/FolderOpenIcon.svelte
-function FolderOpenIcon($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const ctx = getIconContext();
-		let { children, $$slots, $$events, ...props } = $$props;
-		let weight = derived(() => props.weight ?? ctx.weight ?? "regular");
-		let color = derived(() => props.color ?? ctx.color ?? "currentColor");
-		let size = derived(() => props.size ?? ctx.size ?? "1em");
-		let mirrored = derived(() => props.mirrored ?? ctx.mirrored ?? false);
-		function svgAttr(obj) {
-			let { weight, color, size, mirrored, ...attrs } = obj;
-			return attrs;
-		}
-		$$renderer.push(`<svg${attributes({
-			xmlns: "http://www.w3.org/2000/svg",
-			role: "img",
-			width: size(),
-			height: size(),
-			fill: color(),
-			transform: mirrored() ? "scale(-1, 1)" : void 0,
-			viewBox: "0 0 256 256",
-			...svgAttr(ctx),
-			...svgAttr(props)
-		}, void 0, void 0, void 0, 3)}>`);
-		if (children) {
-			$$renderer.push("<!--[0-->");
-			children($$renderer);
-			$$renderer.push(`<!---->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--><rect width="256" height="256" fill="none"></rect>`);
-		if (weight() === "bold") $$renderer.push(`<!--[0--><path d="M248.23,112.31A20,20,0,0,0,232,104H220V88a20,20,0,0,0-20-20H132L105.34,48a20.12,20.12,0,0,0-12-4H40A20,20,0,0,0,20,64V208a12,12,0,0,0,12,12H211.1a12,12,0,0,0,11.33-8l28.49-81.47.06-.17A20,20,0,0,0,248.23,112.31ZM92,68l28.8,21.6A12,12,0,0,0,128,92h68v12H69.77a20,20,0,0,0-18.94,13.58L44,137.15V68ZM202.59,196H48.89l23.72-68H226.37Z"></path>`);
-		else if (weight() === "duotone") $$renderer.push(`<!--[1--><path d="M208,88v24H69.77a8,8,0,0,0-7.59,5.47L32,208V64a8,8,0,0,1,8-8H93.33a8,8,0,0,1,4.8,1.6L128,80h72A8,8,0,0,1,208,88Z" opacity="0.2"></path><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"></path>`);
-		else if (weight() === "fill") $$renderer.push(`<!--[2--><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z"></path>`);
-		else if (weight() === "light") $$renderer.push(`<!--[3--><path d="M243.36,111.81A14,14,0,0,0,232,106H214V88a14,14,0,0,0-14-14H130L101.74,52.8a14.06,14.06,0,0,0-8.4-2.8H40A14,14,0,0,0,26,64V208a6,6,0,0,0,6,6H211.1a6,6,0,0,0,5.69-4.1l28.49-85.47A14,14,0,0,0,243.36,111.81ZM40,62H93.34a2,2,0,0,1,1.2.4L124.4,84.8A6,6,0,0,0,128,86h72a2,2,0,0,1,2,2v18H69.77a14,14,0,0,0-13.28,9.57L38,171V64A2,2,0,0,1,40,62Zm193.9,58.63L206.78,202H40.33l27.54-82.63a2,2,0,0,1,1.9-1.37H232a2,2,0,0,1,1.9,2.63Z"></path>`);
-		else if (weight() === "regular") $$renderer.push(`<!--[4--><path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"></path>`);
-		else if (weight() === "thin") $$renderer.push(`<!--[5--><path d="M241.72,113a11.88,11.88,0,0,0-9.73-5H212V88a12,12,0,0,0-12-12H129.33l-28.8-21.6a12.05,12.05,0,0,0-7.2-2.4H40A12,12,0,0,0,28,64V208a4,4,0,0,0,4,4H211.09a4,4,0,0,0,3.79-2.74l28.49-85.47A11.86,11.86,0,0,0,241.72,113ZM40,60H93.33a4,4,0,0,1,2.4.8L125.6,83.2a4,4,0,0,0,2.4.8h72a4,4,0,0,1,4,4v20H69.76a12,12,0,0,0-11.38,8.21L36,183.35V64A4,4,0,0,1,40,60Zm195.78,61.26L208.2,204H37.55L66,118.74A4,4,0,0,1,69.76,116H232a4,4,0,0,1,3.79,5.26Z"></path>`);
-		else $$renderer.push(`<!--[-1-->${escape_html((console.error("Unsupported icon weight. Choose from \"thin\", \"light\", \"regular\", \"bold\", \"fill\", or \"duotone\"."), ""))}`);
-		$$renderer.push(`<!--]--></svg>`);
-	});
-}
-// src/lib/components/app/ProjectCover.svelte
-function ProjectCover($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { tiles = [] } = $$props;
-		$$renderer.push(`<div class="mosaic svelte-lnw7ps"${attr("data-count", tiles.length)} aria-hidden="true">`);
-		const each_array = ensure_array_like(tiles);
-		if (each_array.length !== 0) {
-			$$renderer.push("<!--[-->");
-			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-				let tile = each_array[$$index];
-				$$renderer.push(`<div class="tile svelte-lnw7ps"${attr("data-preview-asset", tile.id)}${attr("data-media", tile.kind)}>`);
-				if (tile.kind === "audio") $$renderer.push(`<!--[0--><svg viewBox="0 0 120 36" preserveAspectRatio="none" class="svelte-lnw7ps"><path${attr("d", wavePath)}></path></svg>`);
-				else {
-					$$renderer.push("<!--[-1-->");
-					MediaIcon($$renderer, { kind: tile.kind });
-				}
-				$$renderer.push(`<!--]--> `);
-				if (tile.poster) {
-					$$renderer.push(`<!--[0--><!---->`);
-					$$renderer.push(`<img${attr("src", tile.poster)} loading="lazy" decoding="async" alt="" draggable="false" class="svelte-lnw7ps" onerror="this.__e=event"/>`);
-					$$renderer.push(`<!---->`);
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--></div>`);
-			}
-		} else {
-			$$renderer.push("<!--[!-->");
-			Folder_open($$renderer, {});
-			$$renderer.push(`<!---->`);
-		}
-		$$renderer.push(`<!--]--></div>`);
-	});
 }
 // node_modules/@lucide/svelte/dist/icons/link.svelte
 var __iconData$2 = {

@@ -3,7 +3,7 @@ import { Gt as errorText, Ut as bytes, Vt as api, Xt as stamp, a as Icon, dt as 
 import { i as Folder_search, n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Segments, r as Toggle_group_item, t as Undo_2 } from "./undo-2.js";
-import { i as MediaIcon, m as Check, t as Choice } from "./Choice.js";
+import { a as MediaIcon, i as Check, t as Choice } from "./Choice.js";
 import { d as Progress, l as Label, n as modeOptions, o as volumeLabel, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Settings_2, t as Disclosure } from "./Disclosure.js";
 import { t as Input } from "./input.js";

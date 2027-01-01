@@ -2,7 +2,7 @@ import { Ft as attr, Gt as escape_html, a as bind_props, f as spread_props, m as
 import { A as boolToStr, B as watch, Ft as notice, H as attachRef, I as getDataOpenClosed, L as getDataTransitionAttrs, Lt as useNotice, N as createBitsAttrs, O as isTouch, S as isElement, U as DOMContext, V as Context, Z as mergeProps, _ as isEventTargetWithin, a as Icon, c as cn, dt as app, f as SafePolygon, g as getEventTargetClosest, it as boxWith, o as Tooltip_trigger, t as Button, v as createId, y as PresenceManager } from "./button.js";
 import { S as registerBitAgent, a as Floating_layer, f as isTabbable, i as getFloatingContentCSSVars, n as Popper_layer_force_mount, r as Popper_layer, v as Portal, x as noop } from "./input.js";
 import { t as Undo_2 } from "./undo-2.js";
-import { _ as Floating_layer_anchor, m as Check } from "./Choice.js";
+import { _ as Floating_layer_anchor, i as Check } from "./Choice.js";
 import { i as Tooltip_content, r as Tooltip } from "./tooltip.js";
 import { t as Trash } from "./trash.js";
 // node_modules/bits-ui/dist/bits/popover/popover.svelte.js
@@ -492,6 +492,17 @@ function Popover$1($$renderer, $$props) {
 		bind_props($$props, { open });
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/folder-open.svelte
+var __iconData$2 = {
+	"name": "folder-open",
+	"size": 24,
+	"node": [["path", { "d": "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" }]]
+};
+__iconData$2.node;
+function Folder_open($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
 // src/lib/components/ui/popover/popover-portal.svelte
 function Popover_portal($$renderer, $$props) {
 	let { $$slots, $$events, ...restProps } = $$props;
@@ -625,7 +636,7 @@ function Popover($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/info.svelte
-var __iconData$2 = {
+var __iconData$1 = {
 	"name": "info",
 	"size": 24,
 	"node": [
@@ -638,13 +649,13 @@ var __iconData$2 = {
 		["path", { "d": "M12 8h.01" }]
 	]
 };
-__iconData$2.node;
+__iconData$1.node;
 function Info($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/circle-exclamation-point.svelte
-var __iconData$1 = {
+var __iconData = {
 	"name": "circle-exclamation-point",
 	"size": 24,
 	"node": [
@@ -668,19 +679,8 @@ var __iconData$1 = {
 	],
 	"aliases": ["alert-circle", "circle-alert"]
 };
-__iconData$1.node;
-function Circle_exclamation_point($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/folder-open.svelte
-var __iconData = {
-	"name": "folder-open",
-	"size": 24,
-	"node": [["path", { "d": "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" }]]
-};
 __iconData.node;
-function Folder_open($$renderer, $$props) {
+function Circle_exclamation_point($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
@@ -781,5 +781,5 @@ function NoticeIndicator($$renderer, $$props) {
 		if ($$store_subs) unsubscribe_stores($$store_subs);
 	});
 }
-export { Popover_trigger as a, Popover as i, Folder_open as n, Popover_content as o, Info as r, NoticeIndicator as t };
+export { Popover_content as a, Popover_trigger as i, Info as n, Folder_open as o, Popover as r, NoticeIndicator as t };
 
