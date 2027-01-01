@@ -172,7 +172,14 @@ export function adaptive(
 			return;
 		}
 		if (!lastTick) lastTick = now;
-		if (now - lastTick < 500) return;
+		// At 4K and high speed the first decoder stall can arrive before two
+		// measurement windows complete. Prime the queue while native playback starts.
+		const prime = track && track.channel === 'mix' && original.playbackRate > 2 &&
+			Math.max(original.videoWidth, original.videoHeight) >= 3840 &&
+			original.videoWidth * original.videoHeight >= 6000000 &&
+			Number.isFinite(original.duration) && typeof MediaSource !== 'undefined';
+		if (prime) active = true;
+		if (!active && now - lastTick < 500) return;
 		if (original.readyState < 3) {
 			for (const c of clips.values()) c.video?.pause();
 			hide();

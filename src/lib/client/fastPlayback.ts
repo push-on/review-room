@@ -13,9 +13,8 @@ export function fastPlayback(
 	const mime = 'video/mp4; codecs="avc1.42C01F' + (audio ? ', mp4a.40.2' : '') + '"';
 	if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(mime)) return;
 	const rate = original.playbackRate;
-	// Leave room to prime a decoder without waiting another full fragment
-	// when the playhead has just crossed a four-second boundary.
-	const start = Math.ceil((original.currentTime + 0.7 * rate) / 4) * 4;
+	// Allow one full fragment of headroom for a cold software encoder.
+	const start = Math.ceil((original.currentTime + 1.25 * rate) / 4) * 4;
 	if (start + 4 > original.duration) return;
 	const stream = new MediaSource();
 	const video = document.createElement('video');

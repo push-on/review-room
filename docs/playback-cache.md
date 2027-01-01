@@ -1,6 +1,6 @@
 # Local playback and cache
 
-Open Storage to choose **Auto** or **Original only**. Auto starts with the browser’s original player. After repeated stalls or two consecutive two-second windows of unexpected frame loss, the local owner can request four-second H.264 fragments from FFmpeg. The player requests up to 1080p through 2× and up to 720p above 2×. No source is upscaled. Shared viewers continue to use originals.
+Open Storage to choose **Auto** or **Original only**. Auto starts with the browser’s original player. For single 4K reviews above 2x, Auto starts preparing the fast stream immediately to avoid a stall during detection. For other videos, after repeated stalls or two consecutive two-second windows of unexpected frame loss, the local owner can request four-second H.264 fragments from FFmpeg. The player requests up to 1080p through 2× and up to 720p above 2×. No source is upscaled. Shared viewers continue to use originals.
 
 A **Proxy** badge identifies a playback copy. Above 2×, a single owner player can use Media Source Extensions to append four-second fragments to one timeline. The fast stream uses 24 fps H.264 and copies supported AAC packets without remixing. The original pauses while the fast stream runs. The timeline stays in original media seconds. Seeking, channel isolation and changing speed restore the original. Unsupported media or a stalled stream falls back to the original.
 

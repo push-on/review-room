@@ -75,7 +75,7 @@ export async function segment(store, request) {
 				'-filter_threads',
 				'2',
 				'-threads',
-				'4',
+				fast ? '6' : '4',
 				'-ss',
 				String(start),
 				'-i',
