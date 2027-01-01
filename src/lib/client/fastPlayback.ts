@@ -26,7 +26,8 @@ export function fastPlayback(
 		running = false,
 		closed = false,
 		retry = 0;
-	let positioned = false;
+	let positioned = false,
+		priming = false;
 	video.playsInline = true;
 	video.hidden = true;
 	video.muted = true;
@@ -98,7 +99,7 @@ export function fastPlayback(
 		if (closed) return;
 		const time = running ? video.currentTime : original.currentTime;
 		if (running && video.ended && time < original.duration - 0.1) return fail();
-		if (track.channel !== 'mix' || (!running && time > start + 1)) return fail();
+		if (track.channel !== 'mix' || (!running && time > start + 3)) return fail();
 		if (!buffer || buffer.updating || busy) return;
 		try {
 			if (!positioned && buffer.buffered.length) {
@@ -129,19 +130,32 @@ export function fastPlayback(
 			return;
 		const t = original.currentTime;
 		if (t < start - 0.01 || track.el !== original || original.paused || original.seeking) return;
-		if (!video.buffered.length || video.buffered.end(0) - t < 3) return;
+		if (!video.buffered.length || video.buffered.end(0) - t < 1) return;
+		// Start the muted decoder behind the original. Seeking at the visible
+		// cut can empty the decoder and produce an audible or visible gap.
+		if (!priming) {
+			priming = true;
+			video.playbackRate = rate;
+			if (t - start > 0.15) video.currentTime = t;
+			void video.play().catch(() => fail());
+			return;
+		}
+		if (video.paused || video.currentTime <= start) return;
+		const delta = t - video.currentTime;
+		if (Math.abs(delta) > 0.03) {
+			video.playbackRate = rate + Math.max(-1, Math.min(1, delta * 8));
+			return;
+		}
 		running = true;
 		video.playbackRate = rate;
 		video.volume = original.volume;
-		video.muted = original.muted;
-		if (Math.abs(t - start) > 0.04) video.currentTime = t;
 		track.stopProxy = stop;
 		track.el = video;
 		original.pause();
+		video.muted = original.muted;
 		video.hidden = false;
 		layer.hidden = false;
 		label('Proxy · 720p');
-		void video.play().catch(() => fail());
 	}
 	return {
 		stop,
