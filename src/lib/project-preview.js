@@ -1,4 +1,4 @@
-import { coverVersion } from './history.js';
+import { coverVersion, thumbnail } from './history.js';
 
 // Keep the same recent-first order as the project grid. Limit the working
 // set to four assets and only send public poster paths to the library.
@@ -18,7 +18,7 @@ export function projectPreview(project) {
 	return recent.map(({ id, version: v }) => ({
 		id,
 		kind: v.pair ? /** @type {const} */ ('pair') : v.kind || 'video',
-		poster: v.poster && !v.unavailable ? `/media/${project.id}/${id}/${v.poster}` : null
+		poster: v.poster && !v.unavailable ? `/media/${project.id}/${id}/${thumbnail(v)}` : null
 	}));
 }
 

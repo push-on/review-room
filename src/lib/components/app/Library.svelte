@@ -51,7 +51,7 @@
 		type Summary,
 		type Status
 	} from '#lib/types.js';
-	import { coverVersion } from '#lib/history.js';
+	import { coverVersion, thumbnail } from '#lib/history.js';
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
 	import Gear from 'phosphor-svelte/lib/GearSixIcon';
@@ -164,7 +164,7 @@
 				href,
 				open: a.open || 0,
 				first: note ? href + '?v=' + note.v + '&c=' + note.id + '&queue=1' : '',
-				poster: !cover.unavailable && cover.poster ? media(p.id, a.id, cover.poster) : '',
+				poster: !cover.unavailable && cover.poster ? media(p.id, a.id, thumbnail(cover)) : '',
 				coverKind: kindOf(cover),
 				updated: v.activity || v.created,
 				detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1000} kHz` : kinds[kindOf(v)],
@@ -507,7 +507,7 @@
 										data-w={item.source?.w} data-h={item.source?.h}
 										data-offline={item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? '' : undefined}
 										onclick={(event) => openOrSelect(event, item)}>
-										<div class="poster" class:sound={item.coverKind === 'audio'}>
+										<div class="poster" style:background={item.poster && (item.coverKind === 'image' || item.coverKind === 'pair') ? prefs.background : undefined} class:sound={item.coverKind === 'audio'}>
 											{#if !project}
 												<ProjectCover tiles={item.preview} />
 											{:else if item.poster}

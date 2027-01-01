@@ -3,8 +3,9 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import type { Review, ReferenceSource } from '#lib/client/review.svelte.js';
-	import type { AttachedReference } from '#lib/types.js';
-	import { app } from '#lib/client/state.svelte.js';
+	import { still, type AttachedReference } from '#lib/types.js';
+	import { thumbnail } from '#lib/history.js';
+	import { app, prefs } from '#lib/client/state.svelte.js';
 	import { toast } from '#lib/client/notices.js';
 	import Pin from 'phosphor-svelte/lib/PushPinIcon';
 	import PinOff from 'phosphor-svelte/lib/PushPinSlashIcon';
@@ -178,7 +179,8 @@
 							{#if item?.version?.poster}<img
 									loading="lazy"
 									alt=""
-									src={media(r.pid, item.aid, item.version.poster)}
+									style:background={still(item.version) ? prefs.background : undefined}
+									src={media(r.pid, item.aid, thumbnail(item.version))}
 								/>{/if}
 							<span class="info">
 								<span class="cut">{row.title}</span>

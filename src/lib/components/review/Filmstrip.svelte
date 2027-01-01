@@ -8,7 +8,8 @@
 	import { kindOf } from '#lib/types.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { type Review } from '#lib/client/review.svelte.js';
-	import { app } from '#lib/client/state.svelte.js';
+	import { thumbnail } from '#lib/history.js';
+	import { app, prefs } from '#lib/client/state.svelte.js';
 	import { media, clock } from '#lib/client/util.js';
 	import X from '@lucide/svelte/icons/x';
 	import PinToggle from './PinToggle.svelte';
@@ -71,7 +72,8 @@
 									{#if v.poster && !v.unavailable}<img
 											loading="lazy" draggable="false"
 											decoding="async"
-											src={media(r.pid, a.id, v.poster)}
+											style:background={still(v) ? prefs.background : undefined}
+											src={media(r.pid, a.id, thumbnail(v))}
 											alt=""
 										/>
 									{:else if v.kind === 'audio'}<Music />{:else if still(v)}<Image />{:else}<Video />{/if}

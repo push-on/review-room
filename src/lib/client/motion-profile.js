@@ -29,7 +29,7 @@ export function fitPicture(frame, w, h) {
 	return { left: frame.left + (frame.width - width) / 2, top: frame.top + (frame.height - height) / 2, width, height };
 }
 
-/** A still poster is a 640 by 360 JPEG with the picture centred in a
+/** A still poster is a 640 by 360 thumbnail with the picture centred in a
  * 624 by 344 window. Account for the matte in both grid and list view.
  * @param {Box} frame @param {number} w @param {number} h @param {boolean} still */
 export function posterPicture(frame, w, h, still) {

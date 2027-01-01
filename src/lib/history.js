@@ -6,6 +6,14 @@ export function coverVersion(asset) {
 	return (asset.cover ? asset.versions.find(v => v.n === asset.cover) : undefined) ?? asset.versions.at(-1);
 }
 
+// Older still posters have a baked-in matte. Request the transparent derivative
+// without changing the stored version or invalidating existing JPEG links.
+/** @param {Version} v */
+export function thumbnail(v) {
+	return (v.pair || v.kind === 'image') && v.poster === 'v' + v.n + '.poster.jpg'
+		? 'v' + v.n + '.poster.png' : v.poster || '';
+}
+
 export const lanes = ['captions', 'graphics', 'voice', 'music', 'cut', 'other'];
 /** Changes are expressed in the new version's seconds. A cut gives its new
  * position and the duration that disappeared from the previous version.
