@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefs } from '#lib/client/state.svelte.js';
 	import type { Summary } from '#lib/types.js';
 	import Folder from '@lucide/svelte/icons/folder-open';
 	import MediaIcon from './MediaIcon.svelte';
@@ -17,7 +18,7 @@
 			{/if}
 			{#if tile.poster}
 				{#key tile.poster}
-					<img src={tile.poster} loading="lazy" decoding="async" alt="" draggable="false"
+					<img style:background={tile.kind === 'image' || tile.kind === 'pair' ? prefs.background : undefined} src={tile.poster} loading="lazy" decoding="async" alt="" draggable="false"
 						onerror={(event) => event.currentTarget.setAttribute('hidden', '')} />
 				{/key}
 			{/if}

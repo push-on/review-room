@@ -60,7 +60,11 @@ test(
 		assert.deepEqual(fs.readFileSync(path.join(dir, 'reference.png')), fs.readFileSync(reference));
 		assert.deepEqual(fs.readFileSync(path.join(dir, 'render.png')), fs.readFileSync(render));
 		assert.equal(probe(locate(store,project,a.asset,'v1.render.0.3.png').file).w, 1024);
-		assert.equal(probe(locate(store,project,a.asset,'v1.poster.jpg').file).h, 360);
+		assert.equal(v.poster, 'v1.poster.png');
+		const poster = locate(store, project, a.asset, v.poster).file;
+		assert.equal(probe(poster).h, 360);
+		const pixel = execFileSync(ff().ffmpeg, ['-loglevel','error','-i',poster,'-vf','crop=1:1:0:0','-pix_fmt','rgba','-f','rawvideo','-']);
+		assert.equal(pixel[3], 0);
 		const c = store.addComment(project, {
 			asset: a.asset,
 			v: 1,
