@@ -6,6 +6,10 @@
 function coverVersion(asset) {
 	return (asset.cover ? asset.versions.find((v) => v.n === asset.cover) : void 0) ?? asset.versions.at(-1);
 }
+/** @param {Version} v */
+function thumbnail(v) {
+	return (v.pair || v.kind === "image") && v.poster === "v" + v.n + ".poster.jpg" ? "v" + v.n + ".poster.png" : v.poster || "";
+}
 var lanes = [
 	"captions",
 	"graphics",
@@ -60,5 +64,5 @@ function alignedTime(map, seconds, toOlder) {
 	}
 	return t;
 }
-export { cutMap as i, cleanChanges as n, coverVersion as r, alignedTime as t };
+export { thumbnail as a, cutMap as i, cleanChanges as n, coverVersion as r, alignedTime as t };
 

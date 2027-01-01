@@ -1,4 +1,4 @@
-import { r as coverVersion } from "./history.js";
+import { a as thumbnail, r as coverVersion } from "./history.js";
 // src/lib/project-preview.js
 /** @param {Pick<import('./types.js').Project, 'id' | 'assets'>} project */
 function projectPreview(project) {
@@ -20,7 +20,7 @@ function projectPreview(project) {
 	return recent.map(({ id, version: v }) => ({
 		id,
 		kind: v.pair ? "pair" : v.kind || "video",
-		poster: v.poster && !v.unavailable ? `/media/${project.id}/${id}/${v.poster}` : null
+		poster: v.poster && !v.unavailable ? `/media/${project.id}/${id}/${thumbnail(v)}` : null
 	}));
 }
 /** Include nested media without crossing into sibling folders.

@@ -49,7 +49,7 @@ function MegaphoneSimpleIcon($$renderer, $$props) {
 function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
-		const lines = ["Folders use the same thumbnail grid and neutral icons as project cards. Each shows up to four recent asset covers from that folder and its subfolders."];
+		const lines = ["Image and pair thumbnails now follow Viewing Background, including custom colors. Existing reviews get transparent previews on demand."];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);
 		let visible = false;

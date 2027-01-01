@@ -17,7 +17,7 @@ import { a as Chevron_right, n as Checkbox, t as Shield_check } from "./shield-c
 import { l as Label, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { n as Kbd } from "./tooltip.js";
-import { r as coverVersion } from "./history.js";
+import { a as thumbnail, r as coverVersion } from "./history.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Search } from "./search.js";
 import { t as X } from "./x.js";
@@ -135,7 +135,7 @@ function ProjectCover($$renderer, $$props) {
 				$$renderer.push(`<!--]--> `);
 				if (tile.poster) {
 					$$renderer.push(`<!--[0--><!---->`);
-					$$renderer.push(`<img${attr("src", tile.poster)} loading="lazy" decoding="async" alt="" draggable="false" class="svelte-lnw7ps" onerror="this.__e=event"/>`);
+					$$renderer.push(`<img${attr("src", tile.poster)} loading="lazy" decoding="async" alt="" draggable="false" class="svelte-lnw7ps"${attr_style("", { background: tile.kind === "image" || tile.kind === "pair" ? prefs.background : void 0 })} onerror="this.__e=event"/>`);
 					$$renderer.push(`<!---->`);
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--></div>`);
@@ -944,7 +944,7 @@ function Library($$renderer, $$props) {
 					href,
 					open: a.open || 0,
 					first: note ? href + "?v=" + note.v + "&c=" + note.id + "&queue=1" : "",
-					poster: !cover.unavailable && cover.poster ? media(p.id, a.id, cover.poster) : "",
+					poster: !cover.unavailable && cover.poster ? media(p.id, a.id, thumbnail(cover)) : "",
 					coverKind: kindOf(cover),
 					updated: v.activity || v.created,
 					detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1e3} kHz` : kinds[kindOf(v)],
@@ -1454,7 +1454,7 @@ function Library($$renderer, $$props) {
 											$$renderer.push(`<article${attr("data-media", item.kind)}${attr("data-select-key", selectable() && !item.locked ? item.favorite : void 0)}${attr_class("svelte-1e7uaob", void 0, {
 												"row": !prefs.grid,
 												"checked": checked
-											})}><a${attr("href", item.href)} class="item svelte-1e7uaob"${attr("aria-label", item.label)}${attr("draggable", selectable() ? false : void 0)}${attr("data-review-card", project ? item.favorite : void 0)}${attr("data-project-card", !project ? item.favorite : void 0)}${attr("data-kind", item.kind)}${attr("data-version", item.version)}${attr("data-w", item.source?.w)}${attr("data-h", item.source?.h)}${attr("data-offline", item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? "" : void 0)}><div${attr_class("poster svelte-1e7uaob", void 0, { "sound": item.coverKind === "audio" })}>`);
+											})}><a${attr("href", item.href)} class="item svelte-1e7uaob"${attr("aria-label", item.label)}${attr("draggable", selectable() ? false : void 0)}${attr("data-review-card", project ? item.favorite : void 0)}${attr("data-project-card", !project ? item.favorite : void 0)}${attr("data-kind", item.kind)}${attr("data-version", item.version)}${attr("data-w", item.source?.w)}${attr("data-h", item.source?.h)}${attr("data-offline", item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? "" : void 0)}><div${attr_class("poster svelte-1e7uaob", void 0, { "sound": item.coverKind === "audio" })}${attr_style("", { background: item.poster && (item.coverKind === "image" || item.coverKind === "pair") ? prefs.background : void 0 })}>`);
 											if (!project) {
 												$$renderer.push("<!--[0-->");
 												ProjectCover($$renderer, { tiles: item.preview });

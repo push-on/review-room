@@ -23,7 +23,7 @@ function fitPicture(frame, w, h) {
 		height
 	};
 }
-/** A still poster is a 640 by 360 JPEG with the picture centred in a
+/** A still poster is a 640 by 360 thumbnail with the picture centred in a
 * 624 by 344 window. Account for the matte in both grid and list view.
 * @param {Box} frame @param {number} w @param {number} h @param {boolean} still */
 function posterPicture(frame, w, h, still) {

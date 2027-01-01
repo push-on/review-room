@@ -1,4 +1,4 @@
-import { i as cutMap, t as alignedTime } from "./history.js";
+import { a as thumbnail, i as cutMap, t as alignedTime } from "./history.js";
 import { a as TOOLS, c as isTap, d as strokeWidth, f as styleMenu, i as pathName, l as markStyle, n as copiedPaths, o as bounds, p as tapDiameter, r as localPaths } from "./local-paths.js";
 import { Ft as attr, Gt as escape_html, Ht as run, It as clsx, Wt as clsx$1, _ as getContext, a as bind_props, c as ensure_array_like, f as spread_props, i as await_block, l as head, mt as snapshot, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as hasContext, y as setContext } from "./server2.js";
 import { $t as userColor, A as boolToStr, At as setMargin, B as watch$2, Bt as ago, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as errorText, H as attachRef$1, Ht as byTime, It as toast, J as afterTick$1, Jt as mediaZoomKey, Kt as imageResolution, M as boolToTrueOrUndef, Mt as toScreen, N as createBitsAttrs, Nt as toSource, Ot as rulerTicks, Pt as verticalPreset, Qt as typing, Rt as COLORS, St as watchProject, Tt as guideSettings, U as DOMContext$1, Ut as bytes, V as Context$1, Vt as api, Wt as clock$1, Xt as stamp, Z as mergeProps$1, Zt as tcode, _t as settings, a as Icon, an as createSubscriber, bt as togglePin, c as cn, cn as onDestroy, dt as app, en as within, ft as panelNames, g as getEventTargetClosest, gt as resetLayout, ht as protect, i as Control_hint, in as SvelteMap, it as boxWith$1, jt as sides, k as boolToEmptyStrOrUndef, kt as sampleColor, ln as tick, mt as prefs, nn as on, on as displayScale, pt as panels, qt as media, r as tv, t as Button, tn as createAttachmentKey, ut as StyleToObject, v as createId, vt as switchFavorite, wt as guideGeometry, zt as STATUS } from "./button.js";
@@ -12004,7 +12004,7 @@ function ReferencePicker($$renderer, $$props) {
 									close();
 								},
 								children: ($$renderer) => {
-									if (item?.version?.poster) $$renderer.push(`<!--[0--><img loading="lazy" alt=""${attr("src", media(r.pid, item.aid, item.version.poster))} class="svelte-mtv7p0"/>`);
+									if (item?.version?.poster) $$renderer.push(`<!--[0--><img loading="lazy" alt=""${attr("src", media(r.pid, item.aid, thumbnail(item.version)))} class="svelte-mtv7p0"${attr_style("", { background: still(item.version) ? prefs.background : void 0 })}/>`);
 									else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> <span class="info svelte-mtv7p0"><span class="cut">${escape_html(row.title)}</span> <span class="meta svelte-mtv7p0">`);
 									if (!item) {
@@ -19578,7 +19578,7 @@ function Filmstrip($$renderer, $$props) {
 												...attributes$1,
 												"aria-label": a.title + " v" + v.n + duration
 											}, "svelte-1sybw29")}><span class="thumb svelte-1sybw29">`);
-											if (v.poster && !v.unavailable) $$renderer.push(`<!--[0--><img loading="lazy" draggable="false" decoding="async"${attr("src", media(r.pid, a.id, v.poster))} alt="" class="svelte-1sybw29"/>`);
+											if (v.poster && !v.unavailable) $$renderer.push(`<!--[0--><img loading="lazy" draggable="false" decoding="async"${attr("src", media(r.pid, a.id, thumbnail(v)))} alt="" class="svelte-1sybw29"${attr_style("", { background: still(v) ? prefs.background : void 0 })}/>`);
 											else if (v.kind === "audio") {
 												$$renderer.push("<!--[1-->");
 												Audio_lines($$renderer, {});

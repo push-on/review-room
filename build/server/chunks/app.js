@@ -959,10 +959,12 @@ function focusAreas(list, w, h) {
 		};
 	});
 }
-/** @param {string} source @param {ReturnType<typeof focusAreas>} areas @param {number} [t] */
-function poster(source, areas, t = 0) {
+/** @param {string} source @param {ReturnType<typeof focusAreas>} areas @param {number} [t] @param {boolean} [alpha] */
+function poster(source, areas, t = 0, alpha = false) {
 	const a = areas[0];
-	const filter = `[0:v]format=rgba,${a ? `crop=${a.width}:${a.height}:${a.x}:${a.y},` : ""}scale=624:344:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black@0[img];color=c=0xe6e5e3:s=640x360[bg];[bg][img]overlay=shortest=1`;
+	const crop = a ? `crop=${a.width}:${a.height}:${a.x}:${a.y},` : "";
+	if (alpha) return picture(source, `format=rgba,${crop}scale=624:344:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black@0,format=rgba`);
+	const filter = `[0:v]format=rgba,${crop}scale=624:344:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black@0[img];color=c=0xe6e5e3:s=640x360[bg];[bg][img]overlay=shortest=1`;
 	return t < 0 ? ffbytes([
 		"-i",
 		source,
@@ -1170,13 +1172,11 @@ function ingest(store, pid, source, name, opt = {}) {
 				const small = mip(main, w, h, areas.length ? 0 : levels);
 				const card = canvas().createCanvas(640, 360);
 				const ctx = card.getContext("2d");
-				ctx.fillStyle = "#e6e5e3";
-				ctx.fillRect(0, 0, 640, 360);
 				const scale = Math.min(624 / crop.width, 344 / crop.height);
 				const cw = crop.width * scale, ch = crop.height * scale;
 				ctx.drawImage(small, crop.x, crop.y, crop.width * small.width / w, crop.height * small.height / h, (640 - cw) / 2, (360 - ch) / 2, cw, ch);
-				previews.set("poster.jpg", card.encodeSync("jpeg", 92));
-			} else previews.set("poster.jpg", poster(main, areas, -1));
+				previews.set("poster.png", card.encodeSync("png"));
+			} else previews.set("poster.png", poster(main, areas, -1, true));
 			for (const [side, file] of [["render", main], ["reference", ref]]) {
 				if (!file || !side) continue;
 				/** @param {number} level @param {number} index */
@@ -1278,7 +1278,8 @@ function ingest(store, pid, source, name, opt = {}) {
 					writeJSON(path.join(stage, "link.json"), links);
 					commit(path.join(stage, "link.json"), ".link.json");
 				}
-				if (previews.has("poster.jpg")) v.poster = prefix + (isImage ? ".poster.jpg" : ".jpg");
+				if (previews.has("poster.png")) v.poster = prefix + ".poster.png";
+				else if (previews.has("poster.jpg")) v.poster = prefix + ".jpg";
 				if (isImage) commit(content, ref ? ".pair" : ".image");
 				else if (!linked) commit(main, ext);
 				return {
@@ -1318,7 +1319,7 @@ function locate(store, pid, aid, name, project) {
 	let file;
 	let generate = "";
 	if (name === v.file || name === v.pair?.reference) file = input;
-	else if (name === v.poster) {
+	else if (name === v.poster || still && v.poster === "v" + v.n + ".poster.jpg" && sub === "poster.png") {
 		file = managed(folder(store, pid, aid, v), still ? sub : name);
 		generate = "poster";
 	} else if (piece && (piece[1] === "render" || v.pair) && still && +piece[2] <= still.levels) {
@@ -1782,7 +1783,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.5.4";
+var VERSION = "3.5.5";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
