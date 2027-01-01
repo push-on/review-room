@@ -4,7 +4,7 @@
  import {confirmAction} from '#lib/client/prompts.svelte.js';
  import {invalidateAll} from '$app/navigation';
  import {app} from '#lib/client/state.svelte.js';
- import type {Summary} from '#lib/types.js';
+ import type {Summary, Project} from '#lib/types.js';
  import Range from './Range.svelte';
  import {Switch} from '#lib/components/ui/switch/index.js';
  import {toast} from '#lib/client/notices.js';
@@ -14,6 +14,25 @@
  type TrashEntry = {id:string;pid:string;rev:number;project:string;title:string;bytes:number;versions:string};
  let reviews=$state<TrashEntry[]>([]);
  let cfg=$state({days:30,limitGB:0,cleanup:false});
+ let project=$state.raw<Project>();
+ async function showVersions(pid:string){
+  if(working)return;
+  if(project?.id===pid){project=undefined;return}
+  working=true;failure='';
+  try{project=await api<Project>('GET','/api/projects/'+pid+'?asset=')}
+  catch(e){failure=errorText(e)}finally{working=false}
+ }
+ async function trashRejected(p:Project,asset:string,title:string,v:number){
+  if(working||!await confirmAction('Move rejected version to Trash?',p.title+' / '+title+' / V'+v+' and its notes can be restored together. Other versions stay in place.','Move to Trash'))return;
+  working=true;failure='';
+  try{
+   await api('POST','/api/projects/'+p.id+'/bin',{action:'trash_rejected',asset,v,rev:p.rev});
+   app.generation++;await invalidateAll();toast.success('V'+v+' moved to Trash');
+  }catch(e){failure=errorText(e)}finally{project=undefined;await refresh();working=false}
+ }
+ const rejected=$derived(project&&!project.keep ? project.assets.flatMap(a=>a.keep||a.versions.length<2?[]:
+  a.versions.filter(v=>v.status==='rejected'&&!v.keep&&!project?.assets.some(other=>other.references?.some(r=>r.asset===a.id&&r.version===v.n)))
+   .map(v=>({asset:a.id,title:a.title,n:v.n}))) : []);
  async function save(){
   try{cfg=await api('POST','/api/storage',{...cfg,action:'policy'});app.generation++;toast.success('Cloud settings saved')}
   catch(e){failure=errorText(e)}
@@ -60,7 +79,16 @@
 {/if}
 {#each [...visible].sort((a,b)=>(b.bytes||0)-(a.bytes||0)) as row}
  <div class="setting"><span>{row.title}<br/>{bytes(row.bytes||0)}</span>
+ {#if tab==='storage'}<Button disabled={working} aria-expanded={project?.id===row.id} onclick={()=>showVersions(row.id)}>Rejected versions</Button>{/if}
  {#if row.trash}<Button disabled={working} onclick={()=>change(row)}>Restore</Button><Button disabled={working} variant="destructive" onclick={()=>change(row,true)}>Delete</Button>{/if}</div>
+ {#if tab==='storage'&&project?.id===row.id}
+  {@const current=project}
+  {#each rejected as item}
+   <div class="setting review-row"><span>{item.title} / V{item.n}</span>
+    <Button disabled={working} onclick={()=>trashRejected(current,item.asset,item.title,item.n)}>Move to Trash</Button>
+   </div>
+  {:else}<p class="fine">No rejected versions eligible for Trash.</p>{/each}
+ {/if}
 {/each}
 <style>
  .review-row {flex-wrap:wrap;gap:6px}

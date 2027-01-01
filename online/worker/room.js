@@ -632,7 +632,12 @@ async function route(req, env) {
       await write(db, p);
       return json({ok:true, rev:p.rev});
     }
-    requireValue(b.action === "delete_review");
+    if (b.action === "trash_rejected") {
+      requireValue(Number.isSafeInteger(b.v) && b.v > 0, "Select a version");
+      const asset = Store.asset(p, b.asset);
+      requireValue(asset.versions.length > 1 && Store.version(asset, b.v).status === "rejected",
+        "Choose a rejected version with another version remaining", 409);
+    } else requireValue(b.action === "delete_review");
     const entry = takeReview(p, b.asset, b.v);
     (p.reviewTrash ||= []).push(entry);
     await write(db, p);

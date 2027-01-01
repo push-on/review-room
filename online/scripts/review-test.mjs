@@ -52,6 +52,15 @@ const { asset: ref } = await call(path + "/upload", {
 });
 const route = path + "/assets/" + asset;
 await call(route, { v: 2, status: "approved" }, "PATCH");
+const perVersion = (v,rev,status=200) => call(path+"/bin", {action:"trash_rejected",asset,v,rev},"POST",status);
+await perVersion(2,(await call(path)).rev,409);
+await call(route, {v:1,status:"rejected"}, "PATCH");
+const prevRev=(await call(path)).rev;
+await perVersion(1,prevRev-1,409);
+const savedVersion=await perVersion(1,prevRev);
+assert.deepEqual((await call(path)).assets.find(a=>a.id===asset).versions.map(v=>[v.n,v.status]),[[2,"approved"]]);
+await call(path+"/bin",{action:"restore_review",rev:savedVersion.rev,trash_id:savedVersion.trash_id});
+assert.deepEqual((await call(path)).assets.find(a=>a.id===asset).versions.map(v=>v.n),[1,2]);
 await call(route + "/cuts", { v: 2, cuts: [{ start: 1, end: 2 }] });
 const note = await call(path + "/comments", {
   asset,

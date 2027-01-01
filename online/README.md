@@ -2,6 +2,10 @@
 
 Owner-only site at https://review-room.pushon.chatgpt.site. Sign in with the same ChatGPT account. The desktop board remains isolated. Only explicitly uploaded previews travel to R2. D1 holds projects, review state and account favourites. Device layout and unsent drafts stay local.
 
+## What changed in 3.4.1
+
+In Settings > Storage, open Rejected versions beside a project. Move one rejected version to Trash and restore it with its notes under Settings > Trash. The last version, protected items and attached references stay in place.
+
 ## What changed in 3.4.0
 
 The library has a dismissible update notice. Reopen it in Settings → Help. Create nested projects or folders from the project header. Move reviews without changing their links. Use the split comparison controls to change either version. Drop a file onto an open viewer for a temporary reference that stays in the tab. Desktop comments can float, resize or dock. Phone comments use a keyboard-aware sheet.
