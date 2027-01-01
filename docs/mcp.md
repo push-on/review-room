@@ -45,6 +45,8 @@ Each line below is an example argument object for **manage_library**. Substitute
 
 ## Remove only requested reviews
 
+For a single rejected version, read the asset with `list_projects` and `structured: true`. Call `manage_library` with `action: "trash_version"`, `project`, `asset`, numeric `version` and current project `rev`. Keep the returned `trash_id` for restore. Refresh the revision before each request. This preserves version numbers and moves only the selected version and its feedback. Individual versions are restore-only. Protected versions, attached references, pending recovery copies and the last version cannot be moved this way. Never broaden a version request to an asset.
+
 Read the current project `rev` first. Use `manage_library` with action `trash_asset`, `project`, `asset` and `rev` for one asset including all versions and replies. For an entire project use `trash_project`, `project` and `rev`. Subprojects stay separate. If the revision changed, re-read and check the target. Never turn a failed asset request into a project request.
 
 Use `list_trash` and `restore` with the exact `trash_id`. Permanent purge needs explicit permission for that entry, action `purge`, its `trash_id` and `confirm: "permanently-delete"`. Automatic cleanup never purges manually trashed assets. Originals remain outside Review Room. Never purge a source file or clear the library during an upgrade.

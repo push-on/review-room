@@ -96,6 +96,29 @@ test('all local MCP tools round-trip on a disposable review', {skip:!available,t
 	manage('restore',{trash_id});
 	assert.equal(tree().assets.find(a=>a.id==='still').versions.length,2);
 	assert.ok(call('list_comments',{project,structured:true}).includes(comment_id));
+	// Two mixed stacks, seven rejections, approved V7 and two pending siblings.
+	const face = { project, asset: 'face' };
+	call('add_image',{project,title:'Face',file:png,mode:'link'});
+	call('add_image',{...face,file:reference,mode:'link'});
+	for (let n=3;n<=8;n++) call('add_image',{...target,file:png,mode:'link'});
+	call('set_status',{...target,status:'approved',version:7});
+	call('set_status',{...target,status:'needs-review',version:4});
+	const ids = [];
+	const versions = asset => tree().assets.find(a=>a.id===asset).versions;
+	for (const [stack, numbers] of [[face,[2]],[target,[1,2,3,5,6,8]]]) {
+		for (const version of numbers) {
+			call('set_status',{...stack,status:'rejected',version});
+			ids.push(manage('trash_version',{...stack,version,rev:tree().rev}).trash_id);
+		}
+	}
+	assert.deepEqual(versions('face').map(v=>[v.n,v.status]),[[1,'needs-review']]);
+	assert.deepEqual(versions('still').map(v=>[v.n,v.status]),[[4,'needs-review'],[7,'approved']]);
+	assert.ok(!call('list_comments',{project,structured:true}).includes(comment_id));
+	assert.equal(manage('list_trash').trash.filter(t=>ids.includes(t.trash_id) && t.version).length,7);
+	assert.match(call('add_image',{...target,file:png,mode:'link'}),/still v9/);
+	for (const trash_id of ids.reverse()) manage('restore',{trash_id});
+	assert.deepEqual(versions('still').map(v=>v.n),[1,2,3,4,5,6,7,8,9]);
+	assert.ok(call('list_comments',{project,structured:true}).includes(comment_id));
 	const removed = manage('trash_project',{project,rev:tree().rev});
 	manage('purge',{trash_id:removed.trash_id,confirm:'no'},true);
 	manage('purge',{trash_id:removed.trash_id,confirm:'permanently-delete'});

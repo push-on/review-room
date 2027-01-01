@@ -8,6 +8,7 @@ import { Store } from '../src/lib/server/core.js';
 import {
 	inventory,
 	moveToTrash,
+	trashVersion,
 	removeSelection,
 	protect,
 	restore,
@@ -37,7 +38,46 @@ function fixture(t, number = 3) {
 	return { store, pid, aid, media, dir, target: { pid, aid, v: 1 } };
 }
 
-// Build a historical partial Trash entry without a production path for new ones.
+test('individual Trash fails closed and restores only the rejected version and its thread', t => {
+	const {store,pid,aid,media} = fixture(t);
+	const current = () => ({pid,aid,v:2,rev:store.require(pid).rev});
+	const stale = current();
+	assert.throws(()=>trashVersion(store,stale), /rejected/);
+	store.edit(pid,p=>{
+		const a = p.assets[0];
+		a.versions[0].keep = true;
+		a.versions[1].status = 'rejected';
+		a.versions[2].status = 'approved';
+		a.references = [{asset:aid,version:2}];
+	});
+	assert.throws(()=>trashVersion(store,stale), /changed/);
+	assert.throws(()=>trashVersion(store,current()), /reference/);
+	store.edit(pid,p=>{p.assets[0].references=[]});
+	assert.throws(()=>trashVersion(store,{...current(),v:undefined}));
+	assert.throws(()=>trashVersion(store,{...current(),v:3}), /rejected/);
+	assert.throws(()=>trashVersion(store,{...current(),v:9}), /no longer exists/);
+	protect(store,{pid,aid,v:2},true);
+	assert.throws(()=>trashVersion(store,current()),/protection/);
+	protect(store,{pid,aid,v:2},false);
+	const note = store.addComment(pid,{asset:aid,v:2,t:0,text:'move'});
+	store.patchComment(pid,note.id,{reply:'reply'});
+	const keep = store.addComment(pid,{asset:aid,v:3,t:0,text:'stay'});
+	const before = store.require(pid);
+	const id = trashVersion(store,current());
+	const after = store.require(pid);
+	assert.deepEqual(after.assets[0].versions,before.assets[0].versions.filter(v=>v.n!==2));
+	assert.deepEqual(after.comments.map(c=>c.id),[keep.id]);
+	assert.equal(fs.existsSync(path.join(media,'v2.mp4')),false);
+	assert.throws(()=>purge(store,id),/whole projects/);
+	restore(store,id);
+	assert.deepEqual(store.require(pid).comments.find(c=>c.id===note.id),before.comments.find(c=>c.id===note.id));
+	assert.deepEqual(fs.readFileSync(path.join(media,'v2.mp4')),Buffer.alloc(2000,2));
+	const lone = fixture(t,1);
+	lone.store.edit(lone.pid,p=>{p.assets[0].versions[0].status='rejected'});
+	assert.throws(()=>trashVersion(lone.store,{...lone.target,rev:lone.store.require(lone.pid).rev}),/last version/);
+});
+
+// Build a historical partial Trash entry.
 // The current product must still restore older notes, versions and reserved IDs.
 function previousTrash(store, { pid, aid, v }) {
 	const id = randomBytes(10).toString('hex');

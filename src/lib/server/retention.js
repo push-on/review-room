@@ -122,6 +122,9 @@ export function evaluate(p, cfg, busy, time) {
 				asset: a.title,
 				name: v.name,
 				status: v.status,
+				rev: p.rev || 0,
+				canTrashVersion: v.status === 'rejected' && a.versions.length > 1 && !protectedBy &&
+					!v.recoveryCopy && !referenced.has(aid + '/' + v.n),
 				kind: v.pair ? 'pair' : v.kind || 'video',
 				linked: !!v.linked,
 				recoveryCopy: !!v.recoveryCopy,
@@ -186,6 +189,7 @@ function binList(store, info, cfg, time) {
 			id,
 			legacy,
 			whole,
+			...(m.selectedVersion ? { asset: m.assets[0].id, version: m.selectedVersion } : {}),
 			manualPurge: whole || (!legacy && selectedAssetEntry(m)),
 			title: legacy ? m.asset.title || id : m.title,
 			project: m.project?.title || '',
@@ -334,10 +338,19 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 	return transferSelection(store, target, time, automatic);
 }
 
+/** @param {Store} store @param {{pid:string,aid:string,v:number,rev:number}} target */
+export function trashVersion(store, target) {
+	if (!target || !target.aid || !Number.isSafeInteger(target.v) ||
+		!Number.isSafeInteger(target.rev) || target.rev < 0)
+		throw new HttpError(400, 'Select a version and current project revision');
+	guard(target);
+	return transferSelection(store, target, Date.now());
+}
+
 /** Asset removal is only reachable through the revision-checked selection route.
  * @param {Store} store @param {Target & {rev?:number}} target @param {number} time @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function transferSelection(store, target, time, automatic) {
-	const { pid, aid } = target;
+	const { pid, aid, v } = target;
 	return withLock(path.join(store.root, '.lock'), () => {
 		const p = store.require(pid);
 		if (target.rev !== undefined && (p.rev || 0) !== target.rev)
@@ -364,7 +377,15 @@ function transferSelection(store, target, time, automatic) {
 		if (p.keep) throw new HttpError(409, 'Remove project protection first');
 		for (const a of p.assets) {
 			if (aid && a.id !== aid) continue;
-			const versions = a.versions;
+			const versions = v === undefined ? a.versions : a.versions.filter((/** @type {any} */ x) => x.n === v);
+			if (v !== undefined && versions.length) {
+				if (a.versions.length === 1) throw new HttpError(409, 'Cannot remove the last version');
+				if (versions[0].status !== 'rejected') throw new HttpError(409, 'Only rejected versions can be moved');
+				if (versions[0].recoveryCopy) throw new HttpError(409, 'Recovery copy pending');
+				for (const source of p.assets)
+					for (const ref of source.references || [])
+						if (ref.asset === aid && ref.version === v) throw new HttpError(409, 'Attached reference');
+			}
 			if (!versions.length) continue;
 			if (a.keep || versions.some((/** @type {any} */ x) => x.keep))
 				throw new HttpError(409, 'Remove protection first');
@@ -389,7 +410,8 @@ function transferSelection(store, target, time, automatic) {
 		const id = newId() + newId(),
 			dir = trashPath(store, id);
 		if (aid && !assets.length) throw new HttpError(404, 'Review no longer exists');
-		const comments = aid ? p.comments.filter((/** @type {any} */ c) => c.asset === aid) : p.comments;
+		const matches = (/** @type {any} */ c) => c.asset === aid && (v === undefined || c.v === v);
+		const comments = aid ? p.comments.filter(matches) : p.comments;
 		const m = {
 			format: 3,
 			id,
@@ -402,12 +424,17 @@ function transferSelection(store, target, time, automatic) {
 			comments,
 			project: { title: p.title, created: p.created },
 			whole: !aid,
-			...(aid ? { selectedAsset: aid } : {}),
-			title: aid ? assets[0].title : p.title
+			...(v !== undefined ? { selectedVersion: v } : aid ? { selectedAsset: aid } : {}),
+			title: v !== undefined ? assets[0].title + ' · V' + v : aid ? assets[0].title : p.title
 		};
-		p.reserved = [...new Set([...(p.reserved || []), ...assets.map((a) => a.id)])];
-		p.assets = aid ? p.assets.filter((/** @type {any} */ a) => a.id !== aid) : [];
-		p.comments = aid ? p.comments.filter((/** @type {any} */ c) => c.asset !== aid) : [];
+		if (v !== undefined) {
+			const asset = assetOf(p, String(aid));
+			asset.versions = asset.versions.filter((/** @type {any} */ x) => x.n !== v);
+		} else {
+			p.reserved = [...new Set([...(p.reserved || []), ...assets.map((a) => a.id)])];
+			p.assets = aid ? p.assets.filter((/** @type {any} */ a) => a.id !== aid) : [];
+		}
+		p.comments = aid ? p.comments.filter((/** @type {any} */ c) => !matches(c)) : [];
 		if (!aid) p.archived = id;
 		p.lastTransfer = m.token;
 		fs.mkdirSync(dir, { recursive: true });
