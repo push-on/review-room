@@ -1,5 +1,4 @@
 <script lang="ts">
-	import ReleaseNotice from './ReleaseNotice.svelte';
 	import { page } from '$app/state';
 	import LibraryTree from './LibraryTree.svelte';
 	import NewFolder from 'phosphor-svelte/lib/FolderPlusIcon';
@@ -31,7 +30,6 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
-	import Choice from '../app/Choice.svelte';
 	import StatusIcon from './StatusIcon.svelte';
 	import StatusOptions from './StatusOptions.svelte';
 	import Decisions from './Decisions.svelte';
@@ -398,7 +396,6 @@
 				<ToolButton label="Settings" side="bottom" onpointerenter={prepareSettings} onfocus={prepareSettings} onclick={() => settings()}><Gear /></ToolButton>
 			</header>
 			<section class="content">
-				<ReleaseNotice />
 				{#if !project}
 					<div class="topline">
 						<div class="heading">
@@ -423,32 +420,6 @@
 						<div class="heading">
 							<span class="folder-icon" data-project-icon={project.id}><FolderOpen aria-hidden="true" /></span>
 							<h1 title={title}>{title}</h1>
-							{#if shown.length}<span class="total">{shown.length}</span>{/if}
-							{#if owner}
-								<Menu label="Project options" class="icon" align="left">
-									{#snippet trigger()}<More />{/snippet}
-									{#snippet children(close)}
-										{#if all.length}
-											<div class="compact-actions">
-												<Button variant="ghost" size="room" class="menu-item" disabled={!!app.localRequest} onclick={(event) => { close(); chooseOriginal(undefined, event.shiftKey); }}><AddMedia />Open original</Button>
-												{#if selectable && shown.length}
-													<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); selectAll(); }}><SelectAll />Select all visible assets</Button>
-												{/if}
-											</div>
-										{/if}
-										<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); tree.create('folder'); }}><NewFolder />New folder</Button>
-										{#if !folder}
-											<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); tree.create('project'); }}><Subproject />New subproject</Button>
-										{/if}
-										<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); settings('storage', { pid: project!.id }); }}><Gear />Project storage</Button>
-									{/snippet}
-								</Menu>
-								{#if all.length}
-									<ToolButton class="project-add" label="Open original" disabled={!!app.localRequest} side="bottom"
-										hint="Open original · Shift-click for storage options"
-										onclick={(event) => chooseOriginal(undefined, event.shiftKey)}><AddMedia /></ToolButton>
-								{/if}
-							{/if}
 						</div>
 						<div class="spacer"></div>
 						{#if queue}
@@ -472,26 +443,23 @@
 							</Button>
 						{/if}
 						{#if all.length || type || status}
-							<div class="inline-filters">
-								<Choice label="Media type" bind:value={type} options={kindOptions} media />
-								<StatusOptions filter value={status} change={(next) => (status = next)} />
-							</div>
-							<div class="compact-filters">
-								<Menu label="Media options" active={!!(type || status)}>
-									{#snippet trigger()}<Filter />{/snippet}
-									{#snippet children(close)}
-										<div class="compact-sort">{@render sortChoices(close)}</div>
-										<span class="kicker">Status</span>
-										<StatusOptions filter value={status} change={(next) => (status = next)} />
-										<span class="kicker">Media type</span>
-										{#each kindOptions as [key, label]}
-											<Button size="room" variant="ghost" class="menu-item" onclick={() => { type = key; close(); }}>
-												{label}{#if type === key}<span class="spacer"></span><Check />{/if}
-											</Button>
-										{/each}
-									{/snippet}
-								</Menu>
-							</div>
+							<Menu label="Filters" active={!!(type || status)}>
+								{#snippet trigger()}<Filter />{/snippet}
+								{#snippet children(close)}
+									<div class="compact-sort">{@render sortChoices(close)}</div>
+									<span class="kicker">Status</span>
+									<StatusOptions filter value={status} change={(next) => (status = next)} />
+									<span class="kicker">Media type</span>
+									{#each kindOptions as [key, label]}
+										<Button size="room" variant="ghost" class="menu-item" aria-pressed={key === type} onclick={() => { type = key; close(); }}>
+											{label}{#if type === key}<span class="spacer"></span><Check />{/if}
+										</Button>
+									{/each}
+									{#if status || type}
+										<Button size="room" variant="ghost" class="menu-item" onclick={() => { type = ''; status = ''; close(); }}><X />Clear filters</Button>
+									{/if}
+								{/snippet}
+							</Menu>
 						{/if}
 					{:else}
 						<span class="muted">
@@ -500,7 +468,7 @@
 						</span>
 						<div class="spacer"></div>
 					{/if}
-					{#if selectable && shown.length}
+					{#if selectable && shown.length && (!project || chosen.length)}
 						<div class="bulk" role="group" aria-label="Selection" aria-busy={removing}>
 							<span class="sr-only" role="status">{chosen.length} selected</span>
 							{#if chosen.length && !full}
@@ -547,6 +515,23 @@
 						<Segment value="grid" aria-label="Grid view" title="Grid view"><Grid /></Segment>
 						<Segment value="list" aria-label="List view" title="List view"><List /></Segment>
 					</Segments>
+					{#if project && owner}
+						<Menu label="Project options">
+							{#snippet trigger()}<More />{/snippet}
+							{#snippet children(close)}
+								<Button variant="ghost" size="room" class="menu-item" disabled={!!app.localRequest}
+									aria-label="Open original" title="Shift-click for storage options" onclick={(event) => { close(); chooseOriginal(undefined, event.shiftKey); }}><AddMedia />Open original</Button>
+								{#if selectable && shown.length && !chosen.length}
+									<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); selectAll(); }}><SelectAll />Select all visible assets</Button>
+								{/if}
+								<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); tree.create('folder'); }}><NewFolder />New folder</Button>
+								{#if !folder}
+									<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); tree.create('project'); }}><Subproject />New subproject</Button>
+								{/if}
+								<Button variant="ghost" size="room" class="menu-item" onclick={() => { close(); settings('storage', { pid: project!.id }); }}><Gear />Project storage</Button>
+							{/snippet}
+						</Menu>
+					{/if}
 				</div>
 				<LibraryTree bind:this={tree} {project} projects={project ? directory : projects} {owner} {folder} {query} {clear} />
 				<div class="collection" class:rows={!prefs.grid} class:picking={chosen.length > 0} use:changePage={prefs.grid}>
@@ -989,8 +974,7 @@
 	.middot {
 		margin: 0 4px;
 	}
-	.toolbar :global(.sort),
-	.toolbar :global(.pick) {
+	.toolbar :global(.sort) {
 		background: transparent;
 	}
 	.collection {
@@ -1356,10 +1340,6 @@
 		.toolbar > .muted {
 			flex-basis: 100%;
 		}
-		.toolbar :global(.pick) {
-			flex: auto;
-			max-width: 48%;
-		}
 		.collection {
 			gap: 14px;
 			grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
@@ -1410,10 +1390,6 @@
 	@container library (max-width: 640px) {
 		.toolbar > .spacer {
 			display: none;
-		}
-		.toolbar :global(.pick) {
-			flex: 1 1 45%;
-			max-width: calc(50% - 4px);
 		}
 		.bulk {
 			margin-right: auto;
@@ -1470,31 +1446,24 @@
 		.decide { right: 5px; bottom: 3px; }
 	}
 
-	.compact-actions, .compact-sort { display: none; }
+	.compact-sort { display: none; }
 	@media (max-width: 700px) {
-		.compact-actions, .compact-sort { display: grid; }
-		.project-bar:not(.selecting) .bulk, .project-bar :global(.project-add), .project-bar :global(.sort) { display: none; }
+		.compact-sort { display: grid; }
+		.project-bar :global(.sort) { display: none; }
 	}
 	.project-bar { flex-wrap: nowrap; gap: 6px; }
 	.project-bar .heading { flex: 0 1 auto; gap: 5px; }
 	.project-bar h1 { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 	.project-bar .heading > :global(:not(h1)), .project-bar > :global(:not(.heading, .spacer)) { flex-shrink: 0; }
-	.project-bar .total { color: var(--second); background: transparent; padding: 0; }
 	.project-bar :global(.project-notes) { color: var(--second); gap: 5px; }
-	.inline-filters { display: flex; align-items: center; gap: 3px; }
-	.inline-filters :global(.statuses) { flex-wrap: nowrap; }
-	.compact-filters, .project-bar:not(.selecting) .bulk .divider,
-	.project-bar:not(.selecting) .bulk :global(button:disabled) { display: none; }
 	@container library (max-width: 920px) {
-		.inline-filters, .project-bar :global(.project-notes span), .project-bar :global(.sort span) { display: none; }
-		.compact-filters { display: flex; }
+		.project-bar :global(.project-notes span), .project-bar :global(.sort span) { display: none; }
 		.project-bar :global(.sort) { margin-left: 0; padding-inline: 6px; min-width: 36px; }
 		.project-bar .heading h1 { font-size: 17px; }
 	}
 	@container library (max-width: 640px) {
 		.project-bar, .project-bar .heading { gap: 1px; }
 		.project-bar .heading { flex: 1; }
-		.project-bar .total, .project-bar .folder-icon { display: none; }
 		.project-bar :global(.project-notes) { padding-inline: 4px; }
 		.project-bar .bulk { margin: 0; }
 		.project-bar.selecting > :global(:not(.bulk, .heading)) { display: none; }

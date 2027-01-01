@@ -312,13 +312,13 @@ test('owner can select assets, stale endpoints and cross-site requests cannot de
 	const note = store.addComment(pid, { asset: 'first', text: 'keep the thread', t: 0 });
 	store.patchComment(pid, note.id, { reply: 'still here' });
 	const page = await (await get('/p/' + pid)).text();
-	for (const label of ['Select all visible assets','Move to Trash','Delete permanently'])
-		assert.ok(page.includes('aria-label="' + label + '"'));
+	assert.match(page, /aria-label="Project options"/);
+	assert.equal(page.match(/aria-label="Filters"/g)?.length, 1);
+	assert.doesNotMatch(page, /aria-label="(?:Release notes|Media type|Filter by status|Select all visible assets|Delete permanently)"/);
 	assert.match(page,/data-select-key="batch\/first"/);
-	assert.match(page, /aria-label="Open original"/);
+	assert.doesNotMatch(page, /aria-label="Open original"/);
 	assert.match(page, /aria-label="Approve first v1"/);
 	assert.match(page, /aria-label="Reject first v1"/);
-	assert.match(page, /aria-label="Filter by status"/);
 	assert.doesNotMatch(page, /status-dot/);
 	const home = await (await get('/')).text();
 	assert.doesNotMatch(home, /aria-label="Approve Batch/);
@@ -334,10 +334,6 @@ test('owner can select assets, stale endpoints and cross-site requests cannot de
 		for (const label of ['Search', 'Help', 'Settings'])
 			assert.ok(header.includes('aria-label="' + label + '"'));
 	}
-	const filters = page.match(/aria-label="Filter by status"[\s\S]*?<\/div>/)?.[0];
-	assert.ok(filters);
-	assert.doesNotMatch(filters, /Needs review|In progress|Changes requested/);
-	assert.match(filters, /All statuses[\s\S]*Approved[\s\S]*Rejected/);
 	const remove = () => ({
 		action: 'remove', scope: 'asset', permanent: false,
 		items: ['first', 'second'].map((aid) => ({ pid, aid, rev: store.require(pid).rev }))
