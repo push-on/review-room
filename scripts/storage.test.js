@@ -555,7 +555,7 @@ test('eviction ignores unrelated folders, even with a cache-shaped filename', as
 	const before = scan(dir).used;
 	fs.writeFileSync(path.join(outside, 'unrelated'), Buffer.alloc(1000));
 	assert.equal(scan(dir).used, before);
-	assert.equal(clearCache(store), 10);
+	assert.equal(clearCache(store), fs.statfsSync(dir).bsize);
 	assert.ok(fs.existsSync(orphan) && fs.existsSync(unused) && !fs.existsSync(cache));
 });
 

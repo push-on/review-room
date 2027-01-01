@@ -1,10 +1,12 @@
 // Real source entry point included in npm packages. The Node adapter's server
 // bundle and the CLI must agree on both the storage format and the lock.
+import { maintainCache, reserveImport } from './cache.js';
+import { segment } from './segments.js';
 import { parentPort, workerData } from 'node:worker_threads';
 import { findOriginals, linkOriginals, settleCopies } from './originals.js';
 import { Store, HttpError } from './core.js';
 import { generate, relink } from './media.js';
-import { reserve, scan, settings } from './space.js';
+import { scan, settings } from './space.js';
 import { inventory, cleanup, clearCache, recoverLibrary, moveToTrash, trashVersions, trashVersion, removeSelection, purge, restore } from './retention.js';
 
 const store = new Store(workerData.root);
@@ -21,11 +23,15 @@ function run(job) {
 	};
 	switch (job.type) {
 		case 'reserve':
-			return reserve(store.root, job.pid, job.bytes);
+			return reserveImport(store.root, job.pid, job.bytes);
 		case 'import':
 			return store.addMedia(job.pid, job.file, job.name, { ...job.options, progress });
 		case 'relink':
 			return relink(store, job.pid, job.aid, job.v, job.file, job.reference);
+		case 'maintain-cache':
+			return maintainCache(store.root);
+		case 'segment':
+			return segment(store, job);
 		case 'generate':
 			return generate(store, job.pid, job.aid, job.name);
 		case 'find-originals':
@@ -64,9 +70,9 @@ function run(job) {
 			throw new HttpError(400, 'Unknown library operation');
 	}
 }
-parentPort?.on('message', (job) => {
+parentPort?.on('message', async (job) => {
 	try {
-		parentPort?.postMessage({ ok: true, result: run(job) });
+		parentPort?.postMessage({ ok: true, result: await run(job) });
 	} catch (e) {
 		const code = e instanceof HttpError ? e.code : e instanceof RangeError ? 400 : 500;
 		const error =

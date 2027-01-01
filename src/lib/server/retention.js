@@ -2,7 +2,8 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { entries, HttpError, managed, newId, now, readJSON, SAFE, walk, writeJSON, withLock } from './files.js';
 import { liveReviews } from './reviews.js';
-import { scan, settings, validate, evict, reapJobs } from './space.js';
+import { cacheMeter, maintainCache } from './cache.js';
+import { scan, settings, validate, reapJobs } from './space.js';
 
 /** @typedef {import('./core.js').Store} Store */
 /** @typedef {{pid:string,aid?:string,v?:number}} Target */
@@ -254,6 +255,7 @@ export function inventory(store, active = [], changes = {}, time = Date.now()) {
 		reserved: info.reserved,
 		bundles: info.bundles,
 		evictable: info.evictable,
+		cache: cacheMeter(store.root),
 		rows,
 		projects,
 		candidates,
@@ -831,5 +833,5 @@ export function cleanup(store, active, manual = null, time = Date.now()) {
 
 /** @param {Store} store */
 export function clearCache(store) {
-	return withLock(path.join(store.root, '.lock'), () => evict(store.root, scan(store.root), Infinity));
+	return maintainCache(store.root, true);
 }

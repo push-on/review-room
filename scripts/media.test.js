@@ -7,6 +7,7 @@ import { execFileSync, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createCanvas, Image } from '@napi-rs/canvas';
 import { ff, Store } from '../src/lib/server/core.js';
+import { segment } from '../src/lib/server/segments.js';
 import { generate, locate, relink } from '../src/lib/server/media.js';
 import { inventory, moveToTrash, restore, purge, saveSettings, clearCache } from '../src/lib/server/retention.js';
 import { cutMap, alignedTime, cleanChanges } from '../src/lib/history.js';
@@ -66,7 +67,7 @@ test('time ranges, waveform generation, revision history and status survive audi
 	assert.equal(note.end, 0.95);
 	assert.throws(() => store.addComment(pid, { asset, t: 1, end: 0.2, text: 'bad' }), /Range/);
 	assert.throws(() => store.addComment(pid, { asset, t: 1, pins: [{ x: 0, y: 0 }] }), /Audio/);
-	generate(store, pid, asset, 'v1.peaks.json');
+	assert.ok(generate(store, pid, asset, 'v1.peaks.json').length > 0);
 	const envelope = JSON.parse(fs.readFileSync(locate(store, pid, asset, 'v1.peaks.json').file));
 	assert.equal(envelope.bands.length, 2);
 	assert.ok(envelope.bands[0].length >= 199 && envelope.bands[0].some((x) => x > 0));
@@ -173,7 +174,7 @@ test('identical managed references reuse physical files and outlive another proj
 	if (fs.statSync(p1).nlink > 1) {
 		assert.equal(fs.statSync(p1).ino, fs.statSync(p2).ino);
 		assert.equal(fs.statSync(preview1).ino, fs.statSync(preview2).ino);
-		assert.ok(fs.statSync(preview2).nlink >= 2);
+		assert.equal(preview1,preview2); // One shared entry outside both recoverable bundles.
 		assert.ok(stats.evictable >= fs.statSync(preview1).size);
 		clearCache(store);
 		generate(store, pid, asset, 'v1.reference.0.0.png');
@@ -411,4 +412,27 @@ test('large linked images keep native RGB, tile boundaries and transparent paddi
 	assert.equal(pixel(52, 377)[3], 0);
 	fs.appendFileSync(file, 'changed');
 	assert.throws(() => generate(store, pid, asset, 'v1.render.0.4.png'), /missing or changed/);
+});
+
+test('playback copies cancel, never upscale, reuse exact segments and preserve the original',requiresMedia,async t=>{
+	const {store,pid,sample,add}=workspace(t);
+	const file=sample('clip.mp4','testsrc2=size=320x180:duration=5','-c:v','libx264');
+	const original=fs.readFileSync(file);
+	const {asset:aid}=add(file);
+	const cancel=new Int32Array(new SharedArrayBuffer(4));
+	const request={pid,aid,version:1,height:720,start:0,cancel};
+	const task=segment(store,request);
+	Atomics.store(cancel,0,1);
+	await assert.rejects(task,/Cancelled|unavailable/);
+	assert.equal(inventory(store).cache.reserved,0);
+	Atomics.store(cancel,0,0);
+	const data=await segment(store,{...request,start:4});
+	assert.deepEqual(await segment(store,{...request,start:4}),data);
+	const meta=JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-of','json','pipe:0'],
+		{input:data,windowsHide:true})).streams[0];
+	assert.deepEqual([meta.codec_name,meta.width,meta.height],['h264',320,180]);
+	saveSettings(store,{playback:'original'});
+	await assert.rejects(segment(store,{...request,start:4}),/Original only/);
+	clearCache(store);
+	assert.deepEqual(fs.readFileSync(file),original);
 });

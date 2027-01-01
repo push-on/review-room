@@ -183,6 +183,9 @@ export class Playback {
 			el.muted = prefs.muted || this.sound !== i || this.reversed;
 		}
 	}
+	canProxy(i: Slot) {
+		return this.playing && !this.dragging && !this.reversed && !this.seekRaf && !this.gap(i);
+	}
 	private master(): Slot {
 		if (!this.versions[1]) return 0;
 		const first = this.tracks[0];

@@ -1,3 +1,4 @@
+import { releaseWorkerCache } from './cache.js';
 import { makeMeter } from './meter.js';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
@@ -14,7 +15,7 @@ type Task = {
 type Slot = { image?: string; worker: Worker; current?: Task; idle?: NodeJS.Timeout };
 const slots = new Set<Slot>();
 export const sidebarMeter = makeMeter(() => job({ type: 'meter' }));
-const changesStorage = new Set(['import', 'generate', 'cleanup', 'cache', 'trash', 'trash-version', 'trash-versions', 'remove',
+const changesStorage = new Set(['segment', 'maintain-cache', 'import', 'generate', 'cleanup', 'cache', 'trash', 'trash-version', 'trash-versions', 'remove',
 	'purge', 'restore', 'link-originals', 'use-snapshots', 'release-copies', 'relink']);
 const pending: Task[] = [];
 // The launcher must also wait for media work that outlives a disconnected client.
@@ -27,6 +28,7 @@ function start() {
 	const worker = new Worker(path.join(process.env.REVIEWROOM_APP || process.cwd(), 'src/lib/server/worker.js'), {
 		workerData: { root: defaultRoot() }
 	});
+	const id=worker.threadId;
 	const slot: Slot = { worker };
 	slots.add(slot);
 	worker.on('message', (msg) => {
@@ -50,6 +52,7 @@ function start() {
 		slot.current?.reject(new HttpError(500, 'Media worker failed'));
 	});
 	worker.on('exit', () => {
+		if(slot.current) try { releaseWorkerCache(defaultRoot(),id); } catch { /* Keep uncertain allocations charged. */ }
 		slots.delete(slot);
 		slot.current?.reject(new HttpError(500, 'Media worker stopped'));
 		pump();
@@ -63,6 +66,7 @@ function pump() {
 		// media jobs can continue on the second worker without queue blocking.
 		let slot: Slot | undefined, image: string | undefined;
 		const index = pending.findIndex(({ payload, signal }) => {
+			if (payload.type === 'segment' && [...slots].some(s => s.current?.payload.type === 'segment')) return false;
 			const side = payload.type === 'generate' && /^v\d+\.(render|reference)\./.exec(String(payload.name));
 			image = side ? [payload.pid, payload.aid, side[0]].join('/') : undefined;
 			const owner = image && [...slots].find((s) => s.image === image);
@@ -98,18 +102,26 @@ export function job<T = unknown>(payload: Record<string, unknown>, signal?: Abor
 				}
 		}
 		if (pending.length >= 128) return reject(new HttpError(503, 'Media queue busy. Retry shortly.'));
-		pending.push({ payload, accept, reject, signal, progress });
+		const task = { payload, accept, reject, signal, progress };
+		const idx = pending.findIndex(t => t.payload.type === 'segment' &&
+			(payload.type !== 'segment' || Number(payload.priority) < Number(t.payload.priority)));
+		if (idx === -1) pending.push(task);
+		else pending.splice(idx, 0, task);
 		pump();
 	});
 }
 
 /** One in-flight render per tile or waveform, including concurrent range requests. */
-export async function representation(pid: string, aid: string, name: string, signal: AbortSignal) {
+export async function representation(pid: string, aid: string, name: string, signal: AbortSignal,
+	segment?: {version:number; start:number; height:number; priority:number}) {
 	const key = pid + '/' + aid + '/' + name;
 	let entry = rendering.get(key);
 	if (!entry || entry.controller.signal.aborted) {
 		const controller = new AbortController();
-		const result = job<Uint8Array | undefined>({ type: 'generate', pid, aid, name }, controller.signal);
+		const cancel = new Int32Array(new SharedArrayBuffer(4));
+		controller.signal.addEventListener('abort', () => Atomics.store(cancel, 0, 1), {once:true});
+		const result = job<Uint8Array | undefined>(segment ? { type:'segment', pid, aid, ...segment, cancel } :
+			{ type: 'generate', pid, aid, name }, controller.signal);
 		entry = { controller, clients: 0, result };
 		rendering.set(key, entry);
 	}

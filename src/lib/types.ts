@@ -152,6 +152,8 @@ export const kinds: Record<Kind, string> = { video: 'Video', audio: 'Audio', ima
 export type Settings = {
 	limitGB: number;
 	cacheGB: number;
+	cacheEnabled: boolean;
+	playback: 'auto' | 'original';
 	freeGB: number;
 	warning: number;
 	mode: 'copy' | 'link';

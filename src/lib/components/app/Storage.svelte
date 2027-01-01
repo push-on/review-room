@@ -372,8 +372,8 @@
 					</p>{/if}
 			{:else if confirm === 'cache'}
 				<p>
-					Remove generated tiles, audio waveforms and old playback copies. Original media and transcripts stay intact. Up
-					to {bytes(data.evictable)} can be freed.
+					Remove unused posters, tiles, waveforms and playback copies from this library. Original media and transcripts stay intact. Up
+					to {bytes(data.cache.reclaimable)} can be freed.
 				</p>
 			{:else if confirm === 'run'}
 				<p>
@@ -463,6 +463,18 @@
 					</p>{/if}
 				{#if data.reserved}<p class="fine">{bytes(data.reserved)} reserved for active imports</p>{/if}
 			</div>
+			<div class="group-box">
+				<h3>Drive cache</h3>
+				{#if data.cache.unknown}
+					<p role="alert">Cache accounting unavailable. Playing originals.</p>
+				{:else}
+					{@const c = data.cache}
+					<Progress value={Math.min(100,100*(c.used+c.reserved)/Math.max(1,c.limit))} aria-label="Drive cache" />
+					<p class="fine">{bytes(c.used)} used / {bytes(c.limit)} limit · {bytes(c.reserved)} reserved · {bytes(c.remaining)} remaining</p>
+					<p class="fine">{bytes(c.proxies)} playback · {bytes(c.other)} other · {bytes(c.reclaimable)} reclaimable here</p>
+					{#if c.over}<p role="alert">Over budget by {bytes(c.over)}. New cache writes paused.</p>{/if}
+				{/if}
+			</div>
 			<Disclosure class="prefs" expand={changed}>
 				{#snippet title()}<SettingsIcon />Import and storage limits
 					<span class="fine">{config?.mode === 'copy' ? 'Snapshot' : 'Link in place'}</span>{/snippet}
@@ -509,7 +521,11 @@
 						/>
 					</Label>
 					<Label class="setting">
-						Cache budget (GB)<Input
+						Playback<Choice label="Playback" bind:value={config.playback} options={[['auto','Auto'],['original','Original only']]} />
+					</Label>
+					<Label class="setting">Disk caching<Switch bind:checked={config.cacheEnabled} /></Label>
+					<Label class="setting">
+						Cache budget (GB)<Input max="10"
 							class="field"
 							type="number"
 							min="0"
@@ -535,18 +551,18 @@
 						/>
 					</Label>
 					<p class="fine">
-						0 GB disables that limit. Limits include Trash and temporary imports. Settings never remove
-						originals.
+						A library limit of 0 GB disables that quota. Cache is shared across this drive, up to 10 GB.
+						A cache limit of 0 resets to 10 GB. Turn off disk caching to stop new writes. Cache keeps at least 2 GB free.
 					</p>
 					<div class="buttons">
 						<Button
 							size="room"
 							variant="secondary"
 							class="btn"
-							disabled={busy || !data.evictable}
+							disabled={busy || !data.cache.reclaimable}
 							onclick={() => (confirm = 'cache')}
 						>
-							Clear cache · {bytes(data.evictable)}
+							Clear unused cache / {bytes(data.cache.reclaimable)}
 						</Button>
 						<Button
 							size="room"

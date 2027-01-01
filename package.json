@@ -41,7 +41,7 @@
 		"mcp": "node bin/reviewroom.js mcp",
 		"release": "node scripts/release.js",
 		"benchmark": "node scripts/benchmark.js",
-		"test": "node --test scripts/*.test.js"
+		"test": "node --import ./scripts/test-cache-index.js --test scripts/*.test.js"
 	},
 	"devDependencies": {
 		"@fontsource-variable/inter": "^5.3.1",
