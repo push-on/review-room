@@ -120,6 +120,8 @@
 	const folderIds = $derived(new Set(folders.map(f => f.id)));
 	const current = $derived(folders.find(f => f.id === page.url.searchParams.get('folder')));
 	const folder = $derived(current?.id || '');
+	const hasBranches = $derived(!!project && (folders.some(f => f.parent === folder) ||
+		(!folder && directory.some(p => p.parent === project?.id))));
 	const parent = $derived(directory.find(n => n.id === project?.parent));
 	const up = $derived(current ? '/p/' + project!.id + (current.parent ? '?folder=' + current.parent : '')
 		: parent ? '/p/' + parent.id : '/');
@@ -722,6 +724,17 @@
 							</Context.Content>
 						</Context.Root>
 					{:else}
+						{#if hasBranches && !all.length && !query.trim()}
+							{#if owner}
+								<div class="folder-drop">
+									<span>Drop files here or open a folder to add media inside it.</span>
+									<Button variant="secondary" size="room" class="action" aria-label="Open original" disabled={!!app.localRequest}
+										onclick={(event) => chooseOriginal(undefined, event.shiftKey)}>
+										<AddMedia />Open original
+									</Button>
+								</div>
+							{/if}
+						{:else}
 						<div class="empty">
 							{#if !all.length}
 								<Folder />
@@ -743,6 +756,7 @@
 								</Button>
 							{/if}
 						</div>
+						{/if}
 					{/each}
 				</div>
 			</section>
@@ -1195,6 +1209,20 @@
 		text-align: right;
 		color: var(--hint);
 		font-size: 12px;
+	}
+	.folder-drop {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 12px;
+		border: 1px dashed var(--edge2);
+		border-radius: 9px;
+		padding: 16px;
+		color: var(--second);
+		font-size: 13px;
+		text-align: center;
 	}
 	.empty {
 		display: grid;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefs } from '#lib/client/state.svelte.js';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -43,6 +44,16 @@
 		...projects.filter(p => !folder && p.parent === project?.id).map(p => ({ ...p, kind: 'project' as const })),
 		...folders.filter(f => f.parent === folder || term).map(f => ({ ...f, kind: 'folder' as const }))
 	].filter(n => n.title.toLowerCase().includes(term)).sort((a,b) => a.title.localeCompare(b.title)) : []);
+	const counts = $derived.by(() => {
+		const items = new Map<string, number>();
+		for (const asset of project?.assets ?? []) {
+			if (asset.folder) items.set(asset.folder, (items.get(asset.folder) ?? 0) + 1);
+		}
+		for (const child of folders) {
+			if (child.parent) items.set(child.parent, (items.get(child.parent) ?? 0) + 1);
+		}
+		return items;
+	});
 	let moving = $state<{kind: Kind; node: Node}>();
 	const choices = $derived.by(() => {
 		if (!moving) return [];
@@ -105,13 +116,26 @@
 	</nav>
 {/if}
 {#if children.length}
-	<div class="branches">
+	<div class="branches" class:list={!prefs.grid}>
 		{#each children as n (n.kind + n.id)}
+			{@const count = counts.get(n.id) ?? 0}
 			<div class="branch">
 				<a href={n.kind === 'project' ? '/p/'+n.id : url(n.id)} onclick={clear}>
-					{#if n.kind === 'project'}<Stack />{:else}<Folder />{/if}
-					<span class="cut">{n.title}</span>
-					<small>{n.kind === 'project' ? 'Subproject' : 'Folder'}</small>
+					<span class="symbol" aria-hidden="true">
+						{#if n.kind === 'project'}
+							<Stack />
+						{:else}
+							<svg viewBox="0 0 48 40" fill="none">
+								<path fill="#bf8433" d="M2 9a5 5 0 0 1 5-5h11c3 0 4 5 8 5h15a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"/>
+								{#if count}<rect x="6" y="11" width="36" height="17" rx="3" fill="#fff5de" />{/if}
+								<path class="front" fill="#efbb65" d="M2 18a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v14a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"/>
+							</svg>
+						{/if}
+					</span>
+					<span class="description">
+						<span class="name">{n.title}</span>
+						<small>{n.kind === 'project' ? 'Subproject' : count === 0 ? 'Empty' : count === 1 ? '1 item' : count + ' items'}</small>
+					</span>
 				</a>
 				{#if owner}
 					<Menu label={'Organize ' + n.title} class="icon small">
@@ -155,13 +179,42 @@
 	nav a { overflow-wrap: anywhere; }
 	nav a + a::before { content:'›'; margin-right:8px; color:var(--hint); }
 	nav a:is(:hover,:last-child) { color:var(--ink); }
-	.branches { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr)); gap:8px; margin-bottom:16px; }
-	.branch, .branch a { display:flex; align-items:center; min-width:0; }
-	.branch { background:var(--shelf); border-radius:5px; padding-right:5px; }
-	.branch:hover { background:var(--well); }
-	.branch a { padding:10px; flex:1; gap:9px; min-height:44px; font-weight:600; font-size:13px; }
-	.branch :global(a svg) { flex:none; width:19px; height:19px; color:var(--second); }
-	small { margin-left:auto; color:var(--second); font-weight:400; }
+	.branches {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 278px), 1fr));
+		gap: 12px;
+		margin-bottom: 18px;
+	}
+	.branch, .branch a { display: flex; align-items: center; min-width: 0; }
+	.branch {
+		background: var(--shelf);
+		border: 1px solid var(--edge2);
+		border-radius: 10px;
+		padding-right: 9px;
+	}
+	.branch:is(:hover, :focus-within) { background: var(--well); border-color: var(--hint); }
+	.branch a { flex: 1; padding: 18px 8px 18px 16px; gap: 14px; align-self: stretch; border-radius: inherit; }
+	.symbol { flex: none; display: grid; width: 40px; color: var(--second); }
+	.symbol :global(svg) { width: 100%; height: auto; }
+	.description { display: grid; gap: 4px; min-width: 0; }
+	.name { overflow-wrap: anywhere; font-size: 14px; font-weight: 600; line-height: 1.35; }
+	small { color: var(--second); font-size: 12px; line-height: 1.3; }
+	.branch a:is(:hover, :focus-visible) .front { transform: translateY(2px) scaleY(.93); transform-origin: center; }
+	@media (prefers-reduced-motion: no-preference) {
+		.front { transition: transform 140ms ease; }
+	}
+	.branches.list { grid-template-columns: 1fr; gap: 4px; }
+	.list .branch { border-radius: 6px; }
+	.list .branch a { padding: 9px 12px; min-height: 48px; }
+	.list .symbol { width: 24px; }
+	.list .description { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 14px; }
+	.list small { flex: none; }
+	@media (max-width: 640px) {
+		.branches { grid-template-columns: 1fr; gap: 8px; }
+		.branch a { padding: 12px; gap: 12px; }
+		.symbol { width: 32px; }
+		.branch :global(button.icon) { min-width: 44px; min-height: 44px; }
+	}
 	.destinations { overflow:auto; max-height:50dvh; }
 	.destinations span { white-space:normal; text-align:left; overflow-wrap:anywhere; }
 </style>
