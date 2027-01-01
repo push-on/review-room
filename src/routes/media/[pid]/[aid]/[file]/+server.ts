@@ -11,11 +11,11 @@ export const GET = async ({ params, request, locals, url }) => {
 	const { pid, aid, file } = params;
 	if (!SAFE.test(pid) || !SAFE.test(aid)) return new Response('Not found', { status: 404 });
 	try {
-		const segment = /^v([1-9]\d*)\.play\.(720|1080)\.(\d+)\.mp4$/.exec(file);
+		const segment = /^v([1-9]\d*)\.(?:play|fast)\.(720|1080)\.(\d+)\.mp4$/.exec(file);
 		if (segment) {
 			if (locals.role !== 'owner') throw new HttpError(403,'Original only');
 			const bytes=await representation(pid,aid,file,request.signal,{
-				version:Number(segment[1]),height:Number(segment[2]),start:Number(segment[3]),
+				fast:file.includes('.fast.'),version:Number(segment[1]),height:Number(segment[2]),start:Number(segment[3]),
 				priority:url.searchParams.has('compare') ? 1 : 0
 			});
 			if (!bytes) throw new HttpError(503,'Original only');

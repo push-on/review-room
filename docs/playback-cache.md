@@ -2,7 +2,9 @@
 
 Open Storage to choose **Auto** or **Original only**. Auto starts with the browser’s original player. After repeated stalls or two consecutive two-second windows of unexpected frame loss, the local owner can request four-second H.264 fragments from FFmpeg. The player requests up to 1080p through 2× and up to 720p above 2×. No source is upscaled. Shared viewers continue to use originals.
 
-A **Proxy** badge identifies the muted picture layer. The original player supplies audio and review time. Pause, frame steps, scrubbing and colour inspection return to the original. The browser can keep decoding the original video, so performance depends on the machine and codec. If an encode is late, the player keeps the original visible. If there is insufficient capacity, the player displays **Cache full · Playing original**. Playback responses use no-store.
+A **Proxy** badge identifies a playback copy. Above 2×, a single owner player can use Media Source Extensions to append four-second fragments to one timeline. The fast stream uses 24 fps H.264 and copies supported AAC packets without remixing. The original pauses while the fast stream runs. The timeline stays in original media seconds. Seeking, channel isolation and changing speed restore the original. Unsupported media or a stalled stream falls back to the original.
+
+At lower speeds, in comparisons or without Media Source Extensions, a muted picture layer follows the original player’s audio and clock. Pause, frame steps, scrubbing and colour inspection return to the original. This layer can keep both decoders active. Performance depends on the machine and codec. If an encode is late, the player keeps the original visible. If there is insufficient capacity, the player displays **Cache full · Playing original**. Playback responses use no-store.
 
 ## Storage
 

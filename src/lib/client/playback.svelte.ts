@@ -10,6 +10,7 @@ export type Peaks = { bands: number[][]; duration: number; rms: number };
 type Channel = 'mix' | 'left' | 'right';
 export class Track {
 	el?: HTMLMediaElement;
+	stopProxy?: (resume: boolean) => void;
 	duration = $state(0);
 	peaks = $state.raw<Peaks>();
 	peakError = $state('');
@@ -54,6 +55,7 @@ export class Track {
 	private splitter?: ChannelSplitterNode;
 	private merger?: ChannelMergerNode;
 	setChannel(value: Channel) {
+		this.stopProxy?.(true);
 		if (!this.el) return;
 		try {
 			if (!this.audio) {
@@ -80,6 +82,7 @@ export class Track {
 		}
 	}
 	unload() {
+		this.stopProxy?.(false);
 		if (this.el) {
 			this.el.pause();
 			this.el.removeAttribute('src');
@@ -176,7 +179,9 @@ export class Playback {
 	}
 	mix() {
 		for (const i of [0, 1] as const) {
-			const el = this.tracks[i].el;
+			const track = this.tracks[i];
+			if (track.stopProxy && track.el?.playbackRate !== prefs.rate) track.stopProxy(this.playing);
+			const el = track.el;
 			if (!el) continue;
 			el.volume = within(prefs.volume / 100, 0, 1);
 			el.playbackRate = within(prefs.rate, 0.25, 4);
@@ -254,6 +259,7 @@ export class Playback {
 			this.origin = within(this.clock - this.span * 0.12, 0, this.max - this.span);
 	}
 	seek(time: number, lazy = false) {
+		for (const t of this.tracks) t.stopProxy?.(false);
 		this.clock = within(time, 0, this.max);
 		this.follow();
 		if (lazy) {
@@ -337,6 +343,7 @@ export class Playback {
 			this.follow();
 		}
 		this.playing = false;
+		for (const t of this.tracks) t.stopProxy?.(false);
 		this.reversed = false;
 		this.mix();
 		if (time != null && this.versions[1]) this.sync(true, this.lastMaster === 0 ? 1 : 0);

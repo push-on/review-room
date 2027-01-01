@@ -414,6 +414,27 @@ test('large linked images keep native RGB, tile boundaries and transparent paddi
 	assert.throws(() => generate(store, pid, asset, 'v1.render.0.4.png'), /missing or changed/);
 });
 
+test('continuous fast fragments preserve stereo AAC and match four-second video boundaries', requiresMedia, async t => {
+	const {store, pid, add, dir} = workspace(t);
+	const file = path.join(dir, 'av.mp4');
+	execFileSync('ffmpeg', ['-nostdin','-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=60',
+		'-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','8','-c:v','libx264',
+		'-c:a','aac','-ac','2',file], {windowsHide:true});
+	const {asset:aid} = add(file);
+	const request = {pid,aid,version:1,height:720,fast:true,cancel:new Int32Array(new SharedArrayBuffer(4))};
+	for(const start of [0,4]) {
+		const bytes = await segment(store,{...request,start});
+		const pathOut = path.join(dir,'part'+start+'.mp4');
+		fs.writeFileSync(pathOut,bytes);
+		const [v,a] = JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-of','json',pathOut],
+			{windowsHide:true})).streams;
+		assert.deepEqual([v.codec_name,v.width,v.height,Number(v.duration),Number(v.start_time)],['h264',320,180,4,0]);
+		assert.deepEqual([a.codec_name,a.channels,Number(a.sample_rate)],['aac',2,48000]);
+		assert.ok(Math.abs(Number(a.duration)-4)<0.025);
+	}
+	await assert.rejects(segment(store,{...request,height:1080,start:0}),/Invalid segment/);
+});
+
 test('playback copies cancel, never upscale, reuse exact segments and preserve the original',requiresMedia,async t=>{
 	const {store,pid,sample,add}=workspace(t);
 	const file=sample('clip.mp4','testsrc2=size=320x180:duration=5','-c:v','libx264');

@@ -19,9 +19,9 @@
 		const el=element, target=layer, version=v, player=p, index=i, compare=r.comparing;
 		if (!r.owner || !target || !(el instanceof HTMLVideoElement) || !src || !el.getVideoPlaybackQuality) return;
 		return untrack(()=>adaptive(el,target,
-			(height,start)=>media(r.pid,r.aid,'v'+version.n+'.play.'+height+'.'+start+'.mp4')+(compare?'?compare':''),
+			(height,start,fast)=>media(r.pid,r.aid,'v'+version.n+(fast?'.fast.':'.play.')+height+'.'+start+'.mp4')+(compare?'?compare':''),
 			version.fps || 30, ()=>player.canProxy(index) && !r.probing && !r.grayscale && r.display!=='difference',
-			text=>status=text));
+			text=>status=text, compare ? undefined : player.tracks[index], !!version.channels));
 	});
 	$effect(() => {
 		const file = src,

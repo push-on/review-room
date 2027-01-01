@@ -1,5 +1,5 @@
-// The original remains the audio and annotation clock. Proxy elements are muted,
-// short-lived and visible only while aligned to the corresponding source time.
+import { fastPlayback } from './fastPlayback.js';
+import type { Track } from './playback.svelte.js';
 export function unexpectedLoss(
 	total: number,
 	dropped: number,
@@ -23,10 +23,12 @@ type Clip = { url: string; video?: HTMLVideoElement };
 export function adaptive(
 	original: HTMLVideoElement,
 	layer: HTMLDivElement,
-	source: (height: number, start: number) => string,
+	source: (height: number, start: number, fast?: boolean) => string,
 	fps: number,
 	eligible: () => boolean,
-	label: (text: string) => void
+	label: (text: string) => void,
+	track?: Track,
+	audio = false
 ) {
 	let request: AbortController | undefined,
 		active = false,
@@ -40,7 +42,17 @@ export function adaptive(
 		lastTick = 0,
 		samples = 0,
 		lastStall = 0;
-	let timer = 0;
+	let timer = 0,
+		frameCallback = 0,
+		presented = 0,
+		previousPresented = 0;
+	function onFrame(_: number, metadata: VideoFrameCallbackMetadata) {
+		presented = metadata.presentedFrames;
+		frameCallback = original.requestVideoFrameCallback(onFrame);
+	}
+	if (original.requestVideoFrameCallback) frameCallback = original.requestVideoFrameCallback(onFrame);
+	let fast: ReturnType<typeof fastPlayback>,
+		attempted = false;
 	const clips = new Map<number, Clip>();
 	const quality = () => (original.playbackRate > 2 ? 720 : 1080);
 	const hide = () => {
@@ -54,6 +66,9 @@ export function adaptive(
 		clips.delete(n);
 	}
 	function reset() {
+		fast?.stop(true);
+		fast = undefined;
+		attempted = false;
 		request?.abort();
 		request = undefined;
 		for (const [n, c] of clips) remove(n, c);
@@ -66,6 +81,7 @@ export function adaptive(
 		const now = performance.now();
 		if (startTime && !original.seeking && !original.paused && !document.hidden && now - lastStall > 350) {
 			stalls++;
+			if (stalls >= 2) active = true;
 			lastStall = now;
 		}
 	}
@@ -86,9 +102,19 @@ export function adaptive(
 				original.playbackRate,
 				hz
 			);
-			bad = loss >= 0.05 || stalls >= 1 ? bad + 1 : 0;
+			// At high speed the decoder can discard frames before they enter the
+			// browser's dropped counter. Compare compositor submissions with actual
+			// paint opportunities, capped by the source cadence.
+			const expected = Math.min(samples, duration * fps * original.playbackRate);
+			const missed =
+				original.playbackRate > 2 &&
+				previousPresented > 0 &&
+				presented >= previousPresented &&
+				presented - previousPresented < expected * 0.95;
+			bad = loss >= 0.05 || missed || stalls >= 1 ? bad + 1 : 0;
 			if (bad >= 2 || stalls >= 2) active = true;
 		}
+		previousPresented = presented;
 		startTime = now;
 		samples = stalls = 0;
 		frames = q.totalVideoFrames;
@@ -136,6 +162,11 @@ export function adaptive(
 	}
 	function tick(now: number) {
 		timer = requestAnimationFrame(tick);
+		if (fast?.running) {
+			if (document.hidden || !eligible()) reset();
+			else fast.tick(now);
+			return;
+		}
 		if (original.paused || original.ended || original.seeking || document.hidden || !eligible()) {
 			if (startTime || active || lastTick) reset();
 			return;
@@ -151,6 +182,27 @@ export function adaptive(
 		if (!active) return;
 		const t = original.currentTime,
 			rate = original.playbackRate;
+		if (rate > 2 && track && track.channel === 'mix' && !attempted) {
+			attempted = true;
+			fast = fastPlayback(
+				original,
+				layer,
+				track,
+				audio,
+				(n) => source(720, n, true),
+				label,
+				(full) => {
+					fast = undefined;
+					failed = true;
+					if (full) label('Cache full · Playing original');
+				}
+			);
+		}
+		if (fast) {
+			fast.tick(now);
+			fast?.show();
+			return;
+		}
 		const range = horizon(t, original.duration, rate);
 		for (const [n, clip] of clips) if (!range.includes(n)) remove(n, clip);
 		// At 4x each fragment lasts only one wall second. Give a cold encoder
@@ -187,13 +239,20 @@ export function adaptive(
 			label('Proxy · ' + quality() + 'p');
 		} else hide();
 	}
-	const events = ['seeking', 'pause', 'ratechange', 'emptied'];
+	const onPause = () => {
+		if (!fast?.running) reset();
+	};
+	original.addEventListener('pause', onPause);
+	const events = ['seeking', 'ratechange', 'emptied'];
 	for (const name of events) original.addEventListener(name, reset);
 	original.addEventListener('waiting', stall);
 	document.addEventListener('visibilitychange', reset);
 	timer = requestAnimationFrame(tick);
 	return () => {
 		cancelAnimationFrame(timer);
+		if (frameCallback) original.cancelVideoFrameCallback(frameCallback);
+		original.removeEventListener('pause', onPause);
+		fast?.stop(false);
 		reset();
 		for (const name of events) original.removeEventListener(name, reset);
 		original.removeEventListener('waiting', stall);

@@ -113,7 +113,7 @@ export function job<T = unknown>(payload: Record<string, unknown>, signal?: Abor
 
 /** One in-flight render per tile or waveform, including concurrent range requests. */
 export async function representation(pid: string, aid: string, name: string, signal: AbortSignal,
-	segment?: {version:number; start:number; height:number; priority:number}) {
+	segment?: {fast:boolean; version:number; start:number; height:number; priority:number}) {
 	const key = pid + '/' + aid + '/' + name;
 	let entry = rendering.get(key);
 	if (!entry || entry.controller.signal.aborted) {

@@ -6,9 +6,9 @@ import { sourceOf } from './media.js';
 import { cachePath, identity, keyOfCache, reserveCache, readCache, maintainCache } from './cache.js';
 
 /** @typedef {import('./core.js').Store} Store */
-/** @typedef {{pid:string,aid:string,version:number,start:number,height:number,cancel:Int32Array}} Segment */
+/** @typedef {{pid:string,aid:string,version:number,start:number,height:number,fast?:boolean,cancel:Int32Array}} Segment */
 /** @param {Store} store @param {Segment} request */
-function source(store, { pid, aid, version, start, height }) {
+function source(store, { pid, aid, version, start, height, fast }) {
 	if (
 		!SAFE.test(pid) ||
 		!SAFE.test(aid) ||
@@ -17,7 +17,7 @@ function source(store, { pid, aid, version, start, height }) {
 		!Number.isSafeInteger(start) ||
 		start < 0 ||
 		start % 4 !== 0 ||
-		![720, 1080].includes(height)
+		(fast ? height !== 720 : ![720, 1080].includes(height))
 	)
 		throw new HttpError(400, 'Invalid segment');
 	const asset = store.require(pid).assets.find((/** @type {any} */ a) => a.id === aid);
@@ -25,19 +25,27 @@ function source(store, { pid, aid, version, start, height }) {
 	if (!v || v.pair || (v.kind && v.kind !== 'video') || !(start < v.dur))
 		throw new HttpError(404, 'Segment unavailable');
 	const input = sourceOf(store, pid, aid, v);
-	const key = keyOfCache(['avc-2', pid, aid, version, v.created, identity(input), start, height]);
-	return { input, file: cachePath(store.root, key + '.segment') };
+	const key = keyOfCache([
+		fast ? 'fast-1' : 'avc-2',
+		pid,
+		aid,
+		version,
+		v.created,
+		identity(input),
+		start,
+		height
+	]);
+	return { audio: !!v.channels, input, file: cachePath(store.root, key + '.segment') };
 }
 
-// The original element owns audio, speed, time and channel isolation throughout.
-// No audio is transcoded or switched between adjacent video fragments.
+// Fast playback copies AAC packets without remixing. Overlay fragments are silent.
 /** @param {Store} store @param {Segment} request */
 export async function segment(store, request) {
 	const { root } = store;
-	const { start, height, cancel } = request;
+	const { start, height, cancel, fast } = request;
 	const cfg = settings(root);
 	if (!cfg.cacheEnabled || cfg.playback !== 'auto') throw new HttpError(403, 'Original only');
-	const { input, file } = source(store, request);
+	const { audio, input, file } = source(store, request);
 	const cached = readCache(root, file);
 	if (cached) return cached;
 	let writer;
@@ -52,6 +60,7 @@ export async function segment(store, request) {
 		if (stopped()) throw new HttpError(499, 'Cancelled');
 		const width = height === 1080 ? 1920 : 1280;
 		const filter =
+			(fast ? 'fps=24,' : '') +
 			"scale=w='min(iw," +
 			width +
 			")':h='min(ih," +
@@ -71,11 +80,12 @@ export async function segment(store, request) {
 				String(start),
 				'-i',
 				input,
+				...(fast ? ['-ss', '0'] : []),
 				'-t',
 				'4',
 				'-map',
 				'0:v:0',
-				'-an',
+				...(fast && audio ? ['-map', '0:a:0', '-c:a', 'copy', '-bsf:a', 'aac_adtstoasc'] : ['-an']),
 				'-sn',
 				'-dn',
 				'-vf',
