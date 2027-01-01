@@ -1,11 +1,11 @@
 import { Ft as attr, Gt as escape_html, It as clsx, a as bind_props, c as ensure_array_like, f as spread_props, o as derived, r as attributes, t as attr_class, u as props_id } from "./server2.js";
-import { A as boolToStr, B as watch, C as isElementOrSVGElement, D as isSelectableInput, Gt as errorText, H as attachRef, I as getDataOpenClosed, It as toast, J as afterTick, K as getDocument, L as getDataTransitionAttrs, N as createBitsAttrs, P as getAriaChecked, S as isElement, U as DOMContext, V as Context, Vt as api, Wt as clock, Z as mergeProps, _ as isEventTargetWithin, a as Icon, c as cn, ct as simpleBox, g as getEventTargetClosest, it as boxWith, k as boolToEmptyStrOrUndef, p as CustomEventDispatcher, q as getWindow, t as Button, v as createId, w as isHTMLElement, x as isDisabledElement, y as PresenceManager, zt as STATUS } from "./button.js";
+import { A as boolToStr, B as watch, C as isElementOrSVGElement, D as isSelectableInput, Gt as errorText, H as attachRef, I as getDataOpenClosed, It as toast, J as afterTick, K as getDocument, L as getDataTransitionAttrs, N as createBitsAttrs, P as getAriaChecked, S as isElement, U as DOMContext, V as Context, Vt as api, Wt as clock, Z as mergeProps, _ as isEventTargetWithin, a as Icon, c as cn, ct as simpleBox, g as getEventTargetClosest, it as boxWith, k as boolToEmptyStrOrUndef, o as Tooltip_trigger, p as CustomEventDispatcher, q as getWindow, t as Button, v as createId, w as isHTMLElement, x as isDisabledElement, y as PresenceManager, zt as STATUS } from "./button.js";
 import { C as ARROW_DOWN, E as ARROW_UP, N as PAGE_DOWN, P as PAGE_UP, S as registerBitAgent, T as ARROW_RIGHT, a as Floating_layer, d as isFocusable, f as isTabbable, g as CONTEXT_MENU_TRIGGER_ATTR, i as getFloatingContentCSSVars, j as HOME, k as ENTER, n as Popper_layer_force_mount, p as tabbable, r as Popper_layer, u as focusable, v as Portal, w as ARROW_LEFT, x as noop, y as resolveDirProp, z as getIconContext } from "./input.js";
 import { i as RovingFocusGroup } from "./undo-2.js";
-import { _ as Floating_layer_anchor, a as MediaIcon, i as Check, u as kindOf, v as DOMTypeahead } from "./Choice.js";
+import { m as DOMTypeahead, n as MediaIcon, p as Floating_layer_anchor, s as kindOf, t as Check } from "./check.js";
 import { a as Chevron_right, i as Folder_search } from "./shield-check.js";
 import { a as Popover_content, i as Popover_trigger, r as Popover } from "./NoticeIndicator.js";
-import { t as ToolButton } from "./ToolButton.js";
+import { i as Tooltip_content, n as Kbd, r as Tooltip } from "./tooltip.js";
 import { t as Copy } from "./copy.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
 // node_modules/bits-ui/dist/bits/menu/utils.js
@@ -2092,6 +2092,83 @@ function Menu($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
+// src/lib/components/app/ToolButton.svelte
+function ToolButton($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { label, shortcut, hint, flyoutOnHover = false, side = "top", class: className = "", children, $$slots, $$events, ...rest } = $$props;
+		function hintTrigger(props) {
+			if (!flyoutOnHover) return props;
+			const { onpointerenter, onpointermove, ...focusProps } = props;
+			return focusProps;
+		}
+		if (Tooltip) {
+			$$renderer.push("<!--[-->");
+			Tooltip($$renderer, {
+				children: ($$renderer) => {
+					{
+						function child($$renderer, { props }) {
+							Button($$renderer, spread_props([mergeProps(hintTrigger(props), rest), {
+								variant: "ghost",
+								size: "room",
+								class: "icon " + className,
+								"aria-label": label,
+								children: ($$renderer) => {
+									children($$renderer);
+									$$renderer.push(`<!---->`);
+								},
+								$$slots: { default: true }
+							}]));
+						}
+						if (Tooltip_trigger) {
+							$$renderer.push("<!--[-->");
+							Tooltip_trigger($$renderer, {
+								child,
+								$$slots: { child: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					}
+					$$renderer.push(` `);
+					if (Tooltip_content) {
+						$$renderer.push("<!--[-->");
+						Tooltip_content($$renderer, {
+							class: "room-tip",
+							side,
+							sideOffset: 5,
+							collisionPadding: 10,
+							children: ($$renderer) => {
+								$$renderer.push(`<!---->${escape_html(hint || label)}`);
+								if (shortcut) {
+									$$renderer.push("<!--[0-->");
+									Kbd($$renderer, {
+										children: ($$renderer) => {
+											$$renderer.push(`<!---->${escape_html(shortcut)}`);
+										},
+										$$slots: { default: true }
+									});
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]-->`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push("<!--]-->");
+		} else {
+			$$renderer.push("<!--[!-->");
+			$$renderer.push("<!--]-->");
+		}
+	});
+}
 // src/lib/components/ui/context-menu/context-menu-portal.svelte
 function Context_menu_portal($$renderer, $$props) {
 	let { $$slots, $$events, ...restProps } = $$props;
@@ -3403,5 +3480,5 @@ function Ellipsis($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
-export { PencilSimpleIcon as A, Context_menu_radio_item as C, Context_menu_content as D, Context_menu_item as E, MenuRootState as F, DropdownMenuTriggerState as M, MenuContentState as N, Menu as O, MenuMenuState as P, Context_menu_separator as S, Context_menu_label as T, Context_menu_trigger as _, FilePlusIcon as a, Context_menu_sub_content as b, Decisions as c, List_filter as d, CheckCircleIcon as f, Context_menu as g, File as h, StarIcon as i, Menu_item as j, TrashIcon as k, StatusOptions as l, Timer as m, HardDriveIcon as n, QuestionIcon as o, FileActions as p, ChatIcon as r, GearSixIcon as s, Ellipsis as t, StatusIcon as u, Context_menu_sub as v, Context_menu_radio_group as w, Context_menu_shortcut as x, Context_menu_sub_trigger as y };
+export { TrashIcon as A, Context_menu_radio_item as C, Context_menu_content as D, Context_menu_item as E, MenuMenuState as F, MenuRootState as I, Menu_item as M, DropdownMenuTriggerState as N, ToolButton as O, MenuContentState as P, Context_menu_separator as S, Context_menu_label as T, Context_menu_trigger as _, FilePlusIcon as a, Context_menu_sub_content as b, Decisions as c, List_filter as d, CheckCircleIcon as f, Context_menu as g, File as h, StarIcon as i, PencilSimpleIcon as j, Menu as k, StatusOptions as l, Timer as m, HardDriveIcon as n, QuestionIcon as o, FileActions as p, ChatIcon as r, GearSixIcon as s, Ellipsis as t, StatusIcon as u, Context_menu_sub as v, Context_menu_radio_group as w, Context_menu_shortcut as x, Context_menu_sub_trigger as y };
 

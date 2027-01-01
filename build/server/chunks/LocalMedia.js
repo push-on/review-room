@@ -7,6 +7,7 @@ import "./switch.js";
 import "./dialog.js";
 import "./link-horizontal.js";
 import "./copy.js";
+import "./check.js";
 import "./Choice.js";
 // src/lib/components/app/LocalMedia.svelte
 function LocalMedia($$renderer, $$props) {

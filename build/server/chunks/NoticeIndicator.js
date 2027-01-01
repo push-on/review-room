@@ -2,7 +2,7 @@ import { Ft as attr, Gt as escape_html, a as bind_props, f as spread_props, m as
 import { A as boolToStr, B as watch, Ft as notice, H as attachRef, I as getDataOpenClosed, L as getDataTransitionAttrs, Lt as useNotice, N as createBitsAttrs, O as isTouch, S as isElement, U as DOMContext, V as Context, Z as mergeProps, _ as isEventTargetWithin, a as Icon, c as cn, dt as app, f as SafePolygon, g as getEventTargetClosest, it as boxWith, o as Tooltip_trigger, t as Button, v as createId, y as PresenceManager } from "./button.js";
 import { S as registerBitAgent, a as Floating_layer, f as isTabbable, i as getFloatingContentCSSVars, n as Popper_layer_force_mount, r as Popper_layer, v as Portal, x as noop } from "./input.js";
 import { t as Undo_2 } from "./undo-2.js";
-import { _ as Floating_layer_anchor, i as Check } from "./Choice.js";
+import { p as Floating_layer_anchor, t as Check } from "./check.js";
 import { i as Tooltip_content, r as Tooltip } from "./tooltip.js";
 import { t as Trash } from "./trash.js";
 // node_modules/bits-ui/dist/bits/popover/popover.svelte.js
