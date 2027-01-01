@@ -14,7 +14,7 @@ type Task = {
 type Slot = { image?: string; worker: Worker; current?: Task; idle?: NodeJS.Timeout };
 const slots = new Set<Slot>();
 export const sidebarMeter = makeMeter(() => job({ type: 'meter' }));
-const changesStorage = new Set(['import', 'generate', 'cleanup', 'cache', 'trash', 'remove',
+const changesStorage = new Set(['import', 'generate', 'cleanup', 'cache', 'trash', 'trash-version', 'remove',
 	'purge', 'restore', 'link-originals', 'use-snapshots', 'release-copies', 'relink']);
 const pending: Task[] = [];
 // The launcher must also wait for media work that outlives a disconnected client.
