@@ -13,6 +13,9 @@
 	import Move from '@lucide/svelte/icons/folder-input';
 	import Rename from 'phosphor-svelte/lib/PencilSimpleIcon';
 	import Trash from 'phosphor-svelte/lib/TrashIcon';
+	import ProjectCover from './ProjectCover.svelte';
+	import { folderPreviews } from '#lib/project-preview.js';
+	import FolderOpen from 'phosphor-svelte/lib/FolderOpenIcon';
 	import Menu from './Menu.svelte';
 
 	type Node = { id: string; title: string; parent?: string };
@@ -44,6 +47,7 @@
 		...projects.filter(p => !folder && p.parent === project?.id).map(p => ({ ...p, kind: 'project' as const })),
 		...folders.filter(f => f.parent === folder || term).map(f => ({ ...f, kind: 'folder' as const }))
 	].filter(n => n.title.toLowerCase().includes(term)).sort((a,b) => a.title.localeCompare(b.title)) : []);
+	const previews = $derived(project ? folderPreviews(project) : undefined);
 	const counts = $derived.by(() => {
 		const items = new Map<string, number>();
 		for (const asset of project?.assets ?? []) {
@@ -121,21 +125,18 @@
 			{@const count = counts.get(n.id) ?? 0}
 			<div class="branch">
 				<a href={n.kind === 'project' ? '/p/'+n.id : url(n.id)} onclick={clear}>
-					<span class="symbol" aria-hidden="true">
-						{#if n.kind === 'project'}
-							<Stack />
-						{:else}
-							<svg viewBox="0 0 48 40" fill="none">
-								<path fill="#bf8433" d="M2 9a5 5 0 0 1 5-5h11c3 0 4 5 8 5h15a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"/>
-								{#if count}<rect x="6" y="11" width="36" height="17" rx="3" fill="#fff5de" />{/if}
-								<path class="front" fill="#efbb65" d="M2 18a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v14a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"/>
-							</svg>
-						{/if}
-					</span>
-					<span class="description">
-						<span class="name">{n.title}</span>
+					<div class="poster">
+						<ProjectCover tiles={n.kind === 'folder' ? previews?.get(n.id) : undefined} />
+					</div>
+					<div class="description">
+						<div class="name">
+							<span class="symbol" aria-hidden="true">
+								{#if n.kind === 'project'}<Stack />{:else}<Folder /><FolderOpen />{/if}
+							</span>
+							<strong>{n.title}</strong>
+						</div>
 						<small>{n.kind === 'project' ? 'Subproject' : count === 0 ? 'Empty' : count === 1 ? '1 item' : count + ' items'}</small>
-					</span>
+					</div>
 				</a>
 				{#if owner}
 					<Menu label={'Organize ' + n.title} class="icon small">
@@ -181,39 +182,52 @@
 	nav a:is(:hover,:last-child) { color:var(--ink); }
 	.branches {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 278px), 1fr));
-		gap: 12px;
+		grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr));
+		gap: 14px 12px;
 		margin-bottom: 18px;
 	}
-	.branch, .branch a { display: flex; align-items: center; min-width: 0; }
 	.branch {
+		position: relative;
+		container-type: inline-size;
+		min-width: 0;
+		overflow: hidden;
 		background: var(--shelf);
-		border: 1px solid var(--edge2);
-		border-radius: 10px;
-		padding-right: 9px;
+		border-radius: 9px;
+		transition: background var(--quick);
 	}
-	.branch:is(:hover, :focus-within) { background: var(--well); border-color: var(--hint); }
-	.branch a { flex: 1; padding: 18px 8px 18px 16px; gap: 14px; align-self: stretch; border-radius: inherit; }
-	.symbol { flex: none; display: grid; width: 40px; color: var(--second); }
-	.symbol :global(svg) { width: 100%; height: auto; }
-	.description { display: grid; gap: 4px; min-width: 0; }
-	.name { overflow-wrap: anywhere; font-size: 14px; font-weight: 600; line-height: 1.35; }
-	small { color: var(--second); font-size: 12px; line-height: 1.3; }
-	.branch a:is(:hover, :focus-visible) .front { transform: translateY(2px) scaleY(.93); transform-origin: center; }
-	@media (prefers-reduced-motion: no-preference) {
-		.front { transition: transform 140ms ease; }
+	.branch:is(:hover, :focus-within) { background: var(--well); }
+	.branch a { display: block; height: 100%; outline-offset: -3px; border-radius: inherit; }
+	.poster { position: relative; aspect-ratio: 16/9; }
+	.description { padding: 15px 14px; }
+	.name { display: flex; gap: 6px; align-items: flex-start; padding-right: 38px; }
+	strong { overflow-wrap: anywhere; font-size: 14px; font-weight: 610; }
+	.symbol { display: grid; flex: none; width: 19px; height: 19px; }
+	.symbol :global(svg) {
+		grid-area: 1 / 1; width: 100%; height: 100%; color: var(--iris);
+		fill: color-mix(in srgb, var(--iris) 20%, transparent);
 	}
+	.symbol :global(svg + svg), a:is(:hover,:focus-visible) .symbol :global(svg:first-child:not(:only-child)) { opacity: 0; }
+	a:is(:hover,:focus-visible) .symbol :global(svg + svg) { opacity: 1; }
+	small { display: block; color: var(--second); font-size: 12px; margin-top: 5px; }
+	.branch :global(button.icon) { position: absolute; right: 6px; top: calc(56.25cqw + 8px); }
 	.branches.list { grid-template-columns: 1fr; gap: 4px; }
-	.list .branch { border-radius: 6px; }
-	.list .branch a { padding: 9px 12px; min-height: 48px; }
-	.list .symbol { width: 24px; }
-	.list .description { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 14px; }
-	.list small { flex: none; }
-	@media (max-width: 640px) {
-		.branches { grid-template-columns: 1fr; gap: 8px; }
-		.branch a { padding: 12px; gap: 12px; }
-		.symbol { width: 32px; }
+	.list .branch a { display: flex; align-items: center; padding: 8px 50px 8px 10px; gap: 12px; }
+	.list .poster { width: 64px; flex: none; }
+	.list .description { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 12px; padding: 0; }
+	.list .name { padding: 0; }
+	.list small { flex: none; margin: 0; }
+	.list .branch :global(button.icon) { top: 50%; transform: translateY(-50%); }
+	@media (max-width: 767px), (pointer: coarse) {
+		.branches { grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 14px; }
 		.branch :global(button.icon) { min-width: 44px; min-height: 44px; }
+	}
+	@media (min-width: 768px) and (pointer: fine) {
+		.branches:not(.list) { gap: 10px; }
+		.branch { border-radius: 5px; }
+		.description { padding: 8px 10px; }
+		strong { font-size: 12px; }
+		small { margin-top: 3px; font-size: 11px; }
+		.branch :global(button.icon) { top: 56.25cqw; right: 5px; }
 	}
 	.destinations { overflow:auto; max-height:50dvh; }
 	.destinations span { white-space:normal; text-align:left; overflow-wrap:anywhere; }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { projectPreview } from '../src/lib/server/project-preview.js';
+import { projectPreview, folderPreviews } from '../src/lib/project-preview.js';
 
 test('covers use up to four distinct latest versions in recent activity order without local paths', () => {
 	const assets = Array.from({ length: 6 }, (_, i) => ({
@@ -35,4 +35,15 @@ test('empty projects, audio and missing posters need no substitute media', () =>
 	const assets = [{ id: 'empty', versions: [] },
 		{ id: 'music', versions: [{ kind: 'audio', created: '2026' }] }];
 	assert.deepEqual(projectPreview({ assets }), [{ id: 'music', kind: 'audio', poster: null }]);
+});
+
+test('folder covers respect ancestry, sibling boundaries and the four tile limit', () => {
+	const folders = [{id:'a'}, {id:'b'}, {id:'nested',parent:'a'}, {id:'empty'}];
+	const assets = ['a','nested','a','a','nested','b',''].map((folder,i) =>
+		({id:String(i), folder, versions:[{created:String(i),poster:'thumb.jpg'}]}));
+	const result = folderPreviews({id:'show', folders, assets});
+	assert.deepEqual(result.get('a').map(t=>t.id), ['4','3','2','1']);
+	assert.deepEqual(result.get('nested').map(t=>t.id), ['4','1']);
+	assert.deepEqual(result.get('b').map(t=>t.id), ['5']);
+	assert.equal(result.has('empty'), false);
 });
