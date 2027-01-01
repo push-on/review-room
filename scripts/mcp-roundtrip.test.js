@@ -105,12 +105,19 @@ test('all local MCP tools round-trip on a disposable review', {skip:!available,t
 	call('set_status',{...target,status:'needs-review',version:4});
 	const ids = [];
 	const versions = asset => tree().assets.find(a=>a.id===asset).versions;
-	for (const [stack, numbers] of [[face,[2]],[target,[1,2,3,5,6,8]]]) {
-		for (const version of numbers) {
-			call('set_status',{...stack,status:'rejected',version});
-			ids.push(manage('trash_version',{...stack,version,rev:tree().rev}).trash_id);
-		}
-	}
+	call('set_status',{...face,status:'rejected',version:2});
+	ids.push(manage('trash_version',{...face,version:2,rev:tree().rev}).trash_id);
+	const items = [1,2,3,5,6,8].map(version=>({asset:target.asset,version}));
+	for (const item of items) call('set_status',{project,...item,status:'rejected'});
+	const batch = {project,rev:tree().rev,items};
+	const kept = versions('still').filter(v=>[4,7].includes(v.n));
+	assert.equal(manage('trash_versions',{...batch,dry_run:true}).targets.length,6);
+	assert.equal(tree().rev,batch.rev);
+	manage('trash_versions',{...batch,items:[...items,{asset:face.asset,version:1}]},true);
+	const moved = manage('trash_versions',batch);
+	assert.equal(moved.rev,batch.rev+1);
+	assert.deepEqual(versions('still'),kept);
+	ids.push(...moved.removed.map(item=>item.trash_id));
 	assert.deepEqual(versions('face').map(v=>[v.n,v.status]),[[1,'needs-review']]);
 	assert.deepEqual(versions('still').map(v=>[v.n,v.status]),[[4,'needs-review'],[7,'approved']]);
 	assert.ok(!call('list_comments',{project,structured:true}).includes(comment_id));

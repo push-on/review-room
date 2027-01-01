@@ -47,6 +47,16 @@ Each line below is an example argument object for **manage_library**. Substitute
 
 For a single rejected version, read the asset with `list_projects` and `structured: true`. Call `manage_library` with `action: "trash_version"`, `project`, `asset`, numeric `version` and current project `rev`. Keep the returned `trash_id` for restore. Refresh the revision before each request. This preserves version numbers and moves only the selected version and its feedback. Individual versions are restore-only. Protected versions, attached references, pending recovery copies and the last version cannot be moved this way. Never broaden a version request to an asset.
 
+For multiple versions use explicit targets in one project. Preview first. In the version picker, Select rejected uses the visible rows. Changing a filter clears the selection. Hide rejected only filters the list.
+
+```jsonl
+{"action":"trash_versions","project":"winter","rev":42,"items":[{"asset":"hero","version":2},{"asset":"detail","version":5}],"dry_run":true}
+{"action":"trash_versions","project":"winter","rev":42,"items":[{"asset":"hero","version":2},{"asset":"detail","version":5}]}
+{"action":"restore","trash_id":"REPLACE_WITH_ONE_RETURNED_ID"}
+```
+
+Check `ok`, `targets` (comment IDs and reply counts), `blockers` and `rev` before committing the same items. A stale revision or blocked target prevents the entire batch. Refresh and review the selection again. Success returns one new project revision and `removed` entries with asset, version and independent `trash_id`. A recovery-required error identifies unfinished journals and whether the project commit succeeded. Let startup recovery finish before a new transfer, then check the current project and Trash. Never purge individual versions.
+
 Read the current project `rev` first. Use `manage_library` with action `trash_asset`, `project`, `asset` and `rev` for one asset including all versions and replies. For an entire project use `trash_project`, `project` and `rev`. Subprojects stay separate. If the revision changed, re-read and check the target. Never turn a failed asset request into a project request.
 
 Use `list_trash` and `restore` with the exact `trash_id`. Permanent purge needs explicit permission for that entry, action `purge`, its `trash_id` and `confirm: "permanently-delete"`. Automatic cleanup never purges manually trashed assets. Originals remain outside Review Room. Never purge a source file or clear the library during an upgrade.

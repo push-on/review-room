@@ -338,31 +338,169 @@ export function moveToTrash(store, target, time = Date.now(), automatic) {
 	return transferSelection(store, target, time, automatic);
 }
 
+/** @typedef {{asset:string,version:number}} VersionItem */
+
+/** @param {Store} store @param {string} pid */
+function importing(store, pid) {
+	return entries(path.join(store.root, '.jobs')).some(d => d.isDirectory() &&
+		readJSON(path.join(store.root, '.jobs', d.name, 'reserve.json'))?.project === pid);
+}
+
+/** @param {Store} store @param {string} pid @param {string} aid @param {any} version */
+function manifestFiles(store, pid, aid, version) {
+	const moves = [];
+	for (const name of files(version)) {
+		const file = managed(store.root, 'projects', pid, 'media', aid, name);
+		const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+		if (stat && (/\.(image|pair)$/.test(name) ? !stat.isDirectory() : !stat.isFile()))
+			throw new HttpError(409, 'Unexpected media entry. Inspect this version before removing it.');
+		if (stat) moves.push({ aid, name });
+	}
+	return moves;
+}
+
+// A later transfer must not overwrite the commit token needed by an interrupted journal.
+/** @param {Store} store @param {string} pid */
+function pendingTransfer(store, pid) {
+	for (const d of entries(path.join(store.root, 'trash'))) {
+		if (!d.isDirectory() || !ITEM.test(d.name)) continue;
+		const m = readJSON(managed(trashPath(store, d.name), 'removed.json'));
+		if (m?.pid === pid && ['moving', 'restoring'].includes(m.phase))
+			return 'Trash recovery required for ' + d.name;
+	}
+	return '';
+}
+
+/** One token per project commit, one independently restorable manifest per target.
+ * @param {Store} store @param {any} p @param {any[]} manifests */
+function commitTransfers(store, p, manifests) {
+	const prepared = [];
+	p.lastTransfer = manifests[0].token;
+	try {
+		for (const m of manifests) {
+			const dir = trashPath(store, m.id);
+			fs.mkdirSync(dir, { recursive: true });
+			writeJSON(path.join(dir, 'removed.json'), m);
+			prepared.push(m);
+		}
+		for (const m of prepared) transfer(store, m, false);
+		store._save(p);
+		for (const m of prepared)
+			writeJSON(path.join(trashPath(store, m.id), 'removed.json'), { ...m, phase: 'stored' });
+	} catch (error) {
+		const pending = [];
+		for (const m of prepared) {
+			try { recover(store, m); } catch { pending.push(m.id); }
+		}
+		const committed = readJSON(managed(store.root, 'projects', p.id, 'project.json'))?.lastTransfer === p.lastTransfer;
+		if (pending.length) throw new HttpError(500,
+			(committed ? 'Removal committed' : 'Removal not committed') +
+			'. Trash recovery required for ' + pending.join(', ') + '. Run library recovery before retrying.');
+		if (!committed) throw error;
+	}
+}
+
 /** @param {Store} store @param {{pid:string,aid:string,v:number,rev:number}} target */
 export function trashVersion(store, target) {
-	if (!target || !target.aid || !Number.isSafeInteger(target.v) ||
-		!Number.isSafeInteger(target.rev) || target.rev < 0)
-		throw new HttpError(400, 'Select a version and current project revision');
-	guard(target);
-	return transferSelection(store, target, Date.now());
+	if (!target) throw new HttpError(400, 'Select a version');
+	const result = trashVersions(store, { project: target.pid, rev: target.rev,
+		items: [{ asset: target.aid, version: target.v }] });
+	if (!result.ok) throw new HttpError(409, result.blockers.join('. '));
+	return result.removed[0].trash_id;
+}
+
+/** @param {Store} store @param {{project:string,rev:number,items:VersionItem[],dry_run?:boolean}} request */
+export function trashVersions(store, { project, rev, items, dry_run = false }) {
+	return withLock(path.join(store.root, '.lock'), () => {
+		guard({ pid: project });
+		if (!Number.isSafeInteger(rev) || rev < 0 || !Array.isArray(items) || !items.length ||
+			typeof dry_run !== 'boolean') throw new HttpError(400, 'Select versions and a current revision');
+		const p = store.require(project);
+		/** @type {Map<string,Set<number>>} */
+		const groups = new Map();
+		/** @type {string[]} */
+		const blockers = [];
+		if (rev !== (p.rev || 0)) blockers.push('The project changed. Review your selection and try again');
+		const pending = pendingTransfer(store, project);
+		if (pending) blockers.push(pending);
+		if (importing(store, project)) blockers.push('An import is in progress');
+		for (const item of items) {
+			if (!item || typeof item.asset !== 'string' || !SAFE.test(item.asset) ||
+				!Number.isSafeInteger(item.version) || item.version < 1 ||
+				Object.keys(item).some(k => k !== 'asset' && k !== 'version'))
+				throw new HttpError(400, 'Each target needs an asset ID and a positive version number');
+			const numbers = groups.get(item.asset) || new Set();
+			if (numbers.has(item.version)) blockers.push('Duplicate target ' + item.asset + ' V' + item.version);
+			numbers.add(item.version);
+			groups.set(item.asset, numbers);
+		}
+		const referenced = new Set();
+		for (const source of p.assets)
+			for (const ref of source.references || []) referenced.add(ref.asset + '/' + ref.version);
+		for (const [id, numbers] of groups) {
+			const a = assetOf(p, id);
+			if (a && a.versions.every((/** @type {any} */ v) => numbers.has(v.n)))
+				blockers.push(id + ' Cannot remove the last version');
+		}
+		const token = newId(), removed = Date.now();
+		/** @type {any[]} */
+		const manifests = [];
+		const targets = items.map(({ asset, version }) => {
+			const a = assetOf(p, asset), v = a && versionOf(a, version);
+			const comments = p.comments.filter((/** @type {any} */ c) => c.asset === asset && c.v === version);
+			const prefix = asset + ' V' + version + ' ';
+			if (!v) blockers.push(prefix + 'Review no longer exists');
+			else {
+				if (v.status !== 'rejected') blockers.push(prefix + 'Only rejected versions can be moved');
+				if (p.keep || a.keep || v.keep) blockers.push(prefix + 'Remove protection first');
+				if (v.recoveryCopy) blockers.push(prefix + 'Recovery copy pending');
+				if (referenced.has(asset + '/' + version)) blockers.push(prefix + 'Attached reference');
+				try {
+					const moves = manifestFiles(store, project, asset, v);
+					manifests.push({ format: 3, id: newId() + newId(), token, phase: 'moving', pid: project,
+						removed, files: moves, assets: [{ ...a, versions: [v] }], comments,
+						project: { title: p.title, created: p.created }, whole: false, selectedVersion: version,
+						title: a.title + ' / V' + version });
+				} catch { blockers.push(prefix + 'Unexpected media entry'); }
+			}
+			return { asset, version, comments: comments.map((/** @type {any} */ c) => ({
+				id: c.id, replies: c.replies?.length || 0
+			})) };
+		});
+		const result = { project, rev: p.rev || 0, dry_run, targets, blockers, ok: !blockers.length,
+			removed: /** @type {(VersionItem & {trash_id:string})[]} */ ([]) };
+		if (dry_run || !result.ok) return result;
+		for (const [id, numbers] of groups) {
+			const a = assetOf(p, id);
+			reserveNumbers(p, a);
+			a.versions = a.versions.filter((/** @type {any} */ v) => !numbers.has(v.n));
+		}
+		p.comments = p.comments.filter((/** @type {any} */ c) => !groups.get(c.asset)?.has(c.v));
+		commitTransfers(store, p, manifests);
+		result.rev = p.rev;
+		result.removed = items.map((item, i) => ({ ...item, trash_id: manifests[i].id }));
+		return result;
+	});
+}
+
+/** @param {any} p @param {any} a */
+function reserveNumbers(p, a) {
+	a.highest = Math.max(a.highest || 0, p.versionNumbers?.[a.id] || 0,
+		...a.versions.map((/** @type {any} */ x) => x.n));
+	(p.versionNumbers ||= {})[a.id] = a.highest;
 }
 
 /** Asset removal is only reachable through the revision-checked selection route.
  * @param {Store} store @param {Target & {rev?:number}} target @param {number} time @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function transferSelection(store, target, time, automatic) {
-	const { pid, aid, v } = target;
+	const { pid, aid } = target;
 	return withLock(path.join(store.root, '.lock'), () => {
 		const p = store.require(pid);
 		if (target.rev !== undefined && (p.rev || 0) !== target.rev)
 			throw new HttpError(409, 'The project changed. Review your selection and try again.');
-		if (
-			entries(path.join(store.root, '.jobs')).some(
-				(d) =>
-					d.isDirectory() &&
-					readJSON(path.join(store.root, '.jobs', d.name, 'reserve.json'))?.project === pid
-			)
-		)
-			throw new HttpError(409, 'An import is in progress');
+		const pending = pendingTransfer(store, pid);
+		if (pending) throw new HttpError(409, pending);
+		if (importing(store, pid)) throw new HttpError(409, 'An import is in progress');
 		if (automatic) {
 			const policy = settings(store.root);
 			if (automatic.daily && !policy.cleanup) throw new HttpError(409, 'Cleanup was disabled');
@@ -377,40 +515,18 @@ function transferSelection(store, target, time, automatic) {
 		if (p.keep) throw new HttpError(409, 'Remove project protection first');
 		for (const a of p.assets) {
 			if (aid && a.id !== aid) continue;
-			const versions = v === undefined ? a.versions : a.versions.filter((/** @type {any} */ x) => x.n === v);
-			if (v !== undefined && versions.length) {
-				if (a.versions.length === 1) throw new HttpError(409, 'Cannot remove the last version');
-				if (versions[0].status !== 'rejected') throw new HttpError(409, 'Only rejected versions can be moved');
-				if (versions[0].recoveryCopy) throw new HttpError(409, 'Recovery copy pending');
-				for (const source of p.assets)
-					for (const ref of source.references || [])
-						if (ref.asset === aid && ref.version === v) throw new HttpError(409, 'Attached reference');
-			}
+			const versions = a.versions;
 			if (!versions.length) continue;
 			if (a.keep || versions.some((/** @type {any} */ x) => x.keep))
 				throw new HttpError(409, 'Remove protection first');
 			// Keep the high-water mark in the parent even if every version is in a different Trash entry.
-			const highest = Math.max(a.highest || 0, ...a.versions.map((/** @type {any} */ x) => x.n));
-			a.highest = highest;
-			(p.versionNumbers ||= {})[a.id] = highest;
+			reserveNumbers(p, a);
 			assets.push({ ...a, versions });
-			for (const x of versions) {
-				for (const name of files(x)) {
-					const file = managed(store.root, 'projects', pid, 'media', a.id, name);
-					const stat = fs.lstatSync(file, { throwIfNoEntry: false });
-					if (stat && (/\.(image|pair)$/.test(name) ? !stat.isDirectory() : !stat.isFile()))
-						throw new HttpError(
-							409,
-							'Unexpected media entry. Inspect this version before removing it.'
-						);
-					if (stat) moves.push({ aid: a.id, name });
-				}
-			}
+			for (const x of versions) moves.push(...manifestFiles(store, pid, a.id, x));
 		}
-		const id = newId() + newId(),
-			dir = trashPath(store, id);
+		const id = newId() + newId();
 		if (aid && !assets.length) throw new HttpError(404, 'Review no longer exists');
-		const matches = (/** @type {any} */ c) => c.asset === aid && (v === undefined || c.v === v);
+		const matches = (/** @type {any} */ c) => c.asset === aid;
 		const comments = aid ? p.comments.filter(matches) : p.comments;
 		const m = {
 			format: 3,
@@ -424,29 +540,14 @@ function transferSelection(store, target, time, automatic) {
 			comments,
 			project: { title: p.title, created: p.created },
 			whole: !aid,
-			...(v !== undefined ? { selectedVersion: v } : aid ? { selectedAsset: aid } : {}),
-			title: v !== undefined ? assets[0].title + ' · V' + v : aid ? assets[0].title : p.title
+			...(aid ? { selectedAsset: aid } : {}),
+			title: aid ? assets[0].title : p.title
 		};
-		if (v !== undefined) {
-			const asset = assetOf(p, String(aid));
-			asset.versions = asset.versions.filter((/** @type {any} */ x) => x.n !== v);
-		} else {
-			p.reserved = [...new Set([...(p.reserved || []), ...assets.map((a) => a.id)])];
-			p.assets = aid ? p.assets.filter((/** @type {any} */ a) => a.id !== aid) : [];
-		}
+		p.reserved = [...new Set([...(p.reserved || []), ...assets.map((a) => a.id)])];
+		p.assets = aid ? p.assets.filter((/** @type {any} */ a) => a.id !== aid) : [];
 		p.comments = aid ? p.comments.filter((/** @type {any} */ c) => !matches(c)) : [];
 		if (!aid) p.archived = id;
-		p.lastTransfer = m.token;
-		fs.mkdirSync(dir, { recursive: true });
-		writeJSON(path.join(dir, 'removed.json'), m);
-		try {
-			transfer(store, m, false);
-			store._save(p);
-			writeJSON(path.join(dir, 'removed.json'), { ...m, phase: 'stored' });
-		} catch (e) {
-			recover(store, m);
-			throw e;
-		}
+		commitTransfers(store, p, [m]);
 		return id;
 	});
 }
@@ -512,6 +613,8 @@ export function restore(store, id) {
 			);
 		if (['moving', 'restoring'].includes(m.phase)) return recover(store, m);
 		if (m.phase !== 'stored') throw new HttpError(409, 'Purge already started');
+		const pending = pendingTransfer(store, m.pid);
+		if (pending) throw new HttpError(409, pending);
 		const p = readJSON(managed(store.root, 'projects', m.pid, 'project.json'));
 		if (
 			!p ||

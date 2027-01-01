@@ -395,6 +395,22 @@ export class Review {
 					this.player.pause();
 					return;
 				}
+				if (p.rev < this.project.rev) return;
+				const remaining = p.assets.find(a => a.id === this.aid)?.versions;
+				// Only follow a transition observed in a live review. An unavailable deep link stays unavailable.
+				if (!this.unavailable && remaining?.length && this.numbers.some(n => !remaining.some(v => v.n === n))) {
+					this.mark.flush();
+					this.player.pause();
+					toast.info('Version moved to Trash. Showing the latest remaining version.');
+					const latest = remaining.at(-1)!.n;
+					// A shallow switch may have started at the same URL we need now.
+					// Change the mounted player before replacing its old project snapshot.
+					if (!this.comparing) this.switchVersion(latest);
+					if (this.comparing || this.numbers[0] !== latest) {
+						window.location.replace(this.path + '?v=' + latest);
+						return;
+					}
+				}
 				if (this.index >= 0) this.queuePosition = this.index;
 				// A newly delivered cut is one click away, without interrupting this review.
 				const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);

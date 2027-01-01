@@ -784,7 +784,8 @@ function callTool(name, a) {
 		case 'list_projects': {
 			if (name === 'list_projects' && a.project === undefined && !a.structured) return text(projectList());
 			const result = name === 'list_projects' ? projectTree(S, a) : libraryAction(S, name, a);
-			return { ...text(JSON.stringify(result)), structuredContent: result };
+			return { ...text(JSON.stringify(result)), structuredContent: result,
+				...(a.action === 'trash_versions' && !a.dry_run && result && 'ok' in result && !result.ok ? { isError: true } : {}) };
 		}
 		case 'list_favorites':
 		case 'set_favorite': {
