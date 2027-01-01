@@ -7,13 +7,13 @@ import { a as Dialog_description, n as Dialog_title, o as Dialog_content, r as D
 import { a as prepareSettings, n as askText, r as confirmAction } from "./prompts.svelte.js";
 import { t as Input, z as getIconContext } from "./input.js";
 import { a as MediaIcon, c as WaveformIcon, d as kinds, h as StackIcon, i as Check, l as FilmStripIcon, m as still, o as ImagesIcon, s as ImageIcon, t as Choice, u as kindOf } from "./Choice.js";
-import { A as PencilSimpleIcon, D as Context_menu_content, E as Context_menu_item, O as Menu, S as Context_menu_separator, _ as Context_menu_trigger, a as FilePlusIcon, c as Decisions, g as Context_menu, i as StarIcon, k as TrashIcon, l as StatusOptions, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, x as Context_menu_shortcut } from "./ellipsis.js";
+import { A as PencilSimpleIcon, D as Context_menu_content, E as Context_menu_item, O as Menu, S as Context_menu_separator, _ as Context_menu_trigger, a as FilePlusIcon, c as Decisions, d as List_filter, g as Context_menu, i as StarIcon, k as TrashIcon, l as StatusOptions, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, x as Context_menu_shortcut } from "./ellipsis.js";
 import { o as Folder_open, t as NoticeIndicator } from "./NoticeIndicator.js";
 import { a as defaults, n as saveGrid, o as wavePath, r as savedGrid } from "./review-motion.js";
 import { t as folderPreviews } from "./project-preview.js";
 import { t as titlePrefix } from "./channel.js";
 import { t as ToolButton } from "./ToolButton.js";
-import { a as Chevron_right, n as Checkbox, t as Shield_check } from "./shield-check.js";
+import { n as Checkbox, t as Shield_check } from "./shield-check.js";
 import { l as Label, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { n as Kbd } from "./tooltip.js";
@@ -968,6 +968,7 @@ function Library($$renderer, $$props) {
 		});
 		const shown = derived(() => all().filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()) && (!type || item.kind === type || type === "image" && item.kind === "pair") && (!status || item.status === status)).sort((a, b) => sort === "Name" ? a.label.localeCompare(b.label) : sort === "Size" ? b.size - a.size : sort === "Open notes" ? b.open - a.open : b.updated.localeCompare(a.updated)));
 		const openCount = derived(() => all().reduce((n, item) => n + item.open, 0));
+		const noteCount = derived(() => project?.queue?.length ?? 0);
 		const queue = derived(() => project?.queue?.[0]);
 		let selection = /* @__PURE__ */ new Set();
 		let anchor = "";
@@ -1063,6 +1064,37 @@ function Library($$renderer, $$props) {
 			} catch (e) {
 				toast.error(errorText(e));
 			}
+		}
+		function sortChoices($$renderer, close) {
+			$$renderer.push(`<span class="kicker">Sort by</span> <!--[-->`);
+			const each_array = ensure_array_like([
+				"Recent",
+				"Name",
+				"Size",
+				"Open notes"
+			]);
+			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+				let key = each_array[$$index];
+				Button($$renderer, {
+					size: "room",
+					variant: "ghost",
+					class: "menu-item",
+					onclick: () => {
+						sort = key;
+						close();
+					},
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->${escape_html(key)}<span class="spacer svelte-1e7uaob"></span>`);
+						if (sort === key) {
+							$$renderer.push("<!--[0-->");
+							Check($$renderer, {});
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]-->`);
+					},
+					$$slots: { default: true }
+				});
+			}
+			$$renderer.push(`<!--]-->`);
 		}
 		let $$settled = true;
 		let $$inner_renderer;
@@ -1162,32 +1194,13 @@ function Library($$renderer, $$props) {
 			});
 			$$renderer.push(`<!----></header> <section class="content svelte-1e7uaob">`);
 			ReleaseNotice($$renderer, {});
-			$$renderer.push(`<!----> <div class="topline svelte-1e7uaob"><div class="heading svelte-1e7uaob">`);
-			if (project) {
-				$$renderer.push(`<!--[0--><span class="folder-icon svelte-1e7uaob"${attr("data-project-icon", project.id)}>`);
-				FolderOpenIcon($$renderer, { "aria-hidden": "true" });
-				$$renderer.push(`<!----></span>`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <h1${attr("title", title())} class="svelte-1e7uaob">${escape_html(title())}</h1> <span class="total svelte-1e7uaob">${escape_html(shown().length)}</span> `);
-			if (owner) {
-				$$renderer.push("<!--[0-->");
-				if (project) {
+			$$renderer.push(`<!----> `);
+			if (!project) {
+				$$renderer.push(`<!--[0--><div class="topline svelte-1e7uaob"><div class="heading svelte-1e7uaob"><h1${attr("title", title())} class="svelte-1e7uaob">${escape_html(title())}</h1> <span class="total svelte-1e7uaob">${escape_html(shown().length)}</span> `);
+				if (owner) {
 					$$renderer.push("<!--[0-->");
 					ToolButton($$renderer, {
-						label: "New folder",
-						side: "bottom",
-						onclick: () => tree.create("folder"),
-						children: ($$renderer) => {
-							FolderPlusIcon($$renderer, {});
-						},
-						$$slots: { default: true }
-					});
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> `);
-				if (!folder()) {
-					$$renderer.push("<!--[0-->");
-					ToolButton($$renderer, {
-						label: project ? "New subproject" : "New project",
+						label: "New project",
 						side: "bottom",
 						onclick: () => tree.create("project"),
 						children: ($$renderer) => {
@@ -1196,80 +1209,252 @@ function Library($$renderer, $$props) {
 						$$slots: { default: true }
 					});
 				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]-->`);
+				$$renderer.push(`<!--]--> `);
+				if (owner && all().length) {
+					$$renderer.push("<!--[0-->");
+					ToolButton($$renderer, {
+						label: "Open original",
+						disabled: !!app.localRequest,
+						side: "bottom",
+						hint: "Open original · Shift-click for storage options",
+						onclick: (event) => chooseOriginal(void 0, event.shiftKey),
+						children: ($$renderer) => {
+							File_plus($$renderer, {});
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--></div></div>`);
 			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> `);
-			if (owner && all().length) {
-				$$renderer.push("<!--[0-->");
-				ToolButton($$renderer, {
-					label: "Open original",
-					disabled: !!app.localRequest,
-					side: "bottom",
-					hint: "Open original · Shift-click for storage options",
-					onclick: (event) => chooseOriginal(void 0, event.shiftKey),
-					children: ($$renderer) => {
-						File_plus($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> `);
-			if (owner && project) {
-				$$renderer.push("<!--[0-->");
-				Button($$renderer, {
-					size: "room",
-					variant: "ghost",
-					class: "icon",
-					title: "Project storage",
-					"aria-label": "Project storage",
-					onclick: () => settings("storage", { pid: project.id }),
-					children: ($$renderer) => {
-						Ellipsis($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div> `);
-			if (project && queue()) {
-				$$renderer.push("<!--[0-->");
-				Button($$renderer, {
-					variant: "default",
-					size: "room",
-					class: "action",
-					href: "/p/" + project.id + "/a/" + queue().asset + "?v=" + queue().v + "&c=" + queue().id + "&queue=1",
-					children: ($$renderer) => {
-						ChatIcon($$renderer, {});
-						$$renderer.push(`<!---->Review ${escape_html(openCount())} open ${escape_html(openCount() === 1 ? "note" : "notes")}`);
-						Chevron_right($$renderer, {});
-						$$renderer.push(`<!---->`);
-					},
-					$$slots: { default: true }
-				});
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div> <div class="toolbar svelte-1e7uaob">`);
+			$$renderer.push(`<!--]--> <div${attr_class("toolbar svelte-1e7uaob", void 0, {
+				"project-bar": !!project,
+				"selecting": !!chosen().length
+			})}>`);
 			if (project) {
-				$$renderer.push("<!--[0-->");
-				Choice($$renderer, {
-					label: "Media type",
-					options: kindOptions,
-					media: true,
-					get value() {
-						return type;
-					},
-					set value($$value) {
-						type = $$value;
-						$$settled = false;
+				$$renderer.push(`<!--[0--><div class="heading svelte-1e7uaob"><span class="folder-icon svelte-1e7uaob"${attr("data-project-icon", project.id)}>`);
+				FolderOpenIcon($$renderer, { "aria-hidden": "true" });
+				$$renderer.push(`<!----></span> <h1${attr("title", title())} class="svelte-1e7uaob">${escape_html(title())}</h1> `);
+				if (shown().length) $$renderer.push(`<!--[0--><span class="total svelte-1e7uaob">${escape_html(shown().length)}</span>`);
+				else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
+				if (owner) {
+					$$renderer.push("<!--[0-->");
+					{
+						function trigger($$renderer) {
+							Ellipsis($$renderer, {});
+						}
+						function children($$renderer, close) {
+							if (all().length) {
+								$$renderer.push(`<!--[0--><div class="compact-actions svelte-1e7uaob">`);
+								Button($$renderer, {
+									variant: "ghost",
+									size: "room",
+									class: "menu-item",
+									disabled: !!app.localRequest,
+									onclick: (event) => {
+										close();
+										chooseOriginal(void 0, event.shiftKey);
+									},
+									children: ($$renderer) => {
+										File_plus($$renderer, {});
+										$$renderer.push(`<!---->Open original`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								if (selectable() && shown().length) {
+									$$renderer.push("<!--[0-->");
+									Button($$renderer, {
+										variant: "ghost",
+										size: "room",
+										class: "menu-item",
+										onclick: () => {
+											close();
+											selectAll();
+										},
+										children: ($$renderer) => {
+											Square_dashed_mouse_pointer($$renderer, {});
+											$$renderer.push(`<!---->Select all visible assets`);
+										},
+										$$slots: { default: true }
+									});
+								} else $$renderer.push("<!--[-1-->");
+								$$renderer.push(`<!--]--></div>`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							Button($$renderer, {
+								variant: "ghost",
+								size: "room",
+								class: "menu-item",
+								onclick: () => {
+									close();
+									tree.create("folder");
+								},
+								children: ($$renderer) => {
+									FolderPlusIcon($$renderer, {});
+									$$renderer.push(`<!---->New folder`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							if (!folder()) {
+								$$renderer.push("<!--[0-->");
+								Button($$renderer, {
+									variant: "ghost",
+									size: "room",
+									class: "menu-item",
+									onclick: () => {
+										close();
+										tree.create("project");
+									},
+									children: ($$renderer) => {
+										TreeStructureIcon($$renderer, {});
+										$$renderer.push(`<!---->New subproject`);
+									},
+									$$slots: { default: true }
+								});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							Button($$renderer, {
+								variant: "ghost",
+								size: "room",
+								class: "menu-item",
+								onclick: () => {
+									close();
+									settings("storage", { pid: project.id });
+								},
+								children: ($$renderer) => {
+									GearSixIcon($$renderer, {});
+									$$renderer.push(`<!---->Project storage`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+						}
+						Menu($$renderer, {
+							label: "Project options",
+							class: "icon",
+							align: "left",
+							trigger,
+							children,
+							$$slots: {
+								trigger: true,
+								default: true
+							}
+						});
 					}
-				});
-				$$renderer.push(`<!----> `);
-				StatusOptions($$renderer, {
-					filter: true,
-					value: status,
-					change: (next) => status = next
-				});
-				$$renderer.push(`<!---->`);
-			} else $$renderer.push(`<!--[-1--><span class="muted svelte-1e7uaob">${escape_html(all().reduce((s, p) => s + p.needs, 0))} awaiting review <span class="middot svelte-1e7uaob">·</span> ${escape_html(openCount())} open ${escape_html(openCount() === 1 ? "note" : "notes")}</span>`);
-			$$renderer.push(`<!--]--> <div class="spacer svelte-1e7uaob"></div> `);
+					$$renderer.push(`<!----> `);
+					if (all().length) {
+						$$renderer.push("<!--[0-->");
+						ToolButton($$renderer, {
+							class: "project-add",
+							label: "Open original",
+							disabled: !!app.localRequest,
+							side: "bottom",
+							hint: "Open original · Shift-click for storage options",
+							onclick: (event) => chooseOriginal(void 0, event.shiftKey),
+							children: ($$renderer) => {
+								File_plus($$renderer, {});
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]-->`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--></div> <div class="spacer svelte-1e7uaob"></div> `);
+				if (queue()) {
+					$$renderer.push("<!--[0-->");
+					Button($$renderer, {
+						variant: "ghost",
+						size: "room",
+						class: "btn project-notes",
+						"aria-label": "Review " + noteCount() + " open " + (noteCount() === 1 ? "note" : "notes"),
+						title: "Review open notes",
+						href: "/p/" + project.id + "/a/" + queue().asset + "?v=" + queue().v + "&c=" + queue().id + "&queue=1",
+						children: ($$renderer) => {
+							ChatIcon($$renderer, {});
+							$$renderer.push(`<!---->${escape_html(noteCount())}<span>${escape_html(noteCount() === 1 ? "note" : "notes")}</span>`);
+						},
+						$$slots: { default: true }
+					});
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
+				if (all().length || type || status) {
+					$$renderer.push(`<!--[0--><div class="inline-filters svelte-1e7uaob">`);
+					Choice($$renderer, {
+						label: "Media type",
+						options: kindOptions,
+						media: true,
+						get value() {
+							return type;
+						},
+						set value($$value) {
+							type = $$value;
+							$$settled = false;
+						}
+					});
+					$$renderer.push(`<!----> `);
+					StatusOptions($$renderer, {
+						filter: true,
+						value: status,
+						change: (next) => status = next
+					});
+					$$renderer.push(`<!----></div> <div class="compact-filters svelte-1e7uaob">`);
+					{
+						function trigger($$renderer) {
+							List_filter($$renderer, {});
+						}
+						function children($$renderer, close) {
+							$$renderer.push(`<div class="compact-sort svelte-1e7uaob">`);
+							sortChoices($$renderer, close);
+							$$renderer.push(`<!----></div> <span class="kicker">Status</span> `);
+							StatusOptions($$renderer, {
+								filter: true,
+								value: status,
+								change: (next) => status = next
+							});
+							$$renderer.push(`<!----> <span class="kicker">Media type</span> <!--[-->`);
+							const each_array_1 = ensure_array_like(kindOptions);
+							for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+								let [key, label] = each_array_1[$$index_1];
+								Button($$renderer, {
+									size: "room",
+									variant: "ghost",
+									class: "menu-item",
+									onclick: () => {
+										type = key;
+										close();
+									},
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->${escape_html(label)}`);
+										if (type === key) {
+											$$renderer.push(`<!--[0--><span class="spacer svelte-1e7uaob"></span>`);
+											Check($$renderer, {});
+											$$renderer.push(`<!---->`);
+										} else $$renderer.push("<!--[-1-->");
+										$$renderer.push(`<!--]-->`);
+									},
+									$$slots: { default: true }
+								});
+							}
+							$$renderer.push(`<!--]-->`);
+						}
+						Menu($$renderer, {
+							label: "Media options",
+							active: !!(type || status),
+							trigger,
+							children,
+							$$slots: {
+								trigger: true,
+								default: true
+							}
+						});
+					}
+					$$renderer.push(`<!----></div>`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push(`<!--[-1--><span class="muted svelte-1e7uaob">${escape_html(all().reduce((s, p) => s + p.needs, 0))} awaiting review <span class="middot svelte-1e7uaob">·</span> ${escape_html(openCount())} open ${escape_html(openCount() === 1 ? "note" : "notes")}</span> <div class="spacer svelte-1e7uaob"></div>`);
+			$$renderer.push(`<!--]--> `);
 			if (selectable() && shown().length) {
 				$$renderer.push(`<!--[0--><div class="bulk svelte-1e7uaob" role="group" aria-label="Selection"${attr("aria-busy", removing)}><span class="sr-only" role="status">${escape_html(chosen().length)} selected</span> `);
 				if (chosen().length && !full()) {
@@ -1345,54 +1530,29 @@ function Library($$renderer, $$props) {
 				$$renderer.push(`<!----></div>`);
 			} else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]--> `);
-			{
-				function trigger($$renderer) {
-					Arrow_up_down($$renderer, {});
-					$$renderer.push(`<!----><span>${escape_html(sort)}</span>`);
-				}
-				function children($$renderer, close) {
-					$$renderer.push(`<span class="kicker">Sort by</span> <!--[-->`);
-					const each_array = ensure_array_like([
-						"Recent",
-						"Name",
-						"Size",
-						"Open notes"
-					]);
-					for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-						let key = each_array[$$index];
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item",
-							onclick: () => {
-								sort = key;
-								close();
-							},
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->${escape_html(key)}<span class="spacer svelte-1e7uaob"></span>`);
-								if (sort === key) {
-									$$renderer.push("<!--[0-->");
-									Check($$renderer, {});
-								} else $$renderer.push("<!--[-1-->");
-								$$renderer.push(`<!--]-->`);
-							},
-							$$slots: { default: true }
-						});
+			if (!project || all().length) {
+				$$renderer.push("<!--[0-->");
+				{
+					function trigger($$renderer) {
+						Arrow_up_down($$renderer, {});
+						$$renderer.push(`<!----><span>${escape_html(sort)}</span>`);
 					}
-					$$renderer.push(`<!--]-->`);
-				}
-				Menu($$renderer, {
-					label: "Sort by",
-					class: "btn sort",
-					trigger,
-					children,
-					$$slots: {
-						trigger: true,
-						default: true
+					function children($$renderer, close) {
+						sortChoices($$renderer, close);
 					}
-				});
-			}
-			$$renderer.push(`<!----> `);
+					Menu($$renderer, {
+						label: "Sort by",
+						class: "btn sort",
+						trigger,
+						children,
+						$$slots: {
+							trigger: true,
+							default: true
+						}
+					});
+				}
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
 			Segments($$renderer, {
 				label: "Layout",
 				value: prefs.grid ? "grid" : "list",
@@ -1434,11 +1594,11 @@ function Library($$renderer, $$props) {
 				"rows": !prefs.grid,
 				"picking": chosen().length > 0
 			})}>`);
-			const each_array_1 = ensure_array_like(shown());
-			if (each_array_1.length !== 0) {
+			const each_array_2 = ensure_array_like(shown());
+			if (each_array_2.length !== 0) {
 				$$renderer.push("<!--[-->");
-				for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
-					let item = each_array_1[$$index_1];
+				for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
+					let item = each_array_2[$$index_2];
 					const checked = !item.locked && selection.has(item.favorite);
 					const KindIcon = icons[item.kind];
 					const star = prefs.favorites.includes(item.favorite);
@@ -1508,12 +1668,12 @@ function Library($$renderer, $$props) {
 												$$renderer.push("<!--[0-->");
 												const sourceHint = item.linked ? "Linked original · read only" : "Snapshot stored in Review Room";
 												{
-													function render($$renderer, attributes$1) {
+													function render($$renderer, attributes$2) {
 														$$renderer.push(`<span${attributes({
 															class: "source-state",
 															role: "img",
 															"aria-label": sourceHint,
-															...attributes$1
+															...attributes$2
 														}, "svelte-1e7uaob")}>`);
 														if (item.linked) {
 															$$renderer.push("<!--[0-->");
@@ -1572,11 +1732,11 @@ function Library($$renderer, $$props) {
 											if (item.open) {
 												$$renderer.push("<!--[0-->");
 												{
-													function render($$renderer, attributes$2) {
+													function render($$renderer, attributes$1) {
 														$$renderer.push(`<a${attributes({
 															class: "open-count",
 															href: item.first || item.href,
-															...attributes$2,
+															...attributes$1,
 															"aria-label": item.open + (item.open === 1 ? " open note in " : " open notes in ") + item.label
 														}, "svelte-1e7uaob")}>`);
 														ChatIcon($$renderer, {});

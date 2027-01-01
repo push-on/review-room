@@ -49,7 +49,7 @@ function MegaphoneSimpleIcon($$renderer, $$props) {
 function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
-		const lines = ["Image and pair thumbnails now follow Viewing Background, including custom colors. Existing reviews get transparent previews on demand."];
+		const lines = ["Project controls fit on one line. Use the menu beside the title for new folders, subprojects and storage. The notes count matches the project review queue."];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);
 		let visible = false;
