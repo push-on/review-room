@@ -1,6 +1,6 @@
 {
 	"name": "review-room",
-	"version": "3.5.0",
+	"version": "3.5.1",
 	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
@@ -42,7 +42,7 @@
 		"mcp": "node bin/reviewroom.js mcp",
 		"release": "node scripts/release.js",
 		"benchmark": "node scripts/benchmark.js",
-		"test": "node --test scripts/*.test.js"
+		"test": "node --import ./scripts/test-cache-index.js --test scripts/*.test.js"
 	},
 	"devDependencies": {
 		"@fontsource-variable/inter": "^5.3.1",

@@ -50,6 +50,9 @@ export async function startLibrary() {
 	if (building || g.__rrStarted) return;
 	g.__rrStarted = true;
 	await job({ type: 'recover' });
+	const sweep = () => job({ type:'maintain-cache' }).catch(() => console.warn('Cache accounting unavailable. Using originals.'));
+	await sweep();
+	setInterval(() => void sweep(), 60000).unref();
 	const run = async () => {
 		try {
 			const policy = settings(store.root);

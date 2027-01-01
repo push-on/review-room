@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { moveToTrash, restore, saveSettings, trashVersions } from '../src/lib/server/retention.js';
+import { locate } from '../src/lib/server/media.js';
 import { Store, ff, probe } from '../src/lib/server/core.js';
 
 test(
@@ -58,8 +59,8 @@ test(
 		const dir = path.join(store.pdir(project), 'media', a.asset, 'v1.pair');
 		assert.deepEqual(fs.readFileSync(path.join(dir, 'reference.png')), fs.readFileSync(reference));
 		assert.deepEqual(fs.readFileSync(path.join(dir, 'render.png')), fs.readFileSync(render));
-		assert.equal(probe(path.join(dir, 'render.0.3.png')).w, 1024);
-		assert.equal(probe(path.join(dir, 'poster.jpg')).h, 360);
+		assert.equal(probe(locate(store,project,a.asset,'v1.render.0.3.png').file).w, 1024);
+		assert.equal(probe(locate(store,project,a.asset,'v1.poster.jpg').file).h, 360);
 		const c = store.addComment(project, {
 			asset: a.asset,
 			v: 1,

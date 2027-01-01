@@ -19,7 +19,9 @@ import {
 /** @type {import('../types.js').Settings} */
 export const defaults = {
 	limitGB: 0,
-	cacheGB: 0,
+	cacheGB: 10,
+	cacheEnabled: true,
+	playback: 'auto',
 	freeGB: 0,
 	warning: 80,
 	mode: 'link',
@@ -61,7 +63,12 @@ export function validate(old, next) {
 			throw new HttpError(400, `Invalid ${key} value`);
 		s[key] = value;
 	}
-	for (const key of /** @type {const} */ (['cleanup', 'inactive', 'purge'])) {
+	s.cacheGB = s.cacheGB > 0 ? Math.min(10, s.cacheGB) : 10;
+	if ('playback' in next) {
+		if (next.playback !== 'auto' && next.playback !== 'original') throw new HttpError(400, 'Unknown playback mode');
+		s.playback = next.playback;
+	}
+	for (const key of /** @type {const} */ (['cacheEnabled', 'cleanup', 'inactive', 'purge'])) {
 		if (!(key in next)) continue;
 		if (typeof next[key] !== 'boolean') throw new HttpError(400, 'Invalid cleanup switch');
 		s[key] = next[key];
@@ -79,6 +86,8 @@ export function validate(old, next) {
 export const TILE_FILE = /^(render|reference)\.(\d+)\.(\d+)\.png$/;
 // Old releases cached playback copies. Keep them eligible for cache cleanup and Trash.
 export const EXTRA_FILE = /^v\d+\.(peaks\.json|proxy\.mp4)$/;
+export const CACHE_FILE = /^[a-f0-9]{64}\.(?:tile|poster|peaks|segment)$/;
+export const PART = /^([a-f0-9]{64}\.(?:tile|poster|peaks|segment))\.(\d+)\.(\d+)\.([a-f0-9]{10})\.(\d+)\.part$/;
 const POSTER = /^(v\d+\.jpg|poster\.jpg)$/;
 
 /** @param {string} root */
@@ -98,8 +107,11 @@ export function scan(root) {
 	const shared = new Map();
 	/** @type {{file:string, stamp:number, size:number, links:number}[]} */
 	const cache = [];
+	/** @type {string[]} Legacy temporary previews are charged but never evicted. */
+	const retainedCache = [];
 	/** @type {Map<string,number>} */
 	const jobs = new Map();
+	let cachePending = 0;
 	let evictable = 0,
 		cacheUsed = 0;
 	/** Known media records bound the cache eviction list. A matching suffix in
@@ -117,15 +129,20 @@ export function scan(root) {
 					: '';
 		const name = path.basename(file);
 		const kind = versions.get(key);
-		const cached =
-			!!kind &&
+		if (top === 'projects' && media === 'media' &&
+			/^(?:v\d+\.(?:jpg|proxy\.mp4|peaks\.json)|poster\.jpg|(?:render|reference)\.\d+\.\d+\.png)\.[a-f0-9]+\.tmp$/.test(name))
+			retainedCache.push(file);
+		const managedCache = top === '.rr-cache' && depth === 2 && (CACHE_FILE.test(name) || PART.test(name));
+		const partial = managedCache && PART.exec(name);
+		if (partial && alive(Number(partial[2]))) cachePending += Math.max(0, Number(partial[3]) - stat.size);
+		const cached = managedCache || (!!kind &&
 			top === 'projects' &&
 			media === 'media' &&
 			((depth === 6 &&
 				(kind === 'pair' || kind === 'image') &&
 				leaf.endsWith('.' + kind) &&
-				TILE_FILE.test(nested)) ||
-				(depth === 5 && (kind === 'video' || kind === 'audio') && EXTRA_FILE.test(leaf)));
+				(TILE_FILE.test(nested) || nested === 'poster.jpg')) ||
+				(depth === 5 && (kind === 'video' || kind === 'audio') && (EXTRA_FILE.test(leaf) || POSTER.test(leaf)))));
 		const category =
 			top === 'trash'
 				? 'trash'
@@ -179,7 +196,7 @@ export function scan(root) {
 				versions.set(p.id + '/' + a.id + '/' + v.n, v.pair ? 'pair' : v.kind || 'video');
 		walk(folder, measure);
 	}
-	for (const name of ['.jobs', 'trash', 'tmp']) walk(managed(root, name), measure);
+	for (const name of ['.jobs', 'trash', 'tmp', '.rr-cache']) walk(managed(root, name), measure);
 	// Group tiles held by exactly the same set of reviews. The UI can estimate
 	// a bulk purge accurately without receiving one entry per tile or any path.
 	/** @type {Map<string,{keys:string[],bytes:number}>} */
@@ -212,11 +229,13 @@ export function scan(root) {
 		used,
 		free: disk(root),
 		reserved,
+		cachePending,
 		active,
 		sizes,
 		reclaim,
 		bundles: [...bundles.values()],
 		cache,
+		retainedCache,
 		evictable,
 		cacheUsed
 	};
@@ -224,36 +243,17 @@ export function scan(root) {
 
 /** @param {ReturnType<typeof scan>} report @param {typeof defaults} policy @param {number} extra */
 export function capacity(report, policy, extra) {
-	const required = extra + report.reserved;
+	const required = extra + report.reserved + report.cachePending;
 	const limit = policy.limitGB ? Math.floor(policy.limitGB * GB) - report.used : Infinity;
 	return Math.floor(Math.min(limit, report.free - policy.freeGB * GB) - required);
 }
 
-/** Caller holds the library lock. @param {string} root @param {ReturnType<typeof scan>} info @param {number} target */
-export function evict(root, info, target) {
-	let freed = 0;
-	for (const item of info.cache.sort((a, b) => a.stamp - b.stamp)) {
-		if (freed >= target) break;
-		const f = managed(root, ...path.relative(root, item.file).split(path.sep));
-		const stat = fs.lstatSync(f, { throwIfNoEntry: false });
-		if (!stat?.isFile() || stat.mtimeMs !== item.stamp) continue;
-		try {
-			fs.unlinkSync(f);
-			if (stat.nlink === 1) freed += stat.size;
-		} catch {
-			/* An open preview on Windows can be retried later. */
-		}
-	}
-	return freed;
-}
-
 /** Caller holds the library lock. Throws before any original media is committed.
- * @param {string} root @param {number} extra @param {number} [cacheBytes] */
-export function ensureCapacity(root, extra, cacheBytes = 0) {
+ * @param {string} root @param {number} extra */
+export function ensureCapacity(root, extra) {
 	const cfg = settings(root);
 	if (!Number.isSafeInteger(extra) || extra < 0) throw new HttpError(400, 'Invalid reservation size');
-	if (cacheBytes && cfg.cacheGB && cacheBytes > cfg.cacheGB * GB) return false;
-	if (!cfg.limitGB && (!cfg.cacheGB || !cacheBytes)) {
+	if (!cfg.limitGB && !entries(managed(root,'.rr-cache')).some(d=>PART.test(d.name))) {
 		// When free space covers the entire reservation of every writer, avoid
 		// rescanning all generated tiles just to commit another small preview.
 		let pending = 0;
@@ -263,17 +263,14 @@ export function ensureCapacity(root, extra, cacheBytes = 0) {
 		}
 		if (disk(root) > extra + pending + cfg.freeGB * GB + 16 * 1024 * 1024) return true;
 	}
-	let info = scan(root);
-	const overflow = cfg.cacheGB && cacheBytes ? info.cacheUsed + cacheBytes - cfg.cacheGB * GB : 0;
-	const excess = Math.max(overflow, -capacity(info, cfg, extra));
-	if (excess > 0 && evict(root, info, excess)) info = scan(root);
+	const info = scan(root);
 	const left = capacity(info, cfg, extra);
 	if (left < 0)
 		throw new HttpError(
 			507,
 			`Need ${Math.ceil(-left / 1e6)} MB more space. Link the source, empty Trash or adjust the storage limit.`
 		);
-	return !cfg.cacheGB || !cacheBytes || info.cacheUsed + cacheBytes <= cfg.cacheGB * GB;
+	return true;
 }
 
 /** @param {string} root @param {string} project @param {number} size @param {string} [exclusive] */
