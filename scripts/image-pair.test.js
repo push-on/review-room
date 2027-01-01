@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { moveToTrash, restore, saveSettings } from '../src/lib/server/retention.js';
+import { moveToTrash, restore, saveSettings, trashVersions } from '../src/lib/server/retention.js';
 import { Store, ff, probe } from '../src/lib/server/core.js';
 
 test(
@@ -87,6 +87,14 @@ test(
 		store.setStatus(project, a.asset, 'approved', 2);
 		assert.equal(store.require(project).assets[0].versions[1].status, 'approved');
 		assert.throws(() => store.trash(project, a.asset, 2), /whole projects/);
+		store.setStatus(project,a.asset,'rejected',1);
+		const {removed}=trashVersions(store,{project,rev:store.require(project).rev,items:[{asset:a.asset,version:1}]});
+		assert.equal(fs.existsSync(dir),false);
+		assert.equal(fs.existsSync(path.join(dir,'..','v2.pair')),true);
+		restore(store,removed[0].trash_id);
+		assert.deepEqual(store.findComment(c.id).c,c);
+		assert.deepEqual(fs.readFileSync(path.join(dir,'reference.png')),fs.readFileSync(reference));
+		assert.deepEqual(fs.readFileSync(path.join(dir,'render.png')),fs.readFileSync(render));
 		const id = moveToTrash(store, { pid: project });
 		assert.equal(fs.existsSync(dir), false);
 		restore(store, id);

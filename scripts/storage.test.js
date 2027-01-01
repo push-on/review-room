@@ -4,11 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
+import { favoriteState, updateFavorites } from '../src/lib/server/favorites.js';
 import { Store } from '../src/lib/server/core.js';
 import {
 	inventory,
 	moveToTrash,
 	trashVersion,
+	trashVersions,
 	removeSelection,
 	protect,
 	restore,
@@ -75,6 +77,135 @@ test('individual Trash fails closed and restores only the rejected version and i
 	const lone = fixture(t,1);
 	lone.store.edit(lone.pid,p=>{p.assets[0].versions[0].status='rejected'});
 	assert.throws(()=>trashVersion(lone.store,{...lone.target,rev:lone.store.require(lone.pid).rev}),/last version/);
+});
+
+function bulkFixture(t) {
+	const f = fixture(t, 8);
+	const {store,pid,aid,dir} = f;
+	const items = [1,2,3,5,6,8].map(version=>({asset:aid,version}));
+	store.edit(pid,p=>{
+		const a = p.assets[0];
+		for (const { version } of items) a.versions[version-1].status = 'rejected';
+		a.versions[6].status = 'approved';
+		p.assets.push({id:'second',title:'Other',versions:[{n:1,status:'rejected',file:'v1.mp4'},
+			{n:2,status:'needs-review',file:'v2.mp4'}]});
+	});
+	const note = store.addComment(pid,{asset:aid,v:8,t:0,text:'Eight',pins:[{x:.3,y:.7}],
+		draw:[{tool:'pen',pts:[[0,0],[1,1]]}]});
+	store.patchComment(pid,note.id,{reply:'Keep the thread'});
+	store.addComment(pid,{asset:aid,v:7,t:0,text:'Seven'});
+	const request = {project:pid,rev:store.require(pid).rev,items};
+	const snapshot = () => fs.readdirSync(dir,{recursive:true}).sort().map(name=>{
+		const file=path.join(dir,name);
+		return [name,fs.statSync(file).isFile()?fs.readFileSync(file).toString('base64'):null];
+	});
+	return {...f,request,snapshot};
+}
+
+test('bulk preview and invalid sets leave all project files and Trash unchanged',t=>{
+	const {store,pid,aid,request,snapshot}=bulkFixture(t);
+	const before=snapshot();
+	const plan=trashVersions(store,{...request,dry_run:true});
+	assert.ok(plan.ok);
+	assert.equal(plan.targets.at(-1).comments[0].replies,1);
+	assert.equal(plan.rev,request.rev);
+	assert.deepEqual(snapshot(),before);
+	for(const extra of [{asset:'second',version:2},{asset:'absent',version:1},{asset:aid,version:30},
+		request.items[0],{asset:aid,version:7}]) {
+		const result=trashVersions(store,{...request,items:[...request.items,extra]});
+		assert.ok(!result.ok && result.blockers.length && !result.removed.length);
+		assert.deepEqual(snapshot(),before);
+	}
+	for(const items of [[],[{asset:aid}],[{asset:aid,version:1,other:true}],[{asset:aid,version:'1'}]])
+		assert.throws(()=>trashVersions(store,{...request,items}));
+	assert.deepEqual(snapshot(),before);
+	const peer=new Store(store.root);
+	peer.edit(pid,p=>{p.assets[0].versions[7].recoveryCopy=true});
+	const changed=snapshot();
+	const stale=trashVersions(store,request);
+	assert.equal(stale.rev,request.rev+1);
+	assert.match(stale.blockers.join(' '),/changed.*Recovery copy/);
+	assert.deepEqual(snapshot(),changed);
+	store.edit(pid,p=>{for(const v of p.assets[0].versions){v.status='rejected';delete v.recoveryCopy}});
+	const all=snapshot();
+	assert.match(trashVersions(store,{...request,rev:store.require(pid).rev,
+		items:Array.from({length:8},(_,i)=>({asset:aid,version:i+1}))}).blockers.join(' '),/last version/);
+	assert.deepEqual(snapshot(),all);
+});
+
+test('cover changes preserve feedback and status, reject stale edits and fall back on removal',t=>{
+	const {store,pid,aid,request}=bulkFixture(t);
+	const before=store.require(pid);
+	const star=updateFavorites(store,{key:pid+'/'+aid,favorite:true});
+	assert.throws(()=>store.setCover(pid,aid,99));
+	assert.throws(()=>store.setCover(pid,aid,0));
+	store.setCover(pid,aid,8,request.rev);
+	assert.throws(()=>store.setCover(pid,aid,null,request.rev),/changed/);
+	const covered=store.require(pid);
+	assert.deepEqual(covered.assets[0].versions,before.assets[0].versions);
+	assert.deepEqual(covered.comments,before.comments);
+	store.edit(pid,p=>{p.assets[1].references=[{asset:aid,version:7}]});
+	const moved=trashVersions(store,{...request,rev:store.require(pid).rev});
+	const p=store.require(pid);
+	assert.ok(moved.ok);
+	assert.equal(p.assets[0].cover,undefined);
+	assert.equal(p.assets[0].versions.at(-1).n,7);
+	assert.deepEqual(p.assets[1].references,[{asset:aid,version:7}]);
+	assert.deepEqual(favoriteState(store),star);
+});
+
+test('bulk Trash has one commit and independent restore IDs including pins, drawings and replies',t=>{
+	const {store,pid,request}=bulkFixture(t);
+	const before=store.require(pid);
+	const result=trashVersions(store,{...request,items:[...request.items,{asset:'second',version:1}]});
+	assert.ok(result.ok);
+	assert.equal(result.rev,request.rev+1);
+	assert.equal(new Set(result.removed.map(x=>x.trash_id)).size,7);
+	const after=store.require(pid);
+	assert.deepEqual(after.assets[0].versions,before.assets[0].versions.filter(v=>[4,7].includes(v.n)));
+	assert.equal(after.assets[0].highest,8);
+	assert.deepEqual(after.comments,before.comments.filter(c=>c.v===7));
+	const id=result.removed.find(x=>x.version===8).trash_id;
+	assert.throws(()=>purge(store,id),/whole projects/);
+	restore(store,id);
+	const restored=store.require(pid);
+	assert.deepEqual(restored.assets[0].versions.map(v=>v.n),[4,7,8]);
+	const thread=restored.comments.find(c=>c.v===8);
+	assert.ok(thread.pins.length && thread.draw.length && thread.replies.length);
+	assert.deepEqual(thread,before.comments.find(c=>c.v===8));
+});
+
+test('interrupted batch rolls back all moves or identifies journals requiring recovery',t=>{
+	for(const locked of [false,true]) {
+		const {store,pid,media,request}=bulkFixture(t);
+		const before=store.require(pid);
+		const rename=fs.renameSync;
+		try {
+			fs.renameSync=(src,dst)=>{
+				if(src===path.join(media,'v3.mp4') || (locked && dst===path.join(media,'v1.mp4')))
+					throw Error('Injected move failure');
+				return rename(src,dst);
+			};
+			assert.throws(()=>trashVersions(store,request),locked?/not committed.*recovery required/:/Injected move failure/);
+		} finally { fs.renameSync=rename; }
+		assert.deepEqual(store.require(pid),before);
+		assert.equal(inventory(store).trash.length,locked?1:0);
+		if (locked) assert.match(trashVersions(store,request).blockers.join(' '),/recovery required/);
+		recoverLibrary(store);
+		assert.equal(inventory(store).trash.length,0);
+		for(const {version} of request.items)
+			assert.deepEqual(fs.readFileSync(path.join(media,'v'+version+'.mp4')),Buffer.alloc(1000*version,version));
+	}
+});
+
+test('a failure after the project commit finishes all journals without reporting a rollback',t=>{
+	const {store,pid,request}=bulkFixture(t);
+	const save=store._save.bind(store);
+	store._save=p=>{save(p);throw Error('lost commit acknowledgement')};
+	const result=trashVersions(store,request);
+	assert.ok(result.ok);
+	assert.equal(store.require(pid).rev,request.rev+1);
+	assert.equal(inventory(store).trash.filter(row=>row.phase==='stored').length,6);
 });
 
 // Build a historical partial Trash entry.

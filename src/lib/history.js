@@ -1,5 +1,11 @@
 /** @typedef {import('./types.js').Version} Version */
 /** @typedef {import('./types.js').Change} Change */
+/** The grid can pin artwork independently of the current cut.
+ * @param {import('./types.js').Asset} asset */
+export function coverVersion(asset) {
+	return (asset.cover ? asset.versions.find(v => v.n === asset.cover) : undefined) ?? asset.versions.at(-1);
+}
+
 export const lanes = ['captions', 'graphics', 'voice', 'music', 'cut', 'other'];
 /** Changes are expressed in the new version's seconds. A cut gives its new
  * position and the duration that disappeared from the previous version.

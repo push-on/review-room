@@ -5,7 +5,7 @@ import { findOriginals, linkOriginals, settleCopies } from './originals.js';
 import { Store, HttpError } from './core.js';
 import { generate, relink } from './media.js';
 import { reserve, scan, settings } from './space.js';
-import { inventory, cleanup, clearCache, recoverLibrary, moveToTrash, trashVersion, removeSelection, purge, restore } from './retention.js';
+import { inventory, cleanup, clearCache, recoverLibrary, moveToTrash, trashVersions, trashVersion, removeSelection, purge, restore } from './retention.js';
 
 const store = new Store(workerData.root);
 /** @param {any} job */
@@ -48,6 +48,8 @@ function run(job) {
 			return cleanup(store, job.active, job.manual);
 		case 'cache':
 			return clearCache(store);
+		case 'trash-versions':
+			return trashVersions(store, job.request);
 		case 'trash-version':
 			return trashVersion(store, job.target);
 		case 'trash':

@@ -92,6 +92,7 @@ export type AttachedReference = {
 };
 export type Folder = { id: string; title: string; parent: string };
 export type Asset = {
+	cover?: number;
 	folder?: string;
 	references?: AttachedReference[];
 	referenceEvent?: string;

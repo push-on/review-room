@@ -19,6 +19,17 @@ test('covers use up to four distinct latest versions in recent activity order wi
 	assert.equal(assets[0].id, 'file-0');
 });
 
+test('cover selects a thumbnail without changing order or requiring a legacy migration',()=>{
+	const asset={id:'art',versions:[{n:1,created:'2024',poster:'first.jpg'},{n:3,created:'2026',poster:'latest.jpg'}]};
+	const preview=()=>projectPreview({id:'show',assets:[asset]})[0].poster;
+	assert.equal(preview(),'/media/show/art/latest.jpg');
+	asset.cover=1;
+	assert.equal(preview(),'/media/show/art/first.jpg');
+	assert.deepEqual(asset.versions.map(v=>v.n),[1,3]);
+	asset.cover=2;
+	assert.equal(preview(),'/media/show/art/latest.jpg');
+});
+
 test('empty projects, audio and missing posters need no substitute media', () => {
 	assert.deepEqual(projectPreview({ assets: [] }), []);
 	const assets = [{ id: 'empty', versions: [] },

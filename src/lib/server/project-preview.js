@@ -1,3 +1,5 @@
+import { coverVersion } from '../history.js';
+
 // Keep the same recent-first order as the project grid. Limit the working
 // set to four assets and only send public poster paths to the library.
 /** @param {import('../types.js').Project} project */
@@ -9,7 +11,7 @@ export function projectPreview(project) {
 		if (!version) continue;
 		const updated = version.activity || version.created;
 		if (recent.length === 4 && updated <= recent[3].updated) continue;
-		recent.push({ id: asset.id, updated, version });
+		recent.push({ id: asset.id, updated, version: coverVersion(asset) || version });
 		recent.sort((a, b) => b.updated.localeCompare(a.updated));
 		if (recent.length > 4) recent.pop();
 	}

@@ -8,6 +8,13 @@ import { SAFE, HttpError, managed, readJSON, writeJSON, withLock } from './files
 /** @typedef {import('../types.js').Project} Project */
 /** @typedef {{revision:number,keys:string[],removed:string[]}} Index */
 /** @typedef {{project?:string,kind?:string,query?:string,limit?:number,offset?:number,include_paths?:boolean}} Search */
+/** Resolve originals on demand for owner-only local tools. Never mutate the cached version.
+ * @param {Store} store @param {string} pid @param {string} aid @param {import('../types.js').Version} v */
+export function originalPaths(store, pid, aid, v) {
+	try { return store.checkSource(pid, aid, v); }
+	catch { return { unavailable: true }; }
+}
+
 export const favoriteKinds = ['all', 'image', 'pair', 'video', 'audio', 'project'];
 
 /** @param {unknown} key */
@@ -119,15 +126,7 @@ export function listFavorites(store, options = {}) {
 			favorites.push({ ...base, title: p.title, url });
 			continue;
 		}
-		/** @type {{file?:string,reference_file?:string,unavailable?:boolean}} */
-		let paths = {};
-		if (include_paths) {
-			try {
-				paths = store.checkSource(pid, aid, v);
-			} catch {
-				paths = { unavailable: true };
-			}
-		}
+		const paths = include_paths ? originalPaths(store, pid, aid, v) : {};
 		favorites.push({
 			...base, asset: aid, title: a.title, version: v.n, name: v.name, status: v.status,
 			url: url + '/a/' + aid + '?v=' + v.n, ...paths

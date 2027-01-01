@@ -345,7 +345,7 @@ browser, a same-origin `Origin`. Requests from this machine are the owner; other
 ## 8. Rules
 
 - Upload only requested review exports. Keep raw footage and voice recordings private unless explicitly requested.
-- Move only explicitly requested projects or assets to Trash. Never delete an original or a single local version. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
+- Move only explicitly requested records to Trash. Use trash_version for one rejected version or preview trash_versions with explicit items and dry_run before moving several. Version entries are restore-only. Never delete an original. Permanent deletion also removes their notes and replies. Keep cleanup settings and Trash unchanged during a review.
 - Keep replies short and specific. One reply per note you touched.
 - If a note is unclear, reply with a question instead of guessing, and leave it open.
 

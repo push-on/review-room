@@ -25,6 +25,7 @@ export const POST = route(async (e) => {
 	needOwner(e);
 	guardWrite(e);
 	const d = await body(e);
+	if (d.action === 'trash-versions') return json(await job({ type: 'trash-versions', request: d }));
 	if (d.action === 'trash-version') return json({ trash_id: await job({ type: 'trash-version', target: d.target }) });
 	if (d.action === 'remove') return json(await job({ type: 'remove', request: d }));
 	const current = settings(store.root);

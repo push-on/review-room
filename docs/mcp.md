@@ -43,9 +43,38 @@ Each line below is an example argument object for **manage_library**. Substitute
 - Use `list_comments` with `structured: true`. Check each thread and pin. Use `get_frame` for visual feedback, review audio at the specified time and verify changes before resolving.
 - For requested offline transcription, check `get_transcript` first and explicitly pass `provider: "local"` and `consent: true` on `generate_transcript`. Do not substitute a paid or cloud model.
 
+## Local thumbnails and originals
+
+A cover changes the grid thumbnail only. The latest version still opens by default. Use the active version in the picker to set the cover or clear it. Removing a pinned version clears the choice. A restore keeps the current choice.
+
+Use `manage_library` with the current project revision to guard against concurrent edits. Read the new revision after each change.
+
+```jsonl
+{"action":"set_cover","project":"winter","asset":"hero","version":7,"rev":40}
+{"action":"clear_cover","project":"winter","asset":"hero","rev":41}
+```
+
+Pass `summary` on the existing upload tools. The version picker displays it and searches it. Structured `list_projects` returns each version's `summary` and the asset's explicit `cover` number, or null for latest. For original paths use this local MCP request only when needed.
+
+```json
+{"project":"winter","structured":true,"include_paths":true}
+```
+
+The optional fields are `file` and, for a pair, `reference_file`. If the original or its paired reference cannot be verified, the version reports `unavailable: true`. Keep these paths local. They are absent by default.
+
 ## Remove only requested reviews
 
 For a single rejected version, read the asset with `list_projects` and `structured: true`. Call `manage_library` with `action: "trash_version"`, `project`, `asset`, numeric `version` and current project `rev`. Keep the returned `trash_id` for restore. Refresh the revision before each request. This preserves version numbers and moves only the selected version and its feedback. Individual versions are restore-only. Protected versions, attached references, pending recovery copies and the last version cannot be moved this way. Never broaden a version request to an asset.
+
+For multiple versions use explicit targets in one project. Preview first. In the version picker, Select rejected uses the visible rows. Changing a filter clears the selection. Hide rejected only filters the list.
+
+```jsonl
+{"action":"trash_versions","project":"winter","rev":42,"items":[{"asset":"hero","version":2},{"asset":"detail","version":5}],"dry_run":true}
+{"action":"trash_versions","project":"winter","rev":42,"items":[{"asset":"hero","version":2},{"asset":"detail","version":5}]}
+{"action":"restore","trash_id":"REPLACE_WITH_ONE_RETURNED_ID"}
+```
+
+Check `ok`, `targets` (comment IDs and reply counts), `blockers` and `rev` before committing the same items. A stale revision or blocked target prevents the entire batch. Refresh and review the selection again. Success returns one new project revision and `removed` entries with asset, version and independent `trash_id`. A recovery-required error identifies unfinished journals and whether the project commit succeeded. Let startup recovery finish before a new transfer, then check the current project and Trash. Never purge individual versions.
 
 Read the current project `rev` first. Use `manage_library` with action `trash_asset`, `project`, `asset` and `rev` for one asset including all versions and replies. For an entire project use `trash_project`, `project` and `rev`. Subprojects stay separate. If the revision changed, re-read and check the target. Never turn a failed asset request into a project request.
 
