@@ -1,6 +1,6 @@
 {
 	"name": "review-room",
-	"version": "3.5.1",
+	"version": "3.5.2",
 	"description": "Local review for video, images and audio with versioned annotations, storage controls, CLI and MCP.",
 	"private": true,
 	"type": "module",
