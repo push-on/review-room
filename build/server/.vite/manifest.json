@@ -159,9 +159,9 @@
       "_tooltip.js"
     ]
   },
-  "_Workspace.DPAQPdqe.css": {
-    "file": "_app/immutable/assets/Workspace.DPAQPdqe.css",
-    "src": "_Workspace.DPAQPdqe.css"
+  "_Workspace.5knuPWlL.css": {
+    "file": "_app/immutable/assets/Workspace.5knuPWlL.css",
+    "src": "_Workspace.5knuPWlL.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -196,7 +196,7 @@
       "_link-horizontal.js",
       "_arrow-left.js",
       "_search.js",
-      "_monitor.js",
+      "_zoom-in.js",
       "_rotate-ccw.js",
       "_play.js",
       "_audio-lines.js"
@@ -206,7 +206,7 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.DPAQPdqe.css"
+      "_app/immutable/assets/Workspace.5knuPWlL.css"
     ]
   },
   "__page.server.js": {
@@ -418,24 +418,6 @@
       "_app.js"
     ]
   },
-  "_monitor.CArnQ8o4.css": {
-    "file": "_app/immutable/assets/monitor.CArnQ8o4.css",
-    "src": "_monitor.CArnQ8o4.css"
-  },
-  "_monitor.js": {
-    "file": "chunks/monitor.js",
-    "name": "monitor",
-    "imports": [
-      "_server2.js",
-      "_button.js",
-      "_input.js",
-      "_NoticeIndicator.js",
-      "_options.js"
-    ],
-    "css": [
-      "_app/immutable/assets/monitor.CArnQ8o4.css"
-    ]
-  },
   "_navigation.js": {
     "file": "chunks/navigation.js",
     "name": "navigation",
@@ -605,6 +587,24 @@
     "imports": [
       "_server2.js",
       "_button.js"
+    ]
+  },
+  "_zoom-in.CArnQ8o4.css": {
+    "file": "_app/immutable/assets/zoom-in.CArnQ8o4.css",
+    "src": "_zoom-in.CArnQ8o4.css"
+  },
+  "_zoom-in.js": {
+    "file": "chunks/zoom-in.js",
+    "name": "zoom-in",
+    "imports": [
+      "_server2.js",
+      "_button.js",
+      "_input.js",
+      "_NoticeIndicator.js",
+      "_options.js"
+    ],
+    "css": [
+      "_app/immutable/assets/zoom-in.CArnQ8o4.css"
     ]
   },
   "node_modules/@fontsource-variable/inter/files/inter-cyrillic-ext-wght-normal.woff2": {
@@ -805,7 +805,7 @@
       "_switch.js",
       "_options.js",
       "_tooltip.js",
-      "_monitor.js",
+      "_zoom-in.js",
       "_Range.js",
       "_Choice.js",
       "_undo-2.js",
@@ -1055,16 +1055,6 @@
     "file": "entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts.js",
     "name": "entries/endpoints/api/projects/_pid_/assets/_aid_/references/_server.ts",
     "src": "src/routes/api/projects/[pid]/assets/[aid]/references/+server.ts",
-    "isEntry": true,
-    "imports": [
-      "_exports.js",
-      "_app.js"
-    ]
-  },
-  "src/routes/api/projects/[pid]/assets/[aid]/transcript/+server.ts": {
-    "file": "entries/endpoints/api/projects/_pid_/assets/_aid_/transcript/_server.ts.js",
-    "name": "entries/endpoints/api/projects/_pid_/assets/_aid_/transcript/_server.ts",
-    "src": "src/routes/api/projects/[pid]/assets/[aid]/transcript/+server.ts",
     "isEntry": true,
     "imports": [
       "_exports.js",

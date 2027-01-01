@@ -5,7 +5,7 @@ import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Segments, r as Toggle_group_item, t as Undo_2 } from "./undo-2.js";
 import { i as MediaIcon, m as Check, t as Choice } from "./Choice.js";
 import { d as Progress, l as Label, n as modeOptions, o as volumeLabel, t as kindOptions, u as TaskProgress } from "./options.js";
-import { n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
+import { n as Settings_2, t as Disclosure } from "./Disclosure.js";
 import { t as Input } from "./input.js";
 import { t as Switch } from "./switch.js";
 import { t as Range } from "./Range.js";
@@ -191,13 +191,29 @@ function reclaimable(inventory, versions, trash = []) {
 	return total;
 }
 // node_modules/@lucide/svelte/dist/icons/shield.svelte
-var __iconData$1 = {
+var __iconData$2 = {
 	"name": "shield",
 	"size": 24,
 	"node": [["path", { "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" }]]
 };
-__iconData$1.node;
+__iconData$2.node;
 function Shield($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/refresh-cw.svelte
+var __iconData$1 = {
+	"name": "refresh-cw",
+	"size": 24,
+	"node": [
+		["path", { "d": "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" }],
+		["path", { "d": "M21 3v5h-5" }],
+		["path", { "d": "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" }],
+		["path", { "d": "M8 16H3v5" }]
+	]
+};
+__iconData$1.node;
+function Refresh_cw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
@@ -530,7 +546,7 @@ function Storage($$renderer, $$props) {
 					if (data.policy.purge) $$renderer.push(`<!--[0--><p class="danger svelte-2d6qid">Automatic deletion after ${escape_html(data.policy.trashDays)} days in Trash.</p>`);
 					else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]-->`);
-				} else if (confirm === "cache") $$renderer.push(`<!--[2--><p class="svelte-2d6qid">Remove unused posters, tiles, waveforms and playback copies from this library. Original media and transcripts stay intact. Up
+				} else if (confirm === "cache") $$renderer.push(`<!--[2--><p class="svelte-2d6qid">Remove unused posters, tiles, waveforms and playback copies from this library. Original media and review records stay intact. Up
 					to ${escape_html(bytes(data.cache.reclaimable))} can be freed.</p>`);
 				else if (confirm === "run") {
 					$$renderer.push(`<!--[3--><p class="svelte-2d6qid">Move ${escape_html(retiring().length)} inactive projects to Trash and permanently delete ${escape_html(expiring().length)} expired

@@ -1,5 +1,5 @@
 import { r as json } from "../../../../../../../chunks/exports.js";
-import { H as HttpError, O as PROJECTS_ONLY, a as guardWrite, c as needOwner, f as store, l as route, r as body } from "../../../../../../../chunks/app.js";
+import { R as HttpError, a as guardWrite, c as needOwner, f as store, l as route, r as body, w as PROJECTS_ONLY } from "../../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/assets/[aid]/+server.ts
 var PATCH = route(async (e) => {
 	guardWrite(e);

@@ -305,22 +305,6 @@ var lessons = [
 		false
 	],
 	[
-		"Playback",
-		"scribe",
-		"Offline Scribe",
-		"Open Transcript and choose Scribe · Offline. Approve setup once if needed, then follow progress.",
-		"transcribe local speech install transcript scribe progress",
-		true
-	],
-	[
-		"Playback",
-		"api",
-		"Cloud transcription",
-		"Choose ElevenLabs API and a language. Generate sends audio to the provider and can incur charges.",
-		"cloud ElevenLabs api provider Deepgram Gemini language key cost speech",
-		true
-	],
-	[
 		"Compare",
 		"versions",
 		"Find a version",

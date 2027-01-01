@@ -50,9 +50,9 @@ function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
 		const lines = [
-			"Fast 4K playback can prepare a continuous 720p copy as soon as you start playing above 2×. Pause or step to inspect the original.",
-			"Auto playback uses local FFmpeg and falls back to the original when a copy is unavailable. Choose Original only in Storage to disable playback copies.",
-			"Storage now shows one shared drive budget for playback copies, posters, tiles and waveforms. Clear unused cache without removing reviews or original files."
+			"With Select active, click or tap the video to play or pause. Clicking a pin or drawing still selects it.",
+			"Centered playback controls leave room for status, source resolution, frame rate and file format. Audio shows bitrate and sample rate.",
+			"Removed the playback options gear and transcription tools. Existing saved transcript files remain intact."
 		];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);

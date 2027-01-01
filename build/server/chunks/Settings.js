@@ -4,7 +4,7 @@ import { It as toast, a as Icon, dt as app, ft as panelNames, gt as resetLayout,
 import { t as Switch } from "./switch.js";
 import { a as speedOptions, l as Label, o as volumeLabel, r as panelOptions, u as TaskProgress } from "./options.js";
 import { n as Kbd } from "./tooltip.js";
-import { a as Grid_3x3, i as Sliders_horizontal, n as Zoom_in, r as ColorPicker, t as Monitor } from "./monitor.js";
+import { i as Grid_3x3, n as ColorPicker, r as Sliders_horizontal, t as Zoom_in } from "./zoom-in.js";
 import { t as Range } from "./Range.js";
 import { t as Choice } from "./Choice.js";
 import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
@@ -17,7 +17,7 @@ import { n as Hard_drive, t as Clock_3 } from "./clock-3.js";
 import { t as Trash } from "./trash.js";
 import { t as Rotate_ccw } from "./rotate-ccw.js";
 // node_modules/@lucide/svelte/dist/icons/expand.svelte
-var __iconData$7 = {
+var __iconData$8 = {
 	"name": "expand",
 	"size": 24,
 	"node": [
@@ -31,13 +31,13 @@ var __iconData$7 = {
 		["path", { "d": "M9 9 3 3" }]
 	]
 };
-__iconData$7.node;
+__iconData$8.node;
 function Expand($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$8 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/circle-play.svelte
-var __iconData$6 = {
+var __iconData$7 = {
 	"name": "circle-play",
 	"size": 24,
 	"node": [["path", { "d": "M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" }], ["circle", {
@@ -47,13 +47,13 @@ var __iconData$6 = {
 	}]],
 	"aliases": ["play-circle"]
 };
-__iconData$6.node;
+__iconData$7.node;
 function Circle_play($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$7 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/hand.svelte
-var __iconData$5 = {
+var __iconData$6 = {
 	"name": "hand",
 	"size": 24,
 	"node": [
@@ -63,13 +63,13 @@ var __iconData$5 = {
 		["path", { "d": "M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" }]
 	]
 };
-__iconData$5.node;
+__iconData$6.node;
 function Hand($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$6 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/brush.svelte
-var __iconData$4 = {
+var __iconData$5 = {
 	"name": "brush",
 	"size": 24,
 	"node": [
@@ -78,10 +78,10 @@ var __iconData$4 = {
 		["path", { "d": "M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" }]
 	]
 };
-__iconData$4.node;
+__iconData$5.node;
 function Brush($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$5 }]));
 }
 // src/lib/components/app/ReviewPreferences.svelte
 function ReviewPreferences($$renderer, $$props) {
@@ -388,7 +388,7 @@ function ReviewPreferences($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/circle-question-mark.svelte
-var __iconData$3 = {
+var __iconData$4 = {
 	"name": "circle-question-mark",
 	"size": 24,
 	"node": [
@@ -402,13 +402,13 @@ var __iconData$3 = {
 	],
 	"aliases": ["help-circle", "circle-help"]
 };
-__iconData$3.node;
+__iconData$4.node;
 function Circle_question_mark($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/palette.svelte
-var __iconData$2 = {
+var __iconData$3 = {
 	"name": "palette",
 	"size": 24,
 	"node": [
@@ -439,13 +439,13 @@ var __iconData$2 = {
 		}]
 	]
 };
-__iconData$2.node;
+__iconData$3.node;
 function Palette($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/sun.svelte
-var __iconData$1 = {
+var __iconData$2 = {
 	"name": "sun",
 	"size": 24,
 	"node": [
@@ -464,19 +464,50 @@ var __iconData$1 = {
 		["path", { "d": "m19.07 4.93-1.41 1.41" }]
 	]
 };
-__iconData$1.node;
+__iconData$2.node;
 function Sun($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/moon.svelte
-var __iconData = {
+var __iconData$1 = {
 	"name": "moon",
 	"size": 24,
 	"node": [["path", { "d": "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" }]]
 };
-__iconData.node;
+__iconData$1.node;
 function Moon($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/monitor.svelte
+var __iconData = {
+	"name": "monitor",
+	"size": 24,
+	"node": [
+		["rect", {
+			"width": "20",
+			"height": "14",
+			"x": "2",
+			"y": "3",
+			"rx": "2"
+		}],
+		["line", {
+			"x1": "8",
+			"x2": "16",
+			"y1": "21",
+			"y2": "21"
+		}],
+		["line", {
+			"x1": "12",
+			"x2": "12",
+			"y1": "17",
+			"y2": "21"
+		}]
+	]
+};
+__iconData.node;
+function Monitor($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }

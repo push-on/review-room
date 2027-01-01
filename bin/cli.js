@@ -25,7 +25,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { estimate, relink } from '../src/lib/server/media.js';
 import { libraryTools, projectTree, libraryAction } from '../src/lib/server/agent-library.js';
 import { inventory } from '../src/lib/server/retention.js';
-import { startTranscript, transcriptStatus } from '../src/lib/server/transcript.js';
 import { relocate } from '../src/lib/server/migration.js';
 import { favoriteKinds, favoriteState, listFavorites, updateFavorites } from '../src/lib/server/favorites.js';
 import {
@@ -456,30 +455,6 @@ const pathSchema = {
 };
 const TOOLS = [
 	...libraryTools,
-	...['get_transcript', 'generate_transcript'].map((name) => ({
-		name,
-		description: name === 'get_transcript'
-			? 'Read saved timed lines and available offline Scribe models for an explicit video or audio version. Never uploads or installs.'
-			: 'With explicit approval, transcribe one version. Use provider local for installed push-on/Scribe, no upload. Never install via MCP. Only use cloud providers with explicit permission to send audio and incur charges. ElevenLabs uses ELEVENLABS_API_KEY. Deepgram and Gemini use Scribe keys. Never pass a key as an argument.',
-		inputSchema: {
-			type: 'object',
-			properties: {
-				project: referenceTarget.project,
-				asset: { type: 'string', description: 'Audio or video asset ID' },
-				version: { type: 'integer', minimum: 1 },
-				...(name === 'generate_transcript' ? {
-					consent: { type: 'boolean', const: true },
-					replace: { type: 'boolean', description: 'Replace a saved transcript on success' },
-					provider: { type: 'string', enum: ['local', 'elevenlabs', 'deepgram', 'gemini'], description: 'Choose explicitly. Defaults to elevenlabs for compatibility.' },
-					model: { type: 'string', enum: ['fast', 'accurate', 'scribe_v2', 'scribe_v3'], description: 'Local fast (Canary) or accurate (Parakeet). For ElevenLabs use scribe_v2 or scribe_v3. Omit for Deepgram and Gemini.' },
-					language: { type: 'string', description: 'Optional ISO language code' },
-					speakers: { type: 'boolean', description: 'ElevenLabs only' }
-				} : {})
-			},
-			required: ['project', 'asset', 'version', ...(name === 'generate_transcript' ? ['consent'] : [])],
-			additionalProperties: false
-		}
-	})),
 	{
 		name: 'add_reference',
 		description:
@@ -753,26 +728,6 @@ const TOOLS = [
 function callTool(name, a) {
 	const text = (t) => ({ content: [{ type: 'text', text: t }] });
 	switch (name) {
-		case 'get_transcript':
-		case 'generate_transcript': {
-			const fields = TOOLS.find((tool) => tool.name === name).inputSchema.properties;
-			if (Object.keys(a).some((key) => !Object.hasOwn(fields, key)))
-				throw new HttpError(400, 'Unexpected arguments for ' + name);
-			const project = S.findProject(a.project);
-			if (!project) throw new HttpError(404, 'Project not found');
-			const target = { pid: project.id, aid: a.asset, v: a.version };
-			const read = () => {
-				const { transcript, task, app } = transcriptStatus(S, target);
-				const result = { ...target, transcript, task, app };
-				return { ...text(JSON.stringify(result)), structuredContent: result };
-			};
-			if (name === 'get_transcript') return read();
-			const job = startTranscript(S, target, a);
-			return job.done.then(() => {
-				if (job.state.stage !== 'done') throw new Error(job.state.error || 'Transcription cancelled');
-				return read();
-			});
-		}
 		case 'add_reference':
 		case 'list_references':
 		case 'remove_reference': {
@@ -889,7 +844,6 @@ function mcp() {
 							'Use list_projects with structured=true to find exact project, subproject, folder and asset IDs. Use manage_library only for requested organization or Trash operations. Never purge without explicit permission. Use compare_versions for A/B paths. Local and Online are separate. ' +
 							'Use Review Room for every user-facing image, video and audio preview. Use add_image, add_image_pair for matched PNGs, add_video or add_audio and give the direct version link. Only add intended review exports. Never import raw footage or voice recordings unless explicitly requested. ' +
 							'Use add_reference to pin an image or video to an existing review across versions, list_references to see attachments, and remove_reference to detach by ID. Prefer a project asset. Only register approved files. ' +
-							'Use get_transcript for saved speech and installed Scribe models. Use generate_transcript with provider local for requested offline speech. Never install via MCP. Cloud transcription requires explicit permission for audio upload and possible charges. Never ask for a key in chat. ' +
 							'Use list_comments with structured for full geometry or time ranges. Read every pin and reply. Inspect visual notes with get_frame and audio notes at their time or range. Coordinates are 0-1 fractions from the top left. ' +
 							'Fix the source and register the next version with the same project and asset. Check it, reply with what changed, resolve only verified fixes and set_status needs-review. See AGENTS.md for the full workflow.'
 					});

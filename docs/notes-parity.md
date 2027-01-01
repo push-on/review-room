@@ -3,7 +3,7 @@ Baseline 8620f34, clean worktree. Main and Lab excluded. Check both pointer and 
 
 | Capability before changes | Destination and check |
 |---|---|
-| Notes, change history with search, transcript for owner, details | Retain tabs, pin, close, resize, auto-hide and mobile sheet |
+| Notes, change history with search, details | Retain tabs, pin, close, resize, auto-hide and mobile sheet |
 | All / Open / Resolved, author and version filters | Retain segments and filter menu, add text search and order |
 | Previous / next open note, exit queue | Preserve queue, header and shortcuts |
 | Author, age, version, side, time, end, text | Retain body button and exact time or range, stills omit time |

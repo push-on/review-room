@@ -273,25 +273,16 @@ export function ensureCapacity(root, extra) {
 	return true;
 }
 
-/** @param {string} root @param {string} project @param {number} size @param {string} [exclusive] */
-export function reserve(root, project, size, exclusive) {
+/** @param {string} root @param {string} project @param {number} size */
+export function reserve(root, project, size) {
 	return withLock(path.join(root, '.lock'), () => {
-		if (exclusive) {
-			reapJobs(root);
-			for (const entry of entries(managed(root, '.jobs'))) {
-				if (!entry.isDirectory() || !/^[0-9a-f]{20}$/.test(entry.name)) continue;
-				const other = readJSON(managed(root, '.jobs', entry.name, 'reserve.json'));
-				if (other?.exclusive === exclusive)
-					throw new HttpError(409, 'A transcript is already in progress for this version.');
-			}
-		}
 		const id = newId() + newId(),
 			dir = managed(root, '.jobs', id);
 		const total = size + 1024;
 		ensureCapacity(root, total);
 		fs.mkdirSync(dir, { recursive: true });
 		try {
-			writeJSON(path.join(dir, 'reserve.json'), { project, process: process.pid, total, exclusive });
+			writeJSON(path.join(dir, 'reserve.json'), { project, process: process.pid, total });
 		} catch (e) {
 			discard(root, '.jobs', id);
 			throw e;

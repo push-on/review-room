@@ -1,5 +1,5 @@
 import { r as json } from "../../../../chunks/exports.js";
-import { H as HttpError, a as guardWrite, c as needOwner, f as store, h as updateFavorites, l as route, m as listFavorites, p as favoriteState, r as body } from "../../../../chunks/app.js";
+import { R as HttpError, a as guardWrite, c as needOwner, f as store, h as updateFavorites, l as route, m as listFavorites, p as favoriteState, r as body } from "../../../../chunks/app.js";
 // src/routes/api/favorites/+server.ts
 var options = { headers: { "cache-control": "private, no-store" } };
 var GET = route((e) => {

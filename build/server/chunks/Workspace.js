@@ -6,12 +6,12 @@ import { C as ARROW_DOWN, E as ARROW_UP, S as registerBitAgent, T as ARROW_RIGHT
 import { r as goto } from "./navigation.js";
 import { t as titlePrefix } from "./channel.js";
 import { a as cssEscape, i as RovingFocusGroup, n as Segments, r as Toggle_group_item, t as Undo_2 } from "./undo-2.js";
-import { _ as Floating_layer_anchor, c as FilmStripIcon, d as pinLabel, f as pinsOf, g as Chevron_down, h as StackIcon, i as MediaIcon, l as kindOf, m as Check, n as Separator, p as still, r as Chevron_up, s as WaveformIcon, t as Choice, u as kinds, x as srOnlyStyles$1 } from "./Choice.js";
+import { _ as Floating_layer_anchor, c as FilmStripIcon, d as pinLabel, f as pinsOf, g as Chevron_down, h as StackIcon, i as MediaIcon, l as kindOf, m as Check, n as Separator, p as still, r as Chevron_up, t as Choice, u as kinds, x as srOnlyStyles$1 } from "./Choice.js";
 import { t as afterSleep } from "./after-sleep.js";
-import { n as Refresh_cw, r as Settings_2, t as Disclosure } from "./Disclosure.js";
+import { n as Settings_2, t as Disclosure } from "./Disclosure.js";
 import "./dialog.js";
 import { a as Chevron_right, n as Checkbox, r as Minus, t as Shield_check } from "./shield-check.js";
-import { A as PencilSimpleIcon, C as Context_menu_radio_item, D as Context_menu_content, E as Context_menu_item, F as MenuRootState, M as DropdownMenuTriggerState, N as MenuContentState, O as Menu$1, P as MenuMenuState, S as Context_menu_separator, T as Context_menu_label, _ as Context_menu_trigger, a as FilePlusIcon, b as Context_menu_sub_content, c as Decisions, d as List_filter, f as CheckCircleIcon, g as Context_menu, h as File$1, i as StarIcon, j as Menu_item, k as TrashIcon, l as StatusOptions, m as Timer, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, v as Context_menu_sub, w as Context_menu_radio_group, x as Context_menu_shortcut, y as Context_menu_sub_trigger } from "./ellipsis.js";
+import { A as PencilSimpleIcon, C as Context_menu_radio_item, D as Context_menu_content, E as Context_menu_item, F as MenuRootState, M as DropdownMenuTriggerState, N as MenuContentState, O as Menu$1, P as MenuMenuState, S as Context_menu_separator, T as Context_menu_label, _ as Context_menu_trigger, a as FilePlusIcon, b as Context_menu_sub_content, c as Decisions, d as List_filter, f as CheckCircleIcon, g as Context_menu, h as File, i as StarIcon, j as Menu_item, k as TrashIcon, l as StatusOptions, m as Timer, n as HardDriveIcon, o as QuestionIcon, p as FileActions, r as ChatIcon, s as GearSixIcon, t as Ellipsis, u as StatusIcon, v as Context_menu_sub, w as Context_menu_radio_group, x as Context_menu_shortcut, y as Context_menu_sub_trigger } from "./ellipsis.js";
 import { a as Popover_trigger, i as Popover, o as Popover_content, r as Info, t as NoticeIndicator } from "./NoticeIndicator.js";
 import { a as speedOptions, c as stepRate, i as percent, l as Label, o as volumeLabel, r as panelOptions, s as rates, u as TaskProgress } from "./options.js";
 import { n as Slider, t as Range } from "./Range.js";
@@ -27,7 +27,7 @@ import { t as Copy } from "./copy.js";
 import { t as Link_horizontal } from "./link-horizontal.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Search } from "./search.js";
-import { a as Grid_3x3, i as Sliders_horizontal, n as Zoom_in, r as ColorPicker } from "./monitor.js";
+import { i as Grid_3x3, n as ColorPicker, r as Sliders_horizontal, t as Zoom_in } from "./zoom-in.js";
 import { t as Rotate_ccw } from "./rotate-ccw.js";
 import { t as Play } from "./play.js";
 import { n as Maximize, r as Pause, t as Audio_lines } from "./audio-lines.js";
@@ -2042,7 +2042,7 @@ function Tabs_trigger$1($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/grip-horizontal.svelte
-var __iconData$66 = {
+var __iconData$63 = {
 	"name": "grip-horizontal",
 	"size": 24,
 	"node": [
@@ -2078,13 +2078,13 @@ var __iconData$66 = {
 		}]
 	]
 };
-__iconData$66.node;
+__iconData$63.node;
 function Grip_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$66 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left.svelte
-var __iconData$65 = {
+var __iconData$62 = {
 	"name": "panel-left",
 	"size": 24,
 	"node": [["rect", {
@@ -2096,13 +2096,13 @@ var __iconData$65 = {
 	}], ["path", { "d": "M9 3v18" }]],
 	"aliases": ["sidebar"]
 };
-__iconData$65.node;
+__iconData$62.node;
 function Panel_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$65 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-top.svelte
-var __iconData$64 = {
+var __iconData$61 = {
 	"name": "panel-top",
 	"size": 24,
 	"node": [["rect", {
@@ -2113,13 +2113,13 @@ var __iconData$64 = {
 		"rx": "2"
 	}], ["path", { "d": "M3 9h18" }]]
 };
-__iconData$64.node;
+__iconData$61.node;
 function Panel_top($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$64 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/move.svelte
-var __iconData$63 = {
+var __iconData$60 = {
 	"name": "move",
 	"size": 24,
 	"node": [
@@ -2131,10 +2131,10 @@ var __iconData$63 = {
 		["path", { "d": "m9 5 3-3 3 3" }]
 	]
 };
-__iconData$63.node;
+__iconData$60.node;
 function Move($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
 }
 // src/lib/client/tool-dock.js
 /** @typedef {'left' | 'top' | 'float'} ToolDock */
@@ -5204,7 +5204,7 @@ var Review = class {
 				return;
 			}
 			if (this.layout[panel] !== "auto" || !prefs.autoHide || this.busy || document.querySelector("[data-slot=context-menu-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=select-content],[role=alertdialog],[role=dialog], [data-chrome=\"" + panel + "\"]:focus-within:has(:focus-visible)")) return;
-			if (panel === "notes" && (this.queue || this.tab === "transcript")) return;
+			if (panel === "notes" && this.queue) return;
 			if (panel === "tools" && this.visible("filmstrip") && app.device !== "narrow") return;
 			this.toggle(panel, false);
 		}, 400);
@@ -6557,15 +6557,15 @@ function PinToggle($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/redo-2.svelte
-var __iconData$62 = {
+var __iconData$59 = {
 	"name": "redo-2",
 	"size": 24,
 	"node": [["path", { "d": "m15 14 5-5-5-5" }], ["path", { "d": "M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" }]]
 };
-__iconData$62.node;
+__iconData$59.node;
 function Redo_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
 }
 // node_modules/phosphor-svelte/lib/EyeIcon.svelte
 function EyeIcon($$renderer, $$props) {
@@ -6648,7 +6648,7 @@ function EyeSlashIcon($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/between-vertical-start.svelte
-var __iconData$61 = {
+var __iconData$58 = {
 	"name": "between-vertical-start",
 	"size": 24,
 	"node": [
@@ -6669,10 +6669,10 @@ var __iconData$61 = {
 		}]
 	]
 };
-__iconData$61.node;
+__iconData$58.node;
 function Between_vertical_start($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
 }
 // node_modules/phosphor-svelte/lib/NotePencilIcon.svelte
 function NotePencilIcon($$renderer, $$props) {
@@ -6795,7 +6795,7 @@ function RulerIcon($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/magnet.svelte
-var __iconData$60 = {
+var __iconData$57 = {
 	"name": "magnet",
 	"size": 24,
 	"node": [
@@ -6804,13 +6804,13 @@ var __iconData$60 = {
 		["path", { "d": "m5 8 4 4" }]
 	]
 };
-__iconData$60.node;
+__iconData$57.node;
 function Magnet($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/grid-2x2.svelte
-var __iconData$59 = {
+var __iconData$56 = {
 	"name": "grid-2x2",
 	"size": 24,
 	"node": [
@@ -6826,13 +6826,13 @@ var __iconData$59 = {
 	],
 	"aliases": ["grid-2-x-2"]
 };
-__iconData$59.node;
+__iconData$56.node;
 function Grid_2x2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$59 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/contrast.svelte
-var __iconData$58 = {
+var __iconData$55 = {
 	"name": "contrast",
 	"size": 24,
 	"node": [["circle", {
@@ -6841,13 +6841,13 @@ var __iconData$58 = {
 		"r": "10"
 	}], ["path", { "d": "M12 18a6 6 0 0 0 0-12z" }]]
 };
-__iconData$58.node;
+__iconData$55.node;
 function Contrast($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$58 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/drafting-compass.svelte
-var __iconData$57 = {
+var __iconData$54 = {
 	"name": "drafting-compass",
 	"size": 24,
 	"node": [
@@ -6862,36 +6862,36 @@ var __iconData$57 = {
 		}]
 	]
 };
-__iconData$57.node;
+__iconData$54.node;
 function Drafting_compass($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$57 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/link-horizontal-broken.svelte
-var __iconData$56 = {
+var __iconData$53 = {
 	"name": "link-horizontal-broken",
 	"size": 24,
 	"node": [["path", { "d": "M15 7h2a5 5 0 0 1 0 10h-2m-6 0H7A5 5 0 0 1 7 7h2" }]],
 	"aliases": ["unlink-2"]
 };
-__iconData$56.node;
+__iconData$53.node;
 function Link_horizontal_broken($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$56 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/crop.svelte
-var __iconData$55 = {
+var __iconData$52 = {
 	"name": "crop",
 	"size": 24,
 	"node": [["path", { "d": "M6 2v14a2 2 0 0 0 2 2h14" }], ["path", { "d": "M18 22V8a2 2 0 0 0-2-2H2" }]]
 };
-__iconData$55.node;
+__iconData$52.node;
 function Crop($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$55 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/ratio.svelte
-var __iconData$54 = {
+var __iconData$51 = {
 	"name": "ratio",
 	"size": 24,
 	"node": [["rect", {
@@ -6908,13 +6908,13 @@ var __iconData$54 = {
 		"rx": "2"
 	}]]
 };
-__iconData$54.node;
+__iconData$51.node;
 function Ratio($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$54 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/smartphone.svelte
-var __iconData$53 = {
+var __iconData$50 = {
 	"name": "smartphone",
 	"size": 24,
 	"node": [["rect", {
@@ -6926,24 +6926,24 @@ var __iconData$53 = {
 		"ry": "2"
 	}], ["path", { "d": "M12 18h.01" }]]
 };
-__iconData$53.node;
+__iconData$50.node;
 function Smartphone($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$53 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevron-left.svelte
-var __iconData$52 = {
+var __iconData$49 = {
 	"name": "chevron-left",
 	"size": 24,
 	"node": [["path", { "d": "m15 18-6-6 6-6" }]]
 };
-__iconData$52.node;
+__iconData$49.node;
 function Chevron_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$52 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/percent.svelte
-var __iconData$51 = {
+var __iconData$48 = {
 	"name": "percent",
 	"size": 24,
 	"node": [
@@ -6965,13 +6965,13 @@ var __iconData$51 = {
 		}]
 	]
 };
-__iconData$51.node;
+__iconData$48.node;
 function Percent($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$51 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/ruler.svelte
-var __iconData$50 = {
+var __iconData$47 = {
 	"name": "ruler",
 	"size": 24,
 	"node": [
@@ -6982,13 +6982,13 @@ var __iconData$50 = {
 		["path", { "d": "m17.5 15.5 2-2" }]
 	]
 };
-__iconData$50.node;
+__iconData$47.node;
 function Ruler($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$50 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/scan.svelte
-var __iconData$49 = {
+var __iconData$46 = {
 	"name": "scan",
 	"size": 24,
 	"node": [
@@ -6998,13 +6998,13 @@ var __iconData$49 = {
 		["path", { "d": "M7 21H5a2 2 0 0 1-2-2v-2" }]
 	]
 };
-__iconData$49.node;
+__iconData$46.node;
 function Scan($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$49 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/list-x.svelte
-var __iconData$48 = {
+var __iconData$45 = {
 	"name": "list-x",
 	"size": 24,
 	"node": [
@@ -7015,10 +7015,10 @@ var __iconData$48 = {
 		["path", { "d": "m20.5 9.5-5 5" }]
 	]
 };
-__iconData$48.node;
+__iconData$45.node;
 function List_x($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$48 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
 }
 // src/lib/components/review/InspectionTools.svelte
 function InspectionTools($$renderer, $$props) {
@@ -8893,15 +8893,15 @@ function Command_list($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/message-square.svelte
-var __iconData$47 = {
+var __iconData$44 = {
 	"name": "message-square",
 	"size": 24,
 	"node": [["path", { "d": "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" }]]
 };
-__iconData$47.node;
+__iconData$44.node;
 function Message_square($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$47 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
 }
 // src/lib/components/review/VersionResults.svelte
 function VersionResults($$renderer, $$props) {
@@ -9261,7 +9261,7 @@ function VersionResults($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-ccw-clock.svelte
-var __iconData$46 = {
+var __iconData$43 = {
 	"name": "rotate-ccw-clock",
 	"size": 24,
 	"node": [
@@ -9271,21 +9271,21 @@ var __iconData$46 = {
 	],
 	"aliases": ["history"]
 };
-__iconData$46.node;
+__iconData$43.node;
 function Rotate_ccw_clock($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$46 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/chevrons-right.svelte
-var __iconData$45 = {
+var __iconData$42 = {
 	"name": "chevrons-right",
 	"size": 24,
 	"node": [["path", { "d": "m6 17 5-5-5-5" }], ["path", { "d": "m13 17 5-5-5-5" }]]
 };
-__iconData$45.node;
+__iconData$42.node;
 function Chevrons_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$45 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
 }
 // src/lib/components/review/VersionPicker.svelte
 function VersionPicker($$renderer, $$props) {
@@ -11767,7 +11767,7 @@ function ReferenceGlyph($$renderer) {
 	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3H14V5.5H5V15L9.5 10.5 14 15 16 13 19 16V12H21.5V18Q21.5 21 18.5 21H5Q2.5 21 2.5 18.5V5.5Q2.5 3 5 3ZM17.5 1H20V4H23V6.5H20V9.5H17.5V6.5H14.5V4H17.5ZM11 8A1.75 1.75 0 1 1 7.5 8A1.75 1.75 0 1 1 11 8"></path></svg>`);
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right-close.svelte
-var __iconData$44 = {
+var __iconData$41 = {
 	"name": "panel-right-close",
 	"size": 24,
 	"node": [
@@ -11782,10 +11782,10 @@ var __iconData$44 = {
 		["path", { "d": "m8 9 3 3-3 3" }]
 	]
 };
-__iconData$44.node;
+__iconData$41.node;
 function Panel_right_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$44 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
 }
 // src/lib/components/review/ReferencePicker.svelte
 function ReferencePicker($$renderer, $$props) {
@@ -12090,7 +12090,7 @@ function SplitGlyph($$renderer) {
 	$$renderer.push(`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 5Q2 3 4 3H10V21H4Q2 21 2 19ZM13 3H20Q22 3 22 5V19Q22 21 20 21H13ZM15.5 5.5V18.5H19.5V5.5Z"></path></svg>`);
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left-close.svelte
-var __iconData$43 = {
+var __iconData$40 = {
 	"name": "panel-left-close",
 	"size": 24,
 	"node": [
@@ -12106,10 +12106,10 @@ var __iconData$43 = {
 	],
 	"aliases": ["sidebar-close"]
 };
-__iconData$43.node;
+__iconData$40.node;
 function Panel_left_close($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$43 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
 }
 // src/lib/components/ui/dropdown-menu/dropdown-menu-portal.svelte
 function Dropdown_menu_portal($$renderer, $$props) {
@@ -12347,7 +12347,7 @@ function LayoutIcon($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/keyboard.svelte
-var __iconData$42 = {
+var __iconData$39 = {
 	"name": "keyboard",
 	"size": 24,
 	"node": [
@@ -12368,10 +12368,10 @@ var __iconData$42 = {
 		}]
 	]
 };
-__iconData$42.node;
+__iconData$39.node;
 function Keyboard($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$42 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
 }
 // src/lib/components/review/ViewMenu.svelte
 function ViewMenu($$renderer, $$props) {
@@ -13257,7 +13257,7 @@ function Header($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/columns-2.svelte
-var __iconData$41 = {
+var __iconData$38 = {
 	"name": "columns-2",
 	"size": 24,
 	"node": [["rect", {
@@ -13269,13 +13269,13 @@ var __iconData$41 = {
 	}], ["path", { "d": "M12 3v18" }]],
 	"aliases": ["columns"]
 };
-__iconData$41.node;
+__iconData$38.node;
 function Columns_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$41 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/square-axis-vertical.svelte
-var __iconData$40 = {
+var __iconData$37 = {
 	"name": "square-axis-vertical",
 	"size": 24,
 	"node": [
@@ -13285,13 +13285,13 @@ var __iconData$40 = {
 	],
 	"aliases": ["square-split-horizontal", "split-square-horizontal"]
 };
-__iconData$40.node;
+__iconData$37.node;
 function Square_axis_vertical($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$40 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/carets-to-axis-dashed-horizontal.svelte
-var __iconData$39 = {
+var __iconData$36 = {
 	"name": "carets-to-axis-dashed-horizontal",
 	"size": 24,
 	"node": [
@@ -13304,13 +13304,13 @@ var __iconData$39 = {
 	],
 	"aliases": ["flip-horizontal-2", "triangles-centerline-dashed-horizontal"]
 };
-__iconData$39.node;
+__iconData$36.node;
 function Carets_to_axis_dashed_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$39 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/blend.svelte
-var __iconData$38 = {
+var __iconData$35 = {
 	"name": "blend",
 	"size": 24,
 	"node": [["circle", {
@@ -13323,13 +13323,13 @@ var __iconData$38 = {
 		"r": "7"
 	}]]
 };
-__iconData$38.node;
+__iconData$35.node;
 function Blend($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$38 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/volume-2.svelte
-var __iconData$37 = {
+var __iconData$34 = {
 	"name": "volume-2",
 	"size": 24,
 	"node": [
@@ -13338,13 +13338,13 @@ var __iconData$37 = {
 		["path", { "d": "M19.364 18.364a9 9 0 0 0 0-12.728" }]
 	]
 };
-__iconData$37.node;
+__iconData$34.node;
 function Volume_2($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$37 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/map-pin.svelte
-var __iconData$36 = {
+var __iconData$33 = {
 	"name": "map-pin",
 	"size": 24,
 	"node": [["path", { "d": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }], ["circle", {
@@ -13353,10 +13353,10 @@ var __iconData$36 = {
 		"r": "3"
 	}]]
 };
-__iconData$36.node;
+__iconData$33.node;
 function Map_pin($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$36 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
 }
 // src/lib/components/review/CompareBar.svelte
 function CompareBar($$renderer, $$props) {
@@ -13753,7 +13753,7 @@ function CompareBar($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/type.svelte
-var __iconData$35 = {
+var __iconData$32 = {
 	"name": "type",
 	"size": 24,
 	"node": [
@@ -13762,35 +13762,35 @@ var __iconData$35 = {
 		["path", { "d": "M9 20h6" }]
 	]
 };
-__iconData$35.node;
+__iconData$32.node;
 function Type($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$35 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/plus.svelte
-var __iconData$34 = {
+var __iconData$31 = {
 	"name": "plus",
 	"size": 24,
 	"node": [["path", { "d": "M5 12h14" }], ["path", { "d": "M12 5v14" }]]
 };
-__iconData$34.node;
+__iconData$31.node;
 function Plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$34 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/rotate-cw.svelte
-var __iconData$33 = {
+var __iconData$30 = {
 	"name": "rotate-cw",
 	"size": 24,
 	"node": [["path", { "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" }], ["path", { "d": "M21 3v5h-5" }]]
 };
-__iconData$33.node;
+__iconData$30.node;
 function Rotate_cw($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$33 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-horizontal-distribute-center.svelte
-var __iconData$32 = {
+var __iconData$29 = {
 	"name": "align-horizontal-distribute-center",
 	"size": 24,
 	"node": [
@@ -13814,13 +13814,13 @@ var __iconData$32 = {
 		["path", { "d": "M7 5V2" }]
 	]
 };
-__iconData$32.node;
+__iconData$29.node;
 function Align_horizontal_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$32 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/align-vertical-distribute-center.svelte
-var __iconData$31 = {
+var __iconData$28 = {
 	"name": "align-vertical-distribute-center",
 	"size": 24,
 	"node": [
@@ -13844,13 +13844,13 @@ var __iconData$31 = {
 		}]
 	]
 };
-__iconData$31.node;
+__iconData$28.node;
 function Align_vertical_distribute_center($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$31 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/stamp.svelte
-var __iconData$30 = {
+var __iconData$27 = {
 	"name": "stamp",
 	"size": 24,
 	"node": [
@@ -13859,13 +13859,13 @@ var __iconData$30 = {
 		["path", { "d": "M5 22h14" }]
 	]
 };
-__iconData$30.node;
+__iconData$27.node;
 function Stamp($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$30 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/swatch-book.svelte
-var __iconData$29 = {
+var __iconData$26 = {
 	"name": "swatch-book",
 	"size": 24,
 	"node": [
@@ -13875,10 +13875,10 @@ var __iconData$29 = {
 		["path", { "d": "m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" }]
 	]
 };
-__iconData$29.node;
+__iconData$26.node;
 function Swatch_book($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$29 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
 }
 // src/lib/components/review/Properties.svelte
 function Properties($$renderer, $$props) {
@@ -14583,7 +14583,7 @@ function CanvasText($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/scaling.svelte
-var __iconData$28 = {
+var __iconData$25 = {
 	"name": "scaling",
 	"size": 24,
 	"node": [
@@ -14593,10 +14593,10 @@ var __iconData$28 = {
 		["path", { "d": "M21 3 9 15" }]
 	]
 };
-__iconData$28.node;
+__iconData$25.node;
 function Scaling($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$28 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
 }
 // src/lib/components/review/LabelGrips.svelte
 function LabelGrips($$renderer, $$props) {
@@ -14682,7 +14682,7 @@ function LabelGrips($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/move-horizontal.svelte
-var __iconData$27 = {
+var __iconData$24 = {
 	"name": "move-horizontal",
 	"size": 24,
 	"node": [
@@ -14691,10 +14691,10 @@ var __iconData$27 = {
 		["path", { "d": "m6 8-4 4 4 4" }]
 	]
 };
-__iconData$27.node;
+__iconData$24.node;
 function Move_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$27 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
 }
 // src/lib/components/review/BrushCursor.svelte
 function BrushCursor($$renderer, $$props) {
@@ -14760,7 +14760,7 @@ function SnapHints($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/message-square-plus.svelte
-var __iconData$26 = {
+var __iconData$23 = {
 	"name": "message-square-plus",
 	"size": 24,
 	"node": [
@@ -14769,10 +14769,10 @@ var __iconData$26 = {
 		["path", { "d": "M9 11h6" }]
 	]
 };
-__iconData$26.node;
+__iconData$23.node;
 function Message_square_plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$26 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
 }
 // src/lib/components/review/StyleSample.svelte
 function StyleSample($$renderer, $$props) {
@@ -15374,7 +15374,7 @@ function Surface($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/locate.svelte
-var __iconData$25 = {
+var __iconData$22 = {
 	"name": "locate",
 	"size": 24,
 	"node": [
@@ -15409,13 +15409,13 @@ var __iconData$25 = {
 		}]
 	]
 };
-__iconData$25.node;
+__iconData$22.node;
 function Locate($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right.svelte
-var __iconData$24 = {
+var __iconData$21 = {
 	"name": "panel-right",
 	"size": 24,
 	"node": [["rect", {
@@ -15426,13 +15426,13 @@ var __iconData$24 = {
 		"rx": "2"
 	}], ["path", { "d": "M15 3v18" }]]
 };
-__iconData$24.node;
+__iconData$21.node;
 function Panel_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/repeat.svelte
-var __iconData$23 = {
+var __iconData$20 = {
 	"name": "repeat",
 	"size": 24,
 	"node": [
@@ -15442,10 +15442,10 @@ var __iconData$23 = {
 		["path", { "d": "M21 13v1a4 4 0 0 1-4 4H3" }]
 	]
 };
-__iconData$23.node;
+__iconData$20.node;
 function Repeat($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
 }
 tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -15925,15 +15925,15 @@ function Timeline($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/headphones.svelte
-var __iconData$22 = {
+var __iconData$19 = {
 	"name": "headphones",
 	"size": 24,
 	"node": [["path", { "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" }]]
 };
-__iconData$22.node;
+__iconData$19.node;
 function Headphones($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
 }
 // src/lib/components/review/AudioStage.svelte
 function AudioStage($$renderer, $$props) {
@@ -16100,7 +16100,7 @@ function LocalFiles($$renderer, $$props) {
 					});
 				} else {
 					$$renderer.push("<!--[-1-->");
-					File$1($$renderer, { size: 15 });
+					File($$renderer, { size: 15 });
 				}
 				$$renderer.push(`<!--]--> <span class="path svelte-4shu2z"${attr("title", path)}><span class="svelte-4shu2z">${escape_html(path.slice(0, -name.length))}</span><b class="svelte-4shu2z">${escape_html(name)}</b></span> `);
 				Button($$renderer, {
@@ -16141,15 +16141,15 @@ function LocalFiles($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/paperclip.svelte
-var __iconData$21 = {
+var __iconData$18 = {
 	"name": "paperclip",
 	"size": 24,
 	"node": [["path", { "d": "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" }]]
 };
-__iconData$21.node;
+__iconData$18.node;
 function Paperclip($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
 }
 // src/lib/components/review/LinkFile.svelte
 function LinkFile($$renderer, $$props) {
@@ -16227,15 +16227,15 @@ function LinkFile($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-up.svelte
-var __iconData$20 = {
+var __iconData$17 = {
 	"name": "arrow-up",
 	"size": 24,
 	"node": [["path", { "d": "m5 12 7-7 7 7" }], ["path", { "d": "M12 19V5" }]]
 };
-__iconData$20.node;
+__iconData$17.node;
 function Arrow_up($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
 }
 // src/lib/components/review/Draft.svelte
 function Draft($$renderer, $$props) {
@@ -16428,7 +16428,7 @@ function Draft($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/arrow-down-wide-narrow.svelte
-var __iconData$19 = {
+var __iconData$16 = {
 	"name": "arrow-down-wide-narrow",
 	"size": 24,
 	"node": [
@@ -16440,397 +16440,32 @@ var __iconData$19 = {
 	],
 	"aliases": ["sort-desc"]
 };
-__iconData$19.node;
+__iconData$16.node;
 function Arrow_down_wide_narrow($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/reply.svelte
-var __iconData$18 = {
+var __iconData$15 = {
 	"name": "reply",
 	"size": 24,
 	"node": [["path", { "d": "M20 18v-2a4 4 0 0 0-4-4H4" }], ["path", { "d": "m9 17-5-5 5-5" }]]
 };
-__iconData$18.node;
-function Reply($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$18 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/file-text.svelte
-var __iconData$17 = {
-	"name": "file-text",
-	"size": 24,
-	"node": [
-		["path", { "d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" }],
-		["path", { "d": "M14 2v5a1 1 0 0 0 1 1h5" }],
-		["path", { "d": "M10 9H8" }],
-		["path", { "d": "M16 13H8" }],
-		["path", { "d": "M16 17H8" }]
-	]
-};
-__iconData$17.node;
-function File_text($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$17 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/download.svelte
-var __iconData$16 = {
-	"name": "download",
-	"size": 24,
-	"node": [
-		["path", { "d": "M12 15V3" }],
-		["path", { "d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }],
-		["path", { "d": "m7 10 5 5 5-5" }]
-	]
-};
-__iconData$16.node;
-function Download($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$16 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/captions.svelte
-var __iconData$15 = {
-	"name": "captions",
-	"size": 24,
-	"node": [["rect", {
-		"width": "18",
-		"height": "14",
-		"x": "3",
-		"y": "5",
-		"rx": "2",
-		"ry": "2"
-	}], ["path", { "d": "M7 15h4m4 0h2M7 11h2m4 0h4" }]],
-	"aliases": ["subtitles"]
-};
 __iconData$15.node;
-function Captions($$renderer, $$props) {
+function Reply($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$15 }]));
 }
-({
-	"name": "key-round",
-	"size": 24,
-	"node": [["path", { "d": "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" }], ["circle", {
-		"cx": "16.5",
-		"cy": "7.5",
-		"r": ".5",
-		"fill": "currentColor"
-	}]]
-}).node;
-// src/lib/transcript.js
-/** @typedef {{start:number, end:number, text:string, speaker?:string}} Line */
-/** @param {number} seconds @param {boolean} srt */
-function mark(seconds, srt) {
-	const ms = Math.max(0, Math.round(seconds * 1e3));
-	return [
-		Math.floor(ms / 36e5),
-		Math.floor(ms / 6e4) % 60,
-		Math.floor(ms / 1e3) % 60
-	].map((n) => String(n).padStart(2, "0")).join(":") + (srt ? "," : ".") + String(ms % 1e3).padStart(3, "0");
-}
-/** @param {Line[]} lines @param {'txt'|'srt'|'vtt'} format */
-function transcriptText(lines, format) {
-	const srt = format === "srt";
-	const cues = lines.map((line, index) => {
-		const text = (line.speaker ? line.speaker + " · " : "") + line.text;
-		if (format === "txt") return text;
-		const end = Math.max(line.end, line.start + .001);
-		return (srt ? index + 1 + "\n" : "") + mark(line.start, srt) + " --> " + mark(end, srt) + "\n" + text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-	});
-	return (format === "vtt" ? "WEBVTT\n\n" : "") + cues.join(format === "txt" ? "\n" : "\n\n") + "\n";
-}
-/** Binary search keeps a long recording cheap on every playback tick.
-* @param {Line[]} lines @param {number|null|undefined} time */
-function currentLine(lines, time) {
-	if (time == null) return;
-	let lo = 0, hi = lines.length;
-	while (lo < hi) {
-		const mid = lo + hi >>> 1;
-		if (lines[mid].start <= time) lo = mid + 1;
-		else hi = mid;
-	}
-	const line = lines[lo - 1];
-	if (line && time < line.end) return line;
-}
-// src/lib/components/review/Transcript.svelte
-var sessionKey = "";
-function Transcript($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const names = {
-			elevenlabs: "ElevenLabs",
-			local: "Scribe · Offline",
-			deepgram: "Deepgram",
-			gemini: "Gemini"
-		};
-		const stages = {
-			downloading: "Downloading Scribe",
-			installing: "Installing Scribe",
-			verifying: "Verifying files",
-			preparing: "Preparing audio",
-			saving: "Saving transcript"
-		};
-		let { r } = $$props;
-		const v = derived(() => r.version);
-		const endpoint = derived(() => "/api/projects/" + r.pid + "/assets/" + r.aid + "/transcript");
-		let error = "";
-		let query = "";
-		let setup = false;
-		let busy = false;
-		let model = "scribe_v2";
-		let language = "";
-		let speakers = false;
-		let key = sessionKey;
-		let provider = "elevenlabs";
-		let localModel = "fast";
-		let localLanguage = "en";
-		const offer = derived(() => void 0);
-		const local = derived(() => false);
-		const apiProvider = derived(() => true);
-		const install = derived(() => local() && !!offer()?.installable);
-		const downloadLabel = derived(() => Math.ceil((offer()?.downloadBytes || 0) / 1e6) + " MB");
-		derived(() => {
-			const items = [];
-			if (offer()?.fast || offer()?.accurate || offer()?.installable) items.push(["local", names.local]);
-			items.push(["elevenlabs", "ElevenLabs API"]);
-			if (offer()?.installed) items.push(["deepgram", "Scribe · Deepgram"], ["gemini", "Scribe · Gemini"]);
-			return items;
-		});
-		let timer;
-		let elapsed = 0;
-		const saved = derived(() => void 0);
-		const job = derived(() => null);
-		const needsKey = derived(() => apiProvider() && true);
-		const lines = derived(() => saved()?.lines || []);
-		const search = derived(() => query.trim().toLowerCase());
-		derived(() => search() ? lines().filter((line) => ((line.speaker || "") + " " + line.text).toLowerCase().includes(search())) : lines());
-		derived(() => currentLine(lines(), r.player.at(r.slot)));
-		derived(() => v().unavailable || v().channels === 0 || !v().dur);
-		const filename = derived(() => v().name.replace(/\.[^.]+$/, "") + "-v" + v().n);
-		async function refresh() {
-			if (busy) return;
-			clearTimeout(timer);
-			error = "";
-			try {
-				await api("GET", endpoint() + "?v=" + v().n);
-			} catch (e) {
-				error = errorText(e);
-			}
-		}
-		async function submit(cancel = false) {
-			if (busy) return;
-			const version = v().n;
-			if (!cancel && install()) {
-				if (!await confirmAction("Install Scribe and transcribe v" + version + "?", "Download " + downloadLabel() + " from GitHub and npm for this Windows account. Setup needs 435 MB free and keeps " + Math.ceil((offer()?.installedBytes ?? 0) / 1e6) + " MB. After verification, Canary will transcribe this version offline." + (saved() ? " This replaces the saved transcript only on success." : ""), "Install and generate", "primary") || true) return;
-			}
-			clearTimeout(timer);
-			error = "";
-			busy = true;
-			try {
-				const data = cancel ? {
-					action: "cancel",
-					v: v().n,
-					id: job()?.id
-				} : {
-					action: install() ? "install-and-generate" : "generate",
-					v: version,
-					consent: true,
-					replace: !!saved(),
-					install: install() || void 0,
-					provider,
-					model: local() ? localModel : apiProvider() ? model : void 0,
-					speakers: apiProvider() ? speakers : void 0,
-					language: local() ? localLanguage : language.trim().toLowerCase(),
-					apiKey: needsKey() ? key.trim() : void 0
-				};
-				await api("POST", endpoint(), data);
-				if (!cancel && needsKey()) sessionKey = key.trim();
-				setup = false;
-			} catch (e) {
-				error = errorText(e);
-			} finally {
-				busy = false;
-			}
-		}
-		function file(type) {
-			return new File([transcriptText(lines(), type)], filename() + "." + type, { type: type === "vtt" ? "text/vtt" : "text/plain;charset=utf-8" });
-		}
-		function download(format) {
-			const link = document.createElement("a");
-			const output = file(format);
-			link.download = output.name;
-			link.href = URL.createObjectURL(output);
-			link.click();
-			setTimeout(() => URL.revokeObjectURL(link.href), 3e4);
-		}
-		async function copyText() {
-			try {
-				await navigator.clipboard.writeText(transcriptText(lines(), "txt"));
-				toast.success("Transcript copied");
-			} catch {
-				toast.error("Could not copy. Download the text file instead.");
-			}
-		}
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			$$renderer.push(`<div class="transcript svelte-irm9yz"><div class="bar svelte-irm9yz"><strong class="svelte-irm9yz">v${escape_html(v().n)}</strong> <span class="fine cut">${escape_html(saved() && !setup ? names[saved().provider ?? "elevenlabs"] + (saved().language ? " · " + saved().language : "") : "Transcript")}</span> <span class="spacer"></span> `);
-			if (saved() && !setup) {
-				$$renderer.push("<!--[0-->");
-				if (!r.audio) {
-					$$renderer.push("<!--[0-->");
-					ToolButton($$renderer, {
-						label: "Use transcript as captions",
-						onclick: () => void r.player.tracks[r.slot].loadCaptions(file("vtt")),
-						children: ($$renderer) => {
-							Captions($$renderer, {});
-						},
-						$$slots: { default: true }
-					});
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> `);
-				ToolButton($$renderer, {
-					label: "Copy transcript",
-					onclick: copyText,
-					children: ($$renderer) => {
-						Copy($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!----> `);
-				{
-					function trigger($$renderer) {
-						Download($$renderer, {});
-					}
-					function children($$renderer, close) {
-						$$renderer.push(`<!--[-->`);
-						const each_array = ensure_array_like([
-							"txt",
-							"srt",
-							"vtt"
-						]);
-						for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-							let format = each_array[$$index];
-							Button($$renderer, {
-								variant: "ghost",
-								size: "room",
-								class: "menu-item",
-								onclick: () => {
-									download(format);
-									close();
-								},
-								children: ($$renderer) => {
-									Download($$renderer, {});
-									$$renderer.push(`<!---->${escape_html(format === "txt" ? "Text" : "Subtitles")} · ${escape_html(format.toUpperCase())}`);
-								},
-								$$slots: { default: true }
-							});
-						}
-						$$renderer.push(`<!--]-->`);
-					}
-					Menu$1($$renderer, {
-						label: "Download transcript",
-						width: 182,
-						trigger,
-						children,
-						$$slots: {
-							trigger: true,
-							default: true
-						}
-					});
-				}
-				$$renderer.push(`<!----> `);
-				ToolButton($$renderer, {
-					label: "Regenerate transcript",
-					onclick: () => {
-						setup = true;
-					},
-					children: ($$renderer) => {
-						Refresh_cw($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!---->`);
-			} else if (saved() && setup) {
-				$$renderer.push("<!--[1-->");
-				ToolButton($$renderer, {
-					label: "Back to transcript",
-					onclick: () => {
-						setup = false;
-					},
-					children: ($$renderer) => {
-						X($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div> `);
-			if (error || void 0) {
-				$$renderer.push(`<!--[0--><div role="alert" class="failure svelte-irm9yz"><span>${escape_html(error || void 0)}</span> `);
-				if (error) {
-					$$renderer.push("<!--[0-->");
-					ToolButton($$renderer, {
-						label: "Refresh transcript status",
-						onclick: refresh,
-						children: ($$renderer) => {
-							Refresh_cw($$renderer, {});
-						},
-						$$slots: { default: true }
-					});
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--></div>`);
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> `);
-			if (job()) {
-				$$renderer.push(`<!--[0--><div class="work svelte-irm9yz">`);
-				TaskProgress($$renderer, {
-					label: stages[job().stage] ?? (job().provider === "local" ? "Transcribing offline" : "Transcribing with " + names[job().provider ?? "elevenlabs"]),
-					percent: job().percent
-				});
-				$$renderer.push(`<!----> <div class="bar svelte-irm9yz"><span class="fine mono">${escape_html(clock$1(Math.floor(elapsed)))}</span><span class="spacer"></span> `);
-				Button($$renderer, {
-					size: "sm",
-					variant: "outline",
-					disabled: busy,
-					onclick: () => submit(true),
-					children: ($$renderer) => {
-						$$renderer.push(`<!---->Cancel`);
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!----></div> <p class="fine">You can close this panel while Scribe works.
-				${escape_html(job().provider === "local" ? "Audio stays on this PC." : "Cancelling may still use credits.")}</p></div>`);
-			} else {
-				$$renderer.push("<!--[1-->");
-				if (!error) {
-					$$renderer.push(`<!--[0--><div class="work svelte-irm9yz">`);
-					TaskProgress($$renderer, {
-						label: "Checking transcript",
-						delay: 240
-					});
-					$$renderer.push(`<!----></div>`);
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]-->`);
-			}
-			$$renderer.push(`<!--]--></div>`);
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-	});
-}
 // node_modules/@lucide/svelte/dist/icons/arrow-up-right.svelte
-var __iconData$13 = {
+var __iconData$14 = {
 	"name": "arrow-up-right",
 	"size": 24,
 	"node": [["path", { "d": "M7 7h10v10" }], ["path", { "d": "M7 17 17 7" }]]
 };
-__iconData$13.node;
+__iconData$14.node;
 function Arrow_up_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$14 }]));
 }
 // src/lib/components/ui/tabs/tabs-content.svelte
 function Tabs_content($$renderer, $$props) {
@@ -17111,6 +16746,21 @@ function Avatar($$renderer, $$props) {
 		});
 	});
 }
+// node_modules/@lucide/svelte/dist/icons/download.svelte
+var __iconData$13 = {
+	"name": "download",
+	"size": 24,
+	"node": [
+		["path", { "d": "M12 15V3" }],
+		["path", { "d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }],
+		["path", { "d": "m7 10 5 5 5-5" }]
+	]
+};
+__iconData$13.node;
+function Download($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$13 }]));
+}
 // src/lib/components/review/CommentsPanel.svelte
 function CommentsPanel($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -17127,27 +16777,19 @@ function CommentsPanel($$renderer, $$props) {
 		}));
 		const size = derived(() => v().w ? v().w + " × " + v().h : "");
 		const canEdit = (c) => r.owner || c.author === (prefs.reviewer.trim() || "Reviewer");
-		const speech = derived(() => r.owner && !r.still);
-		const tabs = derived(() => speech() ? [
-			"notes",
-			"changes",
-			"transcript",
-			"details"
-		] : [
+		const tabs = [
 			"notes",
 			"changes",
 			"details"
-		]);
+		];
 		const tabIcon = {
 			notes: ChatIcon,
 			changes: Rotate_ccw_clock,
-			transcript: File_text,
 			details: Info
 		};
 		const tabLabel = {
 			notes: "Notes",
 			changes: "Change history",
-			transcript: "Transcript · Scribe",
 			details: "Details"
 		};
 		let historyQuery = "";
@@ -17251,7 +16893,7 @@ function CommentsPanel($$renderer, $$props) {
 					value: r.tab,
 					onValueChange: (v) => r.tab = v,
 					children: ($$renderer) => {
-						$$renderer.push(`<div${attr_class("tabs svelte-1l6iy95", void 0, { "speech": speech() })}>`);
+						$$renderer.push(`<div class="tabs svelte-1l6iy95">`);
 						if (Tabs_list) {
 							$$renderer.push("<!--[-->");
 							Tabs_list($$renderer, {
@@ -17259,7 +16901,7 @@ function CommentsPanel($$renderer, $$props) {
 								"aria-label": "Review panel",
 								children: ($$renderer) => {
 									$$renderer.push(`<!--[-->`);
-									const each_array = ensure_array_like(tabs());
+									const each_array = ensure_array_like(tabs);
 									for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
 										let tab = each_array[$$index];
 										const Icon = tabIcon[tab];
@@ -18035,30 +17677,6 @@ function CommentsPanel($$renderer, $$props) {
 							$$renderer.push("<!--]-->");
 						}
 						$$renderer.push(` `);
-						if (speech()) {
-							$$renderer.push("<!--[0-->");
-							if (Tabs_content) {
-								$$renderer.push("<!--[-->");
-								Tabs_content($$renderer, {
-									class: "review-tab",
-									value: "transcript",
-									children: ($$renderer) => {
-										if (r.tab === "transcript") {
-											$$renderer.push(`<!--[0--><!---->`);
-											Transcript($$renderer, { r });
-											$$renderer.push(`<!---->`);
-										} else $$renderer.push("<!--[-1-->");
-										$$renderer.push(`<!--]-->`);
-									},
-									$$slots: { default: true }
-								});
-								$$renderer.push("<!--]-->");
-							} else {
-								$$renderer.push("<!--[!-->");
-								$$renderer.push("<!--]-->");
-							}
-						} else $$renderer.push("<!--[-1-->");
-						$$renderer.push(`<!--]--> `);
 						if (Tabs_content) {
 							$$renderer.push("<!--[-->");
 							Tabs_content($$renderer, {
@@ -18328,6 +17946,23 @@ function FloatingNotes($$renderer, $$props) {
 			floating: true
 		});
 		$$renderer.push(`<!----></aside>`);
+	});
+}
+// src/lib/components/review/MediaFacts.svelte
+function MediaFacts($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r } = $$props;
+		const v = derived(() => r.versionAt(r.slot));
+		const format = derived(() => /\.(\w+)$/.exec(v().name || v().file)?.[1]?.toUpperCase());
+		const bitrate = derived(() => v().audioBitrate || (r.audio && v().dur && v().size ? v().size * 8 / v().dur : 0));
+		const info = derived(() => [
+			format(),
+			r.audio ? v().codec?.toUpperCase() === format() ? "" : v().codec?.toUpperCase() : imageResolution(v().w, v().h),
+			!r.audio && v().fps ? v().fps + " fps" : "",
+			r.audio && bitrate() ? (v().audioBitrate ? "" : "≈") + Math.round(bitrate() / 1e3) + " kbps" : "",
+			r.audio && v().rate ? v().rate / 1e3 + " kHz" : ""
+		].filter(Boolean).join(" · "));
+		$$renderer.push(`<div class="media-facts svelte-td3wzu"${attr("title", info())}><span class="svelte-td3wzu">V${escape_html(v().n)} · ${escape_html(STATUS[v().status] || STATUS[""])}</span> <span class="svelte-td3wzu">${escape_html(info())}</span></div>`);
 	});
 }
 // src/lib/components/review/SpeedControl.svelte
@@ -18977,24 +18612,6 @@ function PaletteIcon($$renderer, $$props) {
 		$$renderer.push(`<!--]--></svg>`);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/pencil-ruler.svelte
-var __iconData$4 = {
-	"name": "pencil-ruler",
-	"size": 24,
-	"node": [
-		["path", { "d": "M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" }],
-		["path", { "d": "m8 6 2-2" }],
-		["path", { "d": "m18 16 2-2" }],
-		["path", { "d": "m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" }],
-		["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }],
-		["path", { "d": "m15 5 4 4" }]
-	]
-};
-__iconData$4.node;
-function Pencil_ruler($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
-}
 // node_modules/phosphor-svelte/lib/SkipBackIcon.svelte
 function SkipBackIcon($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
@@ -19156,7 +18773,7 @@ function SpeakerSlashIcon($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/minimize.svelte
-var __iconData$3 = {
+var __iconData$4 = {
 	"name": "minimize",
 	"size": 24,
 	"node": [
@@ -19166,13 +18783,13 @@ var __iconData$3 = {
 		["path", { "d": "M16 21v-3a2 2 0 0 1 2-2h3" }]
 	]
 };
-__iconData$3.node;
+__iconData$4.node;
 function Minimize($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$4 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/rectangle-horizontal.svelte
-var __iconData$2 = {
+var __iconData$3 = {
 	"name": "rectangle-horizontal",
 	"size": 24,
 	"node": [["rect", {
@@ -19183,10 +18800,10 @@ var __iconData$2 = {
 		"rx": "2"
 	}]]
 };
-__iconData$2.node;
+__iconData$3.node;
 function Rectangle_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$3 }]));
 }
 // node_modules/phosphor-svelte/lib/ClosedCaptioningIcon.svelte
 function ClosedCaptioningIcon($$renderer, $$props) {
@@ -19231,7 +18848,7 @@ function ClosedCaptioningIcon($$renderer, $$props) {
 // src/lib/components/review/WatchControls.svelte
 function WatchControls($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { r, seek, options, transcript, range, openCaptions } = $$props;
+		let { r, seek, range, openCaptions } = $$props;
 		const p = derived(() => r.player);
 		const track = derived(() => p().tracks[r.slot]);
 		const muted = derived(() => prefs.muted || !prefs.volume);
@@ -19240,7 +18857,20 @@ function WatchControls($$renderer, $$props) {
 			prefs.muted = !muted();
 			if (!prefs.volume) prefs.volume = 60;
 		}
-		$$renderer.push(`<div class="watch svelte-i3s6me"><div class="cluster playback svelte-i3s6me">`);
+		$$renderer.push(`<div class="watch svelte-i3s6me">`);
+		MediaFacts($$renderer, { r });
+		$$renderer.push(`<!----> <div class="cluster playback svelte-i3s6me">`);
+		ToolButton($$renderer, {
+			label: "Step back",
+			shortcut: "←",
+			hint: "Previous frame",
+			onclick: () => p().step(-1, r.fps),
+			children: ($$renderer) => {
+				SkipBackIcon($$renderer, {});
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----> `);
 		ToolButton($$renderer, {
 			label: p().playing ? "Pause" : atEnd() ? "Replay" : "Play",
 			shortcut: "Space",
@@ -19261,7 +18891,51 @@ function WatchControls($$renderer, $$props) {
 			},
 			$$slots: { default: true }
 		});
-		$$renderer.push(`<!----> <div class="volume-wrap svelte-i3s6me">`);
+		$$renderer.push(`<!----> `);
+		ToolButton($$renderer, {
+			label: "Step forward",
+			shortcut: "→",
+			hint: "Next frame",
+			onclick: () => p().step(1, r.fps),
+			children: ($$renderer) => {
+				SkipForwardIcon($$renderer, {});
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----> `);
+		Button($$renderer, {
+			class: "timestamp mono",
+			variant: "ghost",
+			size: "room",
+			"aria-label": "Go to time",
+			onclick: seek,
+			title: "Go to time · " + tcode(p().clock, r.fps),
+			children: ($$renderer) => {
+				$$renderer.push(`<!---->${escape_html(prefs.frameClock ? tcode(p().clock, r.fps) : clock$1(p().clock))} <span class="length svelte-i3s6me">/ ${escape_html(clock$1(p().max))}</span>`);
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----> `);
+		SpeedControl($$renderer, {});
+		$$renderer.push(`<!----></div> <div class="actions svelte-i3s6me"><div class="review cluster svelte-i3s6me"><div class="span-controls svelte-i3s6me">`);
+		range($$renderer);
+		$$renderer.push(`<!----></div> `);
+		if (!r.noteOnRail) {
+			$$renderer.push("<!--[0-->");
+			ToolButton($$renderer, {
+				label: "Add note",
+				class: "video-note",
+				shortcut: "C",
+				onclick: () => r.write(),
+				children: ($$renderer) => {
+					NotePencilIcon($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> <div class="pin-control svelte-i3s6me">`);
+		PinToggle($$renderer, { panel: "transport" });
+		$$renderer.push(`<!----></div></div> <div class="cluster screen svelte-i3s6me"><div class="volume-wrap svelte-i3s6me">`);
 		ToolButton($$renderer, {
 			label: muted() ? "Unmute" : "Mute",
 			shortcut: "⇧ M",
@@ -19290,69 +18964,7 @@ function WatchControls($$renderer, $$props) {
 			format: volumeLabel,
 			compact: true
 		});
-		$$renderer.push(`<!----></div></div> `);
-		Button($$renderer, {
-			class: "timestamp mono",
-			variant: "ghost",
-			size: "room",
-			"aria-label": "Go to time",
-			onclick: seek,
-			title: "Go to time · " + tcode(p().clock, r.fps),
-			children: ($$renderer) => {
-				$$renderer.push(`<!---->${escape_html(prefs.frameClock ? tcode(p().clock, r.fps) : clock$1(p().clock))} <span class="length svelte-i3s6me">/ ${escape_html(clock$1(p().max))}</span>`);
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> `);
-		SpeedControl($$renderer, {});
-		$$renderer.push(`<!----></div> <div class="spacer"></div> <div class="review cluster svelte-i3s6me"><div class="steps svelte-i3s6me">`);
-		ToolButton($$renderer, {
-			label: "Step back",
-			shortcut: "←",
-			hint: "Previous frame",
-			onclick: () => p().step(-1, r.fps),
-			children: ($$renderer) => {
-				SkipBackIcon($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> `);
-		ToolButton($$renderer, {
-			label: "Step forward",
-			shortcut: "→",
-			hint: "Next frame",
-			onclick: () => p().step(1, r.fps),
-			children: ($$renderer) => {
-				SkipForwardIcon($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> `);
-		Separator($$renderer, {
-			orientation: "vertical",
-			class: "vr"
-		});
-		$$renderer.push(`<!----></div> <div class="span-controls svelte-i3s6me">`);
-		range($$renderer);
-		$$renderer.push(`<!----></div> `);
-		if (!r.noteOnRail) {
-			$$renderer.push("<!--[0-->");
-			ToolButton($$renderer, {
-				label: "Add note",
-				class: "video-note",
-				shortcut: "C",
-				onclick: () => r.write(),
-				children: ($$renderer) => {
-					NotePencilIcon($$renderer, {});
-				},
-				$$slots: { default: true }
-			});
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> <div class="pin-control svelte-i3s6me">`);
-		PinToggle($$renderer, { panel: "transport" });
-		$$renderer.push(`<!----></div></div> <div class="cluster screen svelte-i3s6me">`);
-		transcript($$renderer);
-		$$renderer.push(`<!----> <div class="caption-toggle svelte-i3s6me">`);
+		$$renderer.push(`<!----></div></div> <div class="caption-toggle svelte-i3s6me">`);
 		ToolButton($$renderer, {
 			label: "Captions",
 			class: "cc",
@@ -19367,9 +18979,7 @@ function WatchControls($$renderer, $$props) {
 			},
 			$$slots: { default: true }
 		});
-		$$renderer.push(`<!----></div> `);
-		options($$renderer);
-		$$renderer.push(`<!----> <div class="theater svelte-i3s6me">`);
+		$$renderer.push(`<!----></div> <div class="theater svelte-i3s6me">`);
 		ToolButton($$renderer, {
 			label: r.theater ? "Exit theater mode" : "Theater mode",
 			shortcut: "⇧ T",
@@ -19404,7 +19014,7 @@ function WatchControls($$renderer, $$props) {
 			},
 			$$slots: { default: true }
 		});
-		$$renderer.push(`<!----></div></div>`);
+		$$renderer.push(`<!----></div></div></div>`);
 	});
 }
 // src/lib/components/review/Transport.svelte
@@ -19420,8 +19030,6 @@ function Transport($$renderer, $$props) {
 		});
 		const percent = derived(() => Math.round(view().dpr * view().scale * 1e3) / 10);
 		const captionTrack = derived(() => p().tracks[r.slot]);
-		const directTranscript = derived(() => r.owner && !r.still && (r.audio ? false : r.width >= 880));
-		const transcriptOpen = derived(() => r.visible("notes") && r.tab === "transcript");
 		let captionInput = null;
 		const step = (n) => p().step(n, r.fps);
 		async function seek() {
@@ -19521,364 +19129,6 @@ function Transport($$renderer, $$props) {
 				$$slots: { default: true }
 			});
 			$$renderer.push(`<!---->`);
-		}
-		function transcript($$renderer) {
-			if (directTranscript()) {
-				$$renderer.push("<!--[0-->");
-				ToolButton($$renderer, {
-					label: "Transcript",
-					hint: transcriptOpen() ? "Back to notes" : "Transcript · Scribe or API",
-					"aria-pressed": transcriptOpen(),
-					onclick: () => r.open(transcriptOpen() ? "notes" : "transcript"),
-					children: ($$renderer) => {
-						File_text($$renderer, {});
-					},
-					$$slots: { default: true }
-				});
-			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]-->`);
-		}
-		function options($$renderer) {
-			{
-				function trigger($$renderer) {
-					if (r.audio) {
-						$$renderer.push("<!--[0-->");
-						Ellipsis($$renderer, {});
-					} else {
-						$$renderer.push("<!--[-1-->");
-						GearSixIcon($$renderer, {});
-					}
-					$$renderer.push(`<!--]-->`);
-				}
-				function children($$renderer, close) {
-					$$renderer.push(`<div class="playback-menu svelte-9d36ry">`);
-					Label($$renderer, {
-						class: "menu-item",
-						children: ($$renderer) => {
-							Timer($$renderer, {});
-							$$renderer.push(`<!---->Speed `);
-							Choice($$renderer, {
-								label: "Speed",
-								options: speedOptions,
-								get value() {
-									return prefs.rate;
-								},
-								set value($$value) {
-									prefs.rate = $$value;
-									$$settled = false;
-								}
-							});
-							$$renderer.push(`<!---->`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!----> `);
-					if (r.owner && !directTranscript()) {
-						$$renderer.push("<!--[0-->");
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item",
-							onclick: () => {
-								close();
-								r.open("transcript");
-							},
-							children: ($$renderer) => {
-								File_text($$renderer, {});
-								$$renderer.push(`<!---->Transcript<span class="spacer svelte-9d36ry"></span><span class="fine svelte-9d36ry">Scribe</span>`);
-							},
-							$$slots: { default: true }
-						});
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (!r.audio) {
-						$$renderer.push("<!--[0-->");
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item",
-							onclick: () => {
-								close();
-								captionInput?.click();
-							},
-							children: ($$renderer) => {
-								ClosedCaptioningIcon($$renderer, {});
-								$$renderer.push(`<!---->${escape_html(captionTrack().captions ? "Replace captions" : "Load captions")}<span class="spacer svelte-9d36ry"></span><span class="fine svelte-9d36ry">VTT / SRT</span>`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						if (captionTrack().captionName) {
-							$$renderer.push("<!--[0-->");
-							Label($$renderer, {
-								class: "menu-item",
-								children: ($$renderer) => {
-									$$renderer.push(`<span class="cut svelte-9d36ry">${escape_html(captionTrack().captionName)}</span><span class="spacer svelte-9d36ry"></span>`);
-									Switch($$renderer, {
-										"aria-label": "Show captions",
-										get checked() {
-											return captionTrack().showCaptions;
-										},
-										set checked($$value) {
-											captionTrack().showCaptions = $$value;
-											$$settled = false;
-										}
-									});
-									$$renderer.push(`<!---->`);
-								},
-								$$slots: { default: true }
-							});
-						} else $$renderer.push("<!--[-1-->");
-						$$renderer.push(`<!--]--> `);
-						Label($$renderer, {
-							class: "menu-item",
-							children: ($$renderer) => {
-								WaveformIcon($$renderer, {});
-								$$renderer.push(`<!---->Waveform<span class="spacer svelte-9d36ry"></span>`);
-								Switch($$renderer, {
-									get checked() {
-										return prefs.wave;
-									},
-									set checked($$value) {
-										prefs.wave = $$value;
-										$$settled = false;
-									}
-								});
-								$$renderer.push(`<!---->`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!---->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> <div class="menu-volume svelte-9d36ry">`);
-					Button($$renderer, {
-						variant: "ghost",
-						size: "room",
-						class: "icon",
-						"aria-label": prefs.muted ? "Restore sound" : "Mute sound",
-						onclick: () => prefs.muted = !prefs.muted,
-						children: ($$renderer) => {
-							if (prefs.muted) {
-								$$renderer.push("<!--[0-->");
-								SpeakerSlashIcon($$renderer, {});
-							} else {
-								$$renderer.push("<!--[-1-->");
-								SpeakerHighIcon($$renderer, {});
-							}
-							$$renderer.push(`<!--]-->`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!----> `);
-					Range($$renderer, {
-						label: "Volume level",
-						value: prefs.muted ? 0 : prefs.volume,
-						oninput: (n) => {
-							prefs.volume = n;
-							prefs.muted = n === 0;
-						},
-						format: volumeLabel
-					});
-					$$renderer.push(`<!----></div> `);
-					Separator($$renderer, { class: "hr" });
-					$$renderer.push(`<!----> `);
-					{
-						function title($$renderer) {
-							Pencil_ruler($$renderer, {});
-							$$renderer.push(`<!---->Range and zoom`);
-						}
-						Disclosure($$renderer, {
-							title,
-							children: ($$renderer) => {
-								$$renderer.push(`<div class="buttons svelte-9d36ry">`);
-								Button($$renderer, {
-									size: "room",
-									variant: "secondary",
-									class: "btn mini",
-									onclick: () => p().mark("start"),
-									children: ($$renderer) => {
-										$$renderer.push(`<!---->In · I`);
-									},
-									$$slots: { default: true }
-								});
-								$$renderer.push(`<!----> `);
-								Button($$renderer, {
-									size: "room",
-									variant: "secondary",
-									class: "btn mini",
-									onclick: () => p().mark("end"),
-									children: ($$renderer) => {
-										$$renderer.push(`<!---->Out · O`);
-									},
-									$$slots: { default: true }
-								});
-								$$renderer.push(`<!----> `);
-								range($$renderer);
-								$$renderer.push(`<!----></div> <span class="kicker svelte-9d36ry">Timeline zoom</span> <div class="buttons svelte-9d36ry">`);
-								Button($$renderer, {
-									size: "room",
-									variant: "ghost",
-									class: "icon",
-									title: "Zoom out timeline",
-									"aria-label": "Zoom out timeline",
-									onclick: () => p().setZoom(p().zoom / 2),
-									children: ($$renderer) => {
-										Minus($$renderer, {});
-									},
-									$$slots: { default: true }
-								});
-								$$renderer.push(`<!----> `);
-								Button($$renderer, {
-									size: "room",
-									variant: "secondary",
-									class: "btn mini",
-									onclick: () => p().setZoom(1),
-									children: ($$renderer) => {
-										$$renderer.push(`<!---->${escape_html(Number(p().zoom.toFixed(1)))}× · Reset`);
-									},
-									$$slots: { default: true }
-								});
-								$$renderer.push(`<!----> `);
-								Button($$renderer, {
-									size: "room",
-									variant: "ghost",
-									class: "icon",
-									title: "Zoom in timeline",
-									"aria-label": "Zoom in timeline",
-									onclick: () => p().setZoom(p().zoom * 2),
-									children: ($$renderer) => {
-										Plus($$renderer, {});
-									},
-									$$slots: { default: true }
-								});
-								$$renderer.push(`<!----></div> `);
-								if (p().zoom > 1) {
-									$$renderer.push("<!--[0-->");
-									Range($$renderer, {
-										label: "Pan timeline",
-										max: p().max - p().span,
-										step: .001,
-										format: (n) => clock$1(n, true),
-										get value() {
-											return p().origin;
-										},
-										set value($$value) {
-											p().origin = $$value;
-											$$settled = false;
-										}
-									});
-								} else $$renderer.push("<!--[-1-->");
-								$$renderer.push(`<!--]--> `);
-								if (!r.audio) {
-									$$renderer.push(`<!--[0--><span class="kicker svelte-9d36ry">Picture zoom</span> <div class="buttons svelte-9d36ry">`);
-									zoom($$renderer);
-									$$renderer.push(`<!----></div>`);
-								} else $$renderer.push("<!--[-1-->");
-								$$renderer.push(`<!--]-->`);
-							},
-							$$slots: {
-								title: true,
-								default: true
-							}
-						});
-					}
-					$$renderer.push(`<!----> `);
-					if (!r.audio) {
-						$$renderer.push("<!--[0-->");
-						{
-							function title($$renderer) {
-								Sliders_horizontal($$renderer, {});
-								$$renderer.push(`<!---->Display options`);
-							}
-							Disclosure($$renderer, {
-								title,
-								children: ($$renderer) => {
-									Label($$renderer, {
-										class: "menu-item",
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->Frame timecode<span class="spacer svelte-9d36ry"></span>`);
-											Switch($$renderer, {
-												get checked() {
-													return prefs.frameClock;
-												},
-												set checked($$value) {
-													prefs.frameClock = $$value;
-													$$settled = false;
-												}
-											});
-											$$renderer.push(`<!---->`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push(`<!----> `);
-									Label($$renderer, {
-										class: "menu-item",
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->Seek previews<span class="spacer svelte-9d36ry"></span>`);
-											Switch($$renderer, {
-												get checked() {
-													return prefs.preview;
-												},
-												set checked($$value) {
-													prefs.preview = $$value;
-													$$settled = false;
-												}
-											});
-											$$renderer.push(`<!---->`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push(`<!----> `);
-									Button($$renderer, {
-										size: "room",
-										variant: "ghost",
-										class: "menu-item",
-										onclick: () => {
-											close();
-											r.toggleTheater();
-										},
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->${escape_html(r.cinema ? "Exit theater" : "Theater mode")}`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push(`<!---->`);
-								},
-								$$slots: {
-									title: true,
-									default: true
-								}
-							});
-						}
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					Button($$renderer, {
-						size: "room",
-						variant: "ghost",
-						class: "menu-item",
-						onclick: () => {
-							r.open("details");
-							close();
-						},
-						children: ($$renderer) => {
-							Info($$renderer, {});
-							$$renderer.push(`<!---->Playback details`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!----></div>`);
-				}
-				Menu$1($$renderer, {
-					label: "Playback options",
-					width: 296,
-					trigger,
-					children,
-					$$slots: {
-						trigger: true,
-						default: true
-					}
-				});
-			}
 		}
 		let $$settled = true;
 		let $$inner_renderer;
@@ -19988,8 +19238,6 @@ function Transport($$renderer, $$props) {
 											r,
 											seek,
 											range,
-											options,
-											transcript,
 											openCaptions: () => captionInput?.click()
 										});
 										$$renderer.push(`<!---->`);
@@ -20081,7 +19329,9 @@ function Transport($$renderer, $$props) {
 											}
 											$$renderer.push(`<!---->`);
 										} else {
-											$$renderer.push(`<!--[-1--><div class="group controls svelte-9d36ry">`);
+											$$renderer.push("<!--[-1-->");
+											MediaFacts($$renderer, { r });
+											$$renderer.push(`<!----> <div class="audio-center group svelte-9d36ry"><div class="group controls svelte-9d36ry">`);
 											Button($$renderer, {
 												size: "room",
 												variant: "ghost",
@@ -20142,7 +19392,7 @@ function Transport($$renderer, $$props) {
 											});
 											$$renderer.push(`<!----> `);
 											SpeedControl($$renderer, {});
-											$$renderer.push(`<!----> <span class="spacer"></span> <div class="group extras svelte-9d36ry">`);
+											$$renderer.push(`<!----></div> <div class="group extras svelte-9d36ry">`);
 											range($$renderer, !r.visible("tools"));
 											$$renderer.push(`<!----> `);
 											Separator($$renderer, {
@@ -20184,11 +19434,7 @@ function Transport($$renderer, $$props) {
 													$$settled = false;
 												}
 											});
-											$$renderer.push(`<!----></div> `);
-											transcript($$renderer);
-											$$renderer.push(`<!----> `);
-											options($$renderer);
-											$$renderer.push(`<!---->`);
+											$$renderer.push(`<!----></div>`);
 										}
 										$$renderer.push(`<!--]--> `);
 										if (!r.noteOnRail) {
@@ -20238,7 +19484,7 @@ function Transport($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/image.svelte
-var __iconData$1 = {
+var __iconData$2 = {
 	"name": "image",
 	"size": 24,
 	"node": [
@@ -20258,13 +19504,13 @@ var __iconData$1 = {
 		["path", { "d": "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" }]
 	]
 };
-__iconData$1.node;
+__iconData$2.node;
 function Image$1($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/film.svelte
-var __iconData = {
+var __iconData$1 = {
 	"name": "film",
 	"size": 24,
 	"node": [
@@ -20284,10 +19530,10 @@ var __iconData = {
 		["path", { "d": "M17 16.5h4" }]
 	]
 };
-__iconData.node;
+__iconData$1.node;
 function Film($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$1 }]));
 }
 // src/lib/components/review/Filmstrip.svelte
 function Filmstrip($$renderer, $$props) {
@@ -20405,6 +19651,24 @@ function Filmstrip($$renderer, $$props) {
 		}
 		$$renderer.push(`<!--]--></div></div>`);
 	});
+}
+// node_modules/@lucide/svelte/dist/icons/pencil-ruler.svelte
+var __iconData = {
+	"name": "pencil-ruler",
+	"size": 24,
+	"node": [
+		["path", { "d": "M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" }],
+		["path", { "d": "m8 6 2-2" }],
+		["path", { "d": "m18 16 2-2" }],
+		["path", { "d": "m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" }],
+		["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }],
+		["path", { "d": "m15 5 4 4" }]
+	]
+};
+__iconData.node;
+function Pencil_ruler($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData }]));
 }
 // src/lib/components/review/Workspace.svelte
 function Workspace($$renderer, $$props) {
