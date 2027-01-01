@@ -143,7 +143,7 @@
 	<span>{clips.length} lessons · v{version}</span>
 	{#if owner && updates}<small role="status">{updates}</small>{/if}
 </div>
-<ReleaseNotice history />
+<ReleaseNotice />
 <div class="player" bind:this={player}>
 	<div class="screen">
 		{#key index}
