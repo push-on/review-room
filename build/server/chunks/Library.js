@@ -1,8 +1,8 @@
 import { Ft as attr, Gt as escape_html, Ht as run, a as bind_props, c as ensure_array_like, f as spread_props, l as head, n as attr_style, o as derived, r as attributes, t as attr_class } from "./server2.js";
 import { t as ReleaseNotice } from "./ReleaseNotice.js";
 import { t as page } from "./state.js";
-import { a as onNavigate, i as invalidateAll, r as goto } from "./navigation.js";
 import { Bt as ago, Gt as errorText, It as toast, Ut as bytes, Vt as api, Wt as clock, _t as settings, a as Icon, dt as app, ht as protect, i as Control_hint, mt as prefs, qt as media, t as Button, yt as toggleLibraryFavorite, zt as STATUS } from "./button.js";
+import { a as onNavigate, i as invalidateAll, r as goto } from "./navigation.js";
 import { a as Dialog_description, n as Dialog_title, o as Dialog_content, r as Dialog_header, t as Dialog } from "./dialog.js";
 import { a as prepareSettings, n as askText, r as confirmAction } from "./prompts.svelte.js";
 import { t as Input, z as getIconContext } from "./input.js";
@@ -145,6 +145,12 @@ function LibraryTree($$renderer, $$props) {
 			...f,
 			kind: "folder"
 		}))].filter((n) => n.title.toLowerCase().includes(term())).sort((a, b) => a.title.localeCompare(b.title)) : []);
+		const counts = derived(() => {
+			const items = /* @__PURE__ */ new Map();
+			for (const asset of project?.assets ?? []) if (asset.folder) items.set(asset.folder, (items.get(asset.folder) ?? 0) + 1);
+			for (const child of folders()) if (child.parent) items.set(child.parent, (items.get(child.parent) ?? 0) + 1);
+			return items;
+		});
 		let moving = void 0;
 		const choices = derived(() => {
 			if (!moving) return [];
@@ -229,19 +235,22 @@ function LibraryTree($$renderer, $$props) {
 		} else $$renderer.push("<!--[-1-->");
 		$$renderer.push(`<!--]--> `);
 		if (children().length) {
-			$$renderer.push(`<!--[0--><div class="branches svelte-v7nkmv"><!--[-->`);
+			$$renderer.push(`<!--[0--><div${attr_class("branches svelte-v7nkmv", void 0, { "list": !prefs.grid })}><!--[-->`);
 			const each_array_2 = ensure_array_like(children());
 			for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
 				let n = each_array_2[$$index_2];
-				$$renderer.push(`<div class="branch svelte-v7nkmv"><a${attr("href", n.kind === "project" ? "/p/" + n.id : url(n.id))} class="svelte-v7nkmv">`);
+				const count = counts().get(n.id) ?? 0;
+				$$renderer.push(`<div class="branch svelte-v7nkmv"><a${attr("href", n.kind === "project" ? "/p/" + n.id : url(n.id))} class="svelte-v7nkmv"><span class="symbol svelte-v7nkmv" aria-hidden="true">`);
 				if (n.kind === "project") {
 					$$renderer.push("<!--[0-->");
 					StackIcon($$renderer, {});
 				} else {
-					$$renderer.push("<!--[-1-->");
-					FolderIcon($$renderer, {});
+					$$renderer.push(`<!--[-1--><svg viewBox="0 0 48 40" fill="none"><path fill="#bf8433" d="M2 9a5 5 0 0 1 5-5h11c3 0 4 5 8 5h15a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"></path>`);
+					if (count) $$renderer.push(`<!--[0--><rect x="6" y="11" width="36" height="17" rx="3" fill="#fff5de"></rect>`);
+					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--><path class="front svelte-v7nkmv" fill="#efbb65" d="M2 18a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v14a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"></path></svg>`);
 				}
-				$$renderer.push(`<!--]--> <span class="cut">${escape_html(n.title)}</span> <small class="svelte-v7nkmv">${escape_html(n.kind === "project" ? "Subproject" : "Folder")}</small></a> `);
+				$$renderer.push(`<!--]--></span> <span class="description svelte-v7nkmv"><span class="name svelte-v7nkmv">${escape_html(n.title)}</span> <small class="svelte-v7nkmv">${escape_html(n.kind === "project" ? "Subproject" : count === 0 ? "Empty" : count === 1 ? "1 item" : count + " items")}</small></span></a> `);
 				if (owner) {
 					$$renderer.push("<!--[0-->");
 					{
@@ -889,6 +898,7 @@ function Library($$renderer, $$props) {
 		const folderIds = derived(() => new Set(folders().map((f) => f.id)));
 		const current = derived(() => folders().find((f) => f.id === page.url.searchParams.get("folder")));
 		const folder = derived(() => current()?.id || "");
+		const hasBranches = derived(() => !!project && (folders().some((f) => f.parent === folder()) || !folder() && directory.some((p) => p.parent === project?.id)));
 		const parent = derived(() => directory.find((n) => n.id === project?.parent));
 		const up = derived(() => current() ? "/p/" + project.id + (current().parent ? "?folder=" + current().parent : "") : parent() ? "/p/" + parent().id : "/");
 		const upName = derived(() => current() ? folders().find((n) => n.id === current().parent)?.title || project.title : parent()?.title || "Projects");
@@ -1960,15 +1970,13 @@ function Library($$renderer, $$props) {
 					}
 				}
 			} else {
-				$$renderer.push(`<!--[!--><div class="empty svelte-1e7uaob">`);
-				if (!all().length) {
+				$$renderer.push("<!--[!-->");
+				if (hasBranches() && !all().length && !query.trim()) {
 					$$renderer.push("<!--[0-->");
-					FolderIcon($$renderer, {});
-					$$renderer.push(`<!----> <h2 class="svelte-1e7uaob">${escape_html(project ? "No media yet" : "Your review library is ready")}</h2> <p class="muted">${escape_html(owner ? "Drop files here or choose an original. Linked files stay in place." : "New reviews will appear here.")}</p> `);
 					if (owner) {
-						$$renderer.push("<!--[0-->");
+						$$renderer.push(`<!--[0--><div class="folder-drop svelte-1e7uaob"><span>Drop files here or open a folder to add media inside it.</span> `);
 						Button($$renderer, {
-							variant: "default",
+							variant: "secondary",
 							size: "room",
 							class: "action",
 							"aria-label": "Open original",
@@ -1980,26 +1988,52 @@ function Library($$renderer, $$props) {
 							},
 							$$slots: { default: true }
 						});
+						$$renderer.push(`<!----></div>`);
 					} else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]-->`);
 				} else {
-					$$renderer.push("<!--[-1-->");
-					Search($$renderer, {});
-					$$renderer.push(`<!----> <h2 class="svelte-1e7uaob">No matches</h2> `);
-					Button($$renderer, {
-						size: "room",
-						variant: "secondary",
-						class: "btn",
-						onclick: clear,
-						children: ($$renderer) => {
-							X($$renderer, {});
-							$$renderer.push(`<!---->Clear filters`);
-						},
-						$$slots: { default: true }
-					});
-					$$renderer.push(`<!---->`);
+					$$renderer.push(`<!--[-1--><div class="empty svelte-1e7uaob">`);
+					if (!all().length) {
+						$$renderer.push("<!--[0-->");
+						FolderIcon($$renderer, {});
+						$$renderer.push(`<!----> <h2 class="svelte-1e7uaob">${escape_html(project ? "No media yet" : "Your review library is ready")}</h2> <p class="muted">${escape_html(owner ? "Drop files here or choose an original. Linked files stay in place." : "New reviews will appear here.")}</p> `);
+						if (owner) {
+							$$renderer.push("<!--[0-->");
+							Button($$renderer, {
+								variant: "default",
+								size: "room",
+								class: "action",
+								"aria-label": "Open original",
+								disabled: !!app.localRequest,
+								onclick: (event) => chooseOriginal(void 0, event.shiftKey),
+								children: ($$renderer) => {
+									File_plus($$renderer, {});
+									$$renderer.push(`<!---->Open original`);
+								},
+								$$slots: { default: true }
+							});
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]-->`);
+					} else {
+						$$renderer.push("<!--[-1-->");
+						Search($$renderer, {});
+						$$renderer.push(`<!----> <h2 class="svelte-1e7uaob">No matches</h2> `);
+						Button($$renderer, {
+							size: "room",
+							variant: "secondary",
+							class: "btn",
+							onclick: clear,
+							children: ($$renderer) => {
+								X($$renderer, {});
+								$$renderer.push(`<!---->Clear filters`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push(`<!---->`);
+					}
+					$$renderer.push(`<!--]--></div>`);
 				}
-				$$renderer.push(`<!--]--></div>`);
+				$$renderer.push(`<!--]-->`);
 			}
 			$$renderer.push(`<!--]--></div></section></main></div> `);
 			$$renderer.push("<!--[-1-->");

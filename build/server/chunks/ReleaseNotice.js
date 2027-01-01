@@ -49,11 +49,7 @@ function MegaphoneSimpleIcon($$renderer, $$props) {
 function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
-		const lines = [
-			"With Select active, click or tap the video to play or pause. Clicking a pin or drawing still selects it.",
-			"Centered playback controls leave room for status, source resolution, frame rate and file format. Audio shows bitrate and sample rate.",
-			"Removed the playback options gear and transcription tools. Existing saved transcript files remain intact."
-		];
+		const lines = ["Project folders show full names and item counts, with wider cards in grid view and compact rows in list view.", "Projects containing only folders keep the upload area compact so the folders stay in focus."];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);
 		let visible = false;
