@@ -1,4 +1,5 @@
 import { f as store } from "../../chunks/app.js";
+import { r as coverVersion } from "../../chunks/history.js";
 // src/lib/server/project-preview.js
 /** @param {import('../types.js').Project} project */
 function projectPreview(project) {
@@ -12,7 +13,7 @@ function projectPreview(project) {
 		recent.push({
 			id: asset.id,
 			updated,
-			version
+			version: coverVersion(asset) || version
 		});
 		recent.sort((a, b) => b.updated.localeCompare(a.updated));
 		if (recent.length > 4) recent.pop();

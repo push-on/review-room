@@ -16,6 +16,7 @@ import { l as Label, t as kindOptions, u as TaskProgress } from "./options.js";
 import { n as Segments, r as Toggle_group_item } from "./undo-2.js";
 import { n as Kbd } from "./tooltip.js";
 import { n as Folder_open, t as NoticeIndicator } from "./NoticeIndicator.js";
+import { r as coverVersion } from "./history.js";
 import { n as Brand, t as Arrow_left } from "./arrow-left.js";
 import { t as Search } from "./search.js";
 import { t as X } from "./x.js";
@@ -916,6 +917,7 @@ function Library($$renderer, $$props) {
 			const p = project;
 			return p.assets.filter((a) => query.trim() || (a.folder && folderIds().has(a.folder) ? a.folder : "") === folder()).map((a) => {
 				const v = a.versions.at(-1);
+				const cover = coverVersion(a) || v;
 				const note = p.queue?.find((c) => c.asset === a.id);
 				const href = "/p/" + p.id + "/a/" + a.id;
 				return {
@@ -927,7 +929,8 @@ function Library($$renderer, $$props) {
 					href,
 					open: a.open || 0,
 					first: note ? href + "?v=" + note.v + "&c=" + note.id + "&queue=1" : "",
-					poster: !v.unavailable && v.poster ? media(p.id, a.id, v.poster) : "",
+					poster: !cover.unavailable && cover.poster ? media(p.id, a.id, cover.poster) : "",
+					coverKind: kindOf(cover),
 					updated: v.activity || v.created,
 					detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1e3} kHz` : kinds[kindOf(v)],
 					duration: still(v) ? void 0 : v.dur,
@@ -1436,7 +1439,7 @@ function Library($$renderer, $$props) {
 											$$renderer.push(`<article${attr("data-media", item.kind)}${attr("data-select-key", selectable() && !item.locked ? item.favorite : void 0)}${attr_class("svelte-1e7uaob", void 0, {
 												"row": !prefs.grid,
 												"checked": checked
-											})}><a${attr("href", item.href)} class="item svelte-1e7uaob"${attr("aria-label", item.label)}${attr("draggable", selectable() ? false : void 0)}${attr("data-review-card", project ? item.favorite : void 0)}${attr("data-project-card", !project ? item.favorite : void 0)}${attr("data-kind", item.kind)}${attr("data-version", item.version)}${attr("data-w", item.source?.w)}${attr("data-h", item.source?.h)}${attr("data-offline", item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? "" : void 0)}><div${attr_class("poster svelte-1e7uaob", void 0, { "sound": item.kind === "audio" })}>`);
+											})}><a${attr("href", item.href)} class="item svelte-1e7uaob"${attr("aria-label", item.label)}${attr("draggable", selectable() ? false : void 0)}${attr("data-review-card", project ? item.favorite : void 0)}${attr("data-project-card", !project ? item.favorite : void 0)}${attr("data-kind", item.kind)}${attr("data-version", item.version)}${attr("data-w", item.source?.w)}${attr("data-h", item.source?.h)}${attr("data-offline", item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? "" : void 0)}><div${attr_class("poster svelte-1e7uaob", void 0, { "sound": item.coverKind === "audio" })}>`);
 											if (!project) {
 												$$renderer.push("<!--[0-->");
 												ProjectCover($$renderer, { tiles: item.preview });
@@ -1444,7 +1447,7 @@ function Library($$renderer, $$props) {
 											else if (item.missing) {
 												$$renderer.push("<!--[2-->");
 												Triangle_exclamation_point($$renderer, {});
-											} else if (project && item.kind === "audio") $$renderer.push(`<!--[3--><svg class="wave-cover svelte-1e7uaob" aria-hidden="true" viewBox="0 0 120 36" preserveAspectRatio="none"><path${attr("d", wavePath)}></path></svg>`);
+											} else if (project && item.coverKind === "audio") $$renderer.push(`<!--[3--><svg class="wave-cover svelte-1e7uaob" aria-hidden="true" viewBox="0 0 120 36" preserveAspectRatio="none"><path${attr("d", wavePath)}></path></svg>`);
 											else {
 												$$renderer.push("<!--[-1-->");
 												if (KindIcon) {

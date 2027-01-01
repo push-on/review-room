@@ -23,6 +23,10 @@ var POST = route(async (e) => {
 	needOwner(e);
 	guardWrite(e);
 	const d = await body(e);
+	if (d.action === "trash-versions") return json(await job({
+		type: "trash-versions",
+		request: d
+	}));
 	if (d.action === "trash-version") return json({ trash_id: await job({
 		type: "trash-version",
 		target: d.target

@@ -50,9 +50,11 @@ function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
 		const lines = [
-			"Move a rejected version to Trash from Settings > Storage > Versions while keeping other versions and their numbers intact.",
-			"Restore the version with its notes and replies from Settings > Trash. Linked originals stay in place.",
-			"Agents can move one rejected version at a time with the new trash_version action in manage_library."
+			"Select rejected versions in the version picker and review affected comments before moving them to Trash.",
+			"Hide rejected versions or restore individual versions with their notes, drawings and replies.",
+			"Set a grid cover without changing which version opens for playback.",
+			"Open reviews switch to the latest remaining version after removal. Old links still identify the original version.",
+			"Local agents can preview bulk cleanup, choose covers and read summaries and optional original file paths."
 		];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);

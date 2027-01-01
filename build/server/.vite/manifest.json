@@ -91,6 +91,7 @@
       "_undo-2.js",
       "_tooltip.js",
       "_NoticeIndicator.js",
+      "_history.js",
       "_arrow-left.js",
       "_search.js",
       "_x.js"
@@ -158,14 +159,15 @@
       "_tooltip.js"
     ]
   },
-  "_Workspace.0ltvB9ei.css": {
-    "file": "_app/immutable/assets/Workspace.0ltvB9ei.css",
-    "src": "_Workspace.0ltvB9ei.css"
+  "_Workspace.Du5gFpOr.css": {
+    "file": "_app/immutable/assets/Workspace.Du5gFpOr.css",
+    "src": "_Workspace.Du5gFpOr.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
     "name": "Workspace",
     "imports": [
+      "_history.js",
       "_local-paths.js",
       "_server2.js",
       "_button.js",
@@ -204,7 +206,7 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.0ltvB9ei.css"
+      "_app/immutable/assets/Workspace.Du5gFpOr.css"
     ]
   },
   "__page.server.js": {
@@ -237,6 +239,7 @@
     "name": "app",
     "imports": [
       "_exports.js",
+      "_history.js",
       "_local-paths.js",
       "_server.js"
     ]
@@ -366,6 +369,10 @@
     "imports": [
       "_server-errors.js"
     ]
+  },
+  "_history.js": {
+    "file": "chunks/history.js",
+    "name": "history"
   },
   "_input.js": {
     "file": "chunks/input.js",
@@ -925,7 +932,8 @@
     "src": "src/routes/+page.server.ts",
     "isEntry": true,
     "imports": [
-      "_app.js"
+      "_app.js",
+      "_history.js"
     ]
   },
   "src/routes/+page.svelte": {

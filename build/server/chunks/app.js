@@ -1,11 +1,12 @@
 import { r as json } from "./exports.js";
 import fs, { watchFile } from "node:fs";
 import path from "node:path";
+import { n as cleanChanges, r as coverVersion } from "./history.js";
 import crypto, { createHash } from "node:crypto";
 import { freemem } from "node:os";
 import { execFile, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { c as TOOLS, f as markStyle, l as bounds, o as cleanChanges, p as paintPin, r as localPaths, u as drawShapes } from "./local-paths.js";
+import { a as TOOLS, l as markStyle, o as bounds, r as localPaths, s as drawShapes, u as paintPin } from "./local-paths.js";
 import { EventEmitter } from "node:events";
 import { Worker } from "node:worker_threads";
 import { promisify } from "node:util";
@@ -1388,14 +1389,79 @@ function moveToTrash(store, target, time = Date.now(), automatic) {
 	requireProject(target);
 	return transferSelection(store, target, time, automatic);
 }
+/** @typedef {{asset:string,version:number}} VersionItem */
+/** @param {Store} store @param {string} pid */
+function importing(store, pid) {
+	return entries(path.join(store.root, ".jobs")).some((d) => d.isDirectory() && readJSON(path.join(store.root, ".jobs", d.name, "reserve.json"))?.project === pid);
+}
+/** @param {Store} store @param {string} pid @param {string} aid @param {any} version */
+function manifestFiles(store, pid, aid, version) {
+	const moves = [];
+	for (const name of files$1(version)) {
+		const file = managed(store.root, "projects", pid, "media", aid, name);
+		const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+		if (stat && (/\.(image|pair)$/.test(name) ? !stat.isDirectory() : !stat.isFile())) throw new HttpError(409, "Unexpected media entry. Inspect this version before removing it.");
+		if (stat) moves.push({
+			aid,
+			name
+		});
+	}
+	return moves;
+}
+/** @param {Store} store @param {string} pid */
+function pendingTransfer(store, pid) {
+	for (const d of entries(path.join(store.root, "trash"))) {
+		if (!d.isDirectory() || !ITEM.test(d.name)) continue;
+		const m = readJSON(managed(trashPath(store, d.name), "removed.json"));
+		if (m?.pid === pid && ["moving", "restoring"].includes(m.phase)) return "Trash recovery required for " + d.name;
+	}
+	return "";
+}
+/** One token per project commit, one independently restorable manifest per target.
+* @param {Store} store @param {any} p @param {any[]} manifests */
+function commitTransfers(store, p, manifests) {
+	const prepared = [];
+	p.lastTransfer = manifests[0].token;
+	try {
+		for (const m of manifests) {
+			const dir = trashPath(store, m.id);
+			fs.mkdirSync(dir, { recursive: true });
+			writeJSON(path.join(dir, "removed.json"), m);
+			prepared.push(m);
+		}
+		for (const m of prepared) transfer(store, m, false);
+		store._save(p);
+		for (const m of prepared) writeJSON(path.join(trashPath(store, m.id), "removed.json"), {
+			...m,
+			phase: "stored"
+		});
+	} catch (error) {
+		const pending = [];
+		for (const m of prepared) try {
+			recover(store, m);
+		} catch {
+			pending.push(m.id);
+		}
+		const committed = readJSON(managed(store.root, "projects", p.id, "project.json"))?.lastTransfer === p.lastTransfer;
+		if (pending.length) throw new HttpError(500, (committed ? "Removal committed" : "Removal not committed") + ". Trash recovery required for " + pending.join(", ") + ". Run library recovery before retrying.");
+		if (!committed) throw error;
+	}
+}
+/** @param {any} p @param {any} a */
+function reserveNumbers(p, a) {
+	a.highest = Math.max(a.highest || 0, p.versionNumbers?.[a.id] || 0, ...a.versions.map((x) => x.n));
+	(p.versionNumbers ||= {})[a.id] = a.highest;
+}
 /** Asset removal is only reachable through the revision-checked selection route.
 * @param {Store} store @param {Target & {rev?:number}} target @param {number} time @param {{daily?:boolean,busy:Set<string>}} [automatic] */
 function transferSelection(store, target, time, automatic) {
-	const { pid, aid, v } = target;
+	const { pid, aid } = target;
 	return withLock(path.join(store.root, ".lock"), () => {
 		const p = store.require(pid);
 		if (target.rev !== void 0 && (p.rev || 0) !== target.rev) throw new HttpError(409, "The project changed. Review your selection and try again.");
-		if (entries(path.join(store.root, ".jobs")).some((d) => d.isDirectory() && readJSON(path.join(store.root, ".jobs", d.name, "reserve.json"))?.project === pid)) throw new HttpError(409, "An import is in progress");
+		const pending = pendingTransfer(store, pid);
+		if (pending) throw new HttpError(409, pending);
+		if (importing(store, pid)) throw new HttpError(409, "An import is in progress");
 		if (automatic) {
 			const policy = settings(store.root);
 			if (automatic.daily && !policy.cleanup) throw new HttpError(409, "Cleanup was disabled");
@@ -1408,35 +1474,19 @@ function transferSelection(store, target, time, automatic) {
 		if (p.keep) throw new HttpError(409, "Remove project protection first");
 		for (const a of p.assets) {
 			if (aid && a.id !== aid) continue;
-			const versions = v === void 0 ? a.versions : a.versions.filter((x) => x.n === v);
-			if (v !== void 0 && versions.length) {
-				if (a.versions.length === 1) throw new HttpError(409, "Cannot remove the last version");
-				if (versions[0].status !== "rejected") throw new HttpError(409, "Only rejected versions can be moved");
-				if (versions[0].recoveryCopy) throw new HttpError(409, "Recovery copy pending");
-				for (const source of p.assets) for (const ref of source.references || []) if (ref.asset === aid && ref.version === v) throw new HttpError(409, "Attached reference");
-			}
+			const versions = a.versions;
 			if (!versions.length) continue;
 			if (a.keep || versions.some((x) => x.keep)) throw new HttpError(409, "Remove protection first");
-			const highest = Math.max(a.highest || 0, ...a.versions.map((x) => x.n));
-			a.highest = highest;
-			(p.versionNumbers ||= {})[a.id] = highest;
+			reserveNumbers(p, a);
 			assets.push({
 				...a,
 				versions
 			});
-			for (const x of versions) for (const name of files$1(x)) {
-				const file = managed(store.root, "projects", pid, "media", a.id, name);
-				const stat = fs.lstatSync(file, { throwIfNoEntry: false });
-				if (stat && (/\.(image|pair)$/.test(name) ? !stat.isDirectory() : !stat.isFile())) throw new HttpError(409, "Unexpected media entry. Inspect this version before removing it.");
-				if (stat) moves.push({
-					aid: a.id,
-					name
-				});
-			}
+			for (const x of versions) moves.push(...manifestFiles(store, pid, a.id, x));
 		}
-		const id = newId() + newId(), dir = trashPath(store, id);
+		const id = newId() + newId();
 		if (aid && !assets.length) throw new HttpError(404, "Review no longer exists");
-		const matches = (c) => c.asset === aid && (v === void 0 || c.v === v);
+		const matches = (c) => c.asset === aid;
 		const comments = aid ? p.comments.filter(matches) : p.comments;
 		const m = {
 			format: 3,
@@ -1453,32 +1503,14 @@ function transferSelection(store, target, time, automatic) {
 				created: p.created
 			},
 			whole: !aid,
-			...v !== void 0 ? { selectedVersion: v } : aid ? { selectedAsset: aid } : {},
-			title: v !== void 0 ? assets[0].title + " · V" + v : aid ? assets[0].title : p.title
+			...aid ? { selectedAsset: aid } : {},
+			title: aid ? assets[0].title : p.title
 		};
-		if (v !== void 0) {
-			const asset = assetOf(p, String(aid));
-			asset.versions = asset.versions.filter((x) => x.n !== v);
-		} else {
-			p.reserved = [.../* @__PURE__ */ new Set([...p.reserved || [], ...assets.map((a) => a.id)])];
-			p.assets = aid ? p.assets.filter((a) => a.id !== aid) : [];
-		}
+		p.reserved = [.../* @__PURE__ */ new Set([...p.reserved || [], ...assets.map((a) => a.id)])];
+		p.assets = aid ? p.assets.filter((a) => a.id !== aid) : [];
 		p.comments = aid ? p.comments.filter((c) => !matches(c)) : [];
 		if (!aid) p.archived = id;
-		p.lastTransfer = m.token;
-		fs.mkdirSync(dir, { recursive: true });
-		writeJSON(path.join(dir, "removed.json"), m);
-		try {
-			transfer(store, m, false);
-			store._save(p);
-			writeJSON(path.join(dir, "removed.json"), {
-				...m,
-				phase: "stored"
-			});
-		} catch (e) {
-			recover(store, m);
-			throw e;
-		}
+		commitTransfers(store, p, [m]);
 		return id;
 	});
 }
@@ -1492,7 +1524,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.4.1";
+var VERSION = "3.5.0";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -1776,6 +1808,22 @@ var Store = class Store {
 			pid,
 			aid,
 			...n != null ? { v: Number(n) } : {}
+		});
+	}
+	/** @param {string} pid @param {string} aid @param {number|null} version @param {number} [rev] */
+	setCover(pid, aid, version, rev) {
+		if (version !== null && (!Number.isSafeInteger(version) || version < 1)) throw new HttpError(400, "Choose a cover version");
+		return this.edit(pid, (p) => {
+			if (rev !== void 0 && rev !== (p.rev || 0)) throw new HttpError(409, "Project changed. Refresh first.");
+			const a = Store.asset(p, aid);
+			if (version === null) delete a.cover;
+			else a.cover = Store.version(a, version).n;
+			return {
+				project: pid,
+				asset: aid,
+				cover: a.cover ?? null,
+				rev: (p.rev || 0) + 1
+			};
 		});
 	}
 	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] @param {string} [expected] */
@@ -2130,7 +2178,7 @@ var Store = class Store {
 				if (!version.linked || version.recoveryCopy) bytes += version.size || 0;
 			}
 		}
-		const last = p.assets.at(-1), pv = last?.versions.at(-1);
+		const last = p.assets.at(-1), pv = last?.versions.at(-1), cover = last && coverVersion(last);
 		const open = p.comments.filter((c) => c.status === "open");
 		const c = open[0];
 		return {
@@ -2151,7 +2199,7 @@ var Store = class Store {
 			open: open.length,
 			kind: pv?.pair ? "pair" : pv?.kind || "video",
 			first: c ? `/p/${p.id}/a/${c.asset}?v=${c.v}&c=${c.id}&queue=1` : "",
-			poster: pv?.poster ? `/media/${p.id}/${last.id}/${pv.poster}` : null
+			poster: cover?.poster ? `/media/${p.id}/${last.id}/${cover.poster}` : null
 		};
 	}
 	/** @param {boolean} [renew] */
@@ -3079,6 +3127,7 @@ var changesStorage = /* @__PURE__ */ new Set([
 	"cache",
 	"trash",
 	"trash-version",
+	"trash-versions",
 	"remove",
 	"purge",
 	"restore",
@@ -3215,6 +3264,15 @@ async function representation(pid, aid, name, signal) {
 /** @typedef {import('../types.js').Project} Project */
 /** @typedef {{revision:number,keys:string[],removed:string[]}} Index */
 /** @typedef {{project?:string,kind?:string,query?:string,limit?:number,offset?:number,include_paths?:boolean}} Search */
+/** Resolve originals on demand for owner-only local tools. Never mutate the cached version.
+* @param {Store} store @param {string} pid @param {string} aid @param {import('../types.js').Version} v */
+function originalPaths(store, pid, aid, v) {
+	try {
+		return store.checkSource(pid, aid, v);
+	} catch {
+		return { unavailable: true };
+	}
+}
 var favoriteKinds = [
 	"all",
 	"image",
@@ -3343,13 +3401,7 @@ function listFavorites(store, options = {}) {
 			});
 			continue;
 		}
-		/** @type {{file?:string,reference_file?:string,unavailable?:boolean}} */
-		let paths = {};
-		if (include_paths) try {
-			paths = store.checkSource(pid, aid, v);
-		} catch {
-			paths = { unavailable: true };
-		}
+		const paths = include_paths ? originalPaths(store, pid, aid, v) : {};
 		favorites.push({
 			...base,
 			asset: aid,

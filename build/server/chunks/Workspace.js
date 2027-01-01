@@ -1,4 +1,5 @@
-import { a as alignedTime, c as TOOLS, d as isTap, f as markStyle, g as tapDiameter, h as styleMenu, i as pathName, l as bounds, m as strokeWidth, n as copiedPaths, r as localPaths, s as cutMap } from "./local-paths.js";
+import { i as cutMap, t as alignedTime } from "./history.js";
+import { a as TOOLS, c as isTap, d as strokeWidth, f as styleMenu, i as pathName, l as markStyle, n as copiedPaths, o as bounds, p as tapDiameter, r as localPaths } from "./local-paths.js";
 import { Ft as attr, Gt as escape_html, Ht as run, It as clsx, Wt as clsx$1, _ as getContext, a as bind_props, c as ensure_array_like, f as spread_props, i as await_block, l as head, mt as snapshot, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as hasContext, y as setContext } from "./server2.js";
 import { $t as userColor, A as boolToStr, At as setMargin, B as watch$2, Bt as ago, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as errorText, H as attachRef$1, Ht as byTime, It as toast, J as afterTick$1, Jt as mediaZoomKey, Kt as imageResolution, M as boolToTrueOrUndef, Mt as toScreen, N as createBitsAttrs, Nt as toSource, Ot as rulerTicks, Pt as verticalPreset, Qt as typing, Rt as COLORS, St as watchProject, Tt as guideSettings, U as DOMContext$1, Ut as bytes, V as Context$1, Vt as api, Wt as clock$1, Xt as stamp, Z as mergeProps$1, Zt as tcode, _t as settings, a as Icon, an as createSubscriber, bt as togglePin, c as cn, cn as onDestroy, dt as app, en as within, ft as panelNames, g as getEventTargetClosest, gt as resetLayout, ht as protect, i as Control_hint, in as SvelteMap, it as boxWith$1, jt as sides, k as boolToEmptyStrOrUndef, kt as sampleColor, ln as tick, mt as prefs, nn as on, on as displayScale, pt as panels, qt as media, r as tv, t as Button, tn as createAttachmentKey, ut as StyleToObject, v as createId, vt as switchFavorite, wt as guideGeometry, zt as STATUS } from "./button.js";
 import { C as ARROW_DOWN, E as ARROW_UP, S as registerBitAgent, T as ARROW_RIGHT, _ as getFirstNonCommentChild, a as Floating_layer, i as getFloatingContentCSSVars, j as HOME, k as ENTER, n as Popper_layer_force_mount, r as Popper_layer, t as Input, v as Portal, w as ARROW_LEFT, x as noop$2, y as resolveDirProp, z as getIconContext } from "./input.js";
@@ -1010,41 +1011,6 @@ var CommandRootState = class CommandRootState {
 function itemIsDisabled(item) {
 	return item.getAttribute("aria-disabled") === "true";
 }
-var CommandEmptyState = class CommandEmptyState {
-	static create(opts) {
-		return new CommandEmptyState(opts, CommandRootContext.get());
-	}
-	opts;
-	root;
-	attachment;
-	#shouldRender = derived(() => {
-		return this.root._commandState.filtered.count === 0 && this.#isInitialRender === false || this.opts.forceMount.current;
-	});
-	get shouldRender() {
-		return this.#shouldRender();
-	}
-	set shouldRender($$value) {
-		return this.#shouldRender($$value);
-	}
-	#isInitialRender = true;
-	constructor(opts, root) {
-		this.opts = opts;
-		this.root = root;
-		this.attachment = attachRef$1(this.opts.ref);
-	}
-	#props = derived(() => ({
-		id: this.opts.id.current,
-		role: "presentation",
-		[commandAttrs.empty]: "",
-		...this.attachment
-	}));
-	get props() {
-		return this.#props();
-	}
-	set props($$value) {
-		return this.#props($$value);
-	}
-};
 var CommandInputState = class CommandInputState {
 	static create(opts) {
 		return new CommandInputState(opts, CommandRootContext.get());
@@ -1371,34 +1337,6 @@ function Command$1($$renderer, $$props) {
 			updateSelectedByItem,
 			getValidItems
 		});
-	});
-}
-// node_modules/bits-ui/dist/bits/command/components/command-empty.svelte
-function Command_empty$1($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const uid = props_id($$renderer);
-		let { id = createId(uid), ref = null, children, child, forceMount = false, $$slots, $$events, ...restProps } = $$props;
-		const emptyState = CommandEmptyState.create({
-			id: boxWith$1(() => id),
-			ref: boxWith$1(() => ref, (v) => ref = v),
-			forceMount: boxWith$1(() => forceMount)
-		});
-		const mergedProps = derived(() => mergeProps$1(emptyState.props, restProps));
-		if (emptyState.shouldRender) {
-			$$renderer.push("<!--[0-->");
-			if (child) {
-				$$renderer.push("<!--[0-->");
-				child($$renderer, { props: mergedProps() });
-				$$renderer.push(`<!---->`);
-			} else {
-				$$renderer.push(`<!--[-1--><div${attributes({ ...mergedProps() })}>`);
-				children?.($$renderer);
-				$$renderer.push(`<!----></div>`);
-			}
-			$$renderer.push(`<!--]-->`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]-->`);
-		bind_props($$props, { ref });
 	});
 }
 // node_modules/bits-ui/dist/bits/command/components/command-input.svelte
@@ -5086,6 +5024,19 @@ var Review = class {
 				this.player.pause();
 				return;
 			}
+			if (p.rev < this.project.rev) return;
+			const remaining = p.assets.find((a) => a.id === this.aid)?.versions;
+			if (!this.unavailable && remaining?.length && this.numbers.some((n) => !remaining.some((v) => v.n === n))) {
+				this.mark.flush();
+				this.player.pause();
+				toast.info("Version moved to Trash. Showing the latest remaining version.");
+				const latest = remaining.at(-1).n;
+				if (!this.comparing) this.switchVersion(latest);
+				if (this.comparing || this.numbers[0] !== latest) {
+					window.location.replace(this.path + "?v=" + latest);
+					return;
+				}
+			}
 			if (this.index >= 0) this.queuePosition = this.index;
 			const newest = p.assets.find((a) => a.id === this.aid)?.versions.at(-1);
 			if (newest && newest.n > (this.asset?.versions.at(-1)?.n ?? 0) && !newest.unavailable) this.previousVersion = newest.n;
@@ -8655,46 +8606,6 @@ function Command($$renderer, $$props) {
 		});
 	});
 }
-// src/lib/components/ui/command/command-empty.svelte
-function Command_empty($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, $$slots, $$events, ...restProps } = $$props;
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			if (Command_empty$1) {
-				$$renderer.push("<!--[-->");
-				Command_empty$1($$renderer, spread_props([
-					{
-						"data-slot": "command-empty",
-						class: cn("py-6 text-center text-sm", className)
-					},
-					restProps,
-					{
-						get ref() {
-							return ref;
-						},
-						set ref($$value) {
-							ref = $$value;
-							$$settled = false;
-						}
-					}
-				]));
-				$$renderer.push("<!--]-->");
-			} else {
-				$$renderer.push("<!--[!-->");
-				$$renderer.push("<!--]-->");
-			}
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-		bind_props($$props, { ref });
-	});
-}
 // src/lib/components/ui/input-group/input-group-addon.svelte
 var inputGroupAddonVariants = tv({
 	base: "text-muted-foreground h-auto gap-2 py-1.5 text-sm font-medium group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)_-_5px)] [&>svg:not([class*='size-'])]:size-4 flex cursor-text items-center justify-center select-none",
@@ -8991,138 +8902,344 @@ function VersionResults($$renderer, $$props) {
 			input?.focus({ preventScroll: true });
 		}
 		let onlyOpen = false;
-		const choices = derived(() => [...r.asset.versions].reverse().filter((v) => v.n !== exclude && (!onlyOpen || r.openByVersion.has(v.n))));
-		const lookup = derived(() => new Map(choices().map((v) => ["v" + v.n, v])));
-		function filter(value, search) {
-			const v = lookup().get(value);
-			return v && matchesVersion(v, STATUS[v.status], search, stamp(Date.parse(v.created))) ? 1 : 0;
+		let search = "";
+		let hidden = false;
+		let selected = [];
+		let busy = false;
+		let failure = "";
+		let plan = void 0;
+		const manage = derived(() => r.owner && current !== void 0 && !r.comparing);
+		const choices = derived(() => [...r.asset.versions].reverse().filter((v) => v.n !== exclude && (!onlyOpen || r.openByVersion.has(v.n)) && (!hidden || v.status !== "rejected") && matchesVersion(v, STATUS[v.status], search, stamp(Date.parse(v.created)))));
+		const rejected = derived(() => choices().filter((v) => v.status === "rejected").map((v) => v.n));
+		const visible = derived(() => choices().filter((v) => selected.includes(v.n)));
+		async function setCover(cover) {
+			if (busy) return;
+			busy = true;
+			failure = "";
+			try {
+				await api("PATCH", "/api/projects/" + r.pid + "/assets/" + r.aid, {
+					cover,
+					rev: r.project.rev
+				});
+				toast.success(cover === null ? "Grid will use the latest version." : "Grid cover set to V" + cover);
+			} catch (e) {
+				failure = errorText(e);
+			} finally {
+				busy = false;
+			}
+		}
+		async function review(dry_run) {
+			if (busy || !visible().length || !dry_run && (!plan?.ok || plan.rev !== r.project.rev)) return;
+			const items = dry_run ? visible().map((v) => ({
+				asset: r.aid,
+				version: v.n
+			})) : plan.targets.map(({ asset, version }) => ({
+				asset,
+				version
+			}));
+			const rev = dry_run ? r.project.rev : plan.rev;
+			busy = true;
+			failure = "";
+			try {
+				const result = await api("POST", "/api/storage", {
+					action: "trash-versions",
+					project: r.pid,
+					rev,
+					items,
+					dry_run
+				});
+				if (dry_run || !result.ok) plan = result;
+				else {
+					selected = [];
+					plan = void 0;
+					toast.success("Moved to Trash. Restore versions in Settings > Trash.");
+				}
+			} catch (e) {
+				failure = errorText(e);
+			} finally {
+				busy = false;
+			}
 		}
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
-			if (Command) {
-				$$renderer.push("<!--[-->");
-				Command($$renderer, {
-					class: "version-command",
-					label: "Search versions",
-					filter,
-					loop: true,
+			if (failure) $$renderer.push(`<!--[0--><p role="alert" class="svelte-1wr41r7">${escape_html(failure)}</p>`);
+			else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (plan) {
+				$$renderer.push(`<!--[0--><section class="preview svelte-1wr41r7" aria-label="Confirm version removal"><strong>${escape_html(r.asset.title)}</strong> <p class="svelte-1wr41r7">These versions and their feedback will move to recoverable Trash.</p> <!--[-->`);
+				const each_array = ensure_array_like(plan.targets);
+				for (let $$index_1 = 0, $$length = each_array.length; $$index_1 < $$length; $$index_1++) {
+					let target = each_array[$$index_1];
+					$$renderer.push(`<b class="svelte-1wr41r7">V${escape_html(target.version)} / ${escape_html(target.comments.length)} comments</b> <!--[-->`);
+					const each_array_1 = ensure_array_like(target.comments);
+					for (let $$index = 0, $$length = each_array_1.length; $$index < $$length; $$index++) {
+						let c = each_array_1[$$index];
+						$$renderer.push(`<p class="svelte-1wr41r7">${escape_html(r.project.comments.find((note) => note.id === c.id)?.text || c.id)} (${escape_html(c.replies)} replies)</p>`);
+					}
+					$$renderer.push(`<!--]-->`);
+				}
+				$$renderer.push(`<!--]--> <!--[-->`);
+				const each_array_2 = ensure_array_like(plan.blockers);
+				for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
+					let reason = each_array_2[$$index_2];
+					$$renderer.push(`<p role="alert" class="svelte-1wr41r7">${escape_html(reason)}</p>`);
+				}
+				$$renderer.push(`<!--]--> `);
+				if (plan.rev !== r.project.rev) $$renderer.push(`<!--[0--><p role="alert" class="svelte-1wr41r7">Project changed. Cancel and check the selection again.</p>`);
+				else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> <div class="controls svelte-1wr41r7">`);
+				Button($$renderer, {
+					size: "room",
+					class: "btn mini",
+					variant: "secondary",
+					disabled: busy,
+					onclick: () => plan = void 0,
 					children: ($$renderer) => {
-						if (Command_input) {
-							$$renderer.push("<!--[-->");
-							Command_input($$renderer, {
-								"aria-label": "Search versions",
-								placeholder: "Version, status, date or filename",
-								get ref() {
-									return input;
-								},
-								set ref($$value) {
-									input = $$value;
-									$$settled = false;
-								}
-							});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
-						$$renderer.push(` `);
-						Label($$renderer, {
-							class: "open-only",
-							children: ($$renderer) => {
-								Checkbox($$renderer, {
-									"aria-label": "Only versions with open comments",
-									get checked() {
-										return onlyOpen;
-									},
-									set checked($$value) {
-										onlyOpen = $$value;
-										$$settled = false;
-									}
-								});
-								$$renderer.push(`<!----> Open comments only`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						if (Command_list) {
-							$$renderer.push("<!--[-->");
-							Command_list($$renderer, {
-								class: "version-options",
-								children: ($$renderer) => {
-									if (Command_empty) {
-										$$renderer.push("<!--[-->");
-										Command_empty($$renderer, {
-											children: ($$renderer) => {
-												$$renderer.push(`<!---->No matching versions`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push("<!--]-->");
-									} else {
-										$$renderer.push("<!--[!-->");
-										$$renderer.push("<!--]-->");
-									}
-									$$renderer.push(` <!--[-->`);
-									const each_array = ensure_array_like(choices());
-									for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-										let version = each_array[$$index];
-										const count = r.openByVersion.get(version.n) || 0;
-										if (Command_item) {
-											$$renderer.push("<!--[-->");
-											Command_item($$renderer, {
-												value: "v" + version.n,
-												class: "version-option" + (version.n === current ? " active" : ""),
-												onSelect: () => select(version.n),
-												title: version.name,
-												"aria-label": "v" + version.n + " · " + STATUS[version.status] + " · " + version.name + (count ? " · " + count + " open" : ""),
-												children: ($$renderer) => {
-													MediaIcon($$renderer, {
-														kind: kindOf(version),
-														filename: version.name,
-														format: true
-													});
-													$$renderer.push(`<!----> <b class="svelte-1wr41r7">v${escape_html(version.n)}</b> <span class="info svelte-1wr41r7"><span class="cut">${escape_html(version.summary || version.name)}</span> <span class="meta svelte-1wr41r7">`);
-													StatusIcon($$renderer, { status: version.status });
-													$$renderer.push(`<!---->${escape_html(STATUS[version.status])} · ${escape_html(stamp(Date.parse(version.created)))}</span></span> `);
-													if (count) {
-														$$renderer.push(`<!--[0--><span class="open-count svelte-1wr41r7"${attr("title", count + " open comments")}>`);
-														Message_square($$renderer, {});
-														$$renderer.push(`<!---->${escape_html(count)}</span>`);
-													} else $$renderer.push("<!--[-1-->");
-													$$renderer.push(`<!--]--> `);
-													if (current === version.n) {
-														$$renderer.push(`<!--[0--><span class="check svelte-1wr41r7">`);
-														Check($$renderer, {});
-														$$renderer.push(`<!----></span>`);
-													} else $$renderer.push("<!--[-1-->");
-													$$renderer.push(`<!--]-->`);
-												},
-												$$slots: { default: true }
-											});
-											$$renderer.push("<!--]-->");
-										} else {
-											$$renderer.push("<!--[!-->");
-											$$renderer.push("<!--]-->");
-										}
-									}
-									$$renderer.push(`<!--]-->`);
-								},
-								$$slots: { default: true }
-							});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
+						$$renderer.push(`<!---->Cancel`);
 					},
 					$$slots: { default: true }
 				});
-				$$renderer.push("<!--]-->");
+				$$renderer.push(`<!----> `);
+				Button($$renderer, {
+					size: "room",
+					class: "btn mini danger",
+					disabled: busy || !plan.ok || plan.rev !== r.project.rev,
+					onclick: () => review(false),
+					children: ($$renderer) => {
+						$$renderer.push(`<!---->Confirm move to Trash`);
+					},
+					$$slots: { default: true }
+				});
+				$$renderer.push(`<!----></div></section>`);
 			} else {
-				$$renderer.push("<!--[!-->");
-				$$renderer.push("<!--]-->");
+				$$renderer.push("<!--[-1-->");
+				if (Command) {
+					$$renderer.push("<!--[-->");
+					Command($$renderer, {
+						class: "version-command",
+						label: "Search versions",
+						shouldFilter: false,
+						loop: true,
+						children: ($$renderer) => {
+							if (Command_input) {
+								$$renderer.push("<!--[-->");
+								Command_input($$renderer, {
+									disabled: busy,
+									"aria-label": "Search versions",
+									placeholder: "Version, status, date or filename",
+									get ref() {
+										return input;
+									},
+									set ref($$value) {
+										input = $$value;
+										$$settled = false;
+									},
+									get value() {
+										return search;
+									},
+									set value($$value) {
+										search = $$value;
+										$$settled = false;
+									}
+								});
+								$$renderer.push("<!--]-->");
+							} else {
+								$$renderer.push("<!--[!-->");
+								$$renderer.push("<!--]-->");
+							}
+							$$renderer.push(` <div class="controls svelte-1wr41r7">`);
+							Label($$renderer, {
+								class: "open-only",
+								children: ($$renderer) => {
+									Checkbox($$renderer, {
+										disabled: busy,
+										"aria-label": "Only versions with open comments",
+										get checked() {
+											return onlyOpen;
+										},
+										set checked($$value) {
+											onlyOpen = $$value;
+											$$settled = false;
+										}
+									});
+									$$renderer.push(`<!----> Open comments only`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							Label($$renderer, {
+								class: "open-only",
+								children: ($$renderer) => {
+									Checkbox($$renderer, {
+										disabled: busy,
+										"aria-label": "Hide rejected",
+										get checked() {
+											return hidden;
+										},
+										set checked($$value) {
+											hidden = $$value;
+											$$settled = false;
+										}
+									});
+									$$renderer.push(`<!----> Hide rejected`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----></div> `);
+							if (manage()) {
+								$$renderer.push(`<!--[0--><div class="controls svelte-1wr41r7">`);
+								Button($$renderer, {
+									size: "room",
+									class: "btn mini",
+									variant: "secondary",
+									disabled: busy || !rejected().length,
+									onclick: () => selected = [...rejected()],
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Select rejected`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Button($$renderer, {
+									size: "room",
+									class: "btn mini",
+									variant: "secondary",
+									disabled: busy || !visible().length,
+									onclick: () => review(true),
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Move selected to Trash (${escape_html(visible().length)})`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----></div>`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]--> `);
+							if (Command_list) {
+								$$renderer.push("<!--[-->");
+								Command_list($$renderer, {
+									class: "version-options",
+									children: ($$renderer) => {
+										if (!choices().length) $$renderer.push(`<!--[0--><p class="fine">No matching versions</p>`);
+										else $$renderer.push("<!--[-1-->");
+										$$renderer.push(`<!--]--> <!--[-->`);
+										const each_array_3 = ensure_array_like(choices());
+										for (let $$index_3 = 0, $$length = each_array_3.length; $$index_3 < $$length; $$index_3++) {
+											let version = each_array_3[$$index_3];
+											const count = r.openByVersion.get(version.n) || 0;
+											$$renderer.push(`<div class="version-row svelte-1wr41r7">`);
+											if (manage()) {
+												$$renderer.push("<!--[0-->");
+												Label($$renderer, {
+													class: "pick-version",
+													children: ($$renderer) => {
+														Checkbox($$renderer, {
+															checked: selected.includes(version.n),
+															"aria-label": "Select V" + version.n,
+															disabled: busy,
+															onCheckedChange: (on) => selected = on ? [...selected, version.n] : selected.filter((n) => n !== version.n)
+														});
+													},
+													$$slots: { default: true }
+												});
+											} else $$renderer.push("<!--[-1-->");
+											$$renderer.push(`<!--]--> `);
+											if (Command_item) {
+												$$renderer.push("<!--[-->");
+												Command_item($$renderer, {
+													value: "v" + version.n,
+													class: "version-option" + (version.n === current ? " active" : ""),
+													onSelect: () => select(version.n),
+													title: version.name,
+													"aria-label": "v" + version.n + " · " + STATUS[version.status] + " · " + version.name + (count ? " · " + count + " open" : ""),
+													children: ($$renderer) => {
+														MediaIcon($$renderer, {
+															kind: kindOf(version),
+															filename: version.name,
+															format: true
+														});
+														$$renderer.push(`<!----> <b class="svelte-1wr41r7">v${escape_html(version.n)}</b> `);
+														if (r.asset.cover === version.n) $$renderer.push(`<!--[0--><span class="cover svelte-1wr41r7">Cover</span>`);
+														else $$renderer.push("<!--[-1-->");
+														$$renderer.push(`<!--]--> <span class="info svelte-1wr41r7"><span class="cut">${escape_html(version.summary || version.name)}</span> <span class="meta svelte-1wr41r7">`);
+														StatusIcon($$renderer, { status: version.status });
+														$$renderer.push(`<!---->${escape_html(STATUS[version.status])} · ${escape_html(stamp(Date.parse(version.created)))}</span></span> `);
+														if (count) {
+															$$renderer.push(`<!--[0--><span class="open-count svelte-1wr41r7"${attr("title", count + " open comments")}>`);
+															Message_square($$renderer, {});
+															$$renderer.push(`<!---->${escape_html(count)}</span>`);
+														} else $$renderer.push("<!--[-1-->");
+														$$renderer.push(`<!--]--> `);
+														if (current === version.n) {
+															$$renderer.push(`<!--[0--><span class="check svelte-1wr41r7">`);
+															Check($$renderer, {});
+															$$renderer.push(`<!----></span>`);
+														} else $$renderer.push("<!--[-1-->");
+														$$renderer.push(`<!--]-->`);
+													},
+													$$slots: { default: true }
+												});
+												$$renderer.push("<!--]-->");
+											} else {
+												$$renderer.push("<!--[!-->");
+												$$renderer.push("<!--]-->");
+											}
+											$$renderer.push(`</div>`);
+										}
+										$$renderer.push(`<!--]-->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push("<!--]-->");
+							} else {
+								$$renderer.push("<!--[!-->");
+								$$renderer.push("<!--]-->");
+							}
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push("<!--]-->");
+				} else {
+					$$renderer.push("<!--[!-->");
+					$$renderer.push("<!--]-->");
+				}
+				$$renderer.push(` `);
+				if (manage() && current !== void 0) {
+					$$renderer.push(`<!--[0--><div class="controls svelte-1wr41r7">`);
+					if (r.asset.cover !== current) {
+						$$renderer.push("<!--[0-->");
+						Button($$renderer, {
+							size: "room",
+							class: "btn mini",
+							variant: "ghost",
+							disabled: busy,
+							onclick: () => setCover(current),
+							children: ($$renderer) => {
+								$$renderer.push(`<!---->Set V${escape_html(current)} as cover`);
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					if (r.asset.cover) {
+						$$renderer.push("<!--[0-->");
+						Button($$renderer, {
+							size: "room",
+							class: "btn mini",
+							variant: "ghost",
+							disabled: busy,
+							onclick: () => setCover(null),
+							children: ($$renderer) => {
+								$$renderer.push(`<!---->Clear cover (V${escape_html(r.asset.cover)})`);
+							},
+							$$slots: { default: true }
+						});
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--></div>`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
 			}
+			$$renderer.push(`<!--]-->`);
 		}
 		do {
 			$$settled = true;
