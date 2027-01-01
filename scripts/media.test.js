@@ -71,7 +71,7 @@ test('time ranges, waveform generation, revision history and status survive audi
 	const envelope = JSON.parse(fs.readFileSync(locate(store, pid, asset, 'v1.peaks.json').file));
 	assert.equal(envelope.bands.length, 2);
 	assert.ok(envelope.bands[0].length >= 199 && envelope.bands[0].some((x) => x > 0));
-	const mp3 = sample('mix.mp3', 'sine=frequency=330:duration=2');
+	const mp3 = sample('mix.mp3', 'sine=frequency=330:duration=2', '-b:a', '320k');
 	const m4a = sample('mix.m4a', 'sine=frequency=220:duration=2', '-c:a', 'aac');
 	add(mp3, {
 		asset,
@@ -88,6 +88,7 @@ test('time ranges, waveform generation, revision history and status survive audi
 		p.assets[0].versions.map((v) => v.n),
 		[1, 2, 3]
 	);
+	assert.equal(p.assets[0].versions[1].audioBitrate, 320000);
 	assert.deepEqual(p.assets[0].versions[1].addresses, [note.id]);
 	assert.equal(p.comments[0].status, 'open');
 	assert.equal(p.comments[0].v, 1);

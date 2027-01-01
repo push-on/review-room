@@ -8,14 +8,14 @@ test('Help lists each finished lesson once and only shows local actions to owner
 	assert.deepEqual(lessons.map(({id}) => id + '.webm').sort(), files);
 	assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
 	for (const l of lessons) assert.match(l.id, /^[a-z0-9-]+$/);
-	assert.equal(videoGuide(true).length, 56);
+	assert.equal(videoGuide(true).length, 54);
 	for (const owner of [false, true]) {
 		const page = videoGuide(owner);
 		assert.equal(page.some(l => l.id === 'dock'), true);
 		for (const id of ['card-motion','instagram','social-ads','custom-margins','rulers','move-guides','ruler-grids','smart-snap','snap-spacing','snap-text','snap-shapes','pen-tools','straight-pen','add-note'])
 			assert.equal(page.some(l => l.id === id), true);
 		assert.equal(page.some(l => l.id === 'file-path'), owner);
-		assert.equal(page.some(l => l.id === 'scribe'), owner);
+		assert.equal(page.some(l => ['scribe','api'].includes(l.id)), false);
 		for (const id of ['open-original', 'find-originals', 'bulk']) assert.equal(page.some(l => l.id === id), owner);
 		assert.ok(page.some(l => l.id === 'seek'));
 		const duration = page.length * lessonSeconds;
@@ -28,7 +28,7 @@ test('lesson search matches topics and alternate terms, including multiple words
 	const results = (query, topic = '') => lessons.filter(l => matchLesson(l,query,topic)).map(l => l.id);
 	assert.deepEqual(results('card motion', 'Library'), ['card-motion']);
 	assert.deepEqual(results('  BRUSH  radius  '),['brush-size']);
-	assert.deepEqual(results('offline scribe','Playback'),['scribe']);
+	assert.deepEqual(results('offline scribe','Playback'),[]);
 	assert.deepEqual(results('rejection','Markup'),[]);
 	assert.ok(results('drag local').includes('file-path'));
 	assert.deepEqual(results('safezone reels'), ['instagram']);

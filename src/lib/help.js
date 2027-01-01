@@ -46,8 +46,6 @@ const entries = [
 	["Playback", "audio", "Review audio", "Shift-drag on the waveform, then press C to comment on just that range.", "waveform sound audio mix dialogue selection time range", false],
 	["Playback", "focus", "Focus mode", "Press backslash for focus. Use Shift + T for theatre or F for fullscreen.", "cinema full screen theater player", false],
 	["Playback", "captions", "Captions", "On a video with subtitles, use the captions button to show or hide them.", "subtitles CC track captions", false],
-	["Playback", "scribe", "Offline Scribe", "Open Transcript and choose Scribe · Offline. Approve setup once if needed, then follow progress.", "transcribe local speech install transcript scribe progress", true],
-	["Playback", "api", "Cloud transcription", "Choose ElevenLabs API and a language. Generate sends audio to the provider and can incur charges.", "cloud ElevenLabs api provider Deepgram Gemini language key cost speech", true],
 	["Compare", "versions", "Find a version", "Step with the arrows beside the version. Click the number to search by name, status or revision.", "history changes previous search compare quick switch", false],
 	["Compare", "wipe", "Compare versions", "Click the split icon beside the version to compare. Step through A or B independently, or click a number to pick any revision.", "before after split target blink compare differences A B", false],
 	["Compare", "reference", "Use a reference", "Drag one image or video from your device or filmstrip onto the canvas. Local files stay in this tab without an upload or copy. On touch screens, tap Reference.", "compare source reference image video pair attachment", false],

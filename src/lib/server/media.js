@@ -89,7 +89,7 @@ export function probe(file, audioOnly = false) {
 			'-v',
 			'error',
 			'-show_entries',
-			'stream=codec_type,codec_name,width,height,r_frame_rate,channels,sample_rate:format=duration',
+			'stream=codec_type,codec_name,width,height,r_frame_rate,channels,sample_rate,bit_rate:format=duration',
 			'-of',
 			'json',
 			file
@@ -106,6 +106,7 @@ export function probe(file, audioOnly = false) {
 	const fps = n / d;
 	return {
 		...(!audioOnly && video ? { w: Number(video.width), h: Number(video.height) } : {}),
+		...(Number(audio?.bit_rate) > 0 ? { audioBitrate: Number(audio.bit_rate) } : {}),
 		...(audio ? { channels: Number(audio.channels), rate: Number(audio.sample_rate) } : {}),
 		codec: String((audioOnly ? audio : video)?.codec_name || ''),
 		dur: Math.round((Number(data.format?.duration) || 0) * 1000) / 1000,

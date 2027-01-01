@@ -372,7 +372,7 @@
 					</p>{/if}
 			{:else if confirm === 'cache'}
 				<p>
-					Remove unused posters, tiles, waveforms and playback copies from this library. Original media and transcripts stay intact. Up
+					Remove unused posters, tiles, waveforms and playback copies from this library. Original media and review records stay intact. Up
 					to {bytes(data.cache.reclaimable)} can be freed.
 				</p>
 			{:else if confirm === 'run'}

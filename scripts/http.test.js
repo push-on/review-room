@@ -50,10 +50,9 @@ test('MCP announces and exposes the preview tools for all review media', (t) => 
 		'relink_media'
 	])
 		assert.ok(names.includes(name), name);
+	assert.ok(!names.some(name => name.endsWith('_transcript')));
 	for (const name of [
 		'add_video',
-		'get_transcript',
-		'generate_transcript',
 		'list_favorites',
 		'set_favorite',
 		'add_image',
@@ -202,7 +201,7 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 			let body = '';
 			res.setEncoding('utf8');
 			res.on('data', (chunk) => { body += chunk; });
-			res.on('end', () => resolve({ status: res.statusCode, body: route.startsWith('/api/') ? JSON.parse(body) : body }));
+			res.on('end', () => resolve({ status: res.statusCode, body: res.headers['content-type']?.includes('application/json') ? JSON.parse(body) : body }));
 		});
 		req.on('error', reject);
 		req.end(data && JSON.stringify(data));
@@ -218,10 +217,7 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 	assert.equal((await guest('/api/favorites')).status, 403);
 	assert.equal((await guest('/api/favorites?state=1')).status, 403);
 	const transcript = '/api/projects/example/assets/absent/transcript';
-	assert.equal((await guest(transcript + '?v=1')).status, 403);
-	assert.equal((await guest(transcript, { action: 'generate', v: 1, consent: true })).status, 403);
-	assert.equal((await guest(transcript, { action: 'keys', v: 1 })).status, 403);
-	assert.equal((await guest(transcript, { action: 'install-and-generate', v: 1, consent: true, install: true })).status, 403);
+	assert.equal((await guest(transcript + '?v=1')).status, 404);
 	assert.equal((await guest('/api/favorites', { key: id, favorite: false })).status, 403);
 	assert.equal((await guest('/api/storage', {
 		action: 'remove', scope: 'project', items: [{ pid: id, rev: store.require(id).rev }],
@@ -687,7 +683,9 @@ test(
 			const player = await response.text();
 			assert.equal(player.match(/aria-label="Seek v1"/g)?.length, 1);
 			assert.match(player, /watch-overlay/);
-			assert.match(player, /aria-label="Playback options"/);
+			assert.doesNotMatch(player, /aria-label="Playback options"|Transcript · Scribe/);
+			assert.match(player, /media-facts/);
+			assert.match(player, /MP4/);
 			assert.doesNotMatch(player, /data-lane=|aria-label="Review (music|graphics) ·/);
 		});
 		const project = await parse(await get(pathTo + '?asset=tone'));
@@ -704,26 +702,8 @@ test(
 		const peaks = await parse(await get('/media/studio/tone/v1.peaks.json'));
 		assert.ok(peaks.bands[0].length > 100);
 		const speech = '/api/projects/studio/assets/tone/transcript';
-		const state = await get(speech + '?v=1');
-		assert.equal(state.status, 200);
-		assert.match(state.headers.get('cache-control'), /no-store/);
-		assert.equal((await state.json()).transcript, null);
-		assert.equal((await get(speech)).status, 400);
-		assert.equal((await post(speech, { action: 'generate', v: 1 })).status, 403);
-		assert.equal((await post(speech, { action: 'keys', v: 1 })).status, 403);
-		for (const data of [
-			{ action: 'install-and-generate', provider: 'local', consent: true },
-			{ action: 'install-and-generate', provider: 'local', install: true },
-			{ action: 'install-and-generate', provider: 'deepgram', install: true, consent: true },
-			{ action: 'generate', provider: 'fake', consent: true }
-		]) assert.equal((await get(speech, {
-			method: 'POST', headers: { origin: base, 'content-type': 'application/json' },
-			body: JSON.stringify({ v: 1, ...data })
-		})).status, 400);
-		assert.equal((await get(speech, {
-			method: 'POST', headers: { origin: base, 'content-type': 'application/json' },
-			body: JSON.stringify({ action: 'generate', v: 1, consent: false })
-		})).status, 400);
+		assert.equal((await get(speech + '?v=1')).status, 404);
+		assert.equal((await post(speech, {action:'generate', v:1})).status, 404);
 		assert.equal((await get('/media/studio/tone/v1.transcript.json')).status, 404);
 		const proxy = await get('/media/studio/clip/v1.proxy.mp4', { headers: { range: 'bytes=0-20' } });
 		assert.equal(proxy.status, 404);

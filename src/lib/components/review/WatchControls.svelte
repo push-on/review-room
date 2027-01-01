@@ -1,9 +1,9 @@
 <script lang="ts">
+	import MediaFacts from './MediaFacts.svelte';
 	import SpeedControl from './SpeedControl.svelte';
 	import type { Snippet } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 
-	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import { clock, tcode } from '#lib/client/util.js';
 	import { volumeLabel } from '#lib/client/options.js';
@@ -28,11 +28,9 @@
 	let {
 		r,
 		seek,
-		options,
-		transcript,
 		range,
 		openCaptions
-	}: { r: Review; seek: () => void; openCaptions: () => void; options: Snippet; transcript: Snippet; range: Snippet } = $props();
+	}: { r: Review; seek: () => void; openCaptions: () => void; range: Snippet } = $props();
 	const p = $derived(r.player);
 	const track = $derived(p.tracks[r.slot]);
 	const muted = $derived(prefs.muted || !prefs.volume);
@@ -44,7 +42,9 @@
 </script>
 
 <div class="watch">
+	<MediaFacts {r} />
 	<div class="cluster playback">
+		<ToolButton label="Step back" shortcut="←" hint="Previous frame" onclick={() => p.step(-1, r.fps)}><Left /></ToolButton>
 		<ToolButton
 			label={p.playing ? 'Pause' : atEnd ? 'Replay' : 'Play'}
 			shortcut="Space"
@@ -55,23 +55,7 @@
 					fill="currentColor"
 				/>{/if}
 		</ToolButton>
-		<div class="volume-wrap">
-			<ToolButton label={muted ? 'Unmute' : 'Mute'} shortcut="⇧ M" class="round" onclick={toggleMute}>
-				{#if muted}<Mute />{:else}<Volume />{/if}
-			</ToolButton>
-			<div class="level">
-				<Range
-					label="Volume"
-					value={muted ? 0 : prefs.volume}
-					oninput={(n) => {
-						prefs.volume = n;
-						prefs.muted = n === 0;
-					}}
-					format={volumeLabel}
-					compact
-				/>
-			</div>
-		</div>
+		<ToolButton label="Step forward" shortcut="→" hint="Next frame" onclick={() => p.step(1, r.fps)}><Right /></ToolButton>
 		<Button
 			class="timestamp mono"
 			variant="ghost"
@@ -85,57 +69,65 @@
 		</Button>
 		<SpeedControl />
 	</div>
-	<div class="spacer"></div>
-	<div class="review cluster">
-		<div class="steps">
-			<ToolButton label="Step back" shortcut="←" hint="Previous frame" onclick={() => p.step(-1, r.fps)}>
-				<Left />
-			</ToolButton>
-			<ToolButton label="Step forward" shortcut="→" hint="Next frame" onclick={() => p.step(1, r.fps)}>
-				<Right />
-			</ToolButton>
-			<Separator orientation="vertical" class="vr" />
+	<div class="actions">
+		<div class="review cluster">
+			<div class="span-controls">{@render range()}</div>
+			{#if !r.noteOnRail}
+				<ToolButton label="Add note" class="video-note" shortcut="C" onclick={() => r.write()}><Note /></ToolButton>
+			{/if}
+			<div class="pin-control"><PinToggle panel="transport" /></div>
 		</div>
-		<div class="span-controls">{@render range()}</div>
-		{#if !r.noteOnRail}
-			<ToolButton label="Add note" class="video-note" shortcut="C" onclick={() => r.write()}><Note /></ToolButton>
-		{/if}
-		<div class="pin-control"><PinToggle panel="transport" /></div>
-	</div>
-	<div class="cluster screen">
-		{@render transcript()}
-		<div class="caption-toggle">
-			<ToolButton
-				label="Captions"
-				class="cc"
-				aria-pressed={track.showCaptions}
-				hint={track.captions
-					? track.showCaptions
-						? 'Hide captions'
-						: 'Show captions'
-					: 'Load captions · VTT or SRT'}
-				onclick={() => {
-					if (track.captions) track.showCaptions = !track.showCaptions;
-					else openCaptions();
-				}}
-			>
-				<Captions />
+		<div class="cluster screen">
+			<div class="volume-wrap">
+				<ToolButton label={muted ? 'Unmute' : 'Mute'} shortcut="⇧ M" class="round" onclick={toggleMute}>
+					{#if muted}<Mute />{:else}<Volume />{/if}
+				</ToolButton>
+				<div class="level">
+					<Range
+						label="Volume"
+						value={muted ? 0 : prefs.volume}
+						oninput={(n) => {
+							prefs.volume = n;
+							prefs.muted = n === 0;
+						}}
+						format={volumeLabel}
+						compact
+					/>
+				</div>
+			</div>
+
+			<div class="caption-toggle">
+				<ToolButton
+					label="Captions"
+					class="cc"
+					aria-pressed={track.showCaptions}
+					hint={track.captions
+						? track.showCaptions
+							? 'Hide captions'
+							: 'Show captions'
+						: 'Load captions · VTT or SRT'}
+					onclick={() => {
+						if (track.captions) track.showCaptions = !track.showCaptions;
+						else openCaptions();
+					}}
+				>
+					<Captions />
+				</ToolButton>
+			</div>
+			<div class="theater">
+				<ToolButton
+					label={r.theater ? 'Exit theater mode' : 'Theater mode'}
+					shortcut="⇧ T"
+					aria-pressed={r.theater}
+					onclick={() => r.toggleTheater()}
+				>
+					{#if r.theater}<Panels />{:else}<Theater />{/if}
+				</ToolButton>
+			</div>
+			<ToolButton label={r.full ? 'Exit fullscreen' : 'Fullscreen'} shortcut="F" onclick={() => r.fullscreen()}>
+				{#if r.full}<Collapse />{:else}<Fullscreen />{/if}
 			</ToolButton>
 		</div>
-		{@render options()}
-		<div class="theater">
-			<ToolButton
-				label={r.theater ? 'Exit theater mode' : 'Theater mode'}
-				shortcut="⇧ T"
-				aria-pressed={r.theater}
-				onclick={() => r.toggleTheater()}
-			>
-				{#if r.theater}<Panels />{:else}<Theater />{/if}
-			</ToolButton>
-		</div>
-		<ToolButton label={r.full ? 'Exit fullscreen' : 'Fullscreen'} shortcut="F" onclick={() => r.fullscreen()}>
-			{#if r.full}<Collapse />{:else}<Fullscreen />{/if}
-		</ToolButton>
 	</div>
 </div>
 
@@ -143,7 +135,7 @@
 	.watch,
 	.cluster,
 	.volume-wrap,
-	.steps,
+	.actions,
 	.span-controls {
 		display: flex;
 		align-items: center;
@@ -293,8 +285,7 @@
 		}
 	}
 	@container (max-width:1020px) {
-		.pin-control,
-		.steps {
+		.pin-control {
 			display: none;
 		}
 		.watch {
@@ -363,9 +354,6 @@
 		}
 	}
 	@container (max-width:341px) {
-		.volume-wrap {
-			display: none;
-		}
 		.watch {
 			gap: 1px;
 		}
@@ -383,5 +371,23 @@
 		.watch :global(button.icon svg) { width: 16px; height: 16px; }
 		.watch :global(button.primary svg) { width: 18px; height: 18px; }
 		.review, .screen { padding: 0 3px; border-radius: 4px; }
+	}
+	.watch {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	}
+	.actions { justify-self: end; gap: 4px; }
+	.level { position: absolute; bottom: 100%; right: 0; background: var(--paper); border-radius: 6px; }
+	@container (max-width: 1100px) {
+		.span-controls { display: none; }
+	}
+	@container (max-width: 900px) {
+		.watch { grid-template-columns: minmax(0, 1fr) auto; }
+		.playback { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+		.actions { grid-column: 2; grid-row: 1; gap: 2px; }
+	}
+	@container (max-width: 570px) {
+		.review, .caption-toggle, .theater { display: none; }
+		.length { display: none; }
 	}
 </style>

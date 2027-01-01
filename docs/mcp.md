@@ -41,7 +41,6 @@ Each line below is an example argument object for **manage_library**. Substitute
 - For a new asset, pass `folder` on `add_image`, `add_image_pair`, `add_video` or `add_audio`. Use stable absolute paths and the project's storage policy. For a revision pass the same project and asset IDs and omit folder. Verify the result before sharing a version URL.
 - To compare, call `compare_versions` with `{"project":"winter","asset":"hero","left":2,"right":1}`. Join the returned path to the working server origin. Keep the review open on the intended version. Use `add_reference` for a persistent reference. A browser file dropped on the canvas exists only in that tab.
 - Use `list_comments` with `structured: true`. Check each thread and pin. Use `get_frame` for visual feedback, review audio at the specified time and verify changes before resolving.
-- For requested offline transcription, check `get_transcript` first and explicitly pass `provider: "local"` and `consent: true` on `generate_transcript`. Do not substitute a paid or cloud model.
 
 ## Local thumbnails and originals
 

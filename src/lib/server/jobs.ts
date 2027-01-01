@@ -3,7 +3,6 @@ import { makeMeter } from './meter.js';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { HttpError, defaultRoot } from './core.js';
-import { transcribing } from './transcript.js';
 
 type Task = {
 	payload: Record<string, unknown>;
@@ -20,7 +19,7 @@ const changesStorage = new Set(['segment', 'maintain-cache', 'import', 'generate
 const pending: Task[] = [];
 // The launcher must also wait for media work that outlives a disconnected client.
 (globalThis as typeof globalThis & { __rrJobsBusy?: () => boolean }).__rrJobsBusy =
-	() => transcribing() || pending.length > 0 || [...slots].some((slot) => !!slot.current);
+	() => pending.length > 0 || [...slots].some((slot) => !!slot.current);
 type Render = { controller: AbortController; clients: number; result: Promise<Uint8Array | undefined> };
 const rendering = new Map<string, Render>();
 
