@@ -129,7 +129,7 @@
 		live = $state<HTMLCanvasElement>();
 	let renderer = $state.raw<ImageTiles>(),
 		status = $state<'loading' | 'ready' | 'error'>('loading');
-	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean; movable: boolean } | undefined;
+	let tap: { id: number; x: number; y: number; mark?: string; note?: Comment; shift: boolean; play: boolean; movable: boolean } | undefined;
 	const fingers = new Map<number, Point>();
 	let pinch: { distance: number; cx: number; cy: number; scale: number } | null = null;
 
@@ -296,6 +296,8 @@
 			)
 			: undefined;
 		tap = { id: e.pointerId, x: e.clientX, y: e.clientY, shift: e.shiftKey, mark, note,
+			play: inside && !r.still && !r.audio && !m.selected.length && !m.dirty && !m.writing &&
+				!e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey,
 			movable: canMove && !e.shiftKey && !!mark && m.selected.includes(mark) };
 	}
 	// Only a press on an already selected draft mark can become a move.
@@ -514,6 +516,7 @@
 				Math.hypot(e.clientX - hit.x, e.clientY - hit.y) > 4) return;
 			m.selectMark(hit.mark, hit.shift);
 			if (hit.note) r.select(hit.note, undefined, 'canvas');
+			else if (hit.play && !hit.mark && canDraw && !menuOpen && !r.probing && !r.gesturing) r.player.toggle();
 			return;
 		}
 		if (m.active) {

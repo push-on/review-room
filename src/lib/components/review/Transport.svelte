@@ -1,20 +1,13 @@
 <script lang="ts">
+	import MediaFacts from './MediaFacts.svelte';
 	import SpeedControl from './SpeedControl.svelte';
 	import * as Context from '#lib/components/ui/context-menu/index.js';
 	import TransportMenu from './TransportMenu.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
 	import Palette from 'phosphor-svelte/lib/PaletteIcon';
 	import { toast } from '#lib/client/notices.js';
-	import Disclosure from '../app/Disclosure.svelte';
-	import Timer from '@lucide/svelte/icons/timer';
-	import ReviewTools from '@lucide/svelte/icons/pencil-ruler';
-	import Sliders from '@lucide/svelte/icons/sliders-horizontal';
-	import Info from '@lucide/svelte/icons/info';
 	import ColorPicker from '../app/ColorPicker.svelte';
 	import WatchControls from './WatchControls.svelte';
-	import Settings from 'phosphor-svelte/lib/GearSixIcon';
-	import Captions from 'phosphor-svelte/lib/ClosedCaptioningIcon';
-	import Speech from '@lucide/svelte/icons/file-text';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -22,7 +15,7 @@
 	import { Separator } from '#lib/components/ui/separator/index.js';
 
 	import Choice from '../app/Choice.svelte';
-	import { speedOptions, volumeLabel } from '#lib/client/options.js';
+	import { volumeLabel } from '#lib/client/options.js';
 	import Range from '../app/Range.svelte';
 	import { type Review } from '#lib/client/review.svelte.js';
 	import { prefs } from '#lib/client/state.svelte.js';
@@ -39,9 +32,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Minus from '@lucide/svelte/icons/minus';
 	import Fit from '@lucide/svelte/icons/scan';
-	import More from '@lucide/svelte/icons/ellipsis';
 	import Note from 'phosphor-svelte/lib/NotePencilIcon';
-	import Wave from 'phosphor-svelte/lib/WaveformIcon';
 	import X from '@lucide/svelte/icons/x';
 	import Menu from '../app/Menu.svelte';
 	import PinToggle from './PinToggle.svelte';
@@ -57,10 +48,6 @@
 	});
 	const percent = $derived(Math.round(view.dpr * view.scale * 1000) / 10);
 	const captionTrack = $derived(p.tracks[r.slot]);
-	// An open notes panel can narrow the audio controls without resizing the waveform.
-	let rowWidth = $state(0);
-	const directTranscript = $derived(r.owner && !r.still && (r.audio ? rowWidth >= 940 : r.width >= 880));
-	const transcriptOpen = $derived(r.visible('notes') && r.tab === 'transcript');
 	let captionInput = $state<HTMLInputElement | null>(null);
 	const step = (n: number) => p.step(n, r.fps);
 	async function seek() {
@@ -150,160 +137,6 @@
 		<Repeat />
 	</Button>
 {/snippet}
-{#snippet transcript()}
-	{#if directTranscript}
-		<ToolButton label="Transcript" hint={transcriptOpen ? 'Back to notes' : 'Transcript · Scribe or API'}
-			aria-pressed={transcriptOpen} onclick={() => r.open(transcriptOpen ? 'notes' : 'transcript')}>
-			<Speech />
-		</ToolButton>
-	{/if}
-{/snippet}
-{#snippet options()}
-	<Menu label="Playback options" width={296}>
-		{#snippet trigger()}{#if r.audio}<More />{:else}<Settings />{/if}{/snippet}
-		{#snippet children(close)}
-			<div class="playback-menu">
-				<Label class="menu-item">
-					<Timer />Speed <Choice label="Speed" bind:value={prefs.rate} options={speedOptions} />
-				</Label>
-				{#if r.owner && !directTranscript}
-					<Button size="room" variant="ghost" class="menu-item" onclick={() => { close(); r.open('transcript'); }}>
-						<Speech />Transcript<span class="spacer"></span><span class="fine">Scribe</span>
-					</Button>
-				{/if}
-				{#if !r.audio}
-					<Button
-						size="room"
-						variant="ghost"
-						class="menu-item"
-						onclick={() => {
-							close();
-							captionInput?.click();
-						}}
-					>
-						<Captions />{captionTrack.captions ? 'Replace captions' : 'Load captions'}<span
-							class="spacer"
-						></span><span class="fine">VTT / SRT</span>
-					</Button>
-					{#if captionTrack.captionName}
-						<Label class="menu-item">
-							<span class="cut">{captionTrack.captionName}</span><span class="spacer"></span><Switch
-								aria-label="Show captions"
-								bind:checked={captionTrack.showCaptions}
-							/>
-						</Label>
-					{/if}
-					<Label class="menu-item">
-						<Wave />Waveform<span class="spacer"></span><Switch bind:checked={prefs.wave} />
-					</Label>
-				{/if}
-				<div class="menu-volume">
-					<Button
-						variant="ghost"
-						size="room"
-						class="icon"
-						aria-label={prefs.muted ? 'Restore sound' : 'Mute sound'}
-						onclick={() => (prefs.muted = !prefs.muted)}
-					>
-						{#if prefs.muted}<Mute />{:else}<Volume />{/if}
-					</Button>
-					<Range
-						label="Volume level"
-						value={prefs.muted ? 0 : prefs.volume}
-						oninput={(n) => {
-							prefs.volume = n;
-							prefs.muted = n === 0;
-						}}
-						format={volumeLabel}
-					/>
-				</div>
-				<Separator class="hr" />
-				<Disclosure>
-					{#snippet title()}<ReviewTools />Range and zoom{/snippet}
-					<div class="buttons">
-						<Button size="room" variant="secondary" class="btn mini" onclick={() => p.mark('start')}>
-							In · I
-						</Button>
-						<Button size="room" variant="secondary" class="btn mini" onclick={() => p.mark('end')}>
-							Out · O
-						</Button>
-						{@render range()}
-					</div>
-					<span class="kicker">Timeline zoom</span>
-					<div class="buttons">
-						<Button
-							size="room"
-							variant="ghost"
-							class="icon"
-							title="Zoom out timeline"
-							aria-label="Zoom out timeline"
-							onclick={() => p.setZoom(p.zoom / 2)}
-						>
-							<Minus />
-						</Button>
-						<Button size="room" variant="secondary" class="btn mini" onclick={() => p.setZoom(1)}>
-							{Number(p.zoom.toFixed(1))}× · Reset
-						</Button>
-						<Button
-							size="room"
-							variant="ghost"
-							class="icon"
-							title="Zoom in timeline"
-							aria-label="Zoom in timeline"
-							onclick={() => p.setZoom(p.zoom * 2)}
-						>
-							<Plus />
-						</Button>
-					</div>
-					{#if p.zoom > 1}<Range
-							label="Pan timeline"
-							max={p.max - p.span}
-							step={0.001}
-							bind:value={p.origin}
-							format={(n) => clock(n, true)}
-						/>{/if}
-					{#if !r.audio}
-						<span class="kicker">Picture zoom</span>
-						<div class="buttons">{@render zoom()}</div>
-					{/if}
-				</Disclosure>
-				{#if !r.audio}
-					<Disclosure>
-						{#snippet title()}<Sliders />Display options{/snippet}
-						<Label class="menu-item">
-							Frame timecode<span class="spacer"></span><Switch bind:checked={prefs.frameClock} />
-						</Label>
-						<Label class="menu-item">
-							Seek previews<span class="spacer"></span><Switch bind:checked={prefs.preview} />
-						</Label>
-						<Button
-							size="room"
-							variant="ghost"
-							class="menu-item"
-							onclick={() => {
-								close();
-								r.toggleTheater();
-							}}
-						>
-							{r.cinema ? 'Exit theater' : 'Theater mode'}
-						</Button>
-					</Disclosure>
-				{/if}
-				<Button
-					size="room"
-					variant="ghost"
-					class="menu-item"
-					onclick={() => {
-						r.open('details');
-						close();
-					}}
-				>
-					<Info />Playback details
-				</Button>
-			</div>
-		{/snippet}
-	</Menu>
-{/snippet}
 <Context.Root>
 	<Context.Trigger class="transport-context">
 		<div class="transport" class:still={r.still} class:video={!r.audio && !r.still} class:watch-overlay={r.overlay}>
@@ -364,9 +197,9 @@
 						e.currentTarget.value = '';
 					}}
 				/>
-				<WatchControls {r} {seek} {range} {options} {transcript} openCaptions={() => captionInput?.click()} />
+				<WatchControls {r} {seek} {range} openCaptions={() => captionInput?.click()} />
 			{:else}
-				<div class="row" bind:clientWidth={rowWidth}>
+				<div class="row">
 					{#if r.still}
 						{#if r.areas.length}
 							<Choice
@@ -411,51 +244,53 @@
 							{/snippet}
 						</Menu>
 					{:else}
-						<div class="group controls">
+						<MediaFacts {r} />
+						<div class="audio-center group">
+							<div class="group controls">
+								<Button
+									size="room"
+									variant="ghost"
+									class="icon"
+									title={r.audio ? 'Back 10 ms' : 'Previous frame'}
+									aria-label="Step back"
+									onclick={() => step(-1)}
+								>
+									<Left />
+								</Button>
+								<Button
+									size="room"
+									variant="ghost"
+									class="icon play"
+									title="Play / Pause (Space)"
+									aria-label={p.playing ? 'Pause' : 'Play'}
+									onclick={() => p.toggle()}
+								>
+									{#if p.playing}<Pause fill="currentColor" />{:else}<Play fill="currentColor" />{/if}
+								</Button>
+								<Button
+									size="room"
+									variant="ghost"
+									class="icon"
+									title={r.audio ? 'Forward 10 ms' : 'Next frame'}
+									aria-label="Step forward"
+									onclick={() => step(1)}
+								>
+									<Right />
+								</Button>
+							</div>
 							<Button
 								size="room"
 								variant="ghost"
-								class="icon"
-								title={r.audio ? 'Back 10 ms' : 'Previous frame'}
-								aria-label="Step back"
-								onclick={() => step(-1)}
+								class="code mono"
+								aria-label="Go to time"
+								title={'Go to time · ' + clock(p.clock, true) + ' / ' + clock(p.max)}
+								onclick={seek}
 							>
-								<Left />
+								{r.audio ? clock(p.clock, true) : tcode(p.clock, r.fps)}
+								<span class="muted total"> / {clock(p.max)}</span>
 							</Button>
-							<Button
-								size="room"
-								variant="ghost"
-								class="icon play"
-								title="Play / Pause (Space)"
-								aria-label={p.playing ? 'Pause' : 'Play'}
-								onclick={() => p.toggle()}
-							>
-								{#if p.playing}<Pause fill="currentColor" />{:else}<Play fill="currentColor" />{/if}
-							</Button>
-							<Button
-								size="room"
-								variant="ghost"
-								class="icon"
-								title={r.audio ? 'Forward 10 ms' : 'Next frame'}
-								aria-label="Step forward"
-								onclick={() => step(1)}
-							>
-								<Right />
-							</Button>
+							<SpeedControl />
 						</div>
-						<Button
-							size="room"
-							variant="ghost"
-							class="code mono"
-							aria-label="Go to time"
-							title={'Go to time · ' + clock(p.clock, true) + ' / ' + clock(p.max)}
-							onclick={seek}
-						>
-							{r.audio ? clock(p.clock, true) : tcode(p.clock, r.fps)}
-							<span class="muted total"> / {clock(p.max)}</span>
-						</Button>
-						<SpeedControl />
-						<span class="spacer"></span>
 						<div class="group extras">
 							{@render range(!r.visible('tools'))}
 							<Separator orientation="vertical" class="vr"></Separator>
@@ -478,8 +313,7 @@
 								compact
 							/>
 						</div>
-						{@render transcript()}
-						{@render options()}
+
 					{/if}
 					{#if !r.noteOnRail}
 						<ToolButton label="Add note" class="add" shortcut="C" onclick={() => r.write()}>
@@ -559,7 +393,6 @@
 	.row,
 	.lane,
 	.group,
-	.buttons,
 	.selection {
 		display: flex;
 		align-items: center;
@@ -577,45 +410,6 @@
 	.group {
 		gap: 1px;
 		flex: none;
-	}
-	.buttons {
-		justify-content: space-around;
-	}
-	.playback-menu {
-		font-size: 13px;
-	}
-	.playback-menu :global(.disclosure-title) {
-		gap: 10px;
-		border-radius: 5px;
-		font-weight: 500;
-		padding: 10px 9px;
-	}
-	.playback-menu :global(.disclosure-title svg) {
-		width: 16px;
-		height: 16px;
-	}
-	.playback-menu :global(.disclosure-title:hover) {
-		background: var(--hover);
-	}
-	.playback-menu :global(.disclosure-title[aria-expanded='true']) {
-		background: var(--tint);
-		color: var(--iris);
-		margin-bottom: 6px;
-	}
-	.menu-volume {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 4px 9px 3px 0;
-	}
-	.menu-volume :global(.range-control) {
-		flex: 1;
-		max-width: none;
-	}
-	@media (pointer: coarse), (max-width: 767px) {
-		.playback-menu :global(.disclosure-title) {
-			min-height: 44px;
-		}
 	}
 	.transport :global(.scale) {
 		font-size: 12px;
@@ -701,7 +495,7 @@
 		}
 	}
 	@container (max-width:660px) {
-		.extras,
+		.extras :global(.icon[aria-label="Loop"]), .extras :global(.icon[aria-label="Range mode"]), .extras :global(.vr),
 		.transport :global(.z-step) {
 			display: none;
 		}
@@ -757,5 +551,13 @@
 		.still :global(.scale) { padding: 1px 3px; min-height: 24px; min-width: 7ch; font-size: 11px; color: var(--ink); }
 		.still .row :global(.icon) { min-height: 24px; width: 24px; }
 		.still .row :global(.icon svg) { width: 14px; height: 14px; }
+	}
+	.transport:not(.still) .row { position: relative; min-height: 40px; }
+	.audio-center { position: absolute; left: 50%; transform: translateX(-50%); }
+	.extras { margin-left: auto; }
+	@container (max-width: 900px) {
+		.transport:not(.still) .row { flex-wrap: wrap; justify-content: center; }
+		.audio-center { position: static; transform: none; order: 2; width: 100%; justify-content: center; }
+		.extras { margin-left: 0; }
 	}
 </style>

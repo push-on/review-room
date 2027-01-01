@@ -9,8 +9,6 @@
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import Details from '@lucide/svelte/icons/info';
 	import History from '@lucide/svelte/icons/history';
-	import Speech from '@lucide/svelte/icons/file-text';
-	import Transcript from './Transcript.svelte';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import { localDrop, type FileDrop } from '#lib/client/path-drops.js';
 	import LinkFile from './LinkFile.svelte';
@@ -79,10 +77,9 @@
 	const target = $derived({ pid: r.pid, aid: r.aid, v: v.n });
 	const size = $derived(v.w ? v.w + ' × ' + v.h : '');
 	const canEdit = (c: Comment) => r.owner || c.author === (prefs.reviewer.trim() || 'Reviewer');
-	const speech = $derived(r.owner && !r.still);
-	const tabs = $derived(speech ? ['notes', 'changes', 'transcript', 'details'] as const : ['notes', 'changes', 'details'] as const);
-	const tabIcon = { notes: Message, changes: History, transcript: Speech, details: Details };
-	const tabLabel = { notes: 'Notes', changes: 'Change history', transcript: 'Transcript · Scribe', details: 'Details' };
+	const tabs = ['notes', 'changes', 'details'] as const;
+	const tabIcon = { notes: Message, changes: History, details: Details };
+	const tabLabel = { notes: 'Notes', changes: 'Change history', details: 'Details' };
 	let historyQuery = $state(''),
 		onlyOpen = $state(false);
 	const historyResults = $derived(
@@ -236,7 +233,7 @@
 
 <div class="notes-panel" class:floating use:changePage={r.tab}>
 	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
-		<div class="tabs" class:speech>
+		<div class="tabs">
 			<Tabs.List variant="line" aria-label="Review panel">
 				{#each tabs as tab}
 					{@const Icon = tabIcon[tab]}
@@ -619,15 +616,6 @@
 				{:else}<p class="fine">No matching versions</p>{/each}
 			</div>
 		</Tabs.Content>
-		{#if speech}
-			<Tabs.Content class="review-tab" value="transcript">
-				{#if r.tab === 'transcript'}
-					{#key r.pid + '/' + r.aid + '/' + v.n}
-						<Transcript {r} />
-					{/key}
-				{/if}
-			</Tabs.Content>
-		{/if}
 		<Tabs.Content class="review-tab" value="details">
 			<div class="scroll detail">
 				<span class="kicker">
@@ -761,10 +749,6 @@
 	}
 	.tabs :global(.tab:after) {
 		display: none;
-	}
-	@container (max-width: 322px) {
-		.tabs.speech :global(.tab span) { display: none; }
-		.tabs.speech :global(.tab) { min-width: 34px; }
 	}
 	.tabs,
 	.filters,

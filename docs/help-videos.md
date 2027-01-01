@@ -2,7 +2,7 @@
 
 Use the **?** button on the main toolbar, Settings → Help or the **?** keyboard shortcut.
 Owners can open `/whats-new` or link to a specific lesson with `/whats-new?lesson=text-move`.
-The local Lab guide has 56 silent, six-second chapters. Search a task, filter by topic or use
+The local Lab guide has 54 silent, six-second chapters. Search a task, filter by topic or use
 the progress bar. Only the current movie loads. The next chapter starts when the current one ends.
 Reduced motion waits for Play. Lesson controls never operate on the project or call paid services.
 

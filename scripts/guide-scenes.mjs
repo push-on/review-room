@@ -601,52 +601,6 @@ export function guideScenes(ui) {
 		} else if(t<1)hint('Show captions',700,413);
 		pointer(t,[[0,672,363],[1.07,817,531],[1.39,817,531],[2.25,907,420],[3.84,907,420],[4.77,817,531]],[1.07,4.77]);
 	};
-	function transcript(t,bg,local) {
-		frame(bg,{active:'message-square'});
-		pane('Transcript','file-text',537);
-		const start = local ? 3.05 : 3.54;
-		if(t<start) {
-			label('Provider',566,190,20,muted);
-			button(733,168,258,local?'Scribe · Offline':'ElevenLabs API',false);
-			icon('chevron-down',968,190,18);
-			label('Language',566,258,20,muted);
-			button(794,235,197,local?'English':'Auto',false);
-			if(!local) {
-				label('Scribe v2',567,317,19);
-				label('Audio goes to ElevenLabs.',566,375,19,muted);
-				label('API charges may apply.',566,403,19,muted);
-			} else {
-				label('Audio stays on this PC.',566,353,20,green);
-				label('No API key needed.',566,387,18,muted);
-			}
-			button(563,456,429,local?'Install Scribe…':'Generate transcript',true);
-			if(local && t>1.31) {
-				rect(0,0,1024,576,0,'#06080aaa');
-				windowBox(261,158,501,236);
-				label('Install Scribe and transcribe v2?',285,203,24,paper,650);
-				label('One-time download   ·   Offline audio',285,259,20,muted);
-				button(294,315,125,'Cancel');
-				button(489,315,246,'Install and generate',true);
-			}
-		} else if(t<4.97) {
-			const n=ease(t,start,4.96);
-			label(local&&n<.5?'Installing Scribe…':'Transcribing v2…',566,226,23,paper,670);
-			label(Math.round(n*100)+'%',898,226,20,cyan);
-			progress(568,277,402,n);
-			button(806,334,120,'Cancel');
-		} else {
-			button(568,164,408,'Search transcript',false,'search');
-			for(const [i,line] of ['The sea is calm today.', 'Follow the water’s edge.', 'Look towards the horizon.'].entries()) {
-				label('00:0'+i*3,568,258+i*62,18,cyan);
-				label(line,652,258+i*62,19);
-			}
-		}
-		if(local)pointer(t,[[0,913,195],[1.31,704,479],[1.57,704,479],[3.05,614,335],[3.42,833,232],[5.44,897,197]],[1.31,3.05]);
-		else click(t,[[3.54,712,479]],[889,191]);
-	}
-	stages.scribe=(t,bg)=>transcript(t,bg,true);
-	stages.api=(t,bg)=>transcript(t,bg,false);
-
 	function versionTag(n, x, y) {
 		rect(x,y,76,36,10,'#0a0c14db');
 		icon('film',x+21,y+18,17,rose);

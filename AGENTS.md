@@ -142,8 +142,6 @@ or the title.
 | `list_comments` | `project?`, `asset?`, `open_only` (default true), `structured?` | notes with timecodes, pins, drawings and replies. Structured output includes geometry, range boundaries and local file references in `localPaths` |
 | `get_frame` | `comment_id`, `clean?` | visual note with coloured marks and numbered pins, or a clean image. For audio use `t` and `end` from `list_comments` |
 | `add_image` / `add_audio` | `project`, `file`, `asset?`, `title?` | add or revise a still or finished mix |
-| `get_transcript` | `project`, `asset`, `version` | read saved timed lines locally for the specified video or audio version |
-| `generate_transcript` | `project`, `asset`, `version`, `consent`, `provider?`, `model?`, `language?`, `speakers?`, `replace?` | For requested offline jobs select `provider: "local"` explicitly. Check installed models with `get_transcript` first. Cloud providers require explicit permission to upload audio and incur charges. Omitted provider keeps the previous ElevenLabs API. Never pass credentials or install software through MCP. |
 | `add_image_pair` | `project`, `render`, `reference`, `asset?`, `title?`, `left?`, `right?`, `areas?` | compare equal-size PNGs with optional named crops |
 | `add_reference` | `project`, `asset`, either `reference_asset` with optional `reference_version` or `file` with optional `mode`, `title` and `dry_run` | attach an image or video to all cuts of the reviewed asset and open it in connected reviews |
 | `list_references` | `project`, `asset` | list attachment IDs, pinned versions and availability in selection order |
@@ -378,10 +376,6 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
 - Avoid repeated controls within the same view. Keep actions reachable when a panel collapses.
   Audio uses the clock beside Play. Use waveform clocks when the transport is hidden or compared
   tracks have different time mappings or lengths. Keep waveform zoom distinct from playback speed.
-- Keep [Scribe](docs/scribe.md) optional. Never download on startup, fall back to cloud or read keys into Review Room.
-  Keep transcripts private to the owner and scoped to an explicit version. Test cloud providers with an
-  injected response. Never send review content to a provider during automated tests.
-  Show measured progress where available and a labelled activity bar for work of unknown duration.
 - Use **shadcn-svelte first**. Compose the installed components under `src/lib/components/ui` with the
   existing wrappers in `components/app`. Theme selects, sliders, context menus and dialogs with shared
   tokens. For a missing capability, try a maintained accessible library before a custom implementation.
@@ -444,7 +438,7 @@ covers the data model, storage rules and checks. The [user guide](README.md) lis
   saved notes stationary. Keep the playhead, picture and zoom fixed. Esc cancels and one Undo
   restores the gesture. Hoverable tool groups show their flyout without a parent tooltip. Keep
   hints on the subtools and on keyboard focus.
-  Nudge selected draft marks with arrow keys. Use Play or Space for playback.
+  Nudge selected draft marks with arrow keys. Click empty video with Select to toggle playback when no draft is active. Play and Space also toggle playback.
 - Hold the middle button to pan. Show the hand in the cursor and Select slot until release or cancellation.
   Wheel zoom shows its direction briefly, then restores the current tool. Keep the tool and selection
   intact. Right-click opens the picture menu. Apply the same navigation rules to the reference pane.

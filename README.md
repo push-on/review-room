@@ -85,15 +85,7 @@ reviewroom favorites --kind image --project "Studio" --query "cover" --paths
 
 ## Review
 
-**Transcript** · Open an audio or video version and choose the document icon on the player or in the review panel. On compact players, use **Playback options → Transcript**. All services need FFmpeg.
-
-- **Scribe · Offline** uses [push-on/Scribe 2](https://github.com/push-on/scribe) on Windows. Parakeet detects the language. Canary accepts English, German, Spanish or French. If no local model is available, **Install Scribe…** offers an optional Windows x64 setup. Confirm once to download about 165 MB, verify the files and transcribe this version on the PC. Opening the panel never installs software.
-- **Scribe · Deepgram** and **Scribe · Gemini** use the app's **Manage keys** window. Try **bn** with Deepgram for Bangla mixed with English. Each cloud job sends the extracted audio to the named provider and may use paid credits.
-- **ElevenLabs API** keeps the existing [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) integration, speaker labels and optional language code. Use a tab-only key or set `ELEVENLABS_API_KEY` on the server.
-
-See [Scribe setup](docs/scribe.md) for storage, detection, privacy and troubleshooting.
-
-You can close the panel and return while Scribe works. Cancel stops local processing, though a submitted request may still cost credits. Search the saved text, click a line to seek, or use **Now** to find the current passage. Download TXT, SRT or WebVTT, copy the text or show it as captions on video. Each transcript stays with its version, including in Trash. Guests cannot open transcripts.
+With Select active, click or tap the video to play or pause. Clicking a mark or pin selects it. The player shows source dimensions, frame rate and file format beside the version status. Audio shows the stream bitrate and sample rate. An approximate bitrate for older audio files is marked with ≈.
 
 The video player shows one progress bar with comment markers above the playback controls. Open **Changes** to search the edit history and jump to a specific revision or time.
 
@@ -101,7 +93,7 @@ Hover the timeline for a thumbnail. Recent frames stay briefly in memory for qui
 
 **Speed** sits beside the clock on video and audio. Use **−** or **+** to step from 0.25× to 4×. Click the rate to return to 1×. On compact players tap the rate to speed up, cycling back to 1× after 4×. Right-click the controls to choose a specific rate.
 
-Press **?** or open **Settings → Help** to search 56 six-second videos. Jump to a chapter or drag the progress bar.
+Press **?** or open **Settings → Help** to search 54 six-second videos. Jump to a chapter or drag the progress bar.
 Your review pauses in place and your draft stays open. The [videos](docs/help-videos.md) run locally and never open a file or use your clipboard.
 Each project has a folder icon and a cover showing up to four recent assets. Click the cover to expand its tiles into the project. Click an asset to open its review. Going back restores search, filters, scroll position and keyboard focus. Turn off **Settings → Lab → Open from card** for an immediate switch. System reduced motion also skips both transitions.
 
@@ -175,7 +167,7 @@ Review Room starts in **dark mode with neutral gray controls**. In **Settings �
 | Scroll the wheel | Zoom around the pointer. The magnifier shows the direction and returns to the arrow when you stop. |
 | Right-click | Show actions for the file, current tool, draft mark or timeline position. A separate reference has file and view actions. |
 
-Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker. For waveform zoom, open **Playback options → Range and zoom**.
+Use **Play** or **Space** to play and pause. Use **F** for fullscreen and **0** to fit. Arrow keys nudge selected draft marks by one pixel, or ten with **Shift**. **H**, **Z** and two-finger gestures are available without a middle button. Audio starts with the time marker.
 
 **Library controls** are in the top bar. Hover or focus a filter to see its name and count. Open Settings with the gear in the top-right corner. Owners can access Storage and Trash there on any screen.
 

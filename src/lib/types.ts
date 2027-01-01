@@ -83,6 +83,7 @@ export type Version = {
 	parent?: number;
 	peaks?: string;
 	rate?: number;
+	audioBitrate?: number;
 };
 export type AttachedReference = {
 	id: string;

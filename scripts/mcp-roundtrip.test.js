@@ -87,21 +87,14 @@ test('all local MCP tools round-trip on a disposable review', {skip:!available,t
 	call('reply',{comment_id,text:'Verified'});
 	call('resolve',{comment_id});
 	call('resolve',{comment_id,reopen:true});
-	const speech = {project,asset:'mix',version:1};
-	call('get_transcript',speech);
-	call('generate_transcript',{...speech,provider:'local',consent:false},true);
-	if (process.env.RR_TEST_SPEECH) {
-		const result = call('generate_transcript',{...speech,provider:'local',model:'fast',consent:true});
-		assert.ok(result.transcript);
-		assert.deepEqual(call('get_transcript',speech).transcript,result.transcript);
-	}
+	const audioTarget = {project,asset:'mix',version:1};
 	call('storage_usage');
 	const dest = path.join(dir,'moved.wav');
 	fs.renameSync(audio,dest);
 	const missing=originals().find(a=>a.id==='mix').versions[0];
 	assert.equal(missing.unavailable,true);
 	assert.equal(missing.file,undefined);
-	call('relink_media',{...speech,file:dest});
+	call('relink_media',{...audioTarget,file:dest});
 	manage('move_asset',{...target,parent:''});
 	manage('trash_asset',{...target,rev:tree().rev-1},true);
 	const {trash_id} = manage('trash_asset',{...target,rev:tree().rev});
