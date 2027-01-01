@@ -2,6 +2,7 @@
 // Data: <root>/projects/<project>/project.json + media/<asset>/v<n>.<ext>; removals go to <root>/trash.
 import fs from 'node:fs';
 import path from 'node:path';
+import { coverVersion } from '../history.js';
 import { SAFE, now, newId, HttpError, withLock, readJSON, writeJSON, managed, entries } from './files.js';
 export { SAFE, now, newId, HttpError };
 import { detect, frame, ingest, sourceOf } from './media.js';
@@ -315,6 +316,18 @@ export class Store {
 	/** @param {string} pid @param {string} aid @param {any} [n] */
 	trash(pid, aid, n) {
 		return moveToTrash(this, { pid, aid, ...(n != null ? { v: Number(n) } : {}) });
+	}
+	/** @param {string} pid @param {string} aid @param {number|null} version @param {number} [rev] */
+	setCover(pid, aid, version, rev) {
+		if (version !== null && (!Number.isSafeInteger(version) || version < 1))
+			throw new HttpError(400, 'Choose a cover version');
+		return this.edit(pid, p => {
+			if (rev !== undefined && rev !== (p.rev || 0)) throw new HttpError(409, 'Project changed. Refresh first.');
+			const a = Store.asset(p, aid);
+			if (version === null) delete a.cover;
+			else a.cover = Store.version(a, version).n;
+			return { project: pid, asset: aid, cover: a.cover ?? null, rev: (p.rev || 0) + 1 };
+		});
 	}
 	/** @param {string} pid @param {string} aid @param {string} status @param {any} [n] @param {string} [expected] */
 	setStatus(pid, aid, status, n, expected) {
@@ -691,7 +704,8 @@ export class Store {
 			}
 		}
 		const last = p.assets.at(-1),
-			pv = last?.versions.at(-1);
+			pv = last?.versions.at(-1),
+			cover = last && coverVersion(last);
 		const open = p.comments.filter((/** @type {any} */ c) => c.status === 'open');
 		const c = open[0];
 		return {
@@ -712,7 +726,7 @@ export class Store {
 			open: open.length,
 			kind: pv?.pair ? 'pair' : pv?.kind || 'video',
 			first: c ? `/p/${p.id}/a/${c.asset}?v=${c.v}&c=${c.id}&queue=1` : '',
-			poster: pv?.poster ? `/media/${p.id}/${last.id}/${pv.poster}` : null
+			poster: cover?.poster ? `/media/${p.id}/${last.id}/${cover.poster}` : null
 		};
 	}
 	/** @param {boolean} [renew] */

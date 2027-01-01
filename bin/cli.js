@@ -558,8 +558,8 @@ const TOOLS = [
 	},
 	{
 		name: 'list_projects',
-		description: 'List projects and reviews. Set structured=true for IDs, parent projects, folder IDs, revisions and links. Optionally pass an exact project ID to read one project. For favourites use list_favorites.',
-		inputSchema: { type: 'object', properties: { structured: {type:'boolean'}, project: {type:'string'} }, additionalProperties:false }
+		description: 'List projects and reviews. Set structured=true for IDs, parent projects, folder IDs, revisions and links. Includes version summaries and optional cover numbers. With structured=true and one exact project, include_paths=true returns local originals, pair references or unavailable. For favourites use list_favorites.',
+		inputSchema: { type: 'object', properties: { structured: {type:'boolean'}, project: {type:'string'}, include_paths: {type:'boolean',default:false} }, additionalProperties:false }
 	},
 	{
 		name: 'list_favorites',
@@ -782,7 +782,7 @@ function callTool(name, a) {
 		case 'manage_library':
 		case 'compare_versions':
 		case 'list_projects': {
-			if (name === 'list_projects' && a.project === undefined && !a.structured) return text(projectList());
+			if (name === 'list_projects' && a.project === undefined && !a.structured && (a.include_paths === undefined || a.include_paths === false)) return text(projectList());
 			const result = name === 'list_projects' ? projectTree(S, a) : libraryAction(S, name, a);
 			return { ...text(JSON.stringify(result)), structuredContent: result,
 				...(a.action === 'trash_versions' && !a.dry_run && result && 'ok' in result && !result.ok ? { isError: true } : {}) };

@@ -7,6 +7,12 @@ import { store, route, guardWrite, needOwner, body } from '#lib/server/app.js';
 export const PATCH = route(async (e) => {
 	guardWrite(e);
 	const d = await body(e);
+	if ('cover' in d) {
+		needOwner(e);
+		if (Object.keys(d).some(k => !['cover','rev'].includes(k)) || !Number.isSafeInteger(d.rev))
+			throw new HttpError(400, 'Choose only a cover and the current revision');
+		return json(store.setCover(e.params.pid!, e.params.aid!, d.cover as number | null, Number(d.rev)));
+	}
 	if ('title' in d) {
 		needOwner(e);
 		store.renameAsset(e.params.pid!, e.params.aid!, String(d.title || ''));

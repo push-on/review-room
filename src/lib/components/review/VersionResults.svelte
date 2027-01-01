@@ -43,6 +43,16 @@
 		failure = '';
 	});
 	const visible = $derived(choices.filter(v => selected.includes(v.n)));
+	async function setCover(cover: number | null) {
+		if (busy) return;
+		busy = true;
+		failure = '';
+		try {
+			await api('PATCH', '/api/projects/' + r.pid + '/assets/' + r.aid, { cover, rev: r.project.rev });
+			toast.success(cover === null ? 'Grid will use the latest version.' : 'Grid cover set to V' + cover);
+		} catch (e) { failure = errorText(e); }
+		finally { busy = false; }
+	}
 	async function review(dry_run: boolean) {
 		if (busy || !visible.length || (!dry_run && (!plan?.ok || plan.rev !== r.project.rev))) return;
 		const items = dry_run ? visible.map(v => ({asset:r.aid, version:v.n})) :
@@ -131,6 +141,7 @@
 			>
 				<MediaIcon kind={kindOf(version)} filename={version.name} format />
 				<b>v{version.n}</b>
+				{#if r.asset.cover === version.n}<span class="cover">Cover</span>{/if}
 				<span class="info">
 					<span class="cut">{version.summary || version.name}</span>
 					<span class="meta">
@@ -146,9 +157,24 @@
 		{/each}
 	</Command.List>
 </Command.Root>
+{#if manage && current !== undefined}
+	<div class="controls">
+		{#if r.asset.cover !== current}
+			<Button size="room" class="btn mini" variant="ghost" disabled={busy} onclick={() => setCover(current!)}>
+				Set V{current} as cover
+			</Button>
+		{/if}
+		{#if r.asset.cover}
+			<Button size="room" class="btn mini" variant="ghost" disabled={busy} onclick={() => setCover(null)}>
+				Clear cover (V{r.asset.cover})
+			</Button>
+		{/if}
+	</div>
+{/if}
 {/if}
 
 <style>
+	.cover { color:var(--iris); font-size:11px; }
 	.controls, .version-row { display:flex; align-items:center; gap:4px; }
 	.controls { flex-wrap:wrap; justify-content:space-between; }
 	.preview { padding:8px; overflow:auto; font-size:13px; overflow-wrap:anywhere; }

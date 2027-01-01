@@ -208,6 +208,9 @@ test('shared guests cannot use owner favourites or desktop file actions', {
 		req.end(data && JSON.stringify(data));
 	});
 	assert.equal((await guest('/api/info')).body.role, 'guest');
+	assert.equal((await guest('/api/projects/example/assets/cut',{cover:1,rev:store.require(id).rev},'PATCH')).status,403);
+	assert.equal((await guest('/api/storage',{action:'trash-versions',project:id,rev:store.require(id).rev,
+		items:[{asset:'cut',version:1}]})).status,403);
 	const library = await guest('/');
 	assert.equal(library.status, 200);
 	assert.doesNotMatch(library.body, /aria-label="(Selection|Move to Trash|Delete permanently)"/);

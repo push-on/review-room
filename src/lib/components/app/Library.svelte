@@ -51,6 +51,7 @@
 		type Summary,
 		type Status
 	} from '#lib/types.js';
+	import { coverVersion } from '#lib/history.js';
 	import Brand from './Brand.svelte';
 	import Menu from './Menu.svelte';
 	import Gear from 'phosphor-svelte/lib/GearSixIcon';
@@ -89,6 +90,7 @@
 		open: number;
 		first?: string;
 		poster?: string | null;
+		coverKind?: Kind;
 		preview?: Summary['preview'];
 		updated: string;
 		size: number;
@@ -148,6 +150,7 @@
 		const p = project;
 		return p.assets.filter(a => query.trim() || (a.folder && folderIds.has(a.folder) ? a.folder : '') === folder).map((a) => {
 			const v = a.versions.at(-1)!;
+			const cover = coverVersion(a) || v;
 			const note = p.queue?.find((c) => c.asset === a.id);
 			const href = '/p/' + p.id + '/a/' + a.id;
 			return {
@@ -159,7 +162,8 @@
 				href,
 				open: a.open || 0,
 				first: note ? href + '?v=' + note.v + '&c=' + note.id + '&queue=1' : '',
-				poster: !v.unavailable && v.poster ? media(p.id, a.id, v.poster) : '',
+				poster: !cover.unavailable && cover.poster ? media(p.id, a.id, cover.poster) : '',
+				coverKind: kindOf(cover),
 				updated: v.activity || v.created,
 				detail: v.w && v.h ? `${v.w} × ${v.h}` : v.rate ? `${v.rate / 1000} kHz` : kinds[kindOf(v)],
 				duration: still(v) ? undefined : v.dur,
@@ -501,13 +505,13 @@
 										data-w={item.source?.w} data-h={item.source?.h}
 										data-offline={item.missing || item.source?.image?.areas?.length || item.source?.pair?.areas?.length ? '' : undefined}
 										onclick={(event) => openOrSelect(event, item)}>
-										<div class="poster" class:sound={item.kind === 'audio'}>
+										<div class="poster" class:sound={item.coverKind === 'audio'}>
 											{#if !project}
 												<ProjectCover tiles={item.preview} />
 											{:else if item.poster}
 												<img loading="lazy" decoding="async" src={item.poster} alt="" draggable={owner ? false : undefined} />
 											{:else if item.missing}<Alert />
-											{:else if project && item.kind === 'audio'}
+											{:else if project && item.coverKind === 'audio'}
 												<svg class="wave-cover" aria-hidden="true" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={wavePath} /></svg>
 											{:else}<KindIcon />{/if}
 											{#if project && item.version}<span class="tag version">

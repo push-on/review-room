@@ -473,6 +473,7 @@ export function trashVersions(store, { project, rev, items, dry_run = false }) {
 		for (const [id, numbers] of groups) {
 			const a = assetOf(p, id);
 			reserveNumbers(p, a);
+			if (numbers.has(a.cover)) delete a.cover;
 			a.versions = a.versions.filter((/** @type {any} */ v) => !numbers.has(v.n));
 		}
 		p.comments = p.comments.filter((/** @type {any} */ c) => !groups.get(c.asset)?.has(c.v));
@@ -629,6 +630,7 @@ export function restore(store, id) {
 			let asset = assetOf(p, saved.id);
 			if (!asset) {
 				asset = { ...saved, versions: [] };
+				if (m.selectedVersion) delete asset.cover;
 				if (asset.folder && !p.folders?.some((/** @type {any} */ f) => f.id === asset.folder)) delete asset.folder;
 				p.assets.push(asset);
 			}

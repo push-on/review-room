@@ -43,6 +43,25 @@ Each line below is an example argument object for **manage_library**. Substitute
 - Use `list_comments` with `structured: true`. Check each thread and pin. Use `get_frame` for visual feedback, review audio at the specified time and verify changes before resolving.
 - For requested offline transcription, check `get_transcript` first and explicitly pass `provider: "local"` and `consent: true` on `generate_transcript`. Do not substitute a paid or cloud model.
 
+## Local thumbnails and originals
+
+A cover changes the grid thumbnail only. The latest version still opens by default. Use the active version in the picker to set the cover or clear it. Removing a pinned version clears the choice. A restore keeps the current choice.
+
+Use `manage_library` with the current project revision to guard against concurrent edits. Read the new revision after each change.
+
+```jsonl
+{"action":"set_cover","project":"winter","asset":"hero","version":7,"rev":40}
+{"action":"clear_cover","project":"winter","asset":"hero","rev":41}
+```
+
+Pass `summary` on the existing upload tools. The version picker displays it and searches it. Structured `list_projects` returns each version's `summary` and the asset's explicit `cover` number, or null for latest. For original paths use this local MCP request only when needed.
+
+```json
+{"project":"winter","structured":true,"include_paths":true}
+```
+
+The optional fields are `file` and, for a pair, `reference_file`. If the original or its paired reference cannot be verified, the version reports `unavailable: true`. Keep these paths local. They are absent by default.
+
 ## Remove only requested reviews
 
 For a single rejected version, read the asset with `list_projects` and `structured: true`. Call `manage_library` with `action: "trash_version"`, `project`, `asset`, numeric `version` and current project `rev`. Keep the returned `trash_id` for restore. Refresh the revision before each request. This preserves version numbers and moves only the selected version and its feedback. Individual versions are restore-only. Protected versions, attached references, pending recovery copies and the last version cannot be moved this way. Never broaden a version request to an asset.

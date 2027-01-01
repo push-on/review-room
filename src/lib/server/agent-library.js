@@ -1,3 +1,4 @@
+import { originalPaths } from './favorites.js';
 import { Store, HttpError } from './core.js';
 import { inventory, trashVersions, trashVersion, removeSelection, restore, purge } from './retention.js';
 
@@ -13,6 +14,8 @@ const operations = {
 	move_folder: ['project', 'folder', 'parent'],
 	remove_folder: ['project', 'folder'],
 	move_asset: ['project', 'asset', 'parent'],
+	set_cover: ['project', 'asset', 'version', 'rev?'],
+	clear_cover: ['project', 'asset', 'rev?'],
 	trash_versions: ['project', 'rev', 'items', 'dry_run?'],
 	trash_version: ['project', 'asset', 'version', 'rev'],
 	trash_asset: ['project', 'asset', 'rev'],
@@ -25,7 +28,7 @@ const operations = {
 export const libraryTools = [
 	{
 		name: 'manage_library',
-		description: 'Organize local reviews by exact ID. Only perform requested changes. Use list_projects with structured=true first. For create_project and move_project parent is a project ID. For folders and move_asset parent is a folder ID in the same project. Use an empty parent for root. remove_folder requires an empty folder. For trash_versions pass project, current rev, explicit items [{asset, version}] and optional dry_run to inspect blockers and comments. Remove only requested rejected versions. Use trash_version with project, asset, version and current rev for one rejected version on a multi-version asset. Restore only. Never broaden to an asset. For trash_project or trash_asset supply current project rev. For restore or purge use trash_id from list_trash. Purge requires explicit permanent deletion authorization for that exact entry. Never deletes linked originals.',
+		description: 'Organize local reviews by exact ID. Only perform requested changes. Use list_projects with structured=true first. For create_project and move_project parent is a project ID. For folders and move_asset parent is a folder ID in the same project. Use an empty parent for root. remove_folder requires an empty folder. Use set_cover with project, asset and version or clear_cover with project and asset. Supply rev to guard edits. For trash_versions pass project, current rev, explicit items [{asset, version}] and optional dry_run to inspect blockers and comments. Remove only requested rejected versions. Use trash_version with project, asset, version and current rev for one rejected version on a multi-version asset. Restore only. Never broaden to an asset. For trash_project or trash_asset supply current project rev. For restore or purge use trash_id from list_trash. Purge requires explicit permanent deletion authorization for that exact entry. Never deletes linked originals.',
 		inputSchema: {
 			type: 'object', additionalProperties: false, required: ['action'],
 			properties: {
@@ -51,13 +54,18 @@ export const libraryTools = [
 
 /** @param {Store} store @param {Args} args */
 export function projectTree(store, args) {
+	if ((args.include_paths !== undefined && typeof args.include_paths !== 'boolean') ||
+		(args.include_paths && (args.structured !== true || !args.project)))
+		throw new HttpError(400, 'Original paths require structured=true and one exact local project');
 	const projects = (args.project !== undefined ? [store.require(args.project)] : store.ids().map(pid => store.snapshot(pid)))
 		.map(p => ({
 			id: p.id, title: p.title, rev: p.rev, parent: p.parent || '', folders: p.folders || [],
 			assets: p.assets.map((/** @type {any} */ a) => ({
-				id: a.id, title: a.title, folder: a.folder || '',
+				id: a.id, title: a.title, folder: a.folder || '', cover: a.cover ?? null,
 				versions: a.versions.map((/** @type {any} */ v) => ({
 					n: v.n, kind: v.pair ? 'pair' : v.kind || 'video', name: v.name, status: v.status,
+					summary: v.summary || '',
+					...(args.include_paths ? originalPaths(store, p.id, a.id, v) : {}),
 					url: '/p/' + p.id + '/a/' + a.id + '?v=' + v.n
 				}))
 			}))
@@ -98,6 +106,9 @@ export function libraryAction(store, tool, a) {
 		case 'rename_project':
 			store.renameProject(a.project,a.title);
 			break;
+		case 'set_cover':
+		case 'clear_cover':
+			return store.setCover(a.project, a.asset, a.action === 'set_cover' ? a.version : null, a.rev);
 		case 'trash_versions':
 			return trashVersions(store, { project: a.project, rev: a.rev, items: a.items, dry_run: a.dry_run });
 		case 'trash_version': {

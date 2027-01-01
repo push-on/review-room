@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
+import { favoriteState, updateFavorites } from '../src/lib/server/favorites.js';
 import { Store } from '../src/lib/server/core.js';
 import {
 	inventory,
@@ -130,6 +131,27 @@ test('bulk preview and invalid sets leave all project files and Trash unchanged'
 	assert.match(trashVersions(store,{...request,rev:store.require(pid).rev,
 		items:Array.from({length:8},(_,i)=>({asset:aid,version:i+1}))}).blockers.join(' '),/last version/);
 	assert.deepEqual(snapshot(),all);
+});
+
+test('cover changes preserve feedback and status, reject stale edits and fall back on removal',t=>{
+	const {store,pid,aid,request}=bulkFixture(t);
+	const before=store.require(pid);
+	const star=updateFavorites(store,{key:pid+'/'+aid,favorite:true});
+	assert.throws(()=>store.setCover(pid,aid,99));
+	assert.throws(()=>store.setCover(pid,aid,0));
+	store.setCover(pid,aid,8,request.rev);
+	assert.throws(()=>store.setCover(pid,aid,null,request.rev),/changed/);
+	const covered=store.require(pid);
+	assert.deepEqual(covered.assets[0].versions,before.assets[0].versions);
+	assert.deepEqual(covered.comments,before.comments);
+	store.edit(pid,p=>{p.assets[1].references=[{asset:aid,version:7}]});
+	const moved=trashVersions(store,{...request,rev:store.require(pid).rev});
+	const p=store.require(pid);
+	assert.ok(moved.ok);
+	assert.equal(p.assets[0].cover,undefined);
+	assert.equal(p.assets[0].versions.at(-1).n,7);
+	assert.deepEqual(p.assets[1].references,[{asset:aid,version:7}]);
+	assert.deepEqual(favoriteState(store),star);
 });
 
 test('bulk Trash has one commit and independent restore IDs including pins, drawings and replies',t=>{
