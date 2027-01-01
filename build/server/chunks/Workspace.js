@@ -4231,6 +4231,7 @@ var SmartSnap = class {
 // src/lib/client/playback.svelte.ts
 var Track = class {
 	el;
+	stopProxy;
 	duration = 0;
 	peaks;
 	peakError = "";
@@ -4272,6 +4273,7 @@ var Track = class {
 	splitter;
 	merger;
 	setChannel(value) {
+		this.stopProxy?.(true);
 		if (!this.el) return;
 		try {
 			if (!this.audio) {
@@ -4298,6 +4300,7 @@ var Track = class {
 		}
 	}
 	unload() {
+		this.stopProxy?.(false);
 		if (this.el) {
 			this.el.pause();
 			this.el.removeAttribute("src");
@@ -4408,12 +4411,17 @@ var Playback = class {
 	}
 	mix() {
 		for (const i of [0, 1]) {
-			const el = this.tracks[i].el;
+			const track = this.tracks[i];
+			if (track.stopProxy && track.el?.playbackRate !== prefs.rate) track.stopProxy(this.playing);
+			const el = track.el;
 			if (!el) continue;
 			el.volume = within(prefs.volume / 100, 0, 1);
 			el.playbackRate = within(prefs.rate, .25, 4);
 			el.muted = prefs.muted || this.sound !== i || this.reversed;
 		}
+	}
+	canProxy(i) {
+		return this.playing && !this.dragging && !this.reversed && !this.seekRaf && !this.gap(i);
 	}
 	master() {
 		if (!this.versions[1]) return 0;
@@ -4476,6 +4484,7 @@ var Playback = class {
 		if (this.clock < this.origin || this.clock > this.origin + this.span) this.origin = within(this.clock - this.span * .12, 0, this.max - this.span);
 	}
 	seek(time, lazy = false) {
+		for (const t of this.tracks) t.stopProxy?.(false);
 		this.clock = within(time, 0, this.max);
 		this.follow();
 		if (lazy) {
@@ -4552,6 +4561,7 @@ var Playback = class {
 			this.follow();
 		}
 		this.playing = false;
+		for (const t of this.tracks) t.stopProxy?.(false);
 		this.reversed = false;
 		this.mix();
 		if (time != null && this.versions[1]) this.sync(true, this.lastMaster === 0 ? 1 : 0);
@@ -15089,6 +15099,12 @@ function Player($$renderer, $$props) {
 		if (r.audio) $$renderer.push(`<!--[0--><audio preload="auto" class="svelte-1yib8gw"></audio>`);
 		else {
 			$$renderer.push(`<!--[-1--><video data-probe-source="" playsinline="" preload="auto"${attr("poster", poster())} class="svelte-1yib8gw"${attr_style("", { filter: r.aids && r.grayscale ? "grayscale(1)" : void 0 })}></video> `);
+			if (r.owner) {
+				$$renderer.push(`<!--[0--><div class="playback-copy svelte-1yib8gw" hidden=""></div> `);
+				$$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
 			if (track().showCaptions && track().captions) {
 				$$renderer.push("<!--[0-->");
 				await_block($$renderer, import("./Captions.js"), () => {}, ({ default: Captions }) => {

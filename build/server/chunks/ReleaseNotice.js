@@ -50,11 +50,9 @@ function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { history = false } = $$props;
 		const lines = [
-			"Select rejected versions in the version picker and review affected comments before moving them to Trash.",
-			"Hide rejected versions or restore individual versions with their notes, drawings and replies.",
-			"Set a grid cover without changing which version opens for playback.",
-			"Open reviews switch to the latest remaining version after removal. Old links still identify the original version.",
-			"Local agents can preview bulk cleanup, choose covers and read summaries and optional original file paths."
+			"Fast 4K playback can prepare a continuous 720p copy as soon as you start playing above 2×. Pause or step to inspect the original.",
+			"Auto playback uses local FFmpeg and falls back to the original when a copy is unavailable. Choose Original only in Storage to disable playback copies.",
+			"Storage now shows one shared drive budget for playback copies, posters, tiles and waveforms. Clear unused cache without removing reviews or original files."
 		];
 		const version = derived(() => page.data.version);
 		const key = derived(() => "rr:release:" + page.data.library);

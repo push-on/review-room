@@ -1,5 +1,5 @@
 import { r as json } from "../../../../../../../../chunks/exports.js";
-import { S as openScribeKeys, V as HttpError, a as guardWrite, b as startTranscript, c as needOwner, f as store, l as route, r as body, x as transcriptStatus, y as cancelTranscript } from "../../../../../../../../chunks/app.js";
+import { H as HttpError, S as openScribeKeys, a as guardWrite, b as startTranscript, c as needOwner, f as store, l as route, r as body, x as transcriptStatus, y as cancelTranscript } from "../../../../../../../../chunks/app.js";
 // src/routes/api/projects/[pid]/assets/[aid]/transcript/+server.ts
 var headers = { "cache-control": "private, no-store" };
 var GET = route((e) => {

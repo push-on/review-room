@@ -3,12 +3,12 @@ import fs, { watchFile } from "node:fs";
 import path from "node:path";
 import { n as cleanChanges, r as coverVersion } from "./history.js";
 import crypto, { createHash } from "node:crypto";
-import { freemem } from "node:os";
+import { Worker, threadId } from "node:worker_threads";
+import os, { freemem } from "node:os";
 import { execFile, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { a as TOOLS, l as markStyle, o as bounds, r as localPaths, s as drawShapes, u as paintPin } from "./local-paths.js";
 import { EventEmitter } from "node:events";
-import { Worker } from "node:worker_threads";
 import { promisify } from "node:util";
 import { pipeline } from "node:stream/promises";
 import { gunzipSync } from "node:zlib";
@@ -189,7 +189,9 @@ function checkLink(record) {
 /** @type {import('../types.js').Settings} */
 var defaults = {
 	limitGB: 0,
-	cacheGB: 0,
+	cacheGB: 10,
+	cacheEnabled: true,
+	playback: "auto",
 	freeGB: 0,
 	warning: 80,
 	mode: "link",
@@ -227,7 +229,13 @@ function validate(old, next) {
 		if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max || !key.endsWith("GB") && !Number.isInteger(value)) throw new HttpError(400, `Invalid ${key} value`);
 		s[key] = value;
 	}
+	s.cacheGB = s.cacheGB > 0 ? Math.min(10, s.cacheGB) : 10;
+	if ("playback" in next) {
+		if (next.playback !== "auto" && next.playback !== "original") throw new HttpError(400, "Unknown playback mode");
+		s.playback = next.playback;
+	}
 	for (const key of [
+		"cacheEnabled",
 		"cleanup",
 		"inactive",
 		"purge"
@@ -246,6 +254,8 @@ function validate(old, next) {
 /** Regenerable files only. No source files, even when an image is a PNG. */
 var TILE_FILE = /^(render|reference)\.(\d+)\.(\d+)\.png$/;
 var EXTRA_FILE = /^v\d+\.(peaks\.json|proxy\.mp4)$/;
+var CACHE_FILE = /^[a-f0-9]{64}\.(?:tile|poster|peaks|segment)$/;
+var PART = /^([a-f0-9]{64}\.(?:tile|poster|peaks|segment))\.(\d+)\.(\d+)\.([a-f0-9]{10})\.(\d+)\.part$/;
 var POSTER = /^(v\d+\.jpg|poster\.jpg)$/;
 /** @param {string} root */
 function disk(root) {
@@ -268,8 +278,11 @@ function scan(root) {
 	const shared = /* @__PURE__ */ new Map();
 	/** @type {{file:string, stamp:number, size:number, links:number}[]} */
 	const cache = [];
+	/** @type {string[]} Legacy temporary previews are charged but never evicted. */
+	const retainedCache = [];
 	/** @type {Map<string,number>} */
 	const jobs = /* @__PURE__ */ new Map();
+	let cachePending = 0;
 	let evictable = 0, cacheUsed = 0;
 	/** Known media records bound the cache eviction list. A matching suffix in
 	* an unrelated folder is never sufficient to make a file expendable. */
@@ -281,7 +294,11 @@ function scan(root) {
 		const key = top === "trash" ? "trash/" + pid : top === "projects" && media === "media" && leaf?.match(/^v(\d+)\./) ? pid + "/" + aid + "/" + leaf.split(".")[0].slice(1) : "";
 		const name = path.basename(file);
 		const kind = versions.get(key);
-		const cached = !!kind && top === "projects" && media === "media" && (depth === 6 && (kind === "pair" || kind === "image") && leaf.endsWith("." + kind) && TILE_FILE.test(nested) || depth === 5 && (kind === "video" || kind === "audio") && EXTRA_FILE.test(leaf));
+		if (top === "projects" && media === "media" && /^(?:v\d+\.(?:jpg|proxy\.mp4|peaks\.json)|poster\.jpg|(?:render|reference)\.\d+\.\d+\.png)\.[a-f0-9]+\.tmp$/.test(name)) retainedCache.push(file);
+		const managedCache = top === ".rr-cache" && depth === 2 && (CACHE_FILE.test(name) || PART.test(name));
+		const partial = managedCache && PART.exec(name);
+		if (partial && alive(Number(partial[2]))) cachePending += Math.max(0, Number(partial[3]) - stat.size);
+		const cached = managedCache || !!kind && top === "projects" && media === "media" && (depth === 6 && (kind === "pair" || kind === "image") && leaf.endsWith("." + kind) && (TILE_FILE.test(nested) || nested === "poster.jpg") || depth === 5 && (kind === "video" || kind === "audio") && (EXTRA_FILE.test(leaf) || POSTER.test(leaf)));
 		const category = top === "trash" ? "trash" : top === "tmp" || top === ".jobs" || aid === ".incoming" ? "temporary" : cached || key && POSTER.test(name) ? "previews" : !key || name.endsWith(".json") ? "records" : "media";
 		const size = stat.size;
 		if (top === ".jobs" && pid) jobs.set(pid, (jobs.get(pid) || 0) + size);
@@ -336,7 +353,8 @@ function scan(root) {
 	for (const name of [
 		".jobs",
 		"trash",
-		"tmp"
+		"tmp",
+		".rr-cache"
 	]) walk(managed(root, name), measure);
 	/** @type {Map<string,{keys:string[],bytes:number}>} */
 	const bundles = /* @__PURE__ */ new Map();
@@ -371,43 +389,29 @@ function scan(root) {
 		used,
 		free: disk(root),
 		reserved,
+		cachePending,
 		active,
 		sizes,
 		reclaim,
 		bundles: [...bundles.values()],
 		cache,
+		retainedCache,
 		evictable,
 		cacheUsed
 	};
 }
 /** @param {ReturnType<typeof scan>} report @param {typeof defaults} policy @param {number} extra */
 function capacity(report, policy, extra) {
-	const required = extra + report.reserved;
+	const required = extra + report.reserved + report.cachePending;
 	const limit = policy.limitGB ? Math.floor(policy.limitGB * GB) - report.used : 1e400;
 	return Math.floor(Math.min(limit, report.free - policy.freeGB * GB) - required);
 }
-/** Caller holds the library lock. @param {string} root @param {ReturnType<typeof scan>} info @param {number} target */
-function evict(root, info, target) {
-	let freed = 0;
-	for (const item of info.cache.sort((a, b) => a.stamp - b.stamp)) {
-		if (freed >= target) break;
-		const f = managed(root, ...path.relative(root, item.file).split(path.sep));
-		const stat = fs.lstatSync(f, { throwIfNoEntry: false });
-		if (!stat?.isFile() || stat.mtimeMs !== item.stamp) continue;
-		try {
-			fs.unlinkSync(f);
-			if (stat.nlink === 1) freed += stat.size;
-		} catch {}
-	}
-	return freed;
-}
 /** Caller holds the library lock. Throws before any original media is committed.
-* @param {string} root @param {number} extra @param {number} [cacheBytes] */
-function ensureCapacity(root, extra, cacheBytes = 0) {
+* @param {string} root @param {number} extra */
+function ensureCapacity(root, extra) {
 	const cfg = settings(root);
 	if (!Number.isSafeInteger(extra) || extra < 0) throw new HttpError(400, "Invalid reservation size");
-	if (cacheBytes && cfg.cacheGB && cacheBytes > cfg.cacheGB * 1e9) return false;
-	if (!cfg.limitGB && (!cfg.cacheGB || !cacheBytes)) {
+	if (!cfg.limitGB && !entries(managed(root, ".rr-cache")).some((d) => PART.test(d.name))) {
 		let pending = 0;
 		for (const d of entries(managed(root, ".jobs"))) {
 			if (!d.isDirectory() || !/^[0-9a-f]{20}$/.test(d.name)) continue;
@@ -415,13 +419,9 @@ function ensureCapacity(root, extra, cacheBytes = 0) {
 		}
 		if (disk(root) > extra + pending + cfg.freeGB * 1e9 + 16777216) return true;
 	}
-	let info = scan(root);
-	const overflow = cfg.cacheGB && cacheBytes ? info.cacheUsed + cacheBytes - cfg.cacheGB * GB : 0;
-	const excess = Math.max(overflow, -capacity(info, cfg, extra));
-	if (excess > 0 && evict(root, info, excess)) info = scan(root);
-	const left = capacity(info, cfg, extra);
+	const left = capacity(scan(root), cfg, extra);
 	if (left < 0) throw new HttpError(507, `Need ${Math.ceil(-left / 1e6)} MB more space. Link the source, empty Trash or adjust the storage limit.`);
-	return !cfg.cacheGB || !cacheBytes || info.cacheUsed + cacheBytes <= cfg.cacheGB * 1e9;
+	return true;
 }
 /** @param {string} root @param {string} project @param {number} size @param {string} [exclusive] */
 function reserve(root, project, size, exclusive) {
@@ -464,6 +464,283 @@ function reapJobs(root) {
 		const dir = managed(root, ".jobs", d.name);
 		const job = readJSON(path.join(dir, "reserve.json"));
 		if (job && !alive(job.process)) release(root, dir);
+	}
+}
+// src/lib/server/cache.js
+/** @param {unknown} value */
+var keyOfCache = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+/** @param {string} input */
+function identity(input) {
+	const s = fs.statSync(input, { bigint: true });
+	if (!s.isFile()) throw new HttpError(404, "Original unavailable");
+	return [
+		s.dev,
+		s.ino,
+		s.size,
+		s.mtimeNs
+	].map(String);
+}
+/** @param {string} root @param {string} name */
+function cachePath(root, name) {
+	if (!CACHE_FILE.test(name) && !PART.test(name)) throw new Error("Invalid cache key");
+	return managed(root, ".rr-cache", name);
+}
+/** @param {string} root */
+function device(root) {
+	const stat = fs.statSync(root, { bigint: true });
+	const block = fs.statfsSync(root).bsize;
+	if (!stat.dev || !Number.isSafeInteger(block) || block < 512) throw new Error("Unknown allocation unit");
+	const base = process.env.REVIEWROOM_CACHE_INDEX || path.join(process.env.LOCALAPPDATA || process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state"), "ReviewRoom", "drives");
+	const index = path.join(base, String(stat.dev));
+	fs.mkdirSync(index, {
+		recursive: true,
+		mode: 448
+	});
+	return {
+		index,
+		block,
+		dev: stat.dev
+	};
+}
+/** @template T @param {string} root @param {(d:ReturnType<typeof device>)=>T} fn */
+function locked(root, fn) {
+	const d = device(root);
+	return withLock(managed(d.index, "drive.lock"), () => withLock(managed(root, ".lock"), () => fn(d)));
+}
+/** @param {number} bytes @param {number} block */
+var rounded = (bytes, block) => Math.ceil(bytes / block) * block;
+/** @param {string} root @param {ReturnType<typeof device>} d */
+function reconcile(root, d) {
+	const local = fs.realpathSync(root);
+	const roots = /* @__PURE__ */ new Set([local]);
+	const record = managed(d.index, keyOfCache(local) + ".root");
+	const blocked = record + ".blocked";
+	let unknown = false;
+	const seen = /* @__PURE__ */ new Set();
+	let used = 0, reserved = 0, proxies = 0, encoder = false, pendingDisk = 0;
+	let limit = 10 * GB, headroom = 2 * GB;
+	const policy = settings(root);
+	const round = (n) => rounded(n, d.block);
+	/** @type {{file:string,stamp:number,size:number,logical:number,orphan:boolean,ino:bigint}[]} */
+	const candidates = [];
+	for (const entry of entries(d.index)) {
+		if (/^[a-f0-9]{64}\.root\.blocked$/.test(entry.name) && entry.name !== path.basename(blocked)) unknown = true;
+		if (!/^[a-f0-9]{64}\.root$/.test(entry.name)) continue;
+		const file = managed(d.index, entry.name);
+		const dir = fs.readFileSync(file, "utf8");
+		if (!path.isAbsolute(dir) || keyOfCache(dir) + ".root" !== entry.name) throw new Error("Unknown cache participant");
+		const stat = fs.lstatSync(dir, {
+			bigint: true,
+			throwIfNoEntry: false
+		});
+		if (stat && (stat.isSymbolicLink() || !stat.isDirectory() || stat.dev !== d.dev || fs.realpathSync(dir) !== dir)) throw new Error("Cache volume changed");
+		if (stat) roots.add(dir);
+		if (fs.statSync(file, { bigint: true }).dev === d.dev) used += round(Buffer.byteLength(dir));
+	}
+	const info = scan(local);
+	for (const dir of roots) {
+		const inspect = () => {
+			const cfg = dir === local ? policy : settings(dir);
+			limit = Math.min(limit, Math.floor(cfg.cacheGB * GB));
+			headroom = Math.max(headroom, cfg.freeGB * GB);
+			const report = dir === local ? info : scan(dir);
+			pendingDisk += report.reserved;
+			/** @param {string} file @param {boolean} trash */
+			function charge(file, trash) {
+				const st = fs.lstatSync(file, { bigint: true });
+				if (!st.isFile() || st.dev !== d.dev || !st.ino) throw new Error("Cannot identify cache allocation");
+				const name = path.basename(file);
+				const part = PART.exec(name);
+				const orphan = !!part && !alive(Number(part[2]));
+				const size = Math.max(round(Number(st.size)), Number(st.blocks) * 512);
+				if (!Number.isSafeInteger(size)) throw new Error("Unknown file allocation");
+				if (part && !orphan) {
+					const ceiling = Number(part[3]);
+					if (!Number.isSafeInteger(ceiling)) throw new Error("Invalid reservation");
+					reserved += Math.max(0, ceiling - size);
+					if (part[1].endsWith(".segment")) encoder = true;
+				}
+				if (seen.has(st.ino)) return;
+				seen.add(st.ino);
+				used += size;
+				if (name.includes(".segment") || name.endsWith(".proxy.mp4")) proxies += size;
+				if (dir === local && !trash && st.nlink === 1n && (!part || orphan)) candidates.push({
+					file,
+					stamp: Number(st.mtimeMs),
+					size,
+					logical: Number(st.size),
+					orphan,
+					ino: st.ino
+				});
+			}
+			for (const file of report.retainedCache) charge(file, true);
+			for (const entry of report.cache) charge(entry.file, false);
+			for (const area of [
+				"trash",
+				".jobs",
+				"tmp"
+			]) walk(managed(dir, area), (file) => {
+				if (/(?:^|[\\/])(?:v\d+\.(?:proxy\.mp4|jpg|peaks\.json)|poster\.jpg|(?:render|reference)\.\d+\.\d+\.png)(?:\.[a-f0-9]+\.tmp)?$/.test(file)) charge(file, true);
+			});
+		};
+		if (dir === local) inspect();
+		else withLock(managed(dir, ".lock"), inspect);
+	}
+	if (!fs.existsSync(record)) {
+		const cost = round(Buffer.byteLength(local));
+		if (used + reserved + cost <= limit && info.free >= headroom + reserved + pendingDisk + cost) {
+			fs.writeFileSync(record, local, {
+				flag: "wx",
+				mode: 384
+			});
+			if (fs.statSync(record, { bigint: true }).dev === d.dev) used += cost;
+		}
+	}
+	if (!fs.existsSync(record)) {
+		if (!fs.existsSync(blocked)) fs.closeSync(fs.openSync(blocked, "wx"));
+	} else if (fs.existsSync(blocked)) fs.unlinkSync(blocked);
+	const free = info.free - pendingDisk - reserved - headroom;
+	const quota = policy.limitGB ? Math.floor(policy.limitGB * GB) - info.used - info.reserved - info.cachePending : 1e400;
+	return {
+		used,
+		reserved,
+		proxies,
+		limit,
+		encoder,
+		free,
+		quota,
+		policy,
+		candidates,
+		unknown,
+		registered: !unknown && fs.existsSync(record)
+	};
+}
+/** @param {string} root @param {ReturnType<typeof device>} d @param {number} [need] @param {boolean} [all] @param {number} [shortfall] */
+function clean(root, d, need = 0, all = false, shortfall = 0) {
+	let state = reconcile(root, d);
+	const { used, reserved, limit, free, quota, candidates } = state;
+	const total = used + reserved;
+	const goal = all ? 1e400 : Math.max(shortfall, total >= limit * .9 ? total - limit * .8 : 0, total + need - limit, need ? need - free : 0, need ? need - quota : 0);
+	let freed = 0, changed = false;
+	for (const c of candidates.sort((a, b) => Number(b.orphan) - Number(a.orphan) || a.stamp - b.stamp)) {
+		if (!c.orphan && freed >= goal) break;
+		const f = managed(root, ...path.relative(root, c.file).split(path.sep));
+		const st = fs.lstatSync(f, {
+			bigint: true,
+			throwIfNoEntry: false
+		});
+		if (!st?.isFile() || st.nlink !== 1n || st.ino !== c.ino || Number(st.mtimeMs) !== c.stamp) continue;
+		try {
+			fs.unlinkSync(f);
+			freed += c.size;
+			changed = true;
+		} catch {}
+	}
+	if (changed) state = reconcile(root, d);
+	return {
+		state,
+		freed: Math.max(0, used - state.used)
+	};
+}
+/** Read an entire bounded object under the eviction lock. The HTTP response then owns a memory copy.
+* @param {string} root @param {string} file */
+function readCache(root, file) {
+	try {
+		return locked(root, () => {
+			const safe = managed(root, ...path.relative(root, file).split(path.sep));
+			const st = fs.lstatSync(safe, { throwIfNoEntry: false });
+			if (!st?.isFile() || st.size > 33554432) return;
+			const data = fs.readFileSync(safe);
+			if (st.nlink === 1) try {
+				fs.utimesSync(safe, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
+			} catch {}
+			return data;
+		});
+	} catch {
+		return;
+	}
+}
+/** @param {string} root @param {string} file @param {number} max */
+function reserveCache(root, file, max) {
+	const name = path.basename(file);
+	if (file !== cachePath(root, name) || !CACHE_FILE.test(name) || !Number.isSafeInteger(max) || max <= 0) throw new HttpError(400, "Invalid cache reservation");
+	return locked(root, (d) => {
+		const proxy = name.endsWith(".segment");
+		const cfg = settings(root);
+		if (!cfg.cacheEnabled || proxy && cfg.playback === "original") throw new HttpError(403, "Original only");
+		const ceiling = rounded(max, d.block) + 2 * d.block;
+		if (ceiling > cfg.cacheGB * 1e9) throw new HttpError(507, "Cache full");
+		const { state: s } = clean(root, d, ceiling);
+		if (proxy && s.encoder) throw new HttpError(409, "Encoder busy");
+		if (!s.registered || s.used + s.reserved + ceiling > s.limit || Math.min(s.free, s.quota) < ceiling) throw new HttpError(507, "Cache full");
+		const dir = managed(root, ".rr-cache");
+		fs.mkdirSync(dir, { recursive: true });
+		if (fs.statSync(dir, { bigint: true }).dev !== d.dev) throw new HttpError(507, "Cache volume changed");
+		const tmp = cachePath(root, name + "." + process.pid + "." + ceiling + "." + newId() + "." + threadId + ".part");
+		const fd = fs.openSync(tmp, "wx", 384);
+		let bytes = 0, closed = false;
+		const close = () => {
+			if (!closed) {
+				fs.closeSync(fd);
+				closed = true;
+			}
+		};
+		return {
+			/** @param {Uint8Array} chunk */
+			write(chunk) {
+				if (closed || bytes + chunk.byteLength > max) throw new HttpError(507, "Cache full");
+				let n = 0;
+				while (n < chunk.length) {
+					const written = fs.writeSync(fd, chunk, n, chunk.length - n);
+					if (!written) throw new HttpError(507, "Cache full");
+					n += written;
+					bytes += written;
+				}
+			},
+			/** @param {()=>boolean} valid */
+			finish(valid) {
+				close();
+				return locked(root, (d) => {
+					const s = reconcile(root, d);
+					if (!s.registered || !bytes || !valid() || !s.policy.cacheEnabled || proxy && s.policy.playback !== "auto" || s.used + s.reserved > s.limit || Math.min(s.free, s.quota) < 0) throw new HttpError(507, "Cache unavailable");
+					if (fs.existsSync(file)) fs.unlinkSync(tmp);
+					else fs.renameSync(tmp, file);
+					if (!proxy && s.used + s.reserved >= s.limit * .9) try {
+						clean(root, d);
+					} catch {}
+				});
+			},
+			cancel() {
+				close();
+				locked(root, () => {
+					if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+				});
+			}
+		};
+	});
+}
+/** Worker exit is stronger evidence than the owning process still being alive.
+* @param {string} root @param {number} id */
+function releaseWorkerCache(root, id) {
+	locked(root, () => {
+		for (const entry of entries(managed(root, ".rr-cache"))) {
+			const m = PART.exec(entry.name);
+			if (m && Number(m[2]) === process.pid && Number(m[5]) === id && entry.isFile()) fs.unlinkSync(cachePath(root, entry.name));
+		}
+	});
+}
+/** Retry an over-budget import only after releasing its library lock.
+* @param {string} root @param {string} project @param {number} size */
+function reserveImport(root, project, size) {
+	try {
+		return reserve(root, project, size);
+	} catch (error) {
+		if (!(error instanceof HttpError) || error.code !== 507) throw error;
+		locked(root, (d) => {
+			const shortfall = -capacity(scan(root), settings(root), size + 1024);
+			if (shortfall > 0) clean(root, d, 0, false, shortfall);
+		});
+		return reserve(root, project, size);
 	}
 }
 // src/lib/server/media.js
@@ -775,21 +1052,6 @@ function twin(store, source, sameFile = false) {
 		}
 	}
 }
-/** For a managed copy reuse only generated files paired with the very
-* same immutable source. Never link to a file outside the library.
-* @param {{file:string;side:string}|undefined} origin @param {string} leaf @param {string} dest */
-function reuseTile(origin, leaf, dest) {
-	if (!origin || !TILE_FILE.test(leaf)) return false;
-	const sibling = leaf.replace(/^[^.]+/, origin.side);
-	try {
-		const file = managed(path.dirname(origin.file), sibling);
-		if (fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
-			fs.linkSync(file, dest);
-			return true;
-		}
-	} catch {}
-	return false;
-}
 /** @param {Store} store @param {any} project @param {string} source @param {string} kind
 * @param {boolean} linked @param {number} bytes @param {string} [knownDigest] */
 function matchingReference(store, project, source, kind, linked, bytes, knownDigest) {
@@ -858,7 +1120,7 @@ function ingest(store, pid, source, name, opt = {}) {
 		reference: opt.reference ? twin(store, opt.reference) : void 0
 	} : void 0;
 	const saving = [candidates?.render, candidates?.reference].reduce((sum, x) => sum + (x ? fs.statSync(x.file, { throwIfNoEntry: false })?.size || 0 : 0), 0);
-	const stage = opt.stage || reserve(store.root, pid, Math.max(0, added - saving));
+	const stage = opt.stage || reserveImport(store.root, pid, Math.max(0, added - saving));
 	if (path.dirname(stage) !== path.join(store.root, ".jobs") || opt.stage && path.dirname(source) !== stage) throw new HttpError(400, "Invalid staging folder");
 	const content = path.join(stage, "content");
 	fs.mkdirSync(content);
@@ -937,11 +1199,10 @@ function ingest(store, pid, source, name, opt = {}) {
 			} else previews.set("poster.jpg", poster(main, areas, -1));
 			for (const [side, file] of [["render", main], ["reference", ref]]) {
 				if (!file || !side) continue;
-				const origin = side === "render" ? candidates?.render : candidates?.reference;
 				/** @param {number} level @param {number} index */
 				const addTile = (level, index) => {
 					const leaf = side + "." + level + "." + index + ".png";
-					if (!reuseTile(origin, leaf, path.join(content, leaf))) previews.set(leaf, tile(file, w, h, level, index));
+					previews.set(leaf, tile(file, w, h, level, index));
 				};
 				addTile(levels, 0);
 				if (levels > 0 && w * h < 25e5) for (let i = 0; i < Math.ceil(w / TILE) * Math.ceil(h / TILE); i++) addTile(0, i);
@@ -955,7 +1216,7 @@ function ingest(store, pid, source, name, opt = {}) {
 		/** @type {[string,string][]} */
 		const moved = [];
 		try {
-			return store.edit(pid, (p) => {
+			const result = store.edit(pid, (p) => {
 				if (opt.referenceFor) {
 					const match = matchingReference(store, p, main, kind, linked, bytes, referenceDigest);
 					if (match) {
@@ -1024,22 +1285,8 @@ function ingest(store, pid, source, name, opt = {}) {
 				if (info.fps) a.fps = info.fps;
 				a.versions.push(v);
 				const attachment = opt.referenceFor ? store.attachReference(p, opt.referenceFor, a.id, n) : void 0;
-				const cacheSize = [...previews.entries()].reduce((n, [f, b]) => n + (TILE_FILE.test(f) ? b.length : 0), 0);
 				const bytesNeeded = Buffer.byteLength(JSON.stringify(p, null, 1)) + Buffer.byteLength(JSON.stringify(links)) + 1024;
 				ensureCapacity(store.root, bytesNeeded);
-				let posterData = previews.get("poster.jpg");
-				let cache = false;
-				if (posterData) try {
-					ensureCapacity(store.root, bytesNeeded + posterData.length);
-				} catch (err) {
-					if (!(err instanceof HttpError && err.code === 507)) throw err;
-					posterData = null;
-				}
-				if (cacheSize) try {
-					cache = !!ensureCapacity(store.root, bytesNeeded + (posterData?.length || 0) + cacheSize, cacheSize);
-				} catch (err) {
-					if (!(err instanceof HttpError && err.code === 507)) throw err;
-				}
 				/** @param {string} file @param {string} suffix */
 				const commit = (file, suffix) => {
 					const to = managed(dir, prefix + suffix);
@@ -1051,23 +1298,22 @@ function ingest(store, pid, source, name, opt = {}) {
 					writeJSON(path.join(stage, "link.json"), links);
 					commit(path.join(stage, "link.json"), ".link.json");
 				}
-				if (posterData) {
-					v.poster = prefix + (isImage ? ".poster.jpg" : ".jpg");
-					fs.writeFileSync(path.join(content, "poster.jpg"), posterData);
-					if (!isImage) commit(path.join(content, "poster.jpg"), ".jpg");
-				}
-				if (isImage) {
-					if (cache) {
-						for (const [f, data] of previews) if (TILE_FILE.test(f)) fs.writeFileSync(path.join(content, f), data);
-					}
-					commit(content, ref ? ".pair" : ".image");
-				} else if (!linked) commit(main, ext);
+				if (previews.has("poster.jpg")) v.poster = prefix + (isImage ? ".poster.jpg" : ".jpg");
+				if (isImage) commit(content, ref ? ".pair" : ".image");
+				else if (!linked) commit(main, ext);
 				return {
 					asset: a.id,
 					v: n,
 					...attachment && { attachment }
 				};
 			});
+			for (const [leaf, data] of previews) {
+				const name = "v" + result.v + (leaf === "poster.jpg" && !isImage ? ".jpg" : "." + leaf);
+				try {
+					persistPreview(store, pid, result.asset, name, data);
+				} catch {}
+			}
+			return result;
 		} catch (e) {
 			for (const [from, to] of moved.reverse()) fs.renameSync(to, from);
 			throw e;
@@ -1092,14 +1338,27 @@ function locate$1(store, pid, aid, name, project) {
 	let file;
 	let generate = "";
 	if (name === v.file || name === v.pair?.reference) file = input;
-	else if (name === v.poster) file = managed(folder(store, pid, aid, v), still ? sub : name);
-	else if (piece && (piece[1] === "render" || v.pair) && still && +piece[2] <= still.levels) {
+	else if (name === v.poster) {
+		file = managed(folder(store, pid, aid, v), still ? sub : name);
+		generate = "poster";
+	} else if (piece && (piece[1] === "render" || v.pair) && still && +piece[2] <= still.levels) {
 		file = managed(folder(store, pid, aid, v), sub);
 		generate = "tile";
 	} else if (name === v.peaks || !still && sub === "peaks.json" && v.channels !== 0) {
 		file = managed(folder(store, pid, aid, v), name);
 		generate = "peaks";
 	} else throw new HttpError(404, "Unknown media file");
+	if (generate && !fs.existsSync(file)) {
+		const key = generate === "tile" ? [identity(input), piece?.slice(2)] : [
+			identity(input),
+			pid,
+			aid,
+			name,
+			v.created,
+			v.image?.areas || v.pair?.areas
+		];
+		file = cachePath(store.root, keyOfCache(key) + "." + generate);
+	}
 	return {
 		v,
 		input,
@@ -1107,6 +1366,25 @@ function locate$1(store, pid, aid, name, project) {
 		generate,
 		piece
 	};
+}
+/**
+* @param {Store} store @param {string} pid @param {string} aid @param {string} name
+* @param {Buffer} data @param {string} [expected]
+*/
+function persistPreview(store, pid, aid, name, data, expected) {
+	const { file } = locate$1(store, pid, aid, name);
+	if (expected && file !== expected) throw new HttpError(409, "Source changed");
+	if (fs.existsSync(file)) return true;
+	let writer;
+	try {
+		writer = reserveCache(store.root, file, data.length);
+		writer.write(data);
+		writer.finish(() => locate$1(store, pid, aid, name).file === file);
+		return true;
+	} catch {
+		writer?.cancel();
+		return false;
+	}
 }
 /** Render the same shapes and numbered pins as the review canvas. No media is
 * saved in the library. @param {Store} store @param {string} id @param {string} out @param {boolean} [clean] */
@@ -1524,7 +1802,7 @@ function saveSettings(store, options) {
 }
 // src/lib/server/core.js
 /** @typedef {import('./media.js').ImportOptions} ImportOptions */
-var VERSION = "3.5.0";
+var VERSION = "3.5.1";
 /** @param {unknown} input */
 function fileLinks(input) {
 	const paths = localPaths(input === void 0 ? [] : input);
@@ -3121,6 +3399,8 @@ function startTranscript(store, target, input, request = fetch) {
 var slots = /* @__PURE__ */ new Set();
 var sidebarMeter = makeMeter(() => job({ type: "meter" }));
 var changesStorage = /* @__PURE__ */ new Set([
+	"segment",
+	"maintain-cache",
 	"import",
 	"generate",
 	"cleanup",
@@ -3141,6 +3421,7 @@ globalThis.__rrJobsBusy = () => transcribing() || pending.length > 0 || [...slot
 var rendering = /* @__PURE__ */ new Map();
 function start() {
 	const worker = new Worker(path.join(process.env.REVIEWROOM_APP || process.cwd(), "src/lib/server/worker.js"), { workerData: { root: defaultRoot() } });
+	const id = worker.threadId;
 	const slot = { worker };
 	slots.add(slot);
 	worker.on("message", (msg) => {
@@ -3164,6 +3445,9 @@ function start() {
 		slot.current?.reject(new HttpError(500, "Media worker failed"));
 	});
 	worker.on("exit", () => {
+		if (slot.current) try {
+			releaseWorkerCache(defaultRoot(), id);
+		} catch {}
 		slots.delete(slot);
 		slot.current?.reject(new HttpError(500, "Media worker stopped"));
 		pump();
@@ -3174,6 +3458,7 @@ function pump() {
 	while (pending.length) {
 		let slot, image;
 		const index = pending.findIndex(({ payload, signal }) => {
+			if (payload.type === "segment" && [...slots].some((s) => s.current?.payload.type === "segment")) return false;
 			const side = payload.type === "generate" && /^v\d+\.(render|reference)\./.exec(String(payload.name));
 			image = side ? [
 				payload.pid,
@@ -3210,26 +3495,37 @@ function job(payload, signal, progress) {
 			}
 		}
 		if (pending.length >= 128) return reject(new HttpError(503, "Media queue busy. Retry shortly."));
-		pending.push({
+		const task = {
 			payload,
 			accept,
 			reject,
 			signal,
 			progress
-		});
+		};
+		const idx = pending.findIndex((t) => t.payload.type === "segment" && (payload.type !== "segment" || Number(payload.priority) < Number(t.payload.priority)));
+		if (idx === -1) pending.push(task);
+		else pending.splice(idx, 0, task);
 		pump();
 	});
 }
 /** One in-flight render per tile or waveform, including concurrent range requests. */
-async function representation(pid, aid, name, signal) {
+async function representation(pid, aid, name, signal, segment) {
 	const key = pid + "/" + aid + "/" + name;
 	let entry = rendering.get(key);
 	if (!entry || entry.controller.signal.aborted) {
 		const controller = new AbortController();
+		const cancel = new Int32Array(new SharedArrayBuffer(4));
+		controller.signal.addEventListener("abort", () => Atomics.store(cancel, 0, 1), { once: true });
 		entry = {
 			controller,
 			clients: 0,
-			result: job({
+			result: job(segment ? {
+				type: "segment",
+				pid,
+				aid,
+				...segment,
+				cancel
+			} : {
 				type: "generate",
 				pid,
 				aid,
@@ -3461,6 +3757,9 @@ async function startLibrary() {
 	if (building || g.__rrStarted) return;
 	g.__rrStarted = true;
 	await job({ type: "recover" });
+	const sweep = () => job({ type: "maintain-cache" }).catch(() => console.warn("Cache accounting unavailable. Using originals."));
+	await sweep();
+	setInterval(() => void sweep(), 6e4).unref();
 	const run = async () => {
 		try {
 			const policy = settings(store.root);
@@ -3522,5 +3821,5 @@ async function body(e) {
 	if (!d || typeof d !== "object" || Array.isArray(d)) throw new HttpError(400, "body must be a JSON object");
 	return d;
 }
-export { requireProject as A, validate as B, STATUSES as C, sharedProject as D, sharedNote as E, ff as F, SAFE as H, locate$1 as I, sourceOf as L, holdReview as M, MIME as N, PROJECTS_ONLY as O, detect as P, release as R, openScribeKeys as S, VERSION as T, newId as U, HttpError as V, representation as _, guardWrite as a, startTranscript as b, needOwner as c, startLibrary as d, store as f, job as g, updateFavorites as h, bus as i, saveSettings as j, protect as k, route as l, listFavorites as m, active as n, libraryChange as o, favoriteState as p, body as r, localWrite as s, SHARE as t, sessions as u, sidebarMeter as v, Store as w, transcriptStatus as x, cancelTranscript as y, settings as z };
+export { requireProject as A, settings as B, STATUSES as C, sharedProject as D, sharedNote as E, ff as F, HttpError as H, locate$1 as I, sourceOf as L, holdReview as M, MIME as N, PROJECTS_ONLY as O, detect as P, readCache as R, openScribeKeys as S, VERSION as T, SAFE as U, validate as V, newId as W, representation as _, guardWrite as a, startTranscript as b, needOwner as c, startLibrary as d, store as f, job as g, updateFavorites as h, bus as i, saveSettings as j, protect as k, route as l, listFavorites as m, active as n, libraryChange as o, favoriteState as p, body as r, localWrite as s, SHARE as t, sessions as u, sidebarMeter as v, Store as w, transcriptStatus as x, cancelTranscript as y, release as z };
 

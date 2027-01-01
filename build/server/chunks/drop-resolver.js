@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { V as HttpError } from "./app.js";
+import { H as HttpError } from "./app.js";
 import { t as absolutePath } from "./local-paths.js";
 // src/lib/server/drop-resolver.js
 var exec = promisify(execFile);

@@ -1,5 +1,5 @@
 import { r as json } from "../../../../chunks/exports.js";
-import { V as HttpError, l as route, r as body, s as localWrite } from "../../../../chunks/app.js";
+import { H as HttpError, l as route, r as body, s as localWrite } from "../../../../chunks/app.js";
 import { t as resolveDrop } from "../../../../chunks/drop-resolver.js";
 // src/routes/api/local-paths/+server.ts
 var resolving = false;

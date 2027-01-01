@@ -3,7 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { P as detect, V as HttpError } from "./app.js";
+import { H as HttpError, P as detect } from "./app.js";
 // src/lib/server/local-picker.js
 var exec = promisify(execFile);
 /** @param {boolean} folder @param {NodeJS.Platform} [platform] */

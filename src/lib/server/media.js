@@ -1,3 +1,4 @@
+import { cachePath, identity, keyOfCache, reserveCache, reserveImport } from './cache.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { freemem } from 'node:os';
@@ -15,7 +16,7 @@ import {
 	withLock,
 	digest
 } from './files.js';
-import { ensureCapacity, reserve, release, settings, TILE_FILE } from './space.js';
+import { ensureCapacity, release, settings, TILE_FILE } from './space.js';
 import { bounds, drawShapes, paintPin } from '../marks.js';
 import { cleanChanges } from '../history.js';
 
@@ -381,24 +382,6 @@ function twin(store, source, sameFile = false) {
 	}
 }
 
-/** For a managed copy reuse only generated files paired with the very
- * same immutable source. Never link to a file outside the library.
- * @param {{file:string;side:string}|undefined} origin @param {string} leaf @param {string} dest */
-function reuseTile(origin, leaf, dest) {
-	if (!origin || !TILE_FILE.test(leaf)) return false;
-	const sibling = leaf.replace(/^[^.]+/, origin.side);
-	try {
-		const file = managed(path.dirname(origin.file), sibling);
-		if (fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
-			fs.linkSync(file, dest);
-			return true;
-		}
-	} catch {
-		/* No hard-link support or the other tile was evicted. */
-	}
-	return false;
-}
-
 // Look for the same source before reserving any space. Different storage choices
 // stay separate so a requested managed copy never depends on a local link.
 /** @param {Store} store @param {any} project @param {string} source @param {string} kind
@@ -467,7 +450,7 @@ export function ingest(store, pid, source, name, opt = {}) {
 		(sum, x) => sum + (x ? fs.statSync(x.file, { throwIfNoEntry: false })?.size || 0 : 0),
 		0
 	);
-	const stage = opt.stage || reserve(store.root, pid, Math.max(0, added - saving));
+	const stage = opt.stage || reserveImport(store.root, pid, Math.max(0, added - saving));
 	if (path.dirname(stage) !== path.join(store.root, '.jobs') || (opt.stage && path.dirname(source) !== stage))
 		throw new HttpError(400, 'Invalid staging folder');
 	const content = path.join(stage, 'content');
@@ -568,12 +551,10 @@ export function ingest(store, pid, source, name, opt = {}) {
 				['reference', ref]
 			]) {
 				if (!file || !side) continue;
-				const origin = side === 'render' ? candidates?.render : candidates?.reference;
 				/** @param {number} level @param {number} index */
 				const addTile = (level, index) => {
 					const leaf = side + '.' + level + '.' + index + '.png';
-					if (!reuseTile(origin, leaf, path.join(content, leaf)))
-						previews.set(leaf, tile(file, w, h, level, index));
+					previews.set(leaf, tile(file, w, h, level, index));
 				};
 				addTile(levels, 0);
 				if (levels > 0 && w * h < 2500000) {
@@ -594,7 +575,7 @@ export function ingest(store, pid, source, name, opt = {}) {
 		/** @type {[string,string][]} */
 		const moved = [];
 		try {
-			return store.edit(pid, (p) => {
+			const result = store.edit(pid, (p) => {
 				// Recheck under the lock in case another import completed while we probed the file.
 				if (opt.referenceFor) {
 					const match = matchingReference(store, p, main, kind, linked, bytes, referenceDigest);
@@ -666,34 +647,9 @@ export function ingest(store, pid, source, name, opt = {}) {
 				const attachment = opt.referenceFor
 					? store.attachReference(p, opt.referenceFor, a.id, n)
 					: undefined;
-				const cacheSize = [...previews.entries()].reduce(
-					(n, [f, b]) => n + (TILE_FILE.test(f) ? b.length : 0),
-					0
-				);
 				const bytesNeeded =
 					Buffer.byteLength(JSON.stringify(p, null, 1)) + Buffer.byteLength(JSON.stringify(links)) + 1024;
 				ensureCapacity(store.root, bytesNeeded);
-				let posterData = previews.get('poster.jpg');
-				let cache = false;
-				if (posterData) {
-					try {
-						ensureCapacity(store.root, bytesNeeded + posterData.length);
-					} catch (err) {
-						if (!(err instanceof HttpError && err.code === 507)) throw err;
-						posterData = null;
-					}
-				}
-				if (cacheSize) {
-					try {
-						cache = !!ensureCapacity(
-							store.root,
-							bytesNeeded + (posterData?.length || 0) + cacheSize,
-							cacheSize
-						);
-					} catch (err) {
-						if (!(err instanceof HttpError && err.code === 507)) throw err;
-					}
-				}
 				/** @param {string} file @param {string} suffix */
 				const commit = (file, suffix) => {
 					const to = managed(dir, prefix + suffix);
@@ -705,19 +661,18 @@ export function ingest(store, pid, source, name, opt = {}) {
 					writeJSON(path.join(stage, 'link.json'), links);
 					commit(path.join(stage, 'link.json'), '.link.json');
 				}
-				if (posterData) {
-					v.poster = prefix + (isImage ? '.poster.jpg' : '.jpg');
-					fs.writeFileSync(path.join(content, 'poster.jpg'), posterData);
-					if (!isImage) commit(path.join(content, 'poster.jpg'), '.jpg');
-				}
+				if (previews.has('poster.jpg')) v.poster = prefix + (isImage ? '.poster.jpg' : '.jpg');
 				if (isImage) {
-					if (cache)
-						for (const [f, data] of previews)
-							if (TILE_FILE.test(f)) fs.writeFileSync(path.join(content, f), data);
 					commit(content, ref ? '.pair' : '.image');
 				} else if (!linked) commit(main, ext);
 				return { asset: a.id, v: n, ...(attachment && { attachment }) };
 			});
+			// Preview failures after metadata commit must never roll back an import.
+			for (const [leaf, data] of previews) {
+				const name = 'v' + result.v + (leaf === 'poster.jpg' && !isImage ? '.jpg' : '.' + leaf);
+				try { persistPreview(store, pid, result.asset, name, data); } catch { /* Generate on demand. */ }
+			}
+			return result;
 		} catch (e) {
 			for (const [from, to] of moved.reverse()) fs.renameSync(to, from);
 			throw e;
@@ -747,7 +702,10 @@ export function locate(store, pid, aid, name, project) {
 	let file;
 	let generate = '';
 	if (name === v.file || name === v.pair?.reference) file = input;
-	else if (name === v.poster) file = managed(folder(store, pid, aid, v), still ? sub : name);
+	else if (name === v.poster) {
+		file = managed(folder(store, pid, aid, v), still ? sub : name);
+		generate = 'poster';
+	}
 	else if (piece && (piece[1] === 'render' || v.pair) && still && +piece[2] <= still.levels) {
 		file = managed(folder(store, pid, aid, v), sub);
 		generate = 'tile';
@@ -755,49 +713,48 @@ export function locate(store, pid, aid, name, project) {
 		file = managed(folder(store, pid, aid, v), name);
 		generate = 'peaks';
 	} else throw new HttpError(404, 'Unknown media file');
+	if (generate && !fs.existsSync(file)) {
+		const key = generate === 'tile' ? [identity(input), piece?.slice(2)] :
+			[identity(input), pid, aid, name, v.created, v.image?.areas || v.pair?.areas];
+		file = cachePath(store.root, keyOfCache(key) + '.' + generate);
+	}
 	return { v, input, file, generate, piece };
 }
 
-/** Called in the media worker. Discard stale results if a version was trashed.
- * @param {Store} store @param {string} pid @param {string} aid @param {string} name */
+/**
+ * @param {Store} store @param {string} pid @param {string} aid @param {string} name
+ * @param {Buffer} data @param {string} [expected]
+ */
+function persistPreview(store,pid,aid,name,data,expected) {
+	const {file}=locate(store,pid,aid,name);
+	if (expected && file!==expected) throw new HttpError(409,'Source changed');
+	if (fs.existsSync(file)) return true;
+	let writer;
+	try {
+		writer=reserveCache(store.root,file,data.length);
+		writer.write(data);
+		writer.finish(()=>locate(store,pid,aid,name).file===file);
+		return true;
+	} catch {
+		writer?.cancel();
+		return false;
+	}
+}
+
+/** @param {Store} store @param {string} pid @param {string} aid @param {string} name */
 export function generate(store, pid, aid, name) {
 	const { v, input, file, generate: kind, piece } = locate(store, pid, aid, name);
 	if (fs.existsSync(file)) return;
-	if (kind === 'tile' && !v.linked && fs.statSync(input).nlink > 1) {
-		const sibling = twin(store, input, true);
-		if (
-			sibling &&
-			withLock(path.join(store.root, '.lock'), () => {
-				locate(store, pid, aid, name);
-				return fs.existsSync(file) || reuseTile(sibling, path.basename(file), file);
-			})
-		)
-			return;
-	}
-	const data =
-		kind === 'tile' && piece
-			? tile(input, v.w || 0, v.h || 0, +piece[2], +piece[3])
-			: kind === 'peaks'
-				? waveform(input, v.dur || probe(input).dur || 1, v.channels || 1)
-				: null;
+	const data = kind === 'tile' && piece
+		? tile(input, v.w || 0, v.h || 0, +piece[2], +piece[3])
+		: kind === 'peaks' ? waveform(input, v.dur || probe(input).dur || 1, v.channels || 1)
+		: kind === 'poster' ? poster(input, v.pair?.areas || v.image?.areas || [],
+			v.image || v.pair ? -1 : Math.min(1,(v.dur || 0)/3)) : null;
 	if (!data) throw new HttpError(404, 'Missing media');
-	return withLock(path.join(store.root, '.lock'), () => {
-		locate(store, pid, aid, name);
-		if (fs.existsSync(file)) return;
-		try {
-			if (!ensureCapacity(store.root, data.length, data.length)) return data;
-		} catch (e) {
-			if (e instanceof HttpError && e.code === 507) return data;
-			throw e;
-		}
-		const tmp = file + '.' + newId() + '.tmp';
-		try {
-			fs.writeFileSync(tmp, data);
-			fs.renameSync(tmp, file);
-		} finally {
-			fs.rmSync(tmp, { force: true });
-		}
-	});
+	// Maintenance can immediately evict this entry while another job holds a reservation.
+	// The requesting reader already owns the generated bytes.
+	persistPreview(store, pid, aid, name, data, file);
+	return data;
 }
 
 /** Render the same shapes and numbered pins as the review canvas. No media is

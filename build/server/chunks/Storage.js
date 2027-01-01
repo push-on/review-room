@@ -530,8 +530,8 @@ function Storage($$renderer, $$props) {
 					if (data.policy.purge) $$renderer.push(`<!--[0--><p class="danger svelte-2d6qid">Automatic deletion after ${escape_html(data.policy.trashDays)} days in Trash.</p>`);
 					else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]-->`);
-				} else if (confirm === "cache") $$renderer.push(`<!--[2--><p class="svelte-2d6qid">Remove generated tiles, audio waveforms and old playback copies. Original media and transcripts stay intact. Up
-					to ${escape_html(bytes(data.evictable))} can be freed.</p>`);
+				} else if (confirm === "cache") $$renderer.push(`<!--[2--><p class="svelte-2d6qid">Remove unused posters, tiles, waveforms and playback copies from this library. Original media and transcripts stay intact. Up
+					to ${escape_html(bytes(data.cache.reclaimable))} can be freed.</p>`);
 				else if (confirm === "run") {
 					$$renderer.push(`<!--[3--><p class="svelte-2d6qid">Move ${escape_html(retiring().length)} inactive projects to Trash and permanently delete ${escape_html(expiring().length)} expired
 					Trash entries. Newly active reviews will be skipped.</p> <!--[-->`);
@@ -638,6 +638,20 @@ function Storage($$renderer, $$props) {
 					$$renderer.push(`<!--]--> `);
 					if (data.reserved) $$renderer.push(`<!--[0--><p class="fine">${escape_html(bytes(data.reserved))} reserved for active imports</p>`);
 					else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--></div> <div class="group-box svelte-2d6qid"><h3>Drive cache</h3> `);
+					if (data.cache.unknown) $$renderer.push(`<!--[0--><p role="alert">Cache accounting unavailable. Playing originals.</p>`);
+					else {
+						$$renderer.push("<!--[-1-->");
+						const c = data.cache;
+						Progress($$renderer, {
+							value: Math.min(100, 100 * (c.used + c.reserved) / Math.max(1, c.limit)),
+							"aria-label": "Drive cache"
+						});
+						$$renderer.push(`<!----> <p class="fine svelte-2d6qid">${escape_html(bytes(c.used))} used / ${escape_html(bytes(c.limit))} limit · ${escape_html(bytes(c.reserved))} reserved · ${escape_html(bytes(c.remaining))} remaining</p> <p class="fine svelte-2d6qid">${escape_html(bytes(c.proxies))} playback · ${escape_html(bytes(c.other))} other · ${escape_html(bytes(c.reclaimable))} reclaimable here</p> `);
+						if (c.over) $$renderer.push(`<!--[0--><p role="alert">Over budget by ${escape_html(bytes(c.over))}. New cache writes paused.</p>`);
+						else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]-->`);
+					}
 					$$renderer.push(`<!--]--></div> `);
 					{
 						function title($$renderer) {
@@ -742,8 +756,47 @@ function Storage($$renderer, $$props) {
 								Label($$renderer, {
 									class: "setting",
 									children: ($$renderer) => {
+										$$renderer.push(`<!---->Playback`);
+										Choice($$renderer, {
+											label: "Playback",
+											options: [["auto", "Auto"], ["original", "Original only"]],
+											get value() {
+												return config.playback;
+											},
+											set value($$value) {
+												config.playback = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Disk caching`);
+										Switch($$renderer, {
+											get checked() {
+												return config.cacheEnabled;
+											},
+											set checked($$value) {
+												config.cacheEnabled = $$value;
+												$$settled = false;
+											}
+										});
+										$$renderer.push(`<!---->`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Label($$renderer, {
+									class: "setting",
+									children: ($$renderer) => {
 										$$renderer.push(`<!---->Cache budget (GB)`);
 										Input($$renderer, {
+											max: "10",
 											class: "field",
 											type: "number",
 											min: "0",
@@ -803,16 +856,16 @@ function Storage($$renderer, $$props) {
 									},
 									$$slots: { default: true }
 								});
-								$$renderer.push(`<!----> <p class="fine svelte-2d6qid">0 GB disables that limit. Limits include Trash and temporary imports. Settings never remove
-						originals.</p> <div class="buttons svelte-2d6qid">`);
+								$$renderer.push(`<!----> <p class="fine svelte-2d6qid">A library limit of 0 GB disables that quota. Cache is shared across this drive, up to 10 GB.
+						A cache limit of 0 resets to 10 GB. Turn off disk caching to stop new writes. Cache keeps at least 2 GB free.</p> <div class="buttons svelte-2d6qid">`);
 								Button($$renderer, {
 									size: "room",
 									variant: "secondary",
 									class: "btn",
-									disabled: busy || !data.evictable,
+									disabled: busy || !data.cache.reclaimable,
 									onclick: () => confirm = "cache",
 									children: ($$renderer) => {
-										$$renderer.push(`<!---->Clear cache · ${escape_html(bytes(data.evictable))}`);
+										$$renderer.push(`<!---->Clear unused cache / ${escape_html(bytes(data.cache.reclaimable))}`);
 									},
 									$$slots: { default: true }
 								});

@@ -1,22 +1,41 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { H as SAFE, I as locate, N as MIME, V as HttpError, _ as representation, f as store } from "../../../../../../chunks/app.js";
+import { H as HttpError, I as locate, N as MIME, R as readCache, U as SAFE, _ as representation, f as store } from "../../../../../../chunks/app.js";
 // src/routes/media/[pid]/[aid]/[file]/+server.ts
-var GET = async ({ params, request }) => {
+var GET = async ({ params, request, locals, url }) => {
 	const { pid, aid, file } = params;
 	if (!SAFE.test(pid) || !SAFE.test(aid)) return new Response("Not found", { status: 404 });
 	try {
+		const segment = /^v([1-9]\d*)\.(?:play|fast)\.(720|1080)\.(\d+)\.mp4$/.exec(file);
+		if (segment) {
+			if (locals.role !== "owner") throw new HttpError(403, "Original only");
+			const bytes = await representation(pid, aid, file, request.signal, {
+				fast: file.includes(".fast."),
+				version: Number(segment[1]),
+				height: Number(segment[2]),
+				start: Number(segment[3]),
+				priority: url.searchParams.has("compare") ? 1 : 0
+			});
+			if (!bytes) throw new HttpError(503, "Original only");
+			return new Response(new Uint8Array(bytes), { headers: {
+				"cache-control": "private, no-store",
+				"content-type": "video/mp4"
+			} });
+		}
 		const item = locate(store, pid, aid, file, store.snapshot(pid));
 		const headers = {
 			"content-type": MIME[path.extname(file)] || "application/octet-stream",
 			"accept-ranges": "bytes",
-			"cache-control": item.v.linked ? "private, no-store" : "private, max-age=86400",
+			"cache-control": "private, no-store",
 			"x-content-type-options": "nosniff"
 		};
-		if (item.generate && !fs.existsSync(item.file)) {
-			const transient = await representation(pid, aid, file, request.signal);
-			if (transient) return new Response(new Uint8Array(transient), { headers });
+		if (item.generate) {
+			for (let attempt = 0; attempt < 2; attempt++) {
+				const data = readCache(store.root, locate(store, pid, aid, file).file) ?? await representation(pid, aid, file, request.signal);
+				if (data) return new Response(new Uint8Array(data), { headers });
+			}
+			throw new HttpError(503, "Preview unavailable");
 		}
 		const size = fs.statSync(item.file).size;
 		let start = 0, end = size - 1, status = 200;

@@ -159,9 +159,9 @@
       "_tooltip.js"
     ]
   },
-  "_Workspace.Du5gFpOr.css": {
-    "file": "_app/immutable/assets/Workspace.Du5gFpOr.css",
-    "src": "_Workspace.Du5gFpOr.css"
+  "_Workspace.DPAQPdqe.css": {
+    "file": "_app/immutable/assets/Workspace.DPAQPdqe.css",
+    "src": "_Workspace.DPAQPdqe.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -206,7 +206,7 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.Du5gFpOr.css"
+      "_app/immutable/assets/Workspace.DPAQPdqe.css"
     ]
   },
   "__page.server.js": {
