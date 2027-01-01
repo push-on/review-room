@@ -126,6 +126,31 @@ async function serveFixture(t, fixture, guestMode = false) {
 	return { base, get, post, parse, logs: () => log };
 }
 
+test('owner storage moves a single rejected version and restores it by Trash ID', {
+	skip: !fs.existsSync('build/index.js'), timeout: 20000
+}, async t => {
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-version-trash-'));
+	const { get, post, parse } = await serveFixture(t, fixture);
+	const store = new Store(path.join(fixture, 'data'));
+	const url = '/api/storage';
+	assert.equal((await parse(await get(url))).root, store.root);
+	const pid = store.create('Mix').id;
+	const aid = 'photo';
+	store.edit(pid, p => p.assets.push({id:aid, title:'Photo', versions:
+		['approved','rejected'].map((status,i)=>({n:i+1,kind:'image',status,name:'still.png',created:p.created}))}));
+	const rows = (await parse(await get(url))).rows;
+	assert.deepEqual(rows.map(r=>r.canTrashVersion), [false,true]);
+	const target = {pid,aid,v:2,rev:rows[1].rev};
+	const request = {action:'trash-version',target};
+	const {trash_id} = await parse(await post(url,request));
+	assert.equal((await post(url,request)).status,409);
+	const report = await parse(await get(url));
+	assert.deepEqual(report.rows.map(r=>r.status),['approved']);
+	assert.equal(report.trash[0].manualPurge,false);
+	assert.equal((await parse(await post(url,{action:'restore',items:[trash_id]}))).done,1);
+	assert.deepEqual((await parse(await get(url))).rows.map(r=>r.status),['approved','rejected']);
+});
+
 test('one-click delete and undo preserve exact threads on each cut and media type', {
 	skip: !fs.existsSync('build/index.js'), timeout: 20000
 }, async (t) => {

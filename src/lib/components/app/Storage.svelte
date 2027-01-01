@@ -48,8 +48,9 @@
 		age = $state(0),
 		sort = $state('size'),
 		group = $state<'project' | 'asset' | 'version'>('project');
+	let pendingVersion = $state.raw<StorageRow>();
 	let selection = $state<string[]>([]),
-		confirm = $state<'trash' | 'purge' | 'restore' | 'cache' | 'run' | ''>('');
+		confirm = $state<'trash-version' | 'trash' | 'purge' | 'restore' | 'cache' | 'run' | ''>('');
 	let preview = $state.raw<{ token: string; report: Inventory; policy: string }>();
 	let body: HTMLDivElement;
 	let scope = $state<Target | null>(null);
@@ -278,7 +279,12 @@
 	}
 	async function execute() {
 		const task = confirm;
-		if (task === 'run') {
+		if (task === 'trash-version') {
+			if (!pendingVersion) return;
+			const { pid, aid, v, rev } = pendingVersion;
+			await admin(task, { target: { pid, aid, v, rev } });
+			message = 'V' + v + ' moved to Trash. Restore it from Settings > Trash.';
+		} else if (task === 'run') {
 			const result = await admin<Inventory['log'][number]>('run', { token: valid?.token });
 			message = `${result.moved.length} moved to Trash · ${result.skipped.length} skipped · ${bytes(result.freed)} freed`;
 			error = result.errors.join(' · ');
@@ -313,6 +319,7 @@
 		if (confirm || message || error) body?.parentElement?.scrollTo(0, 0);
 	});
 	const actionTitle = {
+		'trash-version': 'Move rejected version to Trash',
 		trash: 'Move projects to Trash',
 		restore: 'Restore',
 		purge: 'Delete permanently',
@@ -340,7 +347,12 @@
 	{:else if confirm}
 		<div class="confirmation">
 			<h2>{actionTitle[confirm]}?</h2>
-			{#if confirm === 'trash'}
+			{#if confirm === 'trash-version' && pendingVersion}
+				<h3>{pendingVersion.project} / {pendingVersion.asset} / V{pendingVersion.v}</h3>
+				<p>{pendingVersion.name}</p>
+				<p>Only this version and its {count(pendingVersion.comments, 'note')} will move to Trash.
+					You can restore them together. Other versions and linked originals stay in place.</p>
+			{:else if confirm === 'trash'}
 				<p>These projects, their snapshots and feedback will move to Trash. Original files stay in place.</p>
 				<p class="fine">
 					Moving to Trash frees 0 B. Permanent deletion could later free {bytes(
@@ -396,7 +408,7 @@
 					size="room"
 					variant="default"
 					class={'action' +
-						(confirm === 'purge' || confirm === 'trash' || (confirm === 'run' && !!expiring.length)
+						(confirm === 'purge' || confirm === 'trash-version' || confirm === 'trash' || (confirm === 'run' && !!expiring.length)
 							? ' danger'
 							: '')}
 					disabled={busy}
@@ -625,7 +637,7 @@
 				</div>
 			{/if}
 			<p class="fine">
-				Use the project grid to remove individual reviews. Originals stay in place. Sizes include previews.
+				Use the project grid to remove individual reviews. In Versions, you can move a rejected version to Trash if another version remains. Originals stay in place. Sizes include previews.
 			</p>
 			<div class="rows">
 				{#each rows as r (r.id)}
@@ -662,6 +674,14 @@
 							</div>
 						</Label>
 						<span class="mono">{bytes(r.bytes)}</span>
+						{#if r.target.v && r.versions[0]?.canTrashVersion}
+							<Button size="room" variant="ghost" class="icon" disabled={busy}
+								aria-label={'Move rejected ' + r.name + ' to Trash'} title="Move rejected version to Trash"
+								onclick={() => {
+									pendingVersion = r.versions[0];
+									confirm = 'trash-version';
+								}}><Trash /></Button>
+						{/if}
 						{#if !scope && projectSelection && r.versions.some((v) => v.recoveryCopy || (!v.linked && !v.protectedBy))}
 							<Button size="room" variant="ghost" class="icon" disabled={busy}
 								aria-label={'Manage originals for ' + r.name} title="Manage originals"
@@ -810,7 +830,7 @@
 			{:else}<p class="fine">No cleanup runs yet.</p>{/each}
 		{:else}
 			<p class="fine">
-				{bytes(data.bytes.trash)} on disk. Project and asset entries can be restored. Earlier individual entries are kept for recovery.
+				{bytes(data.bytes.trash)} on disk. You can restore projects, assets and individual versions. Individual versions are restore-only.
 			</p>
 			<div class="buttons">
 				<Button
