@@ -1015,6 +1015,40 @@ test(
 
 // Optional headless regression check after build. Set RR_PLAYWRIGHT to a local
 // Playwright module and optionally CHROME to a Chromium executable.
+if (process.env.RR_PLAYWRIGHT) test('library first paint matches hydrated geometry at desktop and touch scales', async (t) => {
+	const { createRequire } = await import('node:module');
+	const { chromium } = createRequire(import.meta.url)(process.env.RR_PLAYWRIGHT);
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-scale-'));
+	const store = new Store(path.join(fixture, 'data'));
+	store.create('Studio');
+	const { base } = await serveFixture(t, fixture);
+	const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+	t.after(() => browser.close());
+	for (const [width, deviceScaleFactor, hasTouch] of [[559, 2, false], [894, 1.25, false], [1118, 1, false], [390, 3, true]]) {
+		const page = await browser.newPage({ viewport: { width, height: 650 }, deviceScaleFactor, hasTouch });
+		page.setDefaultTimeout(5000);
+		// Hold hydration so even a single incorrect server-rendered frame is observable.
+		let resume;
+		const hold = new Promise(resolve => { resume = resolve; });
+		await page.route('**/*.js*', async route => { await hold; await route.continue(); });
+		const geometry = () => page.locator('.library .toolbar, .library .collection').evaluateAll(nodes =>
+			nodes.map(node => {
+				const { x, y, width, height } = node.getBoundingClientRect();
+				return [x, y, width, height];
+			}));
+		await page.goto(base, { waitUntil: 'commit' });
+		await page.locator('.library .collection').waitFor();
+		await page.evaluate(() => document.fonts.ready);
+		const first = await geometry();
+		resume();
+		await page.waitForFunction(() => document.documentElement.dataset.accent);
+		assert.equal(first.length, 2);
+		assert.deepEqual(await geometry(), first, 'layout moved at width ' + width);
+		assert.equal(await page.evaluate(() => Number(getComputedStyle(document.body).zoom)), hasTouch ? 1 : 1 / deviceScaleFactor);
+		await page.close();
+	}
+});
+
 if (process.env.RR_PLAYWRIGHT) test('review panel keeps the same tab and filter positions', async (t) => {
 	const { createRequire } = await import('node:module');
 	const { chromium } = createRequire(import.meta.url)(process.env.RR_PLAYWRIGHT);

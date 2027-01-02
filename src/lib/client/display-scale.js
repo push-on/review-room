@@ -1,7 +1,10 @@
 // Desktop UI units map to display pixels. A browser zoom changes DPR and
 // viewport width in opposite directions. Keep touch and pinch zoom native.
 let factor = 1;
-export const displayScale = () => factor;
+/** @typedef {{ scale: () => number, dispose: () => void }} EarlyDisplay */
+/** @returns {Window & { __rrDisplay?: EarlyDisplay }} */
+const displayWindow = () => window;
+export const displayScale = () => typeof window === 'undefined' ? factor : displayWindow().__rrDisplay?.scale() ?? factor;
 
 /** @param {number} width @param {number} height @param {number} ratio @param {boolean} desktop */
 export function displayMetrics(width, height, ratio, desktop) {
@@ -40,6 +43,12 @@ function refreshSheets() {
 }
 
 export function mountDisplay() {
+	// Adopt the pre-paint listeners and their original, unscaled media queries.
+	const early = displayWindow().__rrDisplay;
+	if (early) return () => {
+		delete displayWindow().__rrDisplay;
+		early.dispose();
+	};
 	const desktop = matchMedia('(pointer: fine) and (hover: hover)');
 	const style = document.body.style;
 	let resolution = matchMedia('(resolution: ' + devicePixelRatio + 'dppx)');

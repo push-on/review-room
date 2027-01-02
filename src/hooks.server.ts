@@ -2,7 +2,25 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { timingSafeEqual } from 'node:crypto';
 import { store, SHARE, startLibrary } from '#lib/server/app.js';
 
+import displaySource from '#lib/client/display-scale.js?raw';
+
 export const init = startLibrary;
+
+// Run the same standalone display module before parsing the server-rendered UI.
+// Inline only local build source, never request data. Native scale needs no early work.
+const displayScript = `<script>
+if (devicePixelRatio !== 1 && matchMedia('(pointer: fine) and (hover: hover)').matches) {
+	(() => {
+		${displaySource.replace(/^export /gm, '')}
+		const dispose = mountDisplay();
+		window.__rrDisplay = { scale: () => factor, dispose };
+	})();
+}
+</script>`;
+const displayOptions = {
+	transformPageChunk: ({ html }: { html: string }) =>
+		html.replace('<!--review-room-display-->', () => displayScript)
+};
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 const hostname = (h: string | null) => {
@@ -25,7 +43,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		(addr === '127.0.0.1' || addr === '::1') && LOOPBACK.has(hostname(event.request.headers.get('host')));
 	if (local) {
 		event.locals.role = 'owner';
-		return resolve(event);
+		return resolve(event, displayOptions);
 	}
 	if (SHARE) {
 		const q = event.url.searchParams.get('key');
@@ -43,7 +61,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 				});
 			}
 			event.locals.role = 'guest';
-			return resolve(event);
+			return resolve(event, displayOptions);
 		}
 	}
 	const msg = 'This review room needs the share link. Ask the owner for it.';
