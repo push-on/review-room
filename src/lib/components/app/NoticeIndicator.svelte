@@ -71,7 +71,8 @@
 	@media (max-width: 767px) {
 		.compact { width: 25px; height: 25px; }
 	}
-	.signal[data-notice='info'], .signal[data-action] { --tone: var(--iris); }
+	.signal[data-notice='info'] { --tone: var(--note-color); }
+	.signal[data-action] { --tone: var(--iris); }
 	.signal[data-notice='error'] { --tone: var(--red); }
 	.signal :global(.signal-button) {
 		width: 100%;

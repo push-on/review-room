@@ -446,8 +446,8 @@
 		max-width: 170px;
 	}
 	.transport :global(.play) {
-		color: var(--ink);
-		background: var(--well);
+		color: white;
+		background: var(--solid);
 		border-radius: 50%;
 	}
 	.transport :global(.code) {

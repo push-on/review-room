@@ -185,9 +185,16 @@
 				q.x * W,
 				q.y * H,
 				pinLabel(n, idx, pins.length),
-				r.comment === c.id ? '#eeeeee' : userColor(c.author),
+				userColor(c.author),
 				r.comment === c.id ? 14 : 11
 			);
+			if (r.comment === c.id) {
+				ctx.beginPath();
+				ctx.arc(q.x * W, q.y * H, 17, 0, 2 * Math.PI);
+				ctx.lineWidth = 3;
+				ctx.strokeStyle = prefs.accent === 'teal' ? '#29b5a4' : '#eeeeee';
+				ctx.stroke();
+			}
 		}
 		ctx.restore();
 	}
@@ -233,6 +240,7 @@
 		void view;
 		void visible;
 		void r.comment;
+		void prefs.accent;
 		void m.show;
 		void editing;
 		void m.inline;

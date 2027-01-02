@@ -127,11 +127,11 @@
 							<Choice
 								label="Accent colour"
 								swatches={{
-									gray: '#909090', graphite: '#606060', silver: '#bebebe'
+									teal: '#29b5a4', gray: '#909090', graphite: '#606060', silver: '#bebebe'
 								}}
 								bind:value={prefs.accent}
 								options={[
-									['gray', 'Neutral'], ['graphite', 'Graphite'], ['silver', 'Silver']
+									['teal', 'Teal'], ['gray', 'Neutral'], ['graphite', 'Graphite'], ['silver', 'Silver']
 								]}
 							/>
 						</Label>

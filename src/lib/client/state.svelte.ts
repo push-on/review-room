@@ -76,7 +76,8 @@ export const prefs = $state({
 	wave: false,
 	preview: true,
 	frameClock: false,
-	accent: 'gray',
+	accent: 'teal',
+	tealDefaultApplied: true,
 	videoTrack: 'accent',
 	background: '#262626',
 	grid: true,
@@ -130,10 +131,11 @@ export function usePreferences(library: string, owner: boolean) {
 		}
 		if (saved.background === '#262629') delete saved.background;
 		if (!('showHistoryButtons' in saved)) {
-			delete saved.accent;
-			delete saved.videoTrack;
 			if (saved.layout?.narrow?.tools === 'auto') saved.layout.narrow.tools = 'pinned';
 		}
+		// Older profiles persisted Neutral even when no accent was chosen.
+		if (!saved.tealDefaultApplied && (!saved.accent || saved.accent === 'gray')) saved.accent = 'teal';
+		saved.tealDefaultApplied = true;
 		for (const prop of Object.keys(prefs) as (keyof typeof prefs)[]) {
 			if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null)
 				Object.assign(prefs, { [prop]: saved[prop] });

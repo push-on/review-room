@@ -203,8 +203,8 @@
 	strong { overflow-wrap: anywhere; font-size: 14px; font-weight: 610; }
 	.symbol { display: grid; flex: none; width: 19px; height: 19px; }
 	.symbol :global(svg) {
-		grid-area: 1 / 1; width: 100%; height: 100%; color: var(--iris);
-		fill: color-mix(in srgb, var(--iris) 20%, transparent);
+		grid-area: 1 / 1; width: 100%; height: 100%; color: var(--second);
+		fill: color-mix(in srgb, var(--second) 20%, transparent);
 	}
 	.symbol :global(svg + svg), a:is(:hover,:focus-visible) .symbol :global(svg:first-child:not(:only-child)) { opacity: 0; }
 	a:is(:hover,:focus-visible) .symbol :global(svg + svg) { opacity: 1; }
