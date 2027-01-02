@@ -219,7 +219,7 @@
 	<div class="pin"><PinToggle panel="header" /></div>
 {/snippet}
 
-<header bind:clientWidth={width}>
+<header bind:clientWidth={width} class:unmeasured={!width}>
 	<div class="logo"><Brand compact /></div>
 	<Button
 		variant="ghost"
@@ -337,6 +337,9 @@
 </header>
 
 <style>
+	@media (scripting: enabled) {
+		header.unmeasured { visibility: hidden; }
+	}
 	.extras { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px; }
 	header :global(.compact-switcher), header :global(.mobile), header :global(.bar) { padding: 0; }
 	header :global(.bar) { flex-shrink: 1; }

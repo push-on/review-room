@@ -246,6 +246,7 @@
 			? r.pid + '/' + r.aid : undefined}
 		data-version={r.left.n}
 		class:review-video={reviewVideo}
+		class:starting={!app.ready}
 		class:focused={r.focus}
 		class:quiet={p.playing && r.idle && prefs.autoHide}
 		style:--panel={notesWidth + 'px'}
@@ -552,6 +553,11 @@
 		font-size: 13px;
 		background: var(--paper);
 		color: var(--ink);
+	}
+	/* The server cannot know desktop zoom, touch mode or saved panel positions.
+	   Keep media loading and allow measurement before painting the controls. */
+	@media (scripting: enabled) {
+		.room.starting :global([data-chrome]) { visibility: hidden; }
 	}
 	.room.review-video {
 		background: #0d0d0d;
