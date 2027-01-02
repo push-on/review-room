@@ -159,22 +159,25 @@ try {
 		/^build\/client\/_app\/immutable\/assets\/reviewer\.[\w-]+\.png$/.test(path));
 	if (reviewer.length !== 1) throw Error('Expected one reviewer icon.');
 	const icon = reviewer[0].path;
+	const icons = new Set([icon, icon.replace('build/client/', 'build/server/')]);
 	for (const { path: file } of packed.files) {
 		if (
 			!/^(?:(?:AGENTS|CLAUDE|README)\.md|package\.json|bin\/(?:(?:reviewroom|cli)\.js|(?:update|supervisor)\.mjs)|build\/.+|docs\/[^/]+\.md|src\/lib\/(?:server\/[\w-]+|history|marks|local-paths)\.js)$/.test(
 				file
 			) ||
 			(/\.(map|mp4|mov|webm|mp3|wav|m4a|png|jpg|jpeg|webp)(?:\.(?:br|gz))?$/i.test(file) &&
-				!helpFiles.has(file) && file !== icon)
+				!helpFiles.has(file) && !icons.has(file))
 		)
 			throw Error('Unexpected file in release package: ' + file);
 	}
 	run('tar', ['-xzf', packed.filename], staging);
 	const dir = path.join(staging, 'package'),
 		manifest = path.join(dir, 'package.json');
-	if (!fs.readFileSync(path.join(dir, icon)).equals(
-		fs.readFileSync(path.join(root, 'src/lib/components/review/reviewer.png'))
-	)) throw Error('Unexpected reviewer icon content.');
+	const original = fs.readFileSync(path.join(root, 'src/lib/components/review/reviewer.png'));
+	for (const file of icons) {
+		if (!fs.readFileSync(path.join(dir, file)).equals(original))
+			throw Error('Unexpected reviewer icon content in ' + file);
+	}
 	const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
 	if (pkg.version !== VERSION) throw Error('CLI and package versions differ.');
 	delete pkg.devDependencies;
