@@ -73,9 +73,9 @@ export const prefs = $state({
 	wave: false,
 	preview: true,
 	frameClock: false,
-	accent: 'teal',
-	tealDefaultApplied: true,
-	videoTrack: 'accent',
+	accent: 'blue',
+	blueDefaultApplied: true,
+	videoTrack: 'neutral',
 	background: '#262626',
 	grid: true,
 	reviewer: 'Reviewer',
@@ -128,8 +128,14 @@ export function usePreferences(library: string, owner: boolean) {
 			if (saved.layout?.narrow?.tools === 'auto') saved.layout.narrow.tools = 'pinned';
 		}
 		// Older profiles persisted Neutral even when no accent was chosen.
-		if (!saved.tealDefaultApplied && (!saved.accent || saved.accent === 'gray')) saved.accent = 'teal';
-		saved.tealDefaultApplied = true;
+		const oldDefault = !saved.tealDefaultApplied && !saved.blueDefaultApplied && saved.accent === 'gray';
+		if (saved.accent === 'teal' || oldDefault || !saved.accent) {
+			// Keep the original video timeline independent of the new interface accent.
+			if (saved.videoTrack === 'accent') saved.videoTrack = 'neutral';
+			if (saved.accent === 'teal') saved.wave = false;
+			saved.accent = 'blue';
+		}
+		saved.blueDefaultApplied = true;
 		for (const prop of Object.keys(prefs) as (keyof typeof prefs)[]) {
 			if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null)
 				Object.assign(prefs, { [prop]: saved[prop] });

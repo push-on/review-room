@@ -552,8 +552,8 @@
 		height: 100%;
 	}
 	.timeline :global(.bounds [data-slot='slider-range']) {
-		background: var(--tint);
-		border-block: 2px solid var(--iris);
+		background: #c3c3c340;
+		border-block: 2px solid #c3c3c3;
 	}
 	.timeline :global(.bounds [data-slot='slider-thumb']) {
 		width: 16px;
@@ -567,7 +567,7 @@
 		content: '';
 		width: 4px;
 		height: 100%;
-		background: var(--iris);
+		background: #c2c2c2;
 		border-radius: 4px;
 		box-shadow: 0 0 2px #0009;
 	}
@@ -682,7 +682,7 @@
 		height: 15px;
 		min-width: 15px;
 	}
-	.timeline :global(.marker.active) { outline: 2px solid var(--iris); outline-offset: 2px; }
+	.timeline.large :global(.marker.active) { outline: 2px solid var(--iris); outline-offset: 2px; }
 	.timeline :global(.marker.active),
 	.timeline :global(.marker:hover) {
 		scale: 1.15;

@@ -127,11 +127,11 @@
 							<Choice
 								label="Accent colour"
 								swatches={{
-									teal: '#29b5a4', gray: '#909090', graphite: '#606060', silver: '#bebebe'
+									blue: '#4285ed', gray: '#909090', graphite: '#606060', silver: '#bebebe'
 								}}
 								bind:value={prefs.accent}
 								options={[
-									['teal', 'Teal'], ['gray', 'Neutral'], ['graphite', 'Graphite'], ['silver', 'Silver']
+									['blue', 'Blue'], ['gray', 'Neutral'], ['graphite', 'Graphite'], ['silver', 'Silver']
 								]}
 							/>
 						</Label>
@@ -141,6 +141,7 @@
 								label="Video progress"
 								bind:value={prefs.videoTrack}
 								options={[
+									['neutral', 'Neutral'],
 									['accent', 'Match accent'],
 									['silver', 'Silver']
 								]}

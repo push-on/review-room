@@ -192,7 +192,7 @@
 				ctx.beginPath();
 				ctx.arc(q.x * W, q.y * H, 17, 0, 2 * Math.PI);
 				ctx.lineWidth = 3;
-				ctx.strokeStyle = prefs.accent === 'teal' ? '#29b5a4' : '#eeeeee';
+				ctx.strokeStyle = prefs.accent === 'blue' ? '#4285ed' : '#eeeeee';
 				ctx.stroke();
 			}
 		}

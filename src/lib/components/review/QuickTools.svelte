@@ -158,9 +158,6 @@
 	}
 	.subtools { display: flex; flex-direction: column; gap: 2px; align-items: center; }
 	.subtools.row { flex-direction: row; }
-	.subtools :global(.icon) { width: 36px; height: 36px; flex: none; border-radius: 5px; }
+	.subtools :global(.icon) { width: 36px; height: 36px; min-width: 0; min-height: 0; flex: none; border-radius: 5px; }
 	.subtools :global(.icon[aria-pressed='true']) { background: var(--tint); color: var(--iris); }
-	@media (pointer: coarse), (max-width: 767px) {
-		.subtools :global(.icon) { width: 42px; height: 42px; }
-	}
 </style>

@@ -113,7 +113,7 @@
 <style>
 	.reach {
 		position: absolute;
-		inset: 8px;
+		inset: 4px;
 		pointer-events: none;
 		z-index: 7;
 	}
@@ -123,39 +123,41 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		width: 48px;
+		width: var(--rail-size);
 		max-height: 100%;
 		max-width: 100%;
 		pointer-events: auto;
-		border-radius: 9px;
+		border-radius: 4px;
 		border: 1px solid transparent;
-		background: color-mix(in srgb, var(--paper) 97%, transparent);
-		box-shadow: 0 2px 4px #0002, 0 8px 24px #0002;
+		background: var(--shelf);
+		box-shadow: 0 2px 8px #0002;
 	}
 	.dock:not(.dragging, .row) { top: 50%; transform: translateY(-50%); }
 	.dock.row:not(.dragging) { left: 50%; transform: translateX(-50%); }
 	.dock.row {
 		flex-direction: row;
 		width: max-content;
-		height: 48px;
+		height: var(--rail-size);
 	}
 	.dock.dragging {
 		background-color: var(--well);
 		will-change: transform;
 		user-select: none;
 	}
-	.grip { flex: none; touch-action: none; }
+	.grip { display: flex; flex: none; touch-action: none; }
 	.grip :global(.dock-handle) {
 		padding: 0;
-		width: 40px;
-		height: 24px;
-		min-height: 0;
+		width: 30px;
+		min-width: 0;
+		height: 22px;
+		min-height: 18px;
 		cursor: grab;
 		color: var(--hint);
 		border-radius: 7px;
 		touch-action: none;
 	}
-	.row .grip :global(.dock-handle) { width: 24px; height: 40px; }
+	.row .grip :global(.dock-handle) { width: 18px; height: 30px; }
+	.grip :global(svg) { width: 15px; height: 15px; }
 	.row .grip :global(svg) { transform: rotate(90deg); }
 	.grip :global(.dock-handle:hover), .dragging .grip :global(.dock-handle) { color: var(--iris); }
 	.dragging .grip :global(.dock-handle) { cursor: grabbing; }
@@ -169,11 +171,4 @@
 	.snap.left { inset: 12% auto 12% -5px; width: 3px; }
 	.snap.top { inset: -5px 12% auto; height: 3px; }
 	.snap.active { opacity: 1; box-shadow: 0 0 6px var(--iris); }
-	@media (min-width: 768px) and (pointer: fine) {
-		.reach { inset: 4px; }
-		.dock { width: var(--rail-size); border-radius: 4px; background: var(--shelf); box-shadow: 0 2px 8px #0002; }
-		.dock.row { width: max-content; height: var(--rail-size); }
-		.grip :global(.dock-handle) { width: 30px; height: 18px; min-height: 18px; }
-		.row .grip :global(.dock-handle) { width: 18px; height: 30px; }
-	}
 </style>

@@ -39,7 +39,7 @@ const entries = [
 	["Library", "restore", "Restore from Trash", "Select a project in Trash and choose Restore. Older individual reviews can also be restored.", "undo deletion recover versions", true],
 	["Library", "storage", "Storage and cleanup", "Link originals by default. Set limits and preview inactive projects before scheduling cleanup.", "disk limit cache days automatic linked file SSD retention", true],
 	["Library", "protect", "Protect a version", "Protect a version in Details to keep its project out of cleanup.", "lock shield keep version retention details", true],
-	["Library", "layout", "Personalise the room", "Choose Teal, Neutral, Graphite or Silver in Settings. Tools start pinned. Show Undo and Redo from the three-dot tools menu.", "dark light gray theme appearance settings shortcut auto-hide sidebar", false],
+	["Library", "layout", "Personalise the room", "Choose Blue, Neutral, Graphite or Silver in Settings. Tools start pinned. Show Undo and Redo from the three-dot tools menu.", "dark light gray theme appearance settings shortcut auto-hide sidebar", false],
 	["Playback", "seek", "Seek precisely", "Hover the timeline for a preview. Click to seek and use the arrow keys to step through frames.", "scrub frame timestamp keyboard player video seek", false],
 	["Playback", "speed", "Playback speed", "Use the speed buttons or Shift + comma and period. Shift + R resets to 1×.", "fast slow speed rate player keyboard", false],
 	["Playback", "loop", "Loop a range", "Press I at the start and O at the end, then turn on Loop to repeat the range.", "selection range time in out repeat", false],

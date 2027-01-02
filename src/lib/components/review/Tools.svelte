@@ -265,13 +265,13 @@
 	:global(.dock) .rail {
 		height: auto;
 		width: 100%;
-		padding: 0 1px 5px;
+		padding: 0 4px 4px;
 	}
 	:global(.dock) .rail.horizontal {
 		flex-direction: row;
 		width: auto;
 		height: 100%;
-		padding: 1px 5px 1px 0;
+		padding: 4px 4px 4px 0;
 	}
 	.rail.horizontal .tool-list { flex-direction: row; width: auto; }
 	.rail.horizontal :global(.film-toggle) { margin-top: 0; }
@@ -279,10 +279,6 @@
 	:global(.dock) .rail :global(.icon) { flex: none; }
 	:global(.dock) .tool-list { flex: none; overflow: visible; }
 	:global(.dock) .tool-list > div { flex: none; }
-	.rail :global(.icon) {
-		width: 32px;
-		min-height: 30px;
-	}
 	.rail :global(.film-toggle) {
 		margin-top: auto;
 	}
@@ -318,9 +314,9 @@
 	}
 	.rail :global(.separator) {
 		height: 1px;
-		width: 26px;
+		width: 22px;
 		background: var(--edge2);
-		margin: 4px 0;
+		margin: 2px 0;
 		flex: none;
 	}
 	.tool-item {
@@ -336,26 +332,16 @@
 		font-size: 11px;
 		color: var(--hint);
 	}
-	@media (max-height: 640px) and (min-width: 768px) {
-		.rail {
-			gap: 0;
-			padding-top: 3px;
-		}
-		.rail :global(.icon) {
-			min-height: 29px;
-		}
-		.tool-list {
-			gap: 0;
-		}
+	.rail :global(button.icon) {
+		min-width: 0;
+		width: 28px;
+		min-height: 28px;
+		height: 28px;
+		padding: 0;
+		border-radius: 3px;
+		flex: none;
 	}
-	@media (min-width: 768px) and (pointer: fine) {
-		:global(.dock) .rail { padding: 0 4px 4px; }
-		:global(.dock) .rail.horizontal { padding: 4px 4px 4px 0; }
-		.rail, .tool-list { gap: 2px; }
-		.rail :global(button.icon) { width: 28px; min-height: 28px; border-radius: 3px; }
-		.rail :global(button.tool:not(:disabled)) { color: color-mix(in srgb, var(--ink) 80%, var(--second)); }
-		.rail :global(button.icon svg) { width: 18px; height: 18px; }
-		.rail :global(button.tool[aria-pressed='true']) { background: var(--ink); color: var(--paper); box-shadow: none; }
-		.rail :global(.separator) { width: 22px; margin-block: 2px; }
-	}
+	.rail :global(button.tool:not(:disabled)) { color: color-mix(in srgb, var(--ink) 80%, var(--second)); }
+	.rail :global(button.icon svg) { width: 18px; height: 18px; }
+	.rail :global(button.tool[aria-pressed='true']) { background: var(--ink); color: var(--paper); box-shadow: none; }
 </style>
