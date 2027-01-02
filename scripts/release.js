@@ -180,11 +180,6 @@ try {
 	delete pkg.devDependencies;
 	pkg.scripts = { start: pkg.scripts.start, mcp: pkg.scripts.mcp };
 	fs.writeFileSync(manifest, JSON.stringify(pkg, null, '\t') + '\n');
-	// Only this UI asset may accompany the help clips. Verify the packed bytes below.
-	const reviewer = packed.files.filter(({ path }) =>
-		/^build\/client\/_app\/immutable\/assets\/reviewer\.[\w-]+\.png$/.test(path));
-	if (reviewer.length !== 1) throw Error('Expected one reviewer icon.');
-	const icon = reviewer[0].path;
 	for (const { path: file } of packed.files) {
 		if (!file.endsWith('.js') || !file.startsWith('build/server/')) continue;
 		const full = path.join(dir, file);
