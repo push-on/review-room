@@ -17,7 +17,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import OpenItem from '@lucide/svelte/icons/arrow-up-right';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import reviewer from './reviewer.png';
 	import Disclosure from '../app/Disclosure.svelte';
 	import Segments from '../app/Segments.svelte';
 	import { Item as Segment } from '#lib/components/ui/toggle-group/index.js';
@@ -33,7 +33,7 @@
 	import { tick, untrack } from 'svelte';
 	import { toast } from '#lib/client/notices.js';
 	import { type Review } from '#lib/client/review.svelte.js';
-	import { api, STATUS, ago, userColor, bytes, clock, errorText, media } from '#lib/client/util.js';
+	import { api, STATUS, ago, bytes, clock, errorText, media } from '#lib/client/util.js';
 	import { app, prefs, protect, settings } from '#lib/client/state.svelte.js';
 	import { kinds, kindOf, pinLabel, pinsOf, type Comment } from '#lib/types.js';
 	import Menu from '../app/Menu.svelte';
@@ -233,7 +233,7 @@
 
 <div class="notes-panel" class:floating>
 	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
-		<div class="tabs">
+		<div class="tabs" style:--active-tab={tabs.indexOf(r.tab)}>
 			<Tabs.List variant="line" aria-label="Review panel">
 				{#each tabs as tab}
 					{@const Icon = tabIcon[tab]}
@@ -358,11 +358,7 @@
 						aria-label={'Note ' + n + ' by ' + c.author}
 					>
 						<div class="who">
-							<Avatar.Root class="avatar">
-								<Avatar.Fallback style={'background:' + userColor(c.author)}>
-									{c.author.slice(0, 1).toUpperCase()}
-								</Avatar.Fallback>
-							</Avatar.Root>
+							<img class="avatar" src={reviewer} width="24" height="24" alt="" />
 							<b class="cut">{c.author}</b><time title={c.created}>{ago(c.created)}</time>
 							<span class="spacer"></span>
 							<Button
@@ -458,6 +454,7 @@
 						{/if}
 						{#each c.replies as rep}
 							<div class="reply" use:newFeedback={rep.id}>
+								<img class="avatar" src={reviewer} width="18" height="18" alt="" />
 								<b>{rep.author}</b> <time>{ago(rep.created)}</time>
 								{#if rep.text}<p>{rep.text}</p>{/if}
 								{#if r.owner}<LocalFiles paths={rep.localPaths} />{/if}
@@ -745,8 +742,27 @@
 		gap: 2px;
 	}
 	.tabs :global([data-slot='tabs-list']) {
+		position: relative;
+		isolation: isolate;
 		height: 100%;
 		padding: 0;
+	}
+	/* Follow the selected third of the list without moving its hit targets. */
+	.tabs :global([data-slot='tabs-list'])::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		pointer-events: none;
+		inset: clamp(1px, 50% - 16px, 4px) auto clamp(1px, 50% - 16px, 4px) 0;
+		width: calc((100% - 4px) / 3);
+		border-radius: 4px;
+		background: var(--tint);
+		transform: translateX(calc(var(--active-tab) * (100% + 2px)));
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.tabs :global([data-slot='tabs-list'])::before {
+			transition: transform 160ms cubic-bezier(.2,.8,.2,1);
+		}
 	}
 	.tabs :global(.tab:after) {
 		display: none;
@@ -847,17 +863,15 @@
 		border-color: color-mix(in srgb, var(--iris) 33%, transparent);
 		background: var(--tint);
 	}
-	.who :global(.avatar) {
-		display: grid;
-		place-items: center;
-		width: 24px;
-		height: 24px;
-		color: #111111;
-		border-radius: 50%;
-		font-size: 11px;
-		font-weight: 630;
+	.avatar {
+		display: inline-block;
+		vertical-align: middle;
 		flex: none;
+		border-radius: 50%;
+		background: #303640;
+		box-shadow: 0 0 0 1px var(--edge2);
 	}
+	.reply .avatar { margin-right: 3px; }
 	.who b,
 	.reply b {
 		font-size: 12px;
