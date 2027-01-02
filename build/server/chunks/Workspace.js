@@ -1,7 +1,7 @@
 import { a as thumbnail, i as cutMap, t as alignedTime } from "./history.js";
 import { a as TOOLS, c as isTap, d as strokeWidth, f as styleMenu, i as pathName, l as markStyle, n as copiedPaths, o as bounds, p as tapDiameter, r as localPaths } from "./local-paths.js";
 import { Ft as attr, Gt as escape_html, Ht as run, It as clsx, Wt as clsx$1, _ as getContext, a as bind_props, c as ensure_array_like, f as spread_props, i as await_block, l as head, mt as snapshot, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as hasContext, y as setContext } from "./server2.js";
-import { $t as userColor, A as boolToStr, At as setMargin, B as watch$2, Bt as ago, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as errorText, H as attachRef$1, Ht as byTime, It as toast, J as afterTick$1, Jt as mediaZoomKey, Kt as imageResolution, M as boolToTrueOrUndef, Mt as toScreen, N as createBitsAttrs, Nt as toSource, Ot as rulerTicks, Pt as verticalPreset, Qt as typing, Rt as COLORS, St as watchProject, Tt as guideSettings, U as DOMContext$1, Ut as bytes, V as Context$1, Vt as api, Wt as clock$1, Xt as stamp, Z as mergeProps$1, Zt as tcode, _t as settings, a as Icon, an as createSubscriber, bt as togglePin, c as cn, cn as onDestroy, dt as app, en as within, ft as panelNames, g as getEventTargetClosest, gt as resetLayout, ht as protect, i as Control_hint, in as SvelteMap, it as boxWith$1, jt as sides, k as boolToEmptyStrOrUndef, kt as sampleColor, ln as tick, mt as prefs, nn as on, on as displayScale, pt as panels, qt as media, r as tv, rn as MediaQuery, t as Button, tn as createAttachmentKey, ut as StyleToObject, v as createId, vt as switchFavorite, wt as guideGeometry, zt as STATUS } from "./button.js";
+import { $t as userColor, A as boolToStr, At as setMargin, B as watch$2, Bt as ago, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as errorText, H as attachRef$1, Ht as byTime, It as toast, J as afterTick$1, Jt as mediaZoomKey, Kt as imageResolution, M as boolToTrueOrUndef, Mt as toScreen, N as createBitsAttrs, Nt as toSource, Ot as rulerTicks, Pt as verticalPreset, Qt as typing, Rt as COLORS, St as watchProject, Tt as guideSettings, Ut as bytes, V as Context$1, Vt as api, Wt as clock$1, Xt as stamp, Z as mergeProps$1, Zt as tcode, _t as settings, a as Icon, an as createSubscriber, bt as togglePin, c as cn, cn as onDestroy, dt as app, en as within, ft as panelNames, g as getEventTargetClosest, gt as resetLayout, ht as protect, i as Control_hint, in as SvelteMap, it as boxWith$1, jt as sides, k as boolToEmptyStrOrUndef, kt as sampleColor, ln as tick, mt as prefs, nn as on, on as displayScale, pt as panels, qt as media, r as tv, rn as MediaQuery, t as Button, tn as createAttachmentKey, ut as StyleToObject, v as createId, vt as switchFavorite, wt as guideGeometry, zt as STATUS } from "./button.js";
 import { C as ARROW_DOWN, E as ARROW_UP, S as registerBitAgent, T as ARROW_RIGHT, _ as getFirstNonCommentChild, a as Floating_layer, i as getFloatingContentCSSVars, j as HOME, k as ENTER, n as Popper_layer_force_mount, r as Popper_layer, t as Input, v as Portal, w as ARROW_LEFT, x as noop$2, y as resolveDirProp, z as getIconContext } from "./input.js";
 import { r as goto } from "./navigation.js";
 import { t as titlePrefix } from "./channel.js";
@@ -31,153 +31,6 @@ import { i as Grid_3x3, n as ColorPicker, r as Sliders_horizontal, t as Zoom_in 
 import { t as Rotate_ccw } from "./rotate-ccw.js";
 import { t as Play } from "./play.js";
 import { n as Maximize, r as Pause, t as Audio_lines } from "./audio-lines.js";
-// node_modules/bits-ui/dist/bits/avatar/avatar.svelte.js
-var avatarAttrs = createBitsAttrs({
-	component: "avatar",
-	parts: [
-		"root",
-		"image",
-		"fallback"
-	]
-});
-var AvatarRootContext = new Context$1("Avatar.Root");
-var AvatarRootState = class AvatarRootState {
-	static create(opts) {
-		return AvatarRootContext.set(new AvatarRootState(opts));
-	}
-	opts;
-	domContext;
-	attachment;
-	constructor(opts) {
-		this.opts = opts;
-		this.domContext = new DOMContext$1(this.opts.ref);
-		this.loadImage = this.loadImage.bind(this);
-		this.attachment = attachRef$1(this.opts.ref);
-	}
-	loadImage(src, crossorigin, referrerPolicy) {
-		if (this.opts.loadingStatus.current === "loaded") return;
-		let imageTimerId;
-		const image = new Image();
-		image.src = src;
-		if (crossorigin !== void 0) image.crossOrigin = crossorigin;
-		if (referrerPolicy) image.referrerPolicy = referrerPolicy;
-		this.opts.loadingStatus.current = "loading";
-		image.onload = () => {
-			imageTimerId = this.domContext.setTimeout(() => {
-				this.opts.loadingStatus.current = "loaded";
-			}, this.opts.delayMs.current);
-		};
-		image.onerror = () => {
-			this.opts.loadingStatus.current = "error";
-		};
-		return () => {
-			image.onload = null;
-			image.onerror = null;
-			if (!imageTimerId) return;
-			this.domContext.clearTimeout(imageTimerId);
-		};
-	}
-	#props = derived(() => ({
-		id: this.opts.id.current,
-		[avatarAttrs.root]: "",
-		"data-status": this.opts.loadingStatus.current,
-		...this.attachment
-	}));
-	get props() {
-		return this.#props();
-	}
-	set props($$value) {
-		return this.#props($$value);
-	}
-};
-var AvatarFallbackState = class AvatarFallbackState {
-	static create(opts) {
-		return new AvatarFallbackState(opts, AvatarRootContext.get());
-	}
-	opts;
-	root;
-	attachment;
-	constructor(opts, root) {
-		this.opts = opts;
-		this.root = root;
-		this.attachment = attachRef$1(this.opts.ref);
-	}
-	#style = derived(() => this.root.opts.loadingStatus.current === "loaded" ? { display: "none" } : void 0);
-	get style() {
-		return this.#style();
-	}
-	set style($$value) {
-		return this.#style($$value);
-	}
-	#props = derived(() => ({
-		style: this.style,
-		"data-status": this.root.opts.loadingStatus.current,
-		[avatarAttrs.fallback]: "",
-		...this.attachment
-	}));
-	get props() {
-		return this.#props();
-	}
-	set props($$value) {
-		return this.#props($$value);
-	}
-};
-// node_modules/bits-ui/dist/bits/avatar/components/avatar.svelte
-function Avatar$1($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const uid = props_id($$renderer);
-		let { delayMs = 0, loadingStatus = "loading", onLoadingStatusChange, child, children, id = createId(uid), ref = null, $$slots, $$events, ...restProps } = $$props;
-		const rootState = AvatarRootState.create({
-			delayMs: boxWith$1(() => delayMs),
-			loadingStatus: boxWith$1(() => loadingStatus, (v) => {
-				if (loadingStatus !== v) {
-					loadingStatus = v;
-					onLoadingStatusChange?.(v);
-				}
-			}),
-			id: boxWith$1(() => id),
-			ref: boxWith$1(() => ref, (v) => ref = v)
-		});
-		const mergedProps = derived(() => mergeProps$1(restProps, rootState.props));
-		if (child) {
-			$$renderer.push("<!--[0-->");
-			child($$renderer, { props: mergedProps() });
-			$$renderer.push(`<!---->`);
-		} else {
-			$$renderer.push(`<!--[-1--><div${attributes({ ...mergedProps() })}>`);
-			children?.($$renderer);
-			$$renderer.push(`<!----></div>`);
-		}
-		$$renderer.push(`<!--]-->`);
-		bind_props($$props, {
-			loadingStatus,
-			ref
-		});
-	});
-}
-// node_modules/bits-ui/dist/bits/avatar/components/avatar-fallback.svelte
-function Avatar_fallback$1($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		const uid = props_id($$renderer);
-		let { children, child, id = createId(uid), ref = null, $$slots, $$events, ...restProps } = $$props;
-		const fallbackState = AvatarFallbackState.create({
-			id: boxWith$1(() => id),
-			ref: boxWith$1(() => ref, (v) => ref = v)
-		});
-		const mergedProps = derived(() => mergeProps$1(restProps, fallbackState.props));
-		if (child) {
-			$$renderer.push("<!--[0-->");
-			child($$renderer, { props: mergedProps() });
-			$$renderer.push(`<!---->`);
-		} else {
-			$$renderer.push(`<!--[-1--><span${attributes({ ...mergedProps() })}>`);
-			children?.($$renderer);
-			$$renderer.push(`<!----></span>`);
-		}
-		$$renderer.push(`<!--]-->`);
-		bind_props($$props, { ref });
-	});
-}
 // node_modules/bits-ui/dist/bits/command/utils.js
 function findNextSibling(el, selector) {
 	let sibling = el.nextElementSibling;
@@ -16752,97 +16605,8 @@ function Tabs_list($$renderer, $$props) {
 		bind_props($$props, { ref });
 	});
 }
-// src/lib/components/ui/avatar/avatar-fallback.svelte
-function Avatar_fallback($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, class: className, $$slots, $$events, ...restProps } = $$props;
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			if (Avatar_fallback$1) {
-				$$renderer.push("<!--[-->");
-				Avatar_fallback$1($$renderer, spread_props([
-					{
-						"data-slot": "avatar-fallback",
-						class: cn("bg-muted text-muted-foreground rounded-full flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs", className)
-					},
-					restProps,
-					{
-						get ref() {
-							return ref;
-						},
-						set ref($$value) {
-							ref = $$value;
-							$$settled = false;
-						}
-					}
-				]));
-				$$renderer.push("<!--]-->");
-			} else {
-				$$renderer.push("<!--[!-->");
-				$$renderer.push("<!--]-->");
-			}
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-		bind_props($$props, { ref });
-	});
-}
-// src/lib/components/ui/avatar/avatar.svelte
-function Avatar($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { ref = null, loadingStatus = "loading", size = "default", class: className, $$slots, $$events, ...restProps } = $$props;
-		let $$settled = true;
-		let $$inner_renderer;
-		function $$render_inner($$renderer) {
-			if (Avatar$1) {
-				$$renderer.push("<!--[-->");
-				Avatar$1($$renderer, spread_props([
-					{
-						"data-slot": "avatar",
-						"data-size": size,
-						class: cn("size-8 rounded-full after:rounded-full data-[size=lg]:size-10 data-[size=sm]:size-6 group/avatar relative flex shrink-0 select-none after:absolute after:inset-0 after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten", className)
-					},
-					restProps,
-					{
-						get ref() {
-							return ref;
-						},
-						set ref($$value) {
-							ref = $$value;
-							$$settled = false;
-						},
-						get loadingStatus() {
-							return loadingStatus;
-						},
-						set loadingStatus($$value) {
-							loadingStatus = $$value;
-							$$settled = false;
-						}
-					}
-				]));
-				$$renderer.push("<!--]-->");
-			} else {
-				$$renderer.push("<!--[!-->");
-				$$renderer.push("<!--]-->");
-			}
-		}
-		do {
-			$$settled = true;
-			$$inner_renderer = $$renderer.copy();
-			$$render_inner($$inner_renderer);
-		} while (!$$settled);
-		$$renderer.subsume($$inner_renderer);
-		bind_props($$props, {
-			ref,
-			loadingStatus
-		});
-	});
-}
+// src/lib/components/review/reviewer.png
+var reviewer_default = "/_app/immutable/assets/reviewer.BUpoEHHT.png";
 // node_modules/@lucide/svelte/dist/icons/download.svelte
 var __iconData$13 = {
 	"name": "download",
@@ -16990,7 +16754,7 @@ function CommentsPanel($$renderer, $$props) {
 					value: r.tab,
 					onValueChange: (v) => r.tab = v,
 					children: ($$renderer) => {
-						$$renderer.push(`<div class="tabs svelte-1l6iy95">`);
+						$$renderer.push(`<div class="tabs svelte-1l6iy95"${attr_style("", { "--active-tab": tabs.indexOf(r.tab) })}>`);
 						if (Tabs_list) {
 							$$renderer.push("<!--[-->");
 							Tabs_list($$renderer, {
@@ -17280,35 +17044,7 @@ function CommentsPanel($$renderer, $$props) {
 												"resolved": c.status === "resolved",
 												"responding": r.thread === c.id,
 												"active": r.comment === c.id
-											})}><div class="who svelte-1l6iy95">`);
-											if (Avatar) {
-												$$renderer.push("<!--[-->");
-												Avatar($$renderer, {
-													class: "avatar",
-													children: ($$renderer) => {
-														if (Avatar_fallback) {
-															$$renderer.push("<!--[-->");
-															Avatar_fallback($$renderer, {
-																style: "background:" + userColor(c.author),
-																children: ($$renderer) => {
-																	$$renderer.push(`<!---->${escape_html(c.author.slice(0, 1).toUpperCase())}`);
-																},
-																$$slots: { default: true }
-															});
-															$$renderer.push("<!--]-->");
-														} else {
-															$$renderer.push("<!--[!-->");
-															$$renderer.push("<!--]-->");
-														}
-													},
-													$$slots: { default: true }
-												});
-												$$renderer.push("<!--]-->");
-											} else {
-												$$renderer.push("<!--[!-->");
-												$$renderer.push("<!--]-->");
-											}
-											$$renderer.push(` <b class="cut svelte-1l6iy95">${escape_html(c.author)}</b><time${attr("title", c.created)} class="svelte-1l6iy95">${escape_html(ago(c.created))}</time> <span class="spacer"></span> `);
+											})}><div class="who svelte-1l6iy95"><img class="avatar svelte-1l6iy95"${attr("src", reviewer_default)} width="24" height="24" alt=""/> <b class="cut svelte-1l6iy95">${escape_html(c.author)}</b><time${attr("title", c.created)} class="svelte-1l6iy95">${escape_html(ago(c.created))}</time> <span class="spacer"></span> `);
 											Button($$renderer, {
 												size: "room",
 												variant: "ghost",
@@ -17475,7 +17211,7 @@ function CommentsPanel($$renderer, $$props) {
 											const each_array_6 = ensure_array_like(c.replies);
 											for (let $$index_5 = 0, $$length = each_array_6.length; $$index_5 < $$length; $$index_5++) {
 												let rep = each_array_6[$$index_5];
-												$$renderer.push(`<div class="reply svelte-1l6iy95"><b class="svelte-1l6iy95">${escape_html(rep.author)}</b> <time class="svelte-1l6iy95">${escape_html(ago(rep.created))}</time> `);
+												$$renderer.push(`<div class="reply svelte-1l6iy95"><img class="avatar svelte-1l6iy95"${attr("src", reviewer_default)} width="18" height="18" alt=""/> <b class="svelte-1l6iy95">${escape_html(rep.author)}</b> <time class="svelte-1l6iy95">${escape_html(ago(rep.created))}</time> `);
 												if (rep.text) $$renderer.push(`<!--[0--><p class="svelte-1l6iy95">${escape_html(rep.text)}</p>`);
 												else $$renderer.push("<!--[-1-->");
 												$$renderer.push(`<!--]--> `);
@@ -19600,7 +19336,7 @@ var __iconData$2 = {
 	]
 };
 __iconData$2.node;
-function Image$1($$renderer, $$props) {
+function Image($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$2 }]));
 }
@@ -19679,7 +19415,7 @@ function Filmstrip($$renderer, $$props) {
 												Audio_lines($$renderer, {});
 											} else if (still(v)) {
 												$$renderer.push("<!--[2-->");
-												Image$1($$renderer, {});
+												Image($$renderer, {});
 											} else {
 												$$renderer.push("<!--[-1-->");
 												Film($$renderer, {});

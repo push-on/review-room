@@ -15,7 +15,10 @@ function unmount$1() {
 async function tick() {}
 // src/lib/client/display-scale.js
 var factor = 1;
-var displayScale = () => factor;
+/** @typedef {{ scale: () => number, dispose: () => void }} EarlyDisplay */
+/** @returns {Window & { __rrDisplay?: EarlyDisplay }} */
+var displayWindow = () => window;
+var displayScale = () => typeof window === "undefined" ? factor : displayWindow().__rrDisplay?.scale() ?? factor;
 globalThis.Date;
 globalThis.Set;
 var SvelteMap = globalThis.Map;

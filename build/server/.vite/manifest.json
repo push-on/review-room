@@ -130,9 +130,9 @@
       "_check.js"
     ]
   },
-  "_Workspace.C4mef__o.css": {
-    "file": "_app/immutable/assets/Workspace.C4mef__o.css",
-    "src": "_Workspace.C4mef__o.css"
+  "_Workspace.B50cP944.css": {
+    "file": "_app/immutable/assets/Workspace.B50cP944.css",
+    "src": "_Workspace.B50cP944.css"
   },
   "_Workspace.js": {
     "file": "chunks/Workspace.js",
@@ -177,7 +177,10 @@
       "src/lib/components/review/Captions.svelte"
     ],
     "css": [
-      "_app/immutable/assets/Workspace.C4mef__o.css"
+      "_app/immutable/assets/Workspace.B50cP944.css"
+    ],
+    "assets": [
+      "_app/immutable/assets/reviewer.BUpoEHHT.png"
     ]
   },
   "__page.server.js": {
@@ -861,6 +864,10 @@
     "css": [
       "_app/immutable/assets/Captions.CypAPblV.css"
     ]
+  },
+  "src/lib/components/review/reviewer.png": {
+    "file": "_app/immutable/assets/reviewer.BUpoEHHT.png",
+    "src": "src/lib/components/review/reviewer.png"
   },
   "src/routes/+error.svelte": {
     "file": "entries/pages/_error.svelte.js",
