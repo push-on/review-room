@@ -1062,6 +1062,8 @@ if (process.env.RR_PLAYWRIGHT) test('review panel keeps the same tab and filter 
 			versions: [{ n: 1, kind: 'video', name: 'clip.mp4', file: 'v1.mp4', size: 0, created: p.created, status: 'needs-review' }]
 		});
 	});
+	const note = store.addComment(id, { asset: 'clip', v: 1, t: 0, text: 'Check this' });
+	store.patchComment(id, note.id, { reply: 'Done', author: 'Guest' });
 	const { base } = await serveFixture(t, fixture);
 	assert.equal((await (await fetch(base + '/api/storage')).json()).root, data);
 	const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
@@ -1083,12 +1085,20 @@ if (process.env.RR_PLAYWRIGHT) test('review panel keeps the same tab and filter 
 			})
 		);
 		const top = '.notes-panel .tabs button', row = '.notes-panel .filters button';
+		const icons = page.locator('.notes-panel img.avatar');
+		assert.equal(await icons.count(), 2);
+		await icons.evaluateAll(images => Promise.all(images.map(image => image.decode())));
 		const header = await positions(top), original = await positions(row);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		const highlight = page.locator('.tabs [role=tablist]');
+		assert.equal(await highlight.evaluate(node => getComputedStyle(node, '::before').transitionDuration), '0s');
 		for (const i of [1, 2, 0]) {
 			await tabs.nth(i).click();
 			assert.equal(await tabs.nth(i).getAttribute('data-state'), 'active');
 			assert.deepEqual((await tabs.allTextContents()).map(s => s.trim()), ['notes', 'changes', 'details']);
 			assert.deepEqual(await positions(top), header);
+			const offset = await highlight.evaluate(node => new DOMMatrix(getComputedStyle(node, '::before').transform).m41);
+			assert.ok(Math.abs(offset - (header[i][0] - header[0][0])) < 1);
 		}
 		for (const i of [1, 2, 0]) {
 			await filters.nth(i).click();
