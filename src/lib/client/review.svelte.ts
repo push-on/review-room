@@ -1410,7 +1410,7 @@ export class Review {
 		else if (!this.audio && shortcuts[k]) {
 			this.theater = false;
 			m.choose(shortcuts[k]!);
-			if (app.device === 'narrow') this.toggle('tools');
+			if (!this.visible('tools')) this.toggle('tools', true);
 		} else return;
 		this.wake();
 		e.preventDefault();

@@ -58,9 +58,6 @@ export const prefs = $state({
 	brushPreview: true,
 	brushSizeKey: 'Shift' as 'Shift' | 'Alt',
 	toolDock: 'left' as import('./tool-dock.js').ToolDock,
-	toolX: .25,
-	toolY: .4,
-	toolRow: false,
 	hidePaused: true,
 	cardMotion: true,
 	reviewAids: true,
@@ -100,9 +97,6 @@ export function resetLayout() {
 	prefs.favoritesTools = [];
 	prefs.toolMembers = {};
 	prefs.toolDock = 'left';
-	prefs.toolX = .25;
-	prefs.toolY = .4;
-	prefs.toolRow = false;
 	prefs.guides = guideSettings();
 	prefs.autoHide = true;
 }
@@ -152,7 +146,7 @@ export function usePreferences(library: string, owner: boolean) {
 	const previous = prefs.guides;
 	prefs.guides = guideSettings(previous.layout !== 2 && previous.preset === 'both'
 		? { ...previous, preset: 'narratives' } : previous);
-	if (!['left', 'top', 'float'].includes(prefs.toolDock)) prefs.toolDock = 'left';
+	if (!['left', 'top'].includes(prefs.toolDock)) prefs.toolDock = 'left';
 	resize();
 	window.addEventListener('resize', resize);
 	prefs.favorites = Array.isArray(prefs.favorites)

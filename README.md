@@ -92,7 +92,7 @@ Each project has a folder icon and a cover showing up to four recent assets. Cli
 
 Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 54 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
-**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
+**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or click it to choose a side.
 
 **Framing** · Click **Safe zones** for Social - Vertical posts. Hover to choose Social ads or another preset. Click **Rulers** to reveal the bars outside the picture. Drag a guide from the top or left. **Q** toggles smart snapping. Hold **Alt** during a drag for free placement. See [review tools](docs/review-tools.md).
 

@@ -30,7 +30,6 @@
 	import StatusOptions from '../app/StatusOptions.svelte';
 	import StatusIcon from '../app/StatusIcon.svelte';
 	import { confirmAction } from '#lib/client/prompts.svelte.js';
-	import { SvelteSet } from 'svelte/reactivity';
 	import { tick, untrack } from 'svelte';
 	import { toast } from '#lib/client/notices.js';
 	import { type Review } from '#lib/client/review.svelte.js';
@@ -62,21 +61,9 @@
 	let { r, floating = false }: { r: Review; floating?: boolean } = $props();
 	// Existing notes should stay still when opening or filtering the feed.
 	const known = untrack(() => new Set(r.notes.flatMap((c) => [c.id, ...(c.replies || []).map((reply) => reply.id)])));
-	// Only signal feedback that arrived while this feed was open.
-	const unread = new SvelteSet<string>();
-	$effect(() => {
-		const active = r.notes.find(c => c.id === r.comment || c.id === r.thread);
-		if (active) {
-			unread.delete(active.id);
-			for (const reply of active.replies) unread.delete(reply.id);
-		}
-	});
 	function newFeedback(node: HTMLElement, id: string) {
 		if (known.has(id)) return;
 		known.add(id);
-		const note = r.notes.find(c => c.id === id || c.replies.some(reply => reply.id === id));
-		const author = note?.id === id ? note.author : note?.replies.find(reply => reply.id === id)?.author;
-		if (note && author !== (prefs.reviewer.trim() || 'Reviewer') && note.id !== r.comment && note.id !== r.thread) unread.add(id);
 		return arrive(node, 'note');
 	}
 	const list = $derived(
@@ -373,9 +360,6 @@
 						aria-label={'Note ' + n + ' by ' + c.author}
 					>
 						<div class="who">
-							{#if unread.has(c.id) || c.replies.some(reply => unread.has(reply.id))}
-								<span class="unread" title="New feedback" role="img" aria-label="New feedback"></span>
-							{/if}
 							<Avatar.Root class="avatar">
 								<Avatar.Fallback style={'background:' + userColor(c.author)}>
 									{c.author.slice(0, 1).toUpperCase()}
@@ -844,10 +828,8 @@
 	article:hover {
 		background: var(--shelf);
 	}
-	.unread { width: 7px; height: 7px; flex: none; background: var(--note-color); border-radius: 50%; }
 	article.active {
 		border-color: color-mix(in srgb, var(--iris) 33%, transparent);
-		box-shadow: inset 2px 0 var(--iris);
 		background: var(--tint);
 	}
 	.who :global(.avatar) {

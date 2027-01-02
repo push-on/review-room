@@ -5,9 +5,9 @@
 	import Grip from '@lucide/svelte/icons/grip-horizontal';
 	import Left from '@lucide/svelte/icons/panel-left';
 	import Top from '@lucide/svelte/icons/panel-top';
-	import Float from '@lucide/svelte/icons/move';
+
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { dropTools, toolPosition, type ToolDock } from '#lib/client/tool-dock.js';
+	import { dropTools, type ToolDock } from '#lib/client/tool-dock.js';
 	import { prefs } from '#lib/client/state.svelte.js';
 	import type { Review } from '#lib/client/review.svelte.js';
 	import Menu from '../app/Menu.svelte';
@@ -15,21 +15,16 @@
 
 	let { r }: { r: Review } = $props();
 	const options = [
-		['left', 'Dock left', Left], ['top', 'Dock at top', Top], ['float', 'Float toolbar', Float]
+		['left', 'Dock left', Left], ['top', 'Dock at top', Top]
 	] as const;
 	let width = $state(0), height = $state(0), barW = $state(0), barH = $state(0);
 	let drag: { id: number; dx: number; dy: number; x: number; y: number; handle: HTMLElement } | null = null;
 	let preview = $state.raw<ReturnType<typeof dropTools> | null>(null);
 	let suppressClick = false;
 	// The outro can run after the dock's local effects are already inactive.
-	const isRow = () => prefs.toolDock === 'top' || (prefs.toolDock === 'float' && prefs.toolRow);
+	const isRow = () => prefs.toolDock === 'top';
 	const spanX = $derived(width - barW), spanY = $derived(height - barH);
-	const at = $derived(preview
-		? toolPosition('float', preview.x, preview.y, spanX, spanY)
-		: toolPosition(prefs.toolDock, prefs.toolX, prefs.toolY, spanX, spanY));
-
 	function choose(dock: ToolDock) {
-		if (dock === 'float') prefs.toolRow = isRow();
 		prefs.toolDock = dock;
 		r.wake();
 	}
@@ -39,7 +34,8 @@
 		if (!handle || handle.getAttribute('aria-expanded') === 'true') return;
 		suppressClick = false;
 		r.motion.stop();
-		drag = { id: e.pointerId, dx: e.clientX * displayScale() - at.x, dy: e.clientY * displayScale() - at.y, x: e.clientX, y: e.clientY, handle };
+		const at = handle.closest('.dock')!.getBoundingClientRect();
+		drag = { id: e.pointerId, dx: (e.clientX - at.x) * displayScale(), dy: (e.clientY - at.y) * displayScale(), x: e.clientX, y: e.clientY, handle };
 		handle.setPointerCapture(e.pointerId);
 	}
 	function move(e: PointerEvent) {
@@ -49,17 +45,15 @@
 		e.preventDefault();
 		r.movingTools = true;
 		suppressClick = true;
-		preview = dropTools(e.clientX * displayScale() - drag.dx, e.clientY * displayScale() - drag.dy, spanX, spanY, e.shiftKey);
+		const bounds = drag.handle.closest('.reach')!.getBoundingClientRect();
+		preview = dropTools((e.clientX - bounds.x) * displayScale() - drag.dx,
+			(e.clientY - bounds.y) * displayScale() - drag.dy, spanX, spanY);
 	}
 	function release(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.id) return;
 		if (e.button !== 0 || e.buttons) return cancel();
 		move(e);
 		if (preview) {
-			if (preview.dock === 'float') {
-				prefs.toolX = preview.x;
-				prefs.toolY = preview.y;
-			}
 			choose(preview.dock);
 		}
 		cancel();
@@ -93,7 +87,7 @@
 	<aside data-chrome="tools" data-dock={prefs.toolDock} aria-label="Review tools"
 		class="dock" class:row={isRow()} class:dragging={!!preview}
 		bind:offsetWidth={barW} bind:offsetHeight={barH}
-		style:transform={'translate3d(' + at.x + 'px,' + at.y + 'px,0)'}
+		style:transform={preview ? 'translate3d(' + preview.x + 'px,' + preview.y + 'px,0)' : undefined}
 		onpointerenter={() => r.enter('tools')} onpointerleave={() => { if (!drag) r.leave('tools'); }}>
 		<div class="grip" role="group" aria-label="Toolbar position"
 			onpointerdown={press} onpointermove={move} onpointerup={release}
@@ -108,7 +102,7 @@
 							<Icon />{name}
 						</Button>
 					{/each}
-					<p class="fine">Hold Shift while dragging to skip snapping.</p>
+
 				{/snippet}
 			</Menu>
 		</div>
@@ -138,6 +132,8 @@
 		background: color-mix(in srgb, var(--paper) 97%, transparent);
 		box-shadow: 0 2px 4px #0002, 0 8px 24px #0002;
 	}
+	.dock:not(.dragging, .row) { top: 50%; transform: translateY(-50%); }
+	.dock.row:not(.dragging) { left: 50%; transform: translateX(-50%); }
 	.dock.row {
 		flex-direction: row;
 		width: max-content;

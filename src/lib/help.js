@@ -14,7 +14,7 @@ const entries = [
 	["Library", "card-motion", "Open and return", "Click a card. Use Back to return to the same search and scroll position. Change Open from card in Settings → Review.", "open from card animation motion back filter scroll project", false],
 	["Markup", "text-move", "Move and turn text", "Select a draft label. Drag its move, size or rotate handle. Hold Shift to snap to 15°.", "placement rotation size transform", false],
 	["Markup", "brush-size", "Resize the brush", "Hold Shift or your chosen modifier and drag. Alt + [ or ] changes one step.", "radius pen width size pressure shift shortcut", false],
-	["Library", "dock", "Move the toolbar", "Drag the grip to the left or top edge. Release in the middle to float, or click the grip for dock options.", "dock left top floating palette", false],
+	["Library", "dock", "Move the toolbar", "Drag the grip to the left or top edge. Or click the grip for dock options.", "dock left top palette", false],
 	["Framing", "guides", "Safe margins", "Hover Safe zones and choose 5% + 10%. Click the main icon to hide or show the same frame.", "safe area rules framing thirds composition title action 5% 10%", false],
 	["Framing", "instagram", "Social - Vertical posts", "Click Safe zones for vertical posts. Keep text and logos inside the white line. Hover for Social ads.", "safezone safe area 9:16 safe margins shorts Instagram Narratives Reels Stories", false],
 	["Framing", "social-ads", "Social ads", "Hover over Safe zones and choose Social ads. Keep the title inside the dashed frame.", "vertical advertising sponsored caption 9:16 Reels Stories framing", false],

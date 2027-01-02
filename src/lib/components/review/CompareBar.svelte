@@ -19,7 +19,7 @@
 	import Pin from '@lucide/svelte/icons/map-pin';
 	import Timer from '@lucide/svelte/icons/timer';
 	import { within } from '#lib/client/util.js';
-	let { r }: { r: Review } = $props();
+	let { r, compact = false }: { r: Review; compact?: boolean } = $props();
 	const p = $derived(r.player);
 	const views = [
 		['split', 'Side by side', Split],
@@ -30,7 +30,7 @@
 </script>
 
 {#snippet content()}
-	<div class="bar" class:compact={app.device === 'narrow'}>
+	<div class="bar" class:compact={compact || app.device === 'narrow'}>
 		{#if !r.audio}
 			<Segments
 				label="Compare view"
@@ -202,7 +202,7 @@
 		{/if}
 	</div>
 {/snippet}
-{#if app.device === 'narrow'}
+{#if compact || app.device === 'narrow'}
 	<div class="compact-switcher">
 		<Menu label="Comparison options" class="btn mini" align="left" width={342}>
 			{#snippet trigger()}<Split />{r.audio ? 'A/B' : r.display}<span class="compact-target">

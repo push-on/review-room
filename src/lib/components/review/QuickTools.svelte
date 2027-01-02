@@ -17,7 +17,7 @@
 	let container = $state<HTMLElement | null>(null);
 	let panel = $state<HTMLElement | null>(null);
 	let timer: ReturnType<typeof setTimeout>;
-	const side = $derived(app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right');
+	const side = $derived(horizontal ? 'bottom' : 'right');
 	const stop = () => clearTimeout(timer);
 	function close() {
 		stop();
