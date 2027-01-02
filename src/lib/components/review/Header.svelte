@@ -428,6 +428,10 @@
 		text-align: center;
 		min-width: 4ch;
 	}
+	@media (forced-colors: none) {
+		header :global(.comments:focus) { outline: none; box-shadow: none; }
+		header :global(.comments:focus-visible) { box-shadow: inset 0 -2px var(--iris); }
+	}
 	header :global(.comments) {
 		position: relative;
 	}

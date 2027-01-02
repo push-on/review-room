@@ -1082,6 +1082,17 @@
 	[role=feed].scroll article:is(:hover, .active, .responding) { background-color: var(--well); }
 	.floating .foot { border: 0; background: transparent; padding: 2px 7px 8px; }
 	[role=feed].scroll { flex: 0 1 auto; }
+	:global(.videoNotes) [role=feed].scroll { flex: 1; }
+	:global(.videoNotes) .empty { min-height: 100%; align-content: center; padding: 8px 0; }
+	@container video-review (max-height: 500px) {
+		.notes-panel:has(.foot :global(.docked)) :is(.queue,.filters) { display: none; }
+		.foot { padding: 3px 6px; }
+		.foot :global(.draft.docked) { max-height: none; padding: 4px; }
+		.foot :global(.docked textarea.field) { min-height: 38px; height: 42px; }
+	}
+	@container video-review (max-height: 360px) {
+		.notes-panel:has(.foot :global(.docked)) .tabs { display: none; }
+	}
 	.foot :global(button.compose) { color: var(--ink); min-height: 34px; border-radius: 7px; }
 	@media (pointer: coarse) { .foot :global(button.compose) { min-height: 44px; } }
 	@media (max-height: 440px) {

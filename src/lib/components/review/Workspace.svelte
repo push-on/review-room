@@ -67,8 +67,10 @@
 			(r.mark.tool !== 'select' || r.mark.selected.length > 0) &&
 			r.layout.tools !== 'hidden'
 	);
-	const floatingNotes = $derived(notes && r.tab === 'notes' && r.layout.notes === 'auto' && app.device !== 'narrow');
-	const overlaid = $derived(!floatingNotes && notes && r.layout.notes === 'auto' && app.device !== 'narrow');
+	// Video and its transport must stay in the visible part of the workspace.
+	const videoNotes = $derived(notes && !r.still && !r.audio);
+	const floatingNotes = $derived(!videoNotes && notes && r.tab === 'notes' && r.layout.notes === 'auto' && app.device !== 'narrow');
+	const overlaid = $derived(!videoNotes && !floatingNotes && notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
 
 	// Retain the dock gutter while tools auto-hide so showing the toolbar
@@ -82,7 +84,7 @@
 	const available = $derived(
 		Math.max(1, workWidth - (film && !narrow ? filmWidth : 0) - 1)
 	);
-	const docked = $derived(notes && r.layout.notes === 'pinned' && !narrow && available > 580);
+	const docked = $derived(notes && (videoNotes || r.layout.notes === 'pinned') && !narrow && available > 580);
 	// Keep a compact player usable when both sidebars are open, without changing the saved notes width.
 	const notesLimit = $derived(film && !narrow ? within(available - 320, 290, 600) : 600);
 	const notesWidth = $derived(Math.min(r.layout.width, notesLimit));
@@ -293,8 +295,8 @@
 			bind:clientWidth={workWidth}
 			bind:clientHeight={workHeight}
 			class:overlaid
-			class:sheet={notes && narrow}
-
+			class:sheet={notes && narrow && !videoNotes}
+			class:videoNotes
 		>
 			{#if film}
 				<aside
@@ -516,6 +518,10 @@
 			</Resizable.PaneGroup>
 			{#if floatingNotes}
 				<FloatingNotes {r} width={workWidth} height={workHeight} />
+			{:else if videoNotes && !docked}
+				<aside class="notes video-panel" aria-label="Review panel" data-chrome="notes">
+					<CommentsPanel {r} />
+				</aside>
 			{:else if notes && !docked}
 				<aside
 					class="notes temporary"
@@ -817,6 +823,32 @@
 	.notes:not(.temporary) {
 		height: 100%;
 		width: 100%;
+	}
+	.work.videoNotes { container: video-review / size; }
+	.notes.video-panel {
+		flex: 0 0 min(46%, 360px);
+		min-width: 0;
+		overflow: auto;
+		border-left: 1px solid var(--edge);
+	}
+	@media (max-width: 767px) {
+		.work.videoNotes { flex-direction: column; }
+		.work.videoNotes .film { order: 1; max-height: 14%; overflow: auto; }
+		.work.videoNotes .video-panel {
+			flex: 0 0 48%;
+			height: auto;
+			border: 0;
+			border-top: 1px solid var(--edge);
+		}
+		@container video-review (max-height: 500px) {
+			.videoNotes:has(:global(.foot .docked)) .transport :global(.watch) { display: none; }
+			.videoNotes:has(:global(.foot .docked)) .video-panel { flex-basis: 56%; }
+		}
+		.work.videoNotes :global(.review-area) { height: auto !important; }
+	}
+	@media (min-width: 560px) and (max-width: 767px) and (orientation: landscape) {
+		.work.videoNotes:not(:has(.film)) { flex-direction: row; }
+		.work.videoNotes:not(:has(.film)) .video-panel { width: auto; flex-basis: 44%; border: 0; border-left: 1px solid var(--edge); }
 	}
 	.notes.temporary {
 		width: min(var(--panel), calc(56vw * var(--display-scale, 1)));
