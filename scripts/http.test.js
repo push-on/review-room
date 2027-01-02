@@ -659,7 +659,10 @@ test(
 			assert.doesNotMatch(aligned, /class="mono time\b|aria-label="Monitor audio"/);
 			assert.equal(aligned.match(/aria-label="Listen to v\d+"/g)?.length, 2);
 			const shifted = await read('tone/compare?l=1&r=2&offset=0.25');
-			assert.equal(shifted.match(/class="mono time\b/g)?.length, 2);
+			assert.equal(shifted.match(/class="mono time\b/g)?.length, 1);
+			assert.equal(shifted.match(/aria-label="v\d+ timeline"/g)?.length, 1);
+			assert.equal(shifted.match(/<audio\b/g)?.length, 2);
+			assert.doesNotMatch(shifted, /dBFS RMS|Shift-drag for a range/);
 			const still = await read('poster?v=1');
 			assert.equal(still.match(/aria-keyshortcuts="1"/g)?.length, 1);
 			assert.doesNotMatch(still, /aria-label="100%"/);

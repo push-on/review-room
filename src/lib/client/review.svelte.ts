@@ -373,6 +373,11 @@ export class Review {
 			this.player.offset = within(Number(query.get('offset')) || 0, -86400, 86400);
 		}
 		if (query.has('sound')) this.player.sound = this.comparing && query.get('sound') === 'b' ? 1 : 0;
+		if (this.audio) {
+			// Older comparison links can specify separate sound and note targets.
+			if (query.has('sound')) this.slot = this.player.sound;
+			else this.player.sound = this.slot;
+		}
 		if (query.has('t')) this.player.clock = within(Number(query.get('t')) || 0, 0, this.player.max);
 		if (query.has('end')) this.player.range(this.player.clock, Number(query.get('end')) || 0);
 		if (!this.audio && query.get('rulers') === '1') this.rulers = true;
@@ -705,6 +710,7 @@ export class Review {
 	target(which: Slot, side: Side = 'both') {
 		if (this.mark.saving) return;
 		this.slot = this.comparing ? which : 0;
+		if (this.audio) this.player.sound = this.slot;
 		this.side = this.reference ? side : this.external && this.left.pair ? 'render' : 'both';
 		if (this.display === 'blink' && (!this.reference || side !== 'both')) this.blink = which;
 		this.loadDraft();
@@ -1375,7 +1381,7 @@ export class Review {
 		else if (k === 's' && !e.repeat && this.alternate != null && (!this.double || e.shiftKey))
 			this.switchVersion(this.alternate);
 		else if (k === 's' && !e.repeat && this.double) {
-			if (this.audio) p.sound = p.sound ? 0 : 1;
+			if (this.audio) this.target(this.slot ? 0 : 1);
 			else {
 				this.display = 'blink';
 				this.blink = this.blink ? 0 : 1;

@@ -116,23 +116,25 @@
 				<Close />
 			</Button>
 		{:else}
-			<div class="target" title="Annotation target"><Pin size={16} /></div>
-			<Segments
-				label="Mark on"
-				value={r.reference ? r.side : r.slot ? 'reference' : 'render'}
-				onchange={(side) => r.target(side === 'reference' ? 1 : 0, side as typeof r.side)}
-			>
-				<Segment value="render" title="Mark A" aria-label="Mark A">
-					A{r.comparing ? ' · v' + r.left.n : ''}
-				</Segment>
-				<Segment value="reference" title="Mark B" aria-label="Mark B">
-					B{r.comparing ? ' · v' + r.right!.n : ''}
-				</Segment>
-				{#if r.reference}<Segment value="both" title="Mark both">Both</Segment>{/if}
-			</Segments>
+			{#if !r.audio}
+				<div class="target" title="Annotation target"><Pin size={16} /></div>
+				<Segments
+					label="Mark on"
+					value={r.reference ? r.side : r.slot ? 'reference' : 'render'}
+					onchange={(side) => r.target(side === 'reference' ? 1 : 0, side as typeof r.side)}
+				>
+					<Segment value="render" title="Mark A" aria-label="Mark A">
+						A{r.comparing ? ' · v' + r.left.n : ''}
+					</Segment>
+					<Segment value="reference" title="Mark B" aria-label="Mark B">
+						B{r.comparing ? ' · v' + r.right!.n : ''}
+					</Segment>
+					{#if r.reference}<Segment value="both" title="Mark both">Both</Segment>{/if}
+				</Segments>
+			{/if}
 			{#if !r.still}
-				<Separator orientation="vertical" class="vr"></Separator>
 				{#if !r.audio}
+					<Separator orientation="vertical" class="vr"></Separator>
 					<div class="target" title="Monitor audio"><Volume size={16} /></div>
 					<Segments
 						label="Monitor audio"

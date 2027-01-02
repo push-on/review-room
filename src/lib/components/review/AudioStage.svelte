@@ -6,11 +6,14 @@
 	import SourceRecovery from './SourceRecovery.svelte';
 	import Player from './Player.svelte';
 	import Timeline from './Timeline.svelte';
-	import Headphones from '@lucide/svelte/icons/headphones';
 	import Zoom from '@lucide/svelte/icons/zoom-in';
 	import { clock } from '#lib/client/util.js';
 	let { r }: { r: Review } = $props();
 	const p = $derived(r.player);
+	const i = $derived(r.slot);
+	const v = $derived(r.versionAt(i));
+	const track = $derived(p.tracks[i]);
+	const gap = $derived(p.gap(i));
 	// The transport owns the shared clock. A/B offsets and unequal cuts need local clocks.
 	const separateClocks = $derived(
 		!r.rowMounted('transport') ||
@@ -18,75 +21,64 @@
 	);
 </script>
 
-<div class="sound" class:double={r.double}>
-	{#each [0, 1] as index}
-		{#if !index || r.comparing}
-			{@const i = index as 0 | 1}
-			{@const track = p.tracks[i]}
-			{@const v = r.versionAt(i)}
-			{@const gap = p.gap(i)}
-			<section class:audible={p.sound === i}>
-				{#key v.n}<Player {r} {i} />{/key}
-				<div class="row">
-					{#if r.comparing}
-						<Button
-							size="room"
-							variant="secondary"
-							class="btn mini"
-							aria-pressed={i === p.sound}
-							aria-label={'Listen to v' + v.n}
-							onclick={() => (p.sound = i)}
-						>
-							<Headphones />{i ? 'B' : 'A'}
+<div class="sound">
+	<!-- Keep both audio elements mounted so switching never resets the shared clock. -->
+	{#key r.left.n}<Player {r} i={0} />{/key}
+	{#if r.comparing && r.right}
+		{#key r.right.n}<Player {r} i={1} />{/key}
+	{/if}
+	<section>
+		<div class="row">
+			{#if r.comparing}
+				<div class="switcher" role="group" aria-label="Listen and comment on version">
+					{#each [0, 1] as index}
+						{@const slot = index as 0 | 1}
+						{@const version = r.versionAt(slot)}
+						<Button size="room" variant="ghost" aria-pressed={slot === r.slot}
+							aria-label={'Listen to v' + version.n} title={'Listen and comment on v' + version.n + ' · S'}
+							disabled={r.mark.saving} onclick={() => { if (slot !== r.slot) r.target(slot); }}>
+							{slot ? 'B' : 'A'} · v{version.n}
 						</Button>
-					{/if}
-					{#if r.comparing || !r.rowMounted('header')}<strong>v{v.n}</strong>{/if}
-					<span class="cut name">{v.name}</span>
-					<span class="spacer"></span>
-					{#if separateClocks || gap}
-						<span class="mono time">{gap || clock(p.at(i) ?? 0, true)} / {clock(track.duration)}</span>
-					{/if}
-					{#if track.peaks}<span
-							class="fine loud"
-							title="Mean square level of the waveform preview, not integrated LUFS"
-						>
-							{track.peaks.rms} dBFS RMS
-						</span>{/if}
-					{#if v.channels === 2}
-						<Choice
-							label={'Listen to channels for v' + v.n}
-							value={track.channel}
-							options={[
-								['mix', 'Stereo'],
-								['left', 'Left'],
-								['right', 'Right']
-							]}
-							onchange={(n) => track.setChannel(n as 'mix' | 'left' | 'right')}
-						/>
-					{/if}
+					{/each}
 				</div>
-				{#if v.unavailable || track.error}
-					<div class="error">
-						<p>{v.unavailable ? 'Source missing or changed' : track.error}</p>
-						<SourceRecovery {r} {i} />
-					</div>
-				{:else}
-					<Timeline {r} {i} large />
-					{#if track.peakError}<Button
-							size="room"
-							variant="secondary"
-							class="btn mini"
-							onclick={() => r.retry++}
-						>
-							Retry waveform
-						</Button>{/if}
-				{/if}
-			</section>
+			{:else if !r.rowMounted('header')}<strong>v{v.n}</strong>{/if}
+			<span class="cut name">{v.name}</span>
+			<span class="spacer"></span>
+			{#if separateClocks || gap}
+				<span class="mono time">{gap || clock(p.at(i) ?? 0, true) + ' / ' + clock(track.duration)}</span>
+			{/if}
+			{#if v.channels === 2}
+				<Choice
+					label={'Listen to channels for v' + v.n}
+					value={track.channel}
+					options={[
+						['mix', 'Stereo'],
+						['left', 'Left'],
+						['right', 'Right']
+					]}
+					onchange={(n) => track.setChannel(n as 'mix' | 'left' | 'right')}
+				/>
+			{/if}
+		</div>
+		{#if v.unavailable || track.error}
+			<div class="error">
+				<p>{v.unavailable ? 'Source missing or changed' : track.error}</p>
+				<SourceRecovery {r} {i} />
+			</div>
+		{:else}
+			{#key i}<Timeline {r} {i} large />{/key}
+			{#if track.peakError}<Button
+					size="room"
+					variant="secondary"
+					class="btn mini"
+					onclick={() => r.retry++}
+				>
+					Retry waveform
+				</Button>{/if}
 		{/if}
-	{/each}
-	<div class="foot fine">
-		<span>{p.rangeMode ? 'Drag to select a range' : 'Click to seek · Shift-drag for a range'}</span>
-		{#if p.zoom > 1}
+	</section>
+	{#if p.zoom > 1}
+		<div class="foot fine">
 			<Range
 				label="Scroll waveform"
 				max={p.max - p.span}
@@ -96,8 +88,8 @@
 				compact
 			/>
 			<span class="wave-zoom" title="Waveform zoom"><Zoom size={13} />{Number(p.zoom.toFixed(2))}×</span>
-		{/if}
-	</div>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -105,16 +97,18 @@
 		position: absolute;
 		inset: 0;
 		padding: clamp(8px, calc(2vw * var(--display-scale, 1)), 26px);
+		padding-inline: clamp(52px, 4vw, 80px);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
 		overflow: auto;
-		background: var(--well);
+		background: var(--paper);
+		justify-content: safe center;
 	}
 	section {
 		display: flex;
-		flex: 1;
-		min-height: 136px;
+		flex: 0 1 320px;
+		min-height: 150px;
 		flex-direction: column;
 		gap: 10px;
 		padding: 12px 14px;
@@ -122,9 +116,9 @@
 		border: 1px solid var(--edge);
 		border-radius: 9px;
 	}
-	.double section.audible {
-		background-color: var(--well);
-	}
+	.name { min-width: 0; }
+	.switcher { flex: none; }
+	.row { flex-wrap: wrap; }
 	.row,
 	.foot {
 		display: flex;
@@ -159,10 +153,8 @@
 		margin: 10px;
 	}
 	@media (max-width: 860px) {
-		.loud,
-		.double .name {
-			display: none;
-		}
+		.sound { padding-inline: 8px; }
+		.name { flex: 1 1 110px; }
 		.row {
 			gap: 6px;
 		}
@@ -178,10 +170,9 @@
 			padding: 6px;
 			gap: 4px;
 		}
-		.foot {
-			display: none;
-		}
+		.foot { padding-left: 0; }
 		.row .time {
+			margin-left: auto;
 			font-size: 10px;
 		}
 		.row :global(.pick) {
@@ -201,8 +192,6 @@
 			gap: 6px;
 			padding: 6px;
 		}
-		.foot {
-			display: none;
-		}
+		.foot { padding-left: 0; }
 	}
 </style>
