@@ -4,7 +4,7 @@
 	import Sort from '@lucide/svelte/icons/arrow-down-wide-narrow';
 	import Reply from '@lucide/svelte/icons/reply';
 	import { matchesVersion } from '#lib/version-search.js';
-	import { arrive, changePage } from '#lib/client/ui-motion.js';
+	import { arrive } from '#lib/client/ui-motion.js';
 	import { stamp } from '#lib/client/util.js';
 	import MediaIcon from '../app/MediaIcon.svelte';
 	import Details from '@lucide/svelte/icons/info';
@@ -231,7 +231,7 @@
 	}
 </script>
 
-<div class="notes-panel" class:floating use:changePage={r.tab}>
+<div class="notes-panel" class:floating>
 	<Tabs.Root class="review-tabs" value={r.tab} onValueChange={(v) => (r.tab = v as typeof r.tab)}>
 		<div class="tabs">
 			<Tabs.List variant="line" aria-label="Review panel">
@@ -243,11 +243,10 @@
 						aria-label={tab}
 						title={tabLabel[tab]}
 					>
-						<Icon />{#if tab === r.tab}<span>{tab}</span>{/if}
+						<Icon /><span>{tab}</span>
 					</Tabs.Trigger>
 				{/each}
 			</Tabs.List>
-			<span class="spacer"></span>
 			<PinToggle panel="notes" onToggle={() => r.toggle('notes')} />
 			<Button
 				size="room"
@@ -267,7 +266,6 @@
 					<Segment value="open">Open {list.filter((c) => c.status === 'open').length}</Segment>
 					<Segment value="resolved">Resolved</Segment>
 				</Segments>
-				<span class="spacer"></span>
 				<Button size="room" variant="ghost" class="icon small" id="search-notes" aria-label="Search notes"
 					aria-expanded={searching} aria-pressed={!!term} onclick={search}><Search /></Button>
 				<Menu label="Filter notes and marks" active={!!(r.author || r.allVersions || r.newestNotes)} class="icon small">
@@ -718,10 +716,6 @@
 		width: 17px;
 		height: 17px;
 	}
-	.tabs :global(.tab) {
-		min-width: 40px;
-		gap: 6px;
-	}
 	.notes-panel {
 		container-type: inline-size;
 		position: relative;
@@ -742,10 +736,17 @@
 		min-height: 0;
 		gap: 0;
 	}
+	.tabs :global([data-slot='tabs-list']),
+	.filters :global(.switcher) {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2px;
+	}
 	.tabs :global([data-slot='tabs-list']) {
 		height: 100%;
 		padding: 0;
-		gap: 0;
 	}
 	.tabs :global(.tab:after) {
 		display: none;
@@ -765,15 +766,17 @@
 	.tabs {
 		height: 47px;
 		flex: none;
-		padding: 0 10px;
+		padding: 0 6px;
 		border-bottom: 1px solid var(--edge);
-		gap: 3px;
+		gap: 2px;
 	}
 	.notes-panel :global(.tab) {
-		flex: 0 0 auto;
-		min-width: 36px;
+		min-width: 0;
 		height: 100%;
-		padding: 0 6px;
+		padding: 0;
+		gap: 4px;
+		font-weight: 550;
+		transition-property: color, background-color;
 		color: var(--second);
 		text-transform: capitalize;
 		font-size: 12px;
@@ -783,17 +786,29 @@
 		outline: 2px solid transparent;
 		box-shadow: inset 0 -2px var(--iris);
 	}
-	@media (max-width: 767px), (pointer: coarse) {
-		.notes-panel :global(.tab) {
-			min-width: 44px;
-		}
-	}
 	.notes-panel :global(.tab[data-state='active']) {
 		color: var(--iris);
-		font-weight: 640;
 	}
 	.filters {
-		padding: 10px 12px 7px;
+		padding: 6px;
+		gap: 2px;
+	}
+	.filters :global(.switcher button) {
+		min-width: 0;
+		width: 100%;
+		padding-inline: 0;
+		font-variant-numeric: tabular-nums;
+	}
+	.filters :global(.switcher button[data-state='on']:not(:focus-visible)) { box-shadow: none; }
+	/* Use the panel width, since desktop panels can be narrower than phones. */
+	@container (max-width: 372px) {
+		.tabs :global(.tab) { flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.15; }
+		.tabs :global(.tab svg) { width: 15px; height: 15px; }
+	}
+	@container (max-width: 319px) {
+		.filters :global(.switcher button) { font-size: 11px; }
+		.tabs, .filters { padding-inline: 2px; }
+		.notes-panel :global(.icon.small) { min-width: 32px; width: 32px; }
 	}
 	.queue {
 		padding: 0 12px 6px;
@@ -971,15 +986,6 @@
 		text-align: right;
 	}
 	@media (max-width: 767px) {
-		.tabs {
-			gap: 0;
-		}
-		.filters {
-			padding: 4px;
-		}
-		.filters :global(.switcher button) {
-			padding: 5px;
-		}
 		.notes-panel :global(.pin),
 		.notes-panel :global(.reply-link) {
 			min-height: 40px;
@@ -1038,10 +1044,6 @@
 		[role=feed] article:not(:hover,:focus-within,.active) .who :global(button:last-child) { opacity: .55; }
 		article:is(:hover,:focus-within) :global(.reply-link) { color: var(--iris); }
 	}
-	@container (max-width: 360px) {
-		.filters { gap: 2px; padding: 6px; }
-		.filters :global(.switcher button) { padding-inline: 6px; }
-	}
 	:global(.room.keyboard) .notes-panel:has(.foot:focus-within) :is(.queue,.filters) { display: none; }
 	@media (max-height: 500px) {
 		.tabs { height: 44px; }
@@ -1053,8 +1055,8 @@
 	@media (min-width: 768px) and (pointer: fine) {
 		.notes-panel { font-size: 12px; }
 		.tabs { height: 32px; padding-inline: 5px; gap: 2px; }
-		.notes-panel :global(.tab) { font-size: 11px; min-width: 28px; padding: 0 5px; }
-		.filters { padding: 5px 8px 4px; gap: 4px; }
+		.notes-panel :global(.tab) { font-size: 11px; }
+		.filters { padding: 5px; }
 		.queue { padding: 0 8px 4px; }
 		.scroll { padding: 2px 5px; }
 		article { padding: 8px; border-radius: 3px; }
@@ -1082,8 +1084,15 @@
 	[role=feed].scroll article:is(:hover, .active, .responding) { background-color: var(--well); }
 	.floating .foot { border: 0; background: transparent; padding: 2px 7px 8px; }
 	[role=feed].scroll { flex: 0 1 auto; }
-	:global(.videoNotes) [role=feed].scroll { flex: 1; }
+	:global(.videoNotes) [role=feed].scroll { flex: 1; container: video-feed / size; }
 	:global(.videoNotes) .empty { min-height: 100%; align-content: center; padding: 8px 0; }
+	@container video-feed (max-height: 96px) {
+		.empty :global(svg) { display: none; }
+		:global(.videoNotes) .empty { padding: 0; gap: 2px; }
+	}
+	@container video-feed (max-height: 46px) {
+		.empty .fine { display: none; }
+	}
 	@container video-review (max-height: 500px) {
 		.notes-panel:has(.foot :global(.docked)) :is(.queue,.filters) { display: none; }
 		.foot { padding: 3px 6px; }

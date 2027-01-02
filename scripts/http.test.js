@@ -1012,3 +1012,54 @@ test(
 		assert.equal((await get('/api/storage?meter=1')).status, 200);
 	}
 );
+
+// Optional headless regression check after build. Set RR_PLAYWRIGHT to a local
+// Playwright module and optionally CHROME to a Chromium executable.
+if (process.env.RR_PLAYWRIGHT) test('review panel keeps the same tab and filter positions', async (t) => {
+	const { createRequire } = await import('node:module');
+	const { chromium } = createRequire(import.meta.url)(process.env.RR_PLAYWRIGHT);
+	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-panel-'));
+	const data = path.join(fixture, 'data');
+	const store = new Store(data);
+	const { id } = store.create('Studio');
+	store.edit(id, (p) => {
+		p.assets.push({
+			id: 'clip', title: 'Clip', created: p.created,
+			versions: [{ n: 1, kind: 'video', name: 'clip.mp4', file: 'v1.mp4', size: 0, created: p.created, status: 'needs-review' }]
+		});
+	});
+	const { base } = await serveFixture(t, fixture);
+	assert.equal((await (await fetch(base + '/api/storage')).json()).root, data);
+	const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+	t.after(() => browser.close());
+	for (const [width, height, hasTouch] of [[556, 1254, true], [320, 640, true], [1440, 900, false]]) {
+		const page = await browser.newPage({ viewport: { width, height }, hasTouch });
+		page.setDefaultTimeout(5000);
+		await page.goto(base + '/p/studio/a/clip?v=1');
+		await page.locator('header .comments').click();
+		const tabs = page.locator('.notes-panel .tab');
+		const filters = page.locator('.notes-panel .filters .switcher button');
+		await filters.first().waitFor();
+		// Compare positions within the drawer, independent of its opening animation.
+		const positions = (selector) => page.locator(selector).evaluateAll((buttons) =>
+			buttons.map((button) => {
+				const { x, y, width, height } = button.getBoundingClientRect();
+				const panel = button.closest('aside.notes').getBoundingClientRect();
+				return [x - panel.x, y - panel.y, width, height].map(value => Math.round(value * 10) / 10);
+			})
+		);
+		const top = '.notes-panel .tabs button', row = '.notes-panel .filters button';
+		const header = await positions(top), original = await positions(row);
+		for (const i of [1, 2, 0]) {
+			await tabs.nth(i).click();
+			assert.equal(await tabs.nth(i).getAttribute('data-state'), 'active');
+			assert.deepEqual((await tabs.allTextContents()).map(s => s.trim()), ['notes', 'changes', 'details']);
+			assert.deepEqual(await positions(top), header);
+		}
+		for (const i of [1, 2, 0]) {
+			await filters.nth(i).click();
+			assert.deepEqual(await positions(row), original);
+		}
+		await page.close();
+	}
+});
