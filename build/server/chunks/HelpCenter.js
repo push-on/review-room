@@ -52,7 +52,12 @@ function MegaphoneSimpleIcon($$renderer, $$props) {
 // src/lib/components/app/ReleaseNotice.svelte
 function ReleaseNotice($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		const lines = ["Find What's new in Help. One Filters button combines status and media type.", "The project title stands alone. Use the menu at the far right to open originals, select all, create folders or manage storage."];
+		const lines = [
+			"Keep video visible while reviewing comments. Notes, Changes and Details keep their labels and positions when switching tabs.",
+			"Blue highlights selections and audio playback. Review states use distinct colors and icons. Neutral, Graphite and Silver remain available in Settings.",
+			"Use the same markup toolbar on phones and desktops. Click its grip to dock it on the left or at the top. Comparison and tool options share the review header.",
+			"Review audio on one waveform. In comparison, choose A or B or press S to switch listening, waveform and comment target together."
+		];
 		const version = derived(() => page.data.version);
 		let expanded = false;
 		if (lines.length) {
@@ -129,8 +134,8 @@ var lessons = [
 		"Library",
 		"dock",
 		"Move the toolbar",
-		"Drag the grip to the left or top edge. Release in the middle to float, or click the grip for dock options.",
-		"dock left top floating palette",
+		"Drag the grip to the left or top edge. Or click the grip for dock options.",
+		"dock left top palette",
 		false
 	],
 	[
@@ -329,7 +334,7 @@ var lessons = [
 		"Library",
 		"layout",
 		"Personalise the room",
-		"Choose a gray accent in Settings. Tools start pinned. Show Undo and Redo from the three-dot tools menu.",
+		"Choose Blue, Neutral, Graphite or Silver in Settings. Tools start pinned. Show Undo and Redo from the three-dot tools menu.",
 		"dark light gray theme appearance settings shortcut auto-hide sidebar",
 		false
 	],
@@ -361,7 +366,7 @@ var lessons = [
 		"Playback",
 		"audio",
 		"Review audio",
-		"Shift-drag on the waveform, then press C to comment on just that range.",
+		"Shift-drag on the waveform, then press C to comment on that range. In comparison, press S to switch the sound, waveform and comment target together.",
 		"waveform sound audio mix dialogue selection time range",
 		false
 	],

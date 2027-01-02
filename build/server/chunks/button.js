@@ -786,9 +786,6 @@ var prefs = {
 	brushPreview: true,
 	brushSizeKey: "Shift",
 	toolDock: "left",
-	toolX: .25,
-	toolY: .4,
-	toolRow: false,
 	hidePaused: true,
 	cardMotion: true,
 	reviewAids: true,
@@ -808,8 +805,9 @@ var prefs = {
 	wave: false,
 	preview: true,
 	frameClock: false,
-	accent: "gray",
-	videoTrack: "accent",
+	accent: "blue",
+	blueDefaultApplied: true,
+	videoTrack: "neutral",
 	background: "#262626",
 	grid: true,
 	reviewer: "Reviewer",
@@ -838,9 +836,6 @@ function resetLayout() {
 	prefs.favoritesTools = [];
 	prefs.toolMembers = {};
 	prefs.toolDock = "left";
-	prefs.toolX = .25;
-	prefs.toolY = .4;
-	prefs.toolRow = false;
 	prefs.guides = guideSettings();
 	prefs.autoHide = true;
 }
@@ -868,10 +863,15 @@ function usePreferences(library, owner) {
 		}
 		if (saved.background === "#262629") delete saved.background;
 		if (!("showHistoryButtons" in saved)) {
-			delete saved.accent;
-			delete saved.videoTrack;
 			if (saved.layout?.narrow?.tools === "auto") saved.layout.narrow.tools = "pinned";
 		}
+		const oldDefault = !saved.tealDefaultApplied && !saved.blueDefaultApplied && saved.accent === "gray";
+		if (saved.accent === "teal" || oldDefault || !saved.accent) {
+			if (saved.videoTrack === "accent") saved.videoTrack = "neutral";
+			if (saved.accent === "teal") saved.wave = false;
+			saved.accent = "blue";
+		}
+		saved.blueDefaultApplied = true;
 		for (const prop of Object.keys(prefs)) if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null) Object.assign(prefs, { [prop]: saved[prop] });
 	} catch {}
 	function resize() {
@@ -884,11 +884,7 @@ function usePreferences(library, owner) {
 		...previous,
 		preset: "narratives"
 	} : previous);
-	if (![
-		"left",
-		"top",
-		"float"
-	].includes(prefs.toolDock)) prefs.toolDock = "left";
+	if (!["left", "top"].includes(prefs.toolDock)) prefs.toolDock = "left";
 	resize();
 	window.addEventListener("resize", resize);
 	prefs.favorites = Array.isArray(prefs.favorites) ? prefs.favorites.filter((key) => typeof key === "string" && /^[a-z0-9][a-z0-9-]{0,63}(\/[a-z0-9][a-z0-9-]{0,63})?$/.test(key)) : [];

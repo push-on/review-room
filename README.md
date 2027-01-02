@@ -47,7 +47,7 @@ reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Tri
 
 - **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Playback, comparisons and hover previews read the original file. Stable local exports link in place by default.
 - **Images** accept PNG, JPEG and WebP. Click the zoom percentage or press **1** for actual pixels. Zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
-- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. For A/B, use the headphone buttons to switch mixes. Tracks with different timings show individual clocks. Stereo tracks can be checked one channel at a time.
+- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. A single waveform shows the stronger peak from either stereo channel. Select Left or Right to isolate one channel. Choose A or B or press **S** in comparison to switch audio, waveform and the comment target together. The shared clock keeps its position. The active version shows its local time when the cuts differ.
 
 For an aligned image reference, use two PNGs with matching dimensions. The reference stays distinct from revision history.
 
@@ -92,7 +92,7 @@ Each project has a folder icon and a cover showing up to four recent assets. Cli
 
 Press **?** or open **Settings → Help** to search the [video guide](docs/help-videos.md). Each of the 54 lessons takes six seconds. Shared reviewers see the lessons available to them. Choose a chapter or drag the progress bar. Your playhead and draft stay in place.
 
-**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or release it over the canvas to float.
+**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or click it to choose a side.
 
 **Framing** · Click **Safe zones** for Social - Vertical posts. Hover to choose Social ads or another preset. Click **Rulers** to reveal the bars outside the picture. Drag a guide from the top or left. **Q** toggles smart snapping. Hold **Alt** during a drag for free placement. See [review tools](docs/review-tools.md).
 

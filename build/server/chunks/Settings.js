@@ -709,11 +709,13 @@ function Settings($$renderer, $$props) {
 												Choice($$renderer, {
 													label: "Accent colour",
 													swatches: {
+														blue: "#4285ed",
 														gray: "#909090",
 														graphite: "#606060",
 														silver: "#bebebe"
 													},
 													options: [
+														["blue", "Blue"],
 														["gray", "Neutral"],
 														["graphite", "Graphite"],
 														["silver", "Silver"]
@@ -737,7 +739,11 @@ function Settings($$renderer, $$props) {
 												$$renderer.push(`<!---->Video progress `);
 												Choice($$renderer, {
 													label: "Video progress",
-													options: [["accent", "Match accent"], ["silver", "Silver"]],
+													options: [
+														["neutral", "Neutral"],
+														["accent", "Match accent"],
+														["silver", "Silver"]
+													],
 													get value() {
 														return prefs.videoTrack;
 													},

@@ -1,7 +1,7 @@
 import { a as thumbnail, i as cutMap, t as alignedTime } from "./history.js";
 import { a as TOOLS, c as isTap, d as strokeWidth, f as styleMenu, i as pathName, l as markStyle, n as copiedPaths, o as bounds, p as tapDiameter, r as localPaths } from "./local-paths.js";
 import { Ft as attr, Gt as escape_html, Ht as run, It as clsx, Wt as clsx$1, _ as getContext, a as bind_props, c as ensure_array_like, f as spread_props, i as await_block, l as head, mt as snapshot, n as attr_style, o as derived, r as attributes, t as attr_class, u as props_id, v as hasContext, y as setContext } from "./server2.js";
-import { $t as userColor, A as boolToStr, At as setMargin, B as watch$2, Bt as ago, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as errorText, H as attachRef$1, Ht as byTime, It as toast, J as afterTick$1, Jt as mediaZoomKey, Kt as imageResolution, M as boolToTrueOrUndef, Mt as toScreen, N as createBitsAttrs, Nt as toSource, Ot as rulerTicks, Pt as verticalPreset, Qt as typing, Rt as COLORS, St as watchProject, Tt as guideSettings, U as DOMContext$1, Ut as bytes, V as Context$1, Vt as api, Wt as clock$1, Xt as stamp, Z as mergeProps$1, Zt as tcode, _t as settings, a as Icon, an as createSubscriber, bt as togglePin, c as cn, cn as onDestroy, dt as app, en as within, ft as panelNames, g as getEventTargetClosest, gt as resetLayout, ht as protect, i as Control_hint, in as SvelteMap, it as boxWith$1, jt as sides, k as boolToEmptyStrOrUndef, kt as sampleColor, ln as tick, mt as prefs, nn as on, on as displayScale, pt as panels, qt as media, r as tv, t as Button, tn as createAttachmentKey, ut as StyleToObject, v as createId, vt as switchFavorite, wt as guideGeometry, zt as STATUS } from "./button.js";
+import { $t as userColor, A as boolToStr, At as setMargin, B as watch$2, Bt as ago, Ct as guideAxis, Dt as nextGuide, Et as measurement, Gt as errorText, H as attachRef$1, Ht as byTime, It as toast, J as afterTick$1, Jt as mediaZoomKey, Kt as imageResolution, M as boolToTrueOrUndef, Mt as toScreen, N as createBitsAttrs, Nt as toSource, Ot as rulerTicks, Pt as verticalPreset, Qt as typing, Rt as COLORS, St as watchProject, Tt as guideSettings, U as DOMContext$1, Ut as bytes, V as Context$1, Vt as api, Wt as clock$1, Xt as stamp, Z as mergeProps$1, Zt as tcode, _t as settings, a as Icon, an as createSubscriber, bt as togglePin, c as cn, cn as onDestroy, dt as app, en as within, ft as panelNames, g as getEventTargetClosest, gt as resetLayout, ht as protect, i as Control_hint, in as SvelteMap, it as boxWith$1, jt as sides, k as boolToEmptyStrOrUndef, kt as sampleColor, ln as tick, mt as prefs, nn as on, on as displayScale, pt as panels, qt as media, r as tv, rn as MediaQuery, t as Button, tn as createAttachmentKey, ut as StyleToObject, v as createId, vt as switchFavorite, wt as guideGeometry, zt as STATUS } from "./button.js";
 import { C as ARROW_DOWN, E as ARROW_UP, S as registerBitAgent, T as ARROW_RIGHT, _ as getFirstNonCommentChild, a as Floating_layer, i as getFloatingContentCSSVars, j as HOME, k as ENTER, n as Popper_layer_force_mount, r as Popper_layer, t as Input, v as Portal, w as ARROW_LEFT, x as noop$2, y as resolveDirProp, z as getIconContext } from "./input.js";
 import { r as goto } from "./navigation.js";
 import { t as titlePrefix } from "./channel.js";
@@ -2042,7 +2042,7 @@ function Tabs_trigger$1($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/grip-horizontal.svelte
-var __iconData$63 = {
+var __iconData$62 = {
 	"name": "grip-horizontal",
 	"size": 24,
 	"node": [
@@ -2078,13 +2078,13 @@ var __iconData$63 = {
 		}]
 	]
 };
-__iconData$63.node;
+__iconData$62.node;
 function Grip_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$63 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-left.svelte
-var __iconData$62 = {
+var __iconData$61 = {
 	"name": "panel-left",
 	"size": 24,
 	"node": [["rect", {
@@ -2096,13 +2096,13 @@ var __iconData$62 = {
 	}], ["path", { "d": "M9 3v18" }]],
 	"aliases": ["sidebar"]
 };
-__iconData$62.node;
+__iconData$61.node;
 function Panel_left($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$62 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-top.svelte
-var __iconData$61 = {
+var __iconData$60 = {
 	"name": "panel-top",
 	"size": 24,
 	"node": [["rect", {
@@ -2113,42 +2113,10 @@ var __iconData$61 = {
 		"rx": "2"
 	}], ["path", { "d": "M3 9h18" }]]
 };
-__iconData$61.node;
+__iconData$60.node;
 function Panel_top($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$61 }]));
-}
-// node_modules/@lucide/svelte/dist/icons/move.svelte
-var __iconData$60 = {
-	"name": "move",
-	"size": 24,
-	"node": [
-		["path", { "d": "M12 2v20" }],
-		["path", { "d": "m15 19-3 3-3-3" }],
-		["path", { "d": "m19 9 3 3-3 3" }],
-		["path", { "d": "M2 12h20" }],
-		["path", { "d": "m5 9-3 3 3 3" }],
-		["path", { "d": "m9 5 3-3 3 3" }]
-	]
-};
-__iconData$60.node;
-function Move($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
 	Icon($$renderer, spread_props([props, { icon: __iconData$60 }]));
-}
-// src/lib/client/tool-dock.js
-/** @typedef {'left' | 'top' | 'float'} ToolDock */
-/** @param {number} n */
-var unit = (n) => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
-/** @param {string} dock @param {number} x @param {number} y
-* @param {number} travelX @param {number} travelY */
-function toolPosition(dock, x, y, travelX, travelY) {
-	const fx = dock === "float" ? unit(x) : dock === "top" ? .5 : 0;
-	const fy = dock === "float" ? unit(y) : dock === "top" ? 0 : .5;
-	return {
-		x: Math.round(fx * Math.max(0, travelX)),
-		y: Math.round(fy * Math.max(0, travelY))
-	};
 }
 // src/lib/components/review/QuickTools.svelte
 function QuickTools($$renderer, $$props) {
@@ -2161,7 +2129,7 @@ function QuickTools($$renderer, $$props) {
 		let container = null;
 		let panel = null;
 		let timer;
-		const side = derived(() => app.device === "narrow" ? "top" : horizontal ? "bottom" : "right");
+		const side = derived(() => horizontal ? "bottom" : "right");
 		const stop = () => clearTimeout(timer);
 		function close() {
 			stop();
@@ -5016,6 +4984,10 @@ var Review = class {
 			this.player.offset = within(Number(query.get("offset")) || 0, -86400, 86400);
 		}
 		if (query.has("sound")) this.player.sound = this.comparing && query.get("sound") === "b" ? 1 : 0;
+		if (this.audio) {
+			if (query.has("sound")) this.slot = this.player.sound;
+			else this.player.sound = this.slot;
+		}
 		if (query.has("t")) this.player.clock = within(Number(query.get("t")) || 0, 0, this.player.max);
 		if (query.has("end")) this.player.range(this.player.clock, Number(query.get("end")) || 0);
 		if (!this.audio && query.get("rulers") === "1") this.rulers = true;
@@ -5308,6 +5280,7 @@ var Review = class {
 	target(which, side = "both") {
 		if (this.mark.saving) return;
 		this.slot = this.comparing ? which : 0;
+		if (this.audio) this.player.sound = this.slot;
 		this.side = this.reference ? side : this.external && this.left.pair ? "render" : "both";
 		if (this.display === "blink" && (!this.reference || side !== "both")) this.blink = which;
 		this.loadDraft();
@@ -5945,7 +5918,7 @@ var Review = class {
 		} else if (k === "m") m.show = !m.show;
 		else if (k === "s" && !e.repeat && this.alternate != null && (!this.double || e.shiftKey)) this.switchVersion(this.alternate);
 		else if (k === "s" && !e.repeat && this.double) {
-			if (this.audio) p.sound = p.sound ? 0 : 1;
+			if (this.audio) this.target(this.slot ? 0 : 1);
 			else {
 				this.display = "blink";
 				this.blink = this.blink ? 0 : 1;
@@ -5971,7 +5944,7 @@ var Review = class {
 		else if (!this.audio && shortcuts[k]) {
 			this.theater = false;
 			m.choose(shortcuts[k]);
-			if (app.device === "narrow") this.toggle("tools");
+			if (!this.visible("tools")) this.toggle("tools", true);
 		} else return;
 		this.wake();
 		e.preventDefault();
@@ -6360,7 +6333,7 @@ function ToolGroup($$renderer, $$props) {
 					ToolButton($$renderer, {
 						label: toolNames[member],
 						shortcut: toolKey(member),
-						side: app.device === "narrow" ? "top" : horizontal ? "bottom" : "right",
+						side: horizontal ? "bottom" : "right",
 						"aria-pressed": member === tool,
 						onclick: () => {
 							choose(member);
@@ -7510,19 +7483,7 @@ function Tools($$renderer, $$props) {
 		const favorite = derived(() => prefs.favoritesTools.filter((t) => railTools.includes(t)));
 		const ordered = derived(() => [...favorite(), ...railTools.filter((t) => !favorite().includes(t))]);
 		const showKeys = derived(() => prefs.showToolKeys);
-		const slots = derived(() => {
-			if (app.device !== "narrow") return groupedTools(ordered(), m().tool, prefs.toolMembers);
-			const compact = groupedTools([
-				...favorite(),
-				"select",
-				"pen",
-				"text",
-				...railTools
-			], m().tool, prefs.toolMembers);
-			const current = compact.findIndex((slot) => slot.tool === m().tool);
-			if (current >= 3) compact.splice(2, 0, ...compact.splice(current, 1));
-			return compact;
-		});
+		const slots = derived(() => groupedTools(ordered(), m().tool, prefs.toolMembers));
 		const toolKey = (t) => t === "ellipse" && !r.still && p().start != null ? void 0 : shortcut(t);
 		function moveUp(i) {
 			const next = [...favorite()];
@@ -7535,7 +7496,7 @@ function Tools($$renderer, $$props) {
 			const key = toolKey(t);
 			ToolButton($$renderer, {
 				class: "tool",
-				side: app.device === "narrow" || groupName ? "top" : horizontal ? "bottom" : "right",
+				side: horizontal ? "bottom" : "right",
 				label: key ? toolNames[t] + " (" + key + ")" : toolNames[t],
 				hint: t === "select" ? "Select · Middle-drag to pan · Scroll to zoom" : t === "pen" ? "Pen · Ctrl-drag for a straight line" + (prefs.brushPreview ? " · " + prefs.brushSizeKey + "-drag to resize" : "") : prefs.brushPreview && hasBrushTip(t) ? toolNames[t] + " · " + prefs.brushSizeKey + "-drag to resize" : groupName ? toolNames[t] + " · Hover or click for " + groupName.toLowerCase() : toolNames[t],
 				shortcut: key,
@@ -7614,7 +7575,7 @@ function Tools($$renderer, $$props) {
 				$$renderer.push(`<!---->`);
 			} else {
 				$$renderer.push(`<!--[-1--><!--[-->`);
-				const each_array = ensure_array_like(app.device === "narrow" ? slots().slice(0, 3) : slots());
+				const each_array = ensure_array_like(slots());
 				for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
 					let slot = each_array[$$index];
 					$$renderer.push(`<div class="svelte-k9lg70">`);
@@ -7650,7 +7611,7 @@ function Tools($$renderer, $$props) {
 					class: "tool",
 					label: "Add note",
 					shortcut: "C",
-					side: app.device === "narrow" ? "top" : horizontal ? "bottom" : "right",
+					side: horizontal ? "bottom" : "right",
 					onclick: () => r.write(),
 					children: ($$renderer) => {
 						NotePencilIcon($$renderer, {});
@@ -7854,7 +7815,7 @@ function Tools($$renderer, $$props) {
 				$$renderer.push("<!--[0-->");
 				ToolButton($$renderer, {
 					class: "film-toggle",
-					side: app.device === "narrow" ? "top" : "right",
+					side: horizontal ? "bottom" : "right",
 					label: film() ? "Hide filmstrip" : "Show filmstrip",
 					"aria-expanded": film(),
 					"aria-controls": film() ? "project-filmstrip" : void 0,
@@ -7897,31 +7858,21 @@ function Tools($$renderer, $$props) {
 function ToolDock($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { r } = $$props;
-		const options = [
-			[
-				"left",
-				"Dock left",
-				Panel_left
-			],
-			[
-				"top",
-				"Dock at top",
-				Panel_top
-			],
-			[
-				"float",
-				"Float toolbar",
-				Move
-			]
-		];
+		const options = [[
+			"left",
+			"Dock left",
+			Panel_left
+		], [
+			"top",
+			"Dock at top",
+			Panel_top
+		]];
 		let drag = null;
 		let preview = null;
-		const isRow = () => prefs.toolDock === "top" || prefs.toolDock === "float" && prefs.toolRow;
-		const spanX = derived(() => 0);
-		const spanY = derived(() => 0);
-		const at = derived(() => preview ? toolPosition("float", preview.x, preview.y, spanX(), spanY()) : toolPosition(prefs.toolDock, prefs.toolX, prefs.toolY, spanX(), spanY()));
+		const isRow = () => prefs.toolDock === "top";
+		derived(() => 0);
+		derived(() => 0);
 		function choose(dock) {
-			if (dock === "float") prefs.toolRow = isRow();
 			prefs.toolDock = dock;
 			r.wake();
 		}
@@ -7940,7 +7891,7 @@ function ToolDock($$renderer, $$props) {
 		$$renderer.push(`<!--]--> <aside data-chrome="tools"${attr("data-dock", prefs.toolDock)} aria-label="Review tools"${attr_class("dock svelte-10qm2p4", void 0, {
 			"row": isRow(),
 			"dragging": !!preview
-		})}${attr_style("", { transform: "translate3d(" + at().x + "px," + at().y + "px,0)" })}><div class="grip svelte-10qm2p4" role="group" aria-label="Toolbar position">`);
+		})}${attr_style("", { transform: preview ? "translate3d(" + preview.x + "px," + preview.y + "px,0)" : void 0 })}><div class="grip svelte-10qm2p4" role="group" aria-label="Toolbar position">`);
 		{
 			function trigger($$renderer) {
 				Grip_horizontal($$renderer, {});
@@ -7973,7 +7924,7 @@ function ToolDock($$renderer, $$props) {
 						$$slots: { default: true }
 					});
 				}
-				$$renderer.push(`<!--]--> <p class="fine">Hold Shift while dragging to skip snapping.</p>`);
+				$$renderer.push(`<!--]-->`);
 			}
 			Menu$1($$renderer, {
 				label: "Move toolbar · Drag or click to dock",
@@ -12796,466 +12747,6 @@ function ColumnsIcon($$renderer, $$props) {
 		$$renderer.push(`<!--]--></svg>`);
 	});
 }
-// src/lib/components/review/Header.svelte
-function Header($$renderer, $$props) {
-	$$renderer.component(($$renderer) => {
-		let { r } = $$props;
-		const projectUrl = derived(() => "/p/" + r.pid + (r.asset.folder ? "?folder=" + r.asset.folder : ""));
-		const total = derived(() => r.project.assets.length);
-		const position = derived(() => r.project.assets.indexOf(r.asset) + 1);
-		const neighbor = derived(() => r.asset ? r.adjacent(-1, 0) ?? r.adjacent(1, 0) : void 0);
-		const versions = derived(() => [...r.asset.versions].reverse());
-		const count = derived(() => r.notes.filter((c) => c.status === "open" && (c.v === r.left.n || c.v === r.right?.n)).length);
-		function fileType($$renderer) {
-			MediaIcon($$renderer, {
-				kind: kindOf(r.version),
-				filename: r.version.name,
-				tile: true
-			});
-		}
-		$$renderer.push(`<header class="svelte-u72rig"><div class="logo svelte-u72rig">`);
-		Brand($$renderer, { compact: true });
-		$$renderer.push(`<!----></div> `);
-		Button($$renderer, {
-			variant: "ghost",
-			size: "room",
-			class: "icon back",
-			href: projectUrl(),
-			title: "Back to " + r.project.title,
-			"aria-label": "Back to project",
-			children: ($$renderer) => {
-				Arrow_left($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> <nav class="assets svelte-u72rig" aria-label="Project files">`);
-		ToolButton($$renderer, {
-			class: "small",
-			side: "bottom",
-			label: "Previous asset",
-			shortcut: r.still ? "←" : void 0,
-			disabled: total() <= 1 || r.mark.saving,
-			onclick: () => r.stepAsset(-1),
-			children: ($$renderer) => {
-				Chevron_left($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> <span class="fine mono svelte-u72rig" aria-live="polite" aria-atomic="true">${escape_html(position())} / ${escape_html(total())}</span> `);
-		ToolButton($$renderer, {
-			class: "small",
-			side: "bottom",
-			label: "Next asset",
-			shortcut: r.still ? "→" : void 0,
-			disabled: total() <= 1 || r.mark.saving,
-			onclick: () => r.stepAsset(1),
-			children: ($$renderer) => {
-				Chevron_right($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----></nav> `);
-		if (app.device !== "wide") {
-			$$renderer.push("<!--[0-->");
-			NoticeIndicator($$renderer, {
-				children: ($$renderer) => {
-					fileType($$renderer);
-				},
-				$$slots: { default: true }
-			});
-		} else {
-			$$renderer.push("<!--[-1-->");
-			fileType($$renderer);
-		}
-		$$renderer.push(`<!--]--> <div class="title svelte-u72rig"><a class="cut project svelte-u72rig"${attr("href", projectUrl())}>${escape_html(r.project.title)}</a> `);
-		if (Dropdown_menu) {
-			$$renderer.push("<!--[-->");
-			Dropdown_menu($$renderer, {
-				children: ($$renderer) => {
-					{
-						function child($$renderer, { props }) {
-							Button($$renderer, spread_props([props, {
-								size: "room",
-								variant: "ghost",
-								class: "asset-name",
-								"aria-label": "Switch asset",
-								children: ($$renderer) => {
-									$$renderer.push(`<span class="cut">${escape_html(r.asset.title)}</span>`);
-									Chevron_down($$renderer, {});
-									$$renderer.push(`<!---->`);
-								},
-								$$slots: { default: true }
-							}]));
-						}
-						if (Dropdown_menu_trigger) {
-							$$renderer.push("<!--[-->");
-							Dropdown_menu_trigger($$renderer, {
-								child,
-								$$slots: { child: true }
-							});
-							$$renderer.push("<!--]-->");
-						} else {
-							$$renderer.push("<!--[!-->");
-							$$renderer.push("<!--]-->");
-						}
-					}
-					$$renderer.push(` `);
-					if (Dropdown_menu_content) {
-						$$renderer.push("<!--[-->");
-						Dropdown_menu_content($$renderer, {
-							align: "start",
-							class: "pop versions-list",
-							sideOffset: 6,
-							collisionPadding: 9,
-							children: ($$renderer) => {
-								if (Dropdown_menu_label) {
-									$$renderer.push("<!--[-->");
-									Dropdown_menu_label($$renderer, {
-										class: "kicker cut",
-										children: ($$renderer) => {
-											$$renderer.push(`<!---->${escape_html(r.project.title)}`);
-										},
-										$$slots: { default: true }
-									});
-									$$renderer.push("<!--]-->");
-								} else {
-									$$renderer.push("<!--[!-->");
-									$$renderer.push("<!--]-->");
-								}
-								$$renderer.push(` <!--[-->`);
-								const each_array = ensure_array_like(r.project.assets);
-								for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-									let a = each_array[$$index];
-									if (Dropdown_menu_item) {
-										$$renderer.push("<!--[-->");
-										Dropdown_menu_item($$renderer, {
-											class: "menu-item" + (a.id === r.aid ? " chosen" : ""),
-											onSelect: () => goto("/p/" + r.pid + "/a/" + a.id),
-											children: ($$renderer) => {
-												MediaIcon($$renderer, {
-													kind: kindOf(a.versions.at(-1)),
-													filename: a.versions.at(-1).name,
-													small: true
-												});
-												$$renderer.push(`<!----><span class="cut">${escape_html(a.title)}</span><span class="spacer"></span> `);
-												if (a.id === r.aid) {
-													$$renderer.push("<!--[0-->");
-													Check($$renderer, {});
-												} else $$renderer.push("<!--[-1-->");
-												$$renderer.push(`<!--]-->`);
-											},
-											$$slots: { default: true }
-										});
-										$$renderer.push("<!--]-->");
-									} else {
-										$$renderer.push("<!--[!-->");
-										$$renderer.push("<!--]-->");
-									}
-								}
-								$$renderer.push(`<!--]-->`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push("<!--]-->");
-					} else {
-						$$renderer.push("<!--[!-->");
-						$$renderer.push("<!--]-->");
-					}
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push("<!--]-->");
-		} else {
-			$$renderer.push("<!--[!-->");
-			$$renderer.push("<!--]-->");
-		}
-		$$renderer.push(`</div> <div class="versions svelte-u72rig">`);
-		if (r.comparing) {
-			$$renderer.push("<!--[0-->");
-			QuickVersion($$renderer, {
-				r,
-				slot: 0
-			});
-			$$renderer.push(`<!---->`);
-			QuickVersion($$renderer, {
-				r,
-				slot: 1
-			});
-			$$renderer.push(`<!---->`);
-		} else {
-			$$renderer.push("<!--[-1-->");
-			QuickVersion($$renderer, { r });
-		}
-		$$renderer.push(`<!--]--> `);
-		if (r.comparing || r.external) {
-			$$renderer.push("<!--[0-->");
-			ToolButton($$renderer, {
-				label: "Close comparison",
-				side: "bottom",
-				disabled: r.mark.saving || r.mark.active,
-				onclick: () => r.external ? r.setReference() : r.goVersion(r.version.n, r.player.at(r.slot) ?? 0),
-				children: ($$renderer) => {
-					Panel_left_close($$renderer, {});
-				},
-				$$slots: { default: true }
-			});
-		} else if (neighbor() != null && !r.unavailable) {
-			$$renderer.push("<!--[1-->");
-			ToolButton($$renderer, {
-				label: "Compare with v" + neighbor(),
-				side: "bottom",
-				class: "quick-compare",
-				disabled: r.mark.saving || r.mark.active || r.player.dragging,
-				onclick: () => {
-					if (neighbor() != null) r.compare(r.left.n, neighbor(), 0);
-				},
-				children: ($$renderer) => {
-					SplitGlyph($$renderer, {});
-					$$renderer.push(`<!----><span class="neighbor svelte-u72rig">v${escape_html(neighbor())}</span>`);
-				},
-				$$slots: { default: true }
-			});
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--></div> <div class="status svelte-u72rig">`);
-		if (r.version.status !== "approved" && r.version.status !== "rejected") {
-			$$renderer.push(`<!--[0--><span class="current-status svelte-u72rig"${attr("title", STATUS[r.version.status])} role="img"${attr("aria-label", STATUS[r.version.status])}>`);
-			StatusIcon($$renderer, { status: r.version.status });
-			$$renderer.push(`<!----></span>`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> `);
-		Decisions($$renderer, {
-			version: r.version,
-			pending: r.statusPending,
-			change: (next) => r.status(next)
-		});
-		$$renderer.push(`<!----></div> <span class="spacer svelte-u72rig"></span> `);
-		if (app.device === "wide") {
-			$$renderer.push("<!--[0-->");
-			NoticeIndicator($$renderer, {});
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> `);
-		if (r.queue) {
-			$$renderer.push(`<!--[0--><div class="queue svelte-u72rig">`);
-			Button($$renderer, {
-				size: "room",
-				variant: "ghost",
-				class: "icon small",
-				"aria-label": "Previous open note",
-				disabled: !r.queueItems.length,
-				onclick: () => r.navigateQueue(-1),
-				children: ($$renderer) => {
-					Chevron_left($$renderer, {});
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push(`<!----> `);
-			Button($$renderer, {
-				size: "room",
-				variant: "ghost",
-				class: "fine mono",
-				title: "Exit review queue",
-				onclick: () => r.queue = false,
-				children: ($$renderer) => {
-					$$renderer.push(`<!---->${escape_html(r.queueItems.length ? (r.index >= 0 ? r.index + 1 : Math.min(r.queuePosition + 1, r.queueItems.length)) + " / " + r.queueItems.length : "Done")}`);
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push(`<!----> `);
-			Button($$renderer, {
-				size: "room",
-				variant: "ghost",
-				class: "icon small",
-				"aria-label": "Next open note",
-				disabled: !r.queueItems.length,
-				onclick: () => r.navigateQueue(1),
-				children: ($$renderer) => {
-					Chevron_right($$renderer, {});
-				},
-				$$slots: { default: true }
-			});
-			$$renderer.push(`<!----></div>`);
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> `);
-		if (!r.audio && !r.comparing) {
-			$$renderer.push("<!--[0-->");
-			ReferencePicker($$renderer, { r });
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> `);
-		if (r.comparing || r.reference || versions().length > 1) {
-			$$renderer.push("<!--[0-->");
-			{
-				function trigger($$renderer) {
-					StackIcon($$renderer, {});
-				}
-				function children($$renderer, close) {
-					if (r.comparing) {
-						$$renderer.push("<!--[0-->");
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item",
-							onclick: () => {
-								r.goVersion(r.version.n, r.player.at(r.slot) ?? 0);
-								close();
-							},
-							children: ($$renderer) => {
-								Panel_left_close($$renderer, {});
-								$$renderer.push(`<!---->Exit comparison · v${escape_html(r.version.n)}`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!---->`);
-						Separator($$renderer, { class: "hr" });
-						$$renderer.push(`<!---->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (r.version.pair) {
-						$$renderer.push("<!--[0-->");
-						Button($$renderer, {
-							size: "room",
-							variant: "ghost",
-							class: "menu-item" + (r.reference ? " chosen" : ""),
-							onclick: () => {
-								if (r.external) r.setReference();
-								else r.goVersion(r.version.n);
-								close();
-							},
-							children: ($$renderer) => {
-								ColumnsIcon($$renderer, {});
-								$$renderer.push(`<!---->Against reference`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						if (r.reference) {
-							$$renderer.push("<!--[0-->");
-							Button($$renderer, {
-								size: "room",
-								variant: "ghost",
-								class: "menu-item",
-								onclick: () => {
-									r.display = "blink";
-									r.blink = 0;
-									close();
-								},
-								children: ($$renderer) => {
-									$$renderer.push(`<!---->Show ${escape_html(r.left.pair?.left)} only`);
-								},
-								$$slots: { default: true }
-							});
-							$$renderer.push(`<!----> `);
-							Button($$renderer, {
-								size: "room",
-								variant: "ghost",
-								class: "menu-item",
-								onclick: () => {
-									r.display = "blink";
-									r.blink = 1;
-									close();
-								},
-								children: ($$renderer) => {
-									$$renderer.push(`<!---->Show ${escape_html(r.left.pair?.right)} only`);
-								},
-								$$slots: { default: true }
-							});
-							$$renderer.push(`<!---->`);
-						} else $$renderer.push("<!--[-1-->");
-						$$renderer.push(`<!--]-->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (versions().length > 1) {
-						$$renderer.push(`<!--[0--><span class="kicker">Compare v${escape_html(r.version.n)} against version</span> `);
-						VersionResults($$renderer, {
-							r,
-							exclude: r.version.n,
-							select: (n) => {
-								close();
-								r.compare(Math.min(n, r.version.n), Math.max(n, r.version.n));
-							}
-						});
-						$$renderer.push(`<!---->`);
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]-->`);
-				}
-				Menu$1($$renderer, {
-					label: "Compare",
-					class: "icon compare",
-					active: r.comparing || r.reference,
-					width: 356,
-					trigger,
-					children,
-					$$slots: {
-						trigger: true,
-						default: true
-					}
-				});
-			}
-		} else $$renderer.push("<!--[-1-->");
-		$$renderer.push(`<!--]--> `);
-		ToolButton($$renderer, {
-			side: "bottom",
-			class: "comments",
-			hint: "Comments",
-			label: "Notes · " + count() + " open",
-			"aria-pressed": r.visible("notes"),
-			onclick: () => r.visible("notes") ? r.toggle("notes", false) : r.open(),
-			children: ($$renderer) => {
-				ChatIcon($$renderer, {});
-				$$renderer.push(`<!---->`);
-				if (count()) $$renderer.push(`<!--[0--><span class="amount svelte-u72rig">${escape_html(count())}</span>`);
-				else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]-->`);
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> `);
-		Button($$renderer, {
-			size: "room",
-			variant: "ghost",
-			class: "icon link",
-			title: "Copy view link",
-			"aria-label": "Copy view link",
-			onclick: () => r.copy(),
-			children: ($$renderer) => {
-				Link_horizontal($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> `);
-		Button($$renderer, {
-			size: "room",
-			variant: "ghost",
-			class: "icon gear",
-			title: "Settings",
-			"aria-label": "Settings",
-			onpointerenter: prepareSettings,
-			onfocus: prepareSettings,
-			onclick: () => settings(),
-			children: ($$renderer) => {
-				GearSixIcon($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> `);
-		ViewMenu($$renderer, { r });
-		$$renderer.push(`<!----> `);
-		ToolButton($$renderer, {
-			label: "Video guide",
-			shortcut: "?",
-			side: "bottom",
-			class: "guide-button",
-			"aria-haspopup": "dialog",
-			onclick: () => settings("help"),
-			children: ($$renderer) => {
-				QuestionIcon($$renderer, {});
-			},
-			$$slots: { default: true }
-		});
-		$$renderer.push(`<!----> <div class="pin svelte-u72rig">`);
-		PinToggle($$renderer, { panel: "header" });
-		$$renderer.push(`<!----></div></header>`);
-	});
-}
 // node_modules/@lucide/svelte/dist/icons/columns-2.svelte
 var __iconData$38 = {
 	"name": "columns-2",
@@ -13361,7 +12852,7 @@ function Map_pin($$renderer, $$props) {
 // src/lib/components/review/CompareBar.svelte
 function CompareBar($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { r } = $$props;
+		let { r, compact = false } = $$props;
 		const p = derived(() => r.player);
 		const views = [
 			[
@@ -13386,7 +12877,7 @@ function CompareBar($$renderer, $$props) {
 			]
 		];
 		function content($$renderer) {
-			$$renderer.push(`<div${attr_class("bar svelte-gfwe5l", void 0, { "compact": app.device === "narrow" })}>`);
+			$$renderer.push(`<div${attr_class("bar svelte-gfwe5l", void 0, { "compact": compact || app.device === "narrow" })}>`);
 			if (!r.audio) {
 				$$renderer.push("<!--[0-->");
 				Segments($$renderer, {
@@ -13542,59 +13033,63 @@ function CompareBar($$renderer, $$props) {
 				});
 				$$renderer.push(`<!---->`);
 			} else {
-				$$renderer.push(`<!--[-1--><div class="target svelte-gfwe5l" title="Annotation target">`);
-				Map_pin($$renderer, { size: 16 });
-				$$renderer.push(`<!----></div> `);
-				Segments($$renderer, {
-					label: "Mark on",
-					value: r.reference ? r.side : r.slot ? "reference" : "render",
-					onchange: (side) => r.target(side === "reference" ? 1 : 0, side),
-					children: ($$renderer) => {
-						Toggle_group_item($$renderer, {
-							value: "render",
-							title: "Mark A",
-							"aria-label": "Mark A",
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->A${escape_html(r.comparing ? " · v" + r.left.n : "")}`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						Toggle_group_item($$renderer, {
-							value: "reference",
-							title: "Mark B",
-							"aria-label": "Mark B",
-							children: ($$renderer) => {
-								$$renderer.push(`<!---->B${escape_html(r.comparing ? " · v" + r.right.n : "")}`);
-							},
-							$$slots: { default: true }
-						});
-						$$renderer.push(`<!----> `);
-						if (r.reference) {
-							$$renderer.push("<!--[0-->");
+				$$renderer.push("<!--[-1-->");
+				if (!r.audio) {
+					$$renderer.push(`<!--[0--><div class="target svelte-gfwe5l" title="Annotation target">`);
+					Map_pin($$renderer, { size: 16 });
+					$$renderer.push(`<!----></div> `);
+					Segments($$renderer, {
+						label: "Mark on",
+						value: r.reference ? r.side : r.slot ? "reference" : "render",
+						onchange: (side) => r.target(side === "reference" ? 1 : 0, side),
+						children: ($$renderer) => {
 							Toggle_group_item($$renderer, {
-								value: "both",
-								title: "Mark both",
+								value: "render",
+								title: "Mark A",
+								"aria-label": "Mark A",
 								children: ($$renderer) => {
-									$$renderer.push(`<!---->Both`);
+									$$renderer.push(`<!---->A${escape_html(r.comparing ? " · v" + r.left.n : "")}`);
 								},
 								$$slots: { default: true }
 							});
-						} else $$renderer.push("<!--[-1-->");
-						$$renderer.push(`<!--]-->`);
-					},
-					$$slots: { default: true }
-				});
-				$$renderer.push(`<!----> `);
+							$$renderer.push(`<!----> `);
+							Toggle_group_item($$renderer, {
+								value: "reference",
+								title: "Mark B",
+								"aria-label": "Mark B",
+								children: ($$renderer) => {
+									$$renderer.push(`<!---->B${escape_html(r.comparing ? " · v" + r.right.n : "")}`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							if (r.reference) {
+								$$renderer.push("<!--[0-->");
+								Toggle_group_item($$renderer, {
+									value: "both",
+									title: "Mark both",
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Both`);
+									},
+									$$slots: { default: true }
+								});
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						},
+						$$slots: { default: true }
+					});
+					$$renderer.push(`<!---->`);
+				} else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]--> `);
 				if (!r.still) {
 					$$renderer.push("<!--[0-->");
-					Separator($$renderer, {
-						orientation: "vertical",
-						class: "vr"
-					});
-					$$renderer.push(`<!----> `);
 					if (!r.audio) {
-						$$renderer.push(`<!--[0--><div class="target svelte-gfwe5l" title="Monitor audio">`);
+						$$renderer.push("<!--[0-->");
+						Separator($$renderer, {
+							orientation: "vertical",
+							class: "vr"
+						});
+						$$renderer.push(`<!----> <div class="target svelte-gfwe5l" title="Monitor audio">`);
 						Volume_2($$renderer, { size: 16 });
 						$$renderer.push(`<!----></div> `);
 						Segments($$renderer, {
@@ -13705,7 +13200,7 @@ function CompareBar($$renderer, $$props) {
 			}
 			$$renderer.push(`<!--]--></div>`);
 		}
-		if (app.device === "narrow") {
+		if (compact || app.device === "narrow") {
 			$$renderer.push(`<!--[0--><div class="compact-switcher svelte-gfwe5l">`);
 			{
 				function trigger($$renderer) {
@@ -13883,7 +13378,7 @@ function Swatch_book($$renderer, $$props) {
 // src/lib/components/review/Properties.svelte
 function Properties($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
-		let { r } = $$props;
+		let { r, compact = false } = $$props;
 		const m = derived(() => r.mark);
 		const tool = derived(() => m().targetTool);
 		const Symbol = derived(() => symbols[tool() || "select"]);
@@ -13904,7 +13399,7 @@ function Properties($$renderer, $$props) {
 			}, ...prefs.presets].slice(0, 16);
 		}
 		function content($$renderer) {
-			$$renderer.push(`<div${attr_class("props svelte-ca9nqg", void 0, { "wrap": app.device === "narrow" })}>`);
+			$$renderer.push(`<div${attr_class("props svelte-ca9nqg", void 0, { "wrap": compact || app.device === "narrow" })}>`);
 			if (m().selected.length && m().tool === "select") {
 				$$renderer.push(`<!--[0--><span class="prop-tool svelte-ca9nqg"${attr("title", toolNames[tool() || "select"])}>`);
 				if (Symbol()) {
@@ -14429,7 +13924,7 @@ function Properties($$renderer, $$props) {
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
-			if (app.device === "narrow") {
+			if (compact || app.device === "narrow") {
 				$$renderer.push(`<!--[0--><div class="mobile svelte-ca9nqg">`);
 				{
 					function trigger($$renderer) {
@@ -14476,6 +13971,570 @@ function Properties($$renderer, $$props) {
 			$$render_inner($$inner_renderer);
 		} while (!$$settled);
 		$$renderer.subsume($$inner_renderer);
+	});
+}
+// src/lib/components/review/Header.svelte
+function Header($$renderer, $$props) {
+	$$renderer.component(($$renderer) => {
+		let { r, showCompare, properties } = $$props;
+		let width = 0;
+		const touch = new MediaQuery("(pointer: coarse)");
+		const room = derived(() => width - (touch.current ? 220 : 0));
+		const small = derived(() => false);
+		const tight = derived(() => false);
+		const overflow = derived(() => false);
+		const compactCompare = derived(() => !!r.queue || room() < (r.external || r.audio ? 980 : r.still ? 1160 : 1560));
+		const projectUrl = derived(() => "/p/" + r.pid + (r.asset.folder ? "?folder=" + r.asset.folder : ""));
+		const total = derived(() => r.project.assets.length);
+		const position = derived(() => r.project.assets.indexOf(r.asset) + 1);
+		const neighbor = derived(() => r.asset ? r.adjacent(-1, 0) ?? r.adjacent(1, 0) : void 0);
+		const versions = derived(() => [...r.asset.versions].reverse());
+		const count = derived(() => r.notes.filter((c) => c.status === "open" && (c.v === r.left.n || c.v === r.right?.n)).length);
+		function navigation($$renderer) {
+			$$renderer.push(`<nav class="assets svelte-u72rig" aria-label="Project files">`);
+			ToolButton($$renderer, {
+				class: "small",
+				side: "bottom",
+				label: "Previous asset",
+				shortcut: r.still ? "←" : void 0,
+				disabled: total() <= 1 || r.mark.saving,
+				onclick: () => r.stepAsset(-1),
+				children: ($$renderer) => {
+					Chevron_left($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> <span class="fine mono svelte-u72rig" aria-live="polite" aria-atomic="true">${escape_html(position())} / ${escape_html(total())}</span> `);
+			ToolButton($$renderer, {
+				class: "small",
+				side: "bottom",
+				label: "Next asset",
+				shortcut: r.still ? "→" : void 0,
+				disabled: total() <= 1 || r.mark.saving,
+				onclick: () => r.stepAsset(1),
+				children: ($$renderer) => {
+					Chevron_right($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----></nav>`);
+		}
+		function versionControls($$renderer) {
+			$$renderer.push(`<div class="versions svelte-u72rig">`);
+			if (r.comparing) {
+				$$renderer.push("<!--[0-->");
+				QuickVersion($$renderer, {
+					r,
+					slot: 0
+				});
+				$$renderer.push(`<!---->`);
+				QuickVersion($$renderer, {
+					r,
+					slot: 1
+				});
+				$$renderer.push(`<!---->`);
+			} else {
+				$$renderer.push("<!--[-1-->");
+				QuickVersion($$renderer, { r });
+			}
+			$$renderer.push(`<!--]--> `);
+			if (r.comparing || r.external) {
+				$$renderer.push("<!--[0-->");
+				ToolButton($$renderer, {
+					label: "Close comparison",
+					side: "bottom",
+					disabled: r.mark.saving || r.mark.active,
+					onclick: () => r.external ? r.setReference() : r.goVersion(r.version.n, r.player.at(r.slot) ?? 0),
+					children: ($$renderer) => {
+						Panel_left_close($$renderer, {});
+					},
+					$$slots: { default: true }
+				});
+			} else if (neighbor() != null && !r.unavailable) {
+				$$renderer.push("<!--[1-->");
+				ToolButton($$renderer, {
+					label: "Compare with v" + neighbor(),
+					side: "bottom",
+					class: "quick-compare",
+					disabled: r.mark.saving || r.mark.active || r.player.dragging,
+					onclick: () => {
+						if (neighbor() != null) r.compare(r.left.n, neighbor(), 0);
+					},
+					children: ($$renderer) => {
+						SplitGlyph($$renderer, {});
+						$$renderer.push(`<!----><span class="neighbor svelte-u72rig">v${escape_html(neighbor())}</span>`);
+					},
+					$$slots: { default: true }
+				});
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--></div>`);
+		}
+		function decisions($$renderer) {
+			$$renderer.push(`<div class="status svelte-u72rig">`);
+			if (r.version.status !== "approved" && r.version.status !== "rejected") {
+				$$renderer.push(`<!--[0--><span class="current-status svelte-u72rig"${attr("title", STATUS[r.version.status])} role="img"${attr("aria-label", STATUS[r.version.status])}>`);
+				StatusIcon($$renderer, { status: r.version.status });
+				$$renderer.push(`<!----></span>`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			Decisions($$renderer, {
+				version: r.version,
+				pending: r.statusPending,
+				change: (next) => r.status(next)
+			});
+			$$renderer.push(`<!----></div>`);
+		}
+		function comparisons($$renderer) {
+			if (!r.audio && !r.comparing) {
+				$$renderer.push("<!--[0-->");
+				ReferencePicker($$renderer, { r });
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (r.comparing || r.reference || versions().length > 1) {
+				$$renderer.push("<!--[0-->");
+				{
+					function trigger($$renderer) {
+						StackIcon($$renderer, {});
+					}
+					function children($$renderer, close) {
+						if (r.comparing) {
+							$$renderer.push("<!--[0-->");
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "menu-item",
+								onclick: () => {
+									r.goVersion(r.version.n, r.player.at(r.slot) ?? 0);
+									close();
+								},
+								children: ($$renderer) => {
+									Panel_left_close($$renderer, {});
+									$$renderer.push(`<!---->Exit comparison · v${escape_html(r.version.n)}`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!---->`);
+							Separator($$renderer, { class: "hr" });
+							$$renderer.push(`<!---->`);
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--> `);
+						if (r.version.pair) {
+							$$renderer.push("<!--[0-->");
+							Button($$renderer, {
+								size: "room",
+								variant: "ghost",
+								class: "menu-item" + (r.reference ? " chosen" : ""),
+								onclick: () => {
+									if (r.external) r.setReference();
+									else r.goVersion(r.version.n);
+									close();
+								},
+								children: ($$renderer) => {
+									ColumnsIcon($$renderer, {});
+									$$renderer.push(`<!---->Against reference`);
+								},
+								$$slots: { default: true }
+							});
+							$$renderer.push(`<!----> `);
+							if (r.reference) {
+								$$renderer.push("<!--[0-->");
+								Button($$renderer, {
+									size: "room",
+									variant: "ghost",
+									class: "menu-item",
+									onclick: () => {
+										r.display = "blink";
+										r.blink = 0;
+										close();
+									},
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Show ${escape_html(r.left.pair?.left)} only`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!----> `);
+								Button($$renderer, {
+									size: "room",
+									variant: "ghost",
+									class: "menu-item",
+									onclick: () => {
+										r.display = "blink";
+										r.blink = 1;
+										close();
+									},
+									children: ($$renderer) => {
+										$$renderer.push(`<!---->Show ${escape_html(r.left.pair?.right)} only`);
+									},
+									$$slots: { default: true }
+								});
+								$$renderer.push(`<!---->`);
+							} else $$renderer.push("<!--[-1-->");
+							$$renderer.push(`<!--]-->`);
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]--> `);
+						if (versions().length > 1) {
+							$$renderer.push(`<!--[0--><span class="kicker">Compare v${escape_html(r.version.n)} against version</span> `);
+							VersionResults($$renderer, {
+								r,
+								exclude: r.version.n,
+								select: (n) => {
+									close();
+									r.compare(Math.min(n, r.version.n), Math.max(n, r.version.n));
+								}
+							});
+							$$renderer.push(`<!---->`);
+						} else $$renderer.push("<!--[-1-->");
+						$$renderer.push(`<!--]-->`);
+					}
+					Menu$1($$renderer, {
+						label: "Compare",
+						class: "icon compare",
+						active: r.comparing || r.reference,
+						width: 356,
+						trigger,
+						children,
+						$$slots: {
+							trigger: true,
+							default: true
+						}
+					});
+				}
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]-->`);
+		}
+		function utilities($$renderer) {
+			Button($$renderer, {
+				size: "room",
+				variant: "ghost",
+				class: "icon link",
+				title: "Copy view link",
+				"aria-label": "Copy view link",
+				onclick: () => r.copy(),
+				children: ($$renderer) => {
+					Link_horizontal($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Button($$renderer, {
+				size: "room",
+				variant: "ghost",
+				class: "icon gear",
+				title: "Settings",
+				"aria-label": "Settings",
+				onpointerenter: prepareSettings,
+				onfocus: prepareSettings,
+				onclick: () => settings(),
+				children: ($$renderer) => {
+					GearSixIcon($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			ViewMenu($$renderer, { r });
+			$$renderer.push(`<!----> `);
+			ToolButton($$renderer, {
+				label: "Video guide",
+				shortcut: "?",
+				side: "bottom",
+				class: "guide-button",
+				"aria-haspopup": "dialog",
+				onclick: () => settings("help"),
+				children: ($$renderer) => {
+					QuestionIcon($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> <div class="pin svelte-u72rig">`);
+			PinToggle($$renderer, { panel: "header" });
+			$$renderer.push(`<!----></div>`);
+		}
+		function fileType($$renderer) {
+			MediaIcon($$renderer, {
+				kind: kindOf(r.version),
+				filename: r.version.name,
+				tile: true
+			});
+		}
+		$$renderer.push(`<header${attr_class("svelte-u72rig", void 0, { "unmeasured": true })}><div class="logo svelte-u72rig">`);
+		Brand($$renderer, { compact: true });
+		$$renderer.push(`<!----></div> `);
+		Button($$renderer, {
+			variant: "ghost",
+			size: "room",
+			class: "icon back",
+			href: projectUrl(),
+			title: "Back to " + r.project.title,
+			"aria-label": "Back to project",
+			children: ($$renderer) => {
+				Arrow_left($$renderer, {});
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----> `);
+		if (!small()) {
+			$$renderer.push("<!--[0-->");
+			navigation($$renderer);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (app.device !== "wide") {
+			$$renderer.push("<!--[0-->");
+			NoticeIndicator($$renderer, {
+				children: ($$renderer) => {
+					fileType($$renderer);
+				},
+				$$slots: { default: true }
+			});
+		} else {
+			$$renderer.push("<!--[-1-->");
+			fileType($$renderer);
+		}
+		$$renderer.push(`<!--]--> <div class="title svelte-u72rig"><a class="cut project svelte-u72rig"${attr("href", projectUrl())}>${escape_html(r.project.title)}</a> `);
+		if (Dropdown_menu) {
+			$$renderer.push("<!--[-->");
+			Dropdown_menu($$renderer, {
+				children: ($$renderer) => {
+					{
+						function child($$renderer, { props }) {
+							Button($$renderer, spread_props([props, {
+								size: "room",
+								variant: "ghost",
+								class: "asset-name",
+								"aria-label": "Switch asset",
+								children: ($$renderer) => {
+									$$renderer.push(`<span class="cut">${escape_html(r.asset.title)}</span>`);
+									Chevron_down($$renderer, {});
+									$$renderer.push(`<!---->`);
+								},
+								$$slots: { default: true }
+							}]));
+						}
+						if (Dropdown_menu_trigger) {
+							$$renderer.push("<!--[-->");
+							Dropdown_menu_trigger($$renderer, {
+								child,
+								$$slots: { child: true }
+							});
+							$$renderer.push("<!--]-->");
+						} else {
+							$$renderer.push("<!--[!-->");
+							$$renderer.push("<!--]-->");
+						}
+					}
+					$$renderer.push(` `);
+					if (Dropdown_menu_content) {
+						$$renderer.push("<!--[-->");
+						Dropdown_menu_content($$renderer, {
+							align: "start",
+							class: "pop versions-list",
+							sideOffset: 6,
+							collisionPadding: 9,
+							children: ($$renderer) => {
+								if (Dropdown_menu_label) {
+									$$renderer.push("<!--[-->");
+									Dropdown_menu_label($$renderer, {
+										class: "kicker cut",
+										children: ($$renderer) => {
+											$$renderer.push(`<!---->${escape_html(r.project.title)}`);
+										},
+										$$slots: { default: true }
+									});
+									$$renderer.push("<!--]-->");
+								} else {
+									$$renderer.push("<!--[!-->");
+									$$renderer.push("<!--]-->");
+								}
+								$$renderer.push(` <!--[-->`);
+								const each_array = ensure_array_like(r.project.assets);
+								for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+									let a = each_array[$$index];
+									if (Dropdown_menu_item) {
+										$$renderer.push("<!--[-->");
+										Dropdown_menu_item($$renderer, {
+											class: "menu-item" + (a.id === r.aid ? " chosen" : ""),
+											onSelect: () => goto("/p/" + r.pid + "/a/" + a.id),
+											children: ($$renderer) => {
+												MediaIcon($$renderer, {
+													kind: kindOf(a.versions.at(-1)),
+													filename: a.versions.at(-1).name,
+													small: true
+												});
+												$$renderer.push(`<!----><span class="cut">${escape_html(a.title)}</span><span class="spacer"></span> `);
+												if (a.id === r.aid) {
+													$$renderer.push("<!--[0-->");
+													Check($$renderer, {});
+												} else $$renderer.push("<!--[-1-->");
+												$$renderer.push(`<!--]-->`);
+											},
+											$$slots: { default: true }
+										});
+										$$renderer.push("<!--]-->");
+									} else {
+										$$renderer.push("<!--[!-->");
+										$$renderer.push("<!--]-->");
+									}
+								}
+								$$renderer.push(`<!--]-->`);
+							},
+							$$slots: { default: true }
+						});
+						$$renderer.push("<!--]-->");
+					} else {
+						$$renderer.push("<!--[!-->");
+						$$renderer.push("<!--]-->");
+					}
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push("<!--]-->");
+		} else {
+			$$renderer.push("<!--[!-->");
+			$$renderer.push("<!--]-->");
+		}
+		$$renderer.push(`</div> `);
+		if (!tight()) {
+			$$renderer.push("<!--[0-->");
+			versionControls($$renderer);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (!small()) {
+			$$renderer.push("<!--[0-->");
+			decisions($$renderer);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> <span class="spacer svelte-u72rig"></span> `);
+		if (showCompare) {
+			$$renderer.push("<!--[0-->");
+			CompareBar($$renderer, {
+				r,
+				compact: compactCompare()
+			});
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (properties) {
+			$$renderer.push("<!--[0-->");
+			Properties($$renderer, {
+				r,
+				compact: true
+			});
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (app.device === "wide") {
+			$$renderer.push("<!--[0-->");
+			NoticeIndicator($$renderer, {});
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (r.queue) {
+			$$renderer.push(`<!--[0--><div class="queue svelte-u72rig">`);
+			Button($$renderer, {
+				size: "room",
+				variant: "ghost",
+				class: "icon small",
+				"aria-label": "Previous open note",
+				disabled: !r.queueItems.length,
+				onclick: () => r.navigateQueue(-1),
+				children: ($$renderer) => {
+					Chevron_left($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Button($$renderer, {
+				size: "room",
+				variant: "ghost",
+				class: "fine mono",
+				title: "Exit review queue",
+				onclick: () => r.queue = false,
+				children: ($$renderer) => {
+					$$renderer.push(`<!---->${escape_html(r.queueItems.length ? (r.index >= 0 ? r.index + 1 : Math.min(r.queuePosition + 1, r.queueItems.length)) + " / " + r.queueItems.length : "Done")}`);
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----> `);
+			Button($$renderer, {
+				size: "room",
+				variant: "ghost",
+				class: "icon small",
+				"aria-label": "Next open note",
+				disabled: !r.queueItems.length,
+				onclick: () => r.navigateQueue(1),
+				children: ($$renderer) => {
+					Chevron_right($$renderer, {});
+				},
+				$$slots: { default: true }
+			});
+			$$renderer.push(`<!----></div>`);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (!small()) {
+			$$renderer.push("<!--[0-->");
+			comparisons($$renderer);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		ToolButton($$renderer, {
+			side: "bottom",
+			class: "comments",
+			hint: "Comments",
+			label: "Notes · " + count() + " open",
+			"aria-pressed": r.visible("notes"),
+			onclick: () => r.visible("notes") ? r.toggle("notes", false) : r.open(),
+			children: ($$renderer) => {
+				ChatIcon($$renderer, {});
+				$$renderer.push(`<!---->`);
+				if (count()) $$renderer.push(`<!--[0--><span class="amount svelte-u72rig">${escape_html(count())}</span>`);
+				else $$renderer.push("<!--[-1-->");
+				$$renderer.push(`<!--]-->`);
+			},
+			$$slots: { default: true }
+		});
+		$$renderer.push(`<!----> `);
+		if (!overflow()) {
+			$$renderer.push("<!--[0-->");
+			utilities($$renderer);
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--> `);
+		if (overflow()) {
+			$$renderer.push("<!--[0-->");
+			{
+				function trigger($$renderer) {
+					Ellipsis($$renderer, {});
+				}
+				function children($$renderer) {
+					$$renderer.push(`<div class="extras svelte-u72rig">`);
+					if (small()) {
+						$$renderer.push("<!--[0-->");
+						navigation($$renderer);
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					if (tight()) {
+						$$renderer.push("<!--[0-->");
+						versionControls($$renderer);
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					if (small()) {
+						$$renderer.push("<!--[0-->");
+						decisions($$renderer);
+						$$renderer.push(`<!---->`);
+						comparisons($$renderer);
+						$$renderer.push(`<!---->`);
+					} else $$renderer.push("<!--[-1-->");
+					$$renderer.push(`<!--]--> `);
+					utilities($$renderer);
+					$$renderer.push(`<!----></div>`);
+				}
+				Menu$1($$renderer, {
+					label: "More review controls",
+					class: "icon",
+					width: 320,
+					trigger,
+					children,
+					$$slots: {
+						trigger: true,
+						default: true
+					}
+				});
+			}
+		} else $$renderer.push("<!--[-1-->");
+		$$renderer.push(`<!--]--></header>`);
 	});
 }
 // src/lib/components/review/CanvasText.svelte
@@ -14582,8 +14641,26 @@ function CanvasText($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/scaling.svelte
+// node_modules/@lucide/svelte/dist/icons/move.svelte
 var __iconData$25 = {
+	"name": "move",
+	"size": 24,
+	"node": [
+		["path", { "d": "M12 2v20" }],
+		["path", { "d": "m15 19-3 3-3-3" }],
+		["path", { "d": "m19 9 3 3-3 3" }],
+		["path", { "d": "M2 12h20" }],
+		["path", { "d": "m5 9-3 3 3 3" }],
+		["path", { "d": "m9 5 3-3 3 3" }]
+	]
+};
+__iconData$25.node;
+function Move($$renderer, $$props) {
+	let { $$slots, $$events, ...props } = $$props;
+	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+}
+// node_modules/@lucide/svelte/dist/icons/scaling.svelte
+var __iconData$24 = {
 	"name": "scaling",
 	"size": 24,
 	"node": [
@@ -14593,10 +14670,10 @@ var __iconData$25 = {
 		["path", { "d": "M21 3 9 15" }]
 	]
 };
-__iconData$25.node;
+__iconData$24.node;
 function Scaling($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$25 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
 }
 // src/lib/components/review/LabelGrips.svelte
 function LabelGrips($$renderer, $$props) {
@@ -14682,7 +14759,7 @@ function LabelGrips($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/move-horizontal.svelte
-var __iconData$24 = {
+var __iconData$23 = {
 	"name": "move-horizontal",
 	"size": 24,
 	"node": [
@@ -14691,10 +14768,10 @@ var __iconData$24 = {
 		["path", { "d": "m6 8-4 4 4 4" }]
 	]
 };
-__iconData$24.node;
+__iconData$23.node;
 function Move_horizontal($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$24 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
 }
 // src/lib/components/review/BrushCursor.svelte
 function BrushCursor($$renderer, $$props) {
@@ -14760,7 +14837,7 @@ function SnapHints($$renderer, $$props) {
 	});
 }
 // node_modules/@lucide/svelte/dist/icons/message-square-plus.svelte
-var __iconData$23 = {
+var __iconData$22 = {
 	"name": "message-square-plus",
 	"size": 24,
 	"node": [
@@ -14769,10 +14846,10 @@ var __iconData$23 = {
 		["path", { "d": "M9 11h6" }]
 	]
 };
-__iconData$23.node;
+__iconData$22.node;
 function Message_square_plus($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$23 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
 }
 // src/lib/components/review/StyleSample.svelte
 function StyleSample($$renderer, $$props) {
@@ -15373,8 +15450,38 @@ function Surface($$renderer, $$props) {
 		}
 	});
 }
+// src/lib/client/audio-bars.js
+/**
+* @param {import('./playback.svelte.js').Peaks} peaks
+* @param {'mix'|'left'|'right'} channel
+* @param {number} width
+* @param {number} origin
+* @param {number} span
+* @param {(time:number)=>number|null} localTime
+*/
+function audioBars(peaks, channel, width, origin, span, localTime) {
+	const [left, right] = peaks.bands;
+	if (!left?.length || !peaks.duration || width < 1) return "";
+	const first = channel === "right" && right ? right : left;
+	const second = channel === "mix" ? right : void 0;
+	const hz = first.length / peaks.duration;
+	const step = 4;
+	const interval = span * step / width;
+	let path = "";
+	for (let x = 0; x < width; x += step) {
+		const time = localTime(origin + span * x / width);
+		if (time == null || time < 0 || time >= peaks.duration) continue;
+		const start = Math.floor(time * hz);
+		const stop = Math.min(first.length, Math.ceil((time + interval) * hz));
+		let peak = 0;
+		for (let k = start; k < stop; k++) peak = Math.max(peak, first[k], second?.[k] ?? 0);
+		const size = Math.max(1, peak);
+		path += "M" + (x + 1) + " " + (255 - size) + "v" + 2 * size;
+	}
+	return path;
+}
 // node_modules/@lucide/svelte/dist/icons/locate.svelte
-var __iconData$22 = {
+var __iconData$21 = {
 	"name": "locate",
 	"size": 24,
 	"node": [
@@ -15409,13 +15516,13 @@ var __iconData$22 = {
 		}]
 	]
 };
-__iconData$22.node;
+__iconData$21.node;
 function Locate($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$22 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/panel-right.svelte
-var __iconData$21 = {
+var __iconData$20 = {
 	"name": "panel-right",
 	"size": 24,
 	"node": [["rect", {
@@ -15426,13 +15533,13 @@ var __iconData$21 = {
 		"rx": "2"
 	}], ["path", { "d": "M15 3v18" }]]
 };
-__iconData$21.node;
+__iconData$20.node;
 function Panel_right($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$21 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
 }
 // node_modules/@lucide/svelte/dist/icons/repeat.svelte
-var __iconData$20 = {
+var __iconData$19 = {
 	"name": "repeat",
 	"size": 24,
 	"node": [
@@ -15442,10 +15549,10 @@ var __iconData$20 = {
 		["path", { "d": "M21 13v1a4 4 0 0 1-4 4H3" }]
 	]
 };
-__iconData$20.node;
+__iconData$19.node;
 function Repeat($$renderer, $$props) {
 	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$20 }]));
+	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
 }
 tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -15462,10 +15569,12 @@ tv({
 // src/lib/components/review/Timeline.svelte
 function Timeline($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
+		props_id($$renderer);
 		let { r, i, large = false } = $$props;
 		const p = derived(() => r.player);
 		const v = derived(() => r.versionAt(i));
 		const track = derived(() => p().tracks[i]);
+		let w = 0;
 		let focus = false;
 		const slim = derived(() => !large && (!prefs.wave || r.cinema));
 		const scale = derived(() => timelineScale(p().max));
@@ -15497,8 +15606,8 @@ function Timeline($$renderer, $$props) {
 		})).filter(({ c, t }) => t != null && t >= p().origin && t <= p().origin + p().span));
 		const matches = (c) => (!r.author || r.author === c.author) && (r.filter === "all" || r.filter === c.status);
 		const end = derived(() => p().onClock(i, track().duration));
-		derived(() => !slim());
 		const playPos = derived(() => pct(p().clock));
+		derived(() => large && track().peaks ? audioBars(track().peaks, track().channel, w, p().origin, p().span, (t) => p().at(i, t)) : "");
 		let contextTime = 0;
 		let menuOpen = false;
 		function jumpToContext() {
@@ -15537,7 +15646,7 @@ function Timeline($$renderer, $$props) {
 										"dragging": p().dragging,
 										"marked": points().some(({ c }) => matches(c))
 									})}${attr("data-filter", r.filter)} role="group"${attr("aria-label", "v" + v().n + " timeline")}><div class="clip svelte-1szo85y">`);
-									if (!slim()) $$renderer.push(`<!--[0--><canvas class="svelte-1szo85y"></canvas>`);
+									if (!large && !slim()) $$renderer.push(`<!--[1--><canvas class="svelte-1szo85y"></canvas>`);
 									else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> `);
 									if (large) {
@@ -15547,9 +15656,6 @@ function Timeline($$renderer, $$props) {
 											let t = each_array[$$index];
 											$$renderer.push(`<span class="tick svelte-1szo85y"${attr_style("", { left: pct(t) + "%" })}>${escape_html(clock$1(t, p().span < 4))}</span>`);
 										}
-										$$renderer.push(`<!--]--> `);
-										if (track().peaks?.bands.length === 2) $$renderer.push(`<!--[0--><b class="channel l svelte-1szo85y">L</b><b class="channel r svelte-1szo85y">R</b>`);
-										else $$renderer.push("<!--[-1-->");
 										$$renderer.push(`<!--]--> `);
 										if (!track().peaks) {
 											$$renderer.push(`<!--[0--><div class="state svelte-1szo85y">`);
@@ -15569,7 +15675,7 @@ function Timeline($$renderer, $$props) {
 									if (end() != null && end() < p().origin + p().span - .001) $$renderer.push(`<!--[0--><div class="after svelte-1szo85y"${attr_style("", { left: Math.max(0, pct(end())) + "%" })}><span class="svelte-1szo85y">End · ${escape_html(clock$1(track().duration))}</span></div>`);
 									else $$renderer.push("<!--[-1-->");
 									$$renderer.push(`<!--]--> <div class="rail svelte-1szo85y">`);
-									if (!slim()) {
+									if (!large && !slim()) {
 										$$renderer.push(`<!--[0--><!--[-->`);
 										const each_array_1 = ensure_array_like(buffer());
 										for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
@@ -15924,119 +16030,110 @@ function Timeline($$renderer, $$props) {
 		$$renderer.subsume($$inner_renderer);
 	});
 }
-// node_modules/@lucide/svelte/dist/icons/headphones.svelte
-var __iconData$19 = {
-	"name": "headphones",
-	"size": 24,
-	"node": [["path", { "d": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" }]]
-};
-__iconData$19.node;
-function Headphones($$renderer, $$props) {
-	let { $$slots, $$events, ...props } = $$props;
-	Icon($$renderer, spread_props([props, { icon: __iconData$19 }]));
-}
 // src/lib/components/review/AudioStage.svelte
 function AudioStage($$renderer, $$props) {
 	$$renderer.component(($$renderer) => {
 		let { r } = $$props;
 		const p = derived(() => r.player);
+		const i = derived(() => r.slot);
+		const v = derived(() => r.versionAt(i()));
+		const track = derived(() => p().tracks[i()]);
+		const gap = derived(() => p().gap(i()));
 		const separateClocks = derived(() => !r.rowMounted("transport") || r.comparing && (p().aligned || p().offset !== 0 || Math.abs(p().tracks[0].duration - p().tracks[1].duration) >= .001));
 		let $$settled = true;
 		let $$inner_renderer;
 		function $$render_inner($$renderer) {
-			$$renderer.push(`<div${attr_class("sound svelte-civzh9", void 0, { "double": r.double })}><!--[-->`);
-			const each_array = ensure_array_like([0, 1]);
-			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-				let index = each_array[$$index];
-				if (!index || r.comparing) {
-					$$renderer.push("<!--[0-->");
-					const i = index;
-					const track = p().tracks[i];
-					const v = r.versionAt(i);
-					const gap = p().gap(i);
-					$$renderer.push(`<section${attr_class("svelte-civzh9", void 0, { "audible": p().sound === i })}><!---->`);
-					Player($$renderer, {
-						r,
-						i
+			$$renderer.push(`<div class="sound svelte-civzh9"><!---->`);
+			Player($$renderer, {
+				r,
+				i: 0
+			});
+			$$renderer.push(`<!----> `);
+			if (r.comparing && r.right) {
+				$$renderer.push(`<!--[0--><!---->`);
+				Player($$renderer, {
+					r,
+					i: 1
+				});
+				$$renderer.push(`<!---->`);
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> <section class="svelte-civzh9"><div class="row svelte-civzh9">`);
+			if (r.comparing) {
+				$$renderer.push(`<!--[0--><div class="switcher svelte-civzh9" role="group" aria-label="Listen and comment on version"><!--[-->`);
+				const each_array = ensure_array_like([0, 1]);
+				for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+					const slot = each_array[$$index];
+					const version = r.versionAt(slot);
+					Button($$renderer, {
+						size: "room",
+						variant: "ghost",
+						"aria-pressed": slot === r.slot,
+						"aria-label": "Listen to v" + version.n,
+						title: "Listen and comment on v" + version.n + " · S",
+						disabled: r.mark.saving,
+						onclick: () => {
+							if (slot !== r.slot) r.target(slot);
+						},
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->${escape_html(slot ? "B" : "A")} · v${escape_html(version.n)}`);
+						},
+						$$slots: { default: true }
 					});
-					$$renderer.push(`<!----> <div class="row svelte-civzh9">`);
-					if (r.comparing) {
-						$$renderer.push("<!--[0-->");
-						Button($$renderer, {
-							size: "room",
-							variant: "secondary",
-							class: "btn mini",
-							"aria-pressed": i === p().sound,
-							"aria-label": "Listen to v" + v.n,
-							onclick: () => p().sound = i,
-							children: ($$renderer) => {
-								Headphones($$renderer, {});
-								$$renderer.push(`<!---->${escape_html(i ? "B" : "A")}`);
-							},
-							$$slots: { default: true }
-						});
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (r.comparing || !r.rowMounted("header")) $$renderer.push(`<!--[0--><strong>v${escape_html(v.n)}</strong>`);
-					else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> <span class="cut name svelte-civzh9">${escape_html(v.name)}</span> <span class="spacer"></span> `);
-					if (separateClocks() || gap) $$renderer.push(`<!--[0--><span class="mono time svelte-civzh9">${escape_html(gap || clock$1(p().at(i) ?? 0, true))} / ${escape_html(clock$1(track.duration))}</span>`);
-					else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (track.peaks) $$renderer.push(`<!--[0--><span class="fine loud svelte-civzh9" title="Mean square level of the waveform preview, not integrated LUFS">${escape_html(track.peaks.rms)} dBFS RMS</span>`);
-					else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--> `);
-					if (v.channels === 2) {
-						$$renderer.push("<!--[0-->");
-						Choice($$renderer, {
-							label: "Listen to channels for v" + v.n,
-							value: track.channel,
-							options: [
-								["mix", "Stereo"],
-								["left", "Left"],
-								["right", "Right"]
-							],
-							onchange: (n) => track.setChannel(n)
-						});
-					} else $$renderer.push("<!--[-1-->");
-					$$renderer.push(`<!--]--></div> `);
-					if (v.unavailable || track.error) {
-						$$renderer.push(`<!--[0--><div class="error svelte-civzh9"><p class="svelte-civzh9">${escape_html(v.unavailable ? "Source missing or changed" : track.error)}</p> `);
-						SourceRecovery($$renderer, {
-							r,
-							i
-						});
-						$$renderer.push(`<!----></div>`);
-					} else {
-						$$renderer.push("<!--[-1-->");
-						Timeline($$renderer, {
-							r,
-							i,
-							large: true
-						});
-						$$renderer.push(`<!----> `);
-						if (track.peakError) {
-							$$renderer.push("<!--[0-->");
-							Button($$renderer, {
-								size: "room",
-								variant: "secondary",
-								class: "btn mini",
-								onclick: () => r.retry++,
-								children: ($$renderer) => {
-									$$renderer.push(`<!---->Retry waveform`);
-								},
-								$$slots: { default: true }
-							});
-						} else $$renderer.push("<!--[-1-->");
-						$$renderer.push(`<!--]-->`);
-					}
-					$$renderer.push(`<!--]--></section>`);
+				}
+				$$renderer.push(`<!--]--></div>`);
+			} else if (!r.rowMounted("header")) $$renderer.push(`<!--[1--><strong>v${escape_html(v().n)}</strong>`);
+			else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> <span class="cut name svelte-civzh9">${escape_html(v().name)}</span> <span class="spacer"></span> `);
+			if (separateClocks() || gap()) $$renderer.push(`<!--[0--><span class="mono time svelte-civzh9">${escape_html(gap() || clock$1(p().at(i()) ?? 0, true) + " / " + clock$1(track().duration))}</span>`);
+			else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--> `);
+			if (v().channels === 2) {
+				$$renderer.push("<!--[0-->");
+				Choice($$renderer, {
+					label: "Listen to channels for v" + v().n,
+					value: track().channel,
+					options: [
+						["mix", "Stereo"],
+						["left", "Left"],
+						["right", "Right"]
+					],
+					onchange: (n) => track().setChannel(n)
+				});
+			} else $$renderer.push("<!--[-1-->");
+			$$renderer.push(`<!--]--></div> `);
+			if (v().unavailable || track().error) {
+				$$renderer.push(`<!--[0--><div class="error svelte-civzh9"><p class="svelte-civzh9">${escape_html(v().unavailable ? "Source missing or changed" : track().error)}</p> `);
+				SourceRecovery($$renderer, {
+					r,
+					i: i()
+				});
+				$$renderer.push(`<!----></div>`);
+			} else {
+				$$renderer.push(`<!--[-1--><!---->`);
+				Timeline($$renderer, {
+					r,
+					i: i(),
+					large: true
+				});
+				$$renderer.push(`<!----> `);
+				if (track().peakError) {
+					$$renderer.push("<!--[0-->");
+					Button($$renderer, {
+						size: "room",
+						variant: "secondary",
+						class: "btn mini",
+						onclick: () => r.retry++,
+						children: ($$renderer) => {
+							$$renderer.push(`<!---->Retry waveform`);
+						},
+						$$slots: { default: true }
+					});
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]-->`);
 			}
-			$$renderer.push(`<!--]--> <div class="foot fine svelte-civzh9"><span>${escape_html(p().rangeMode ? "Drag to select a range" : "Click to seek · Shift-drag for a range")}</span> `);
+			$$renderer.push(`<!--]--></section> `);
 			if (p().zoom > 1) {
-				$$renderer.push("<!--[0-->");
+				$$renderer.push(`<!--[0--><div class="foot fine svelte-civzh9">`);
 				Range($$renderer, {
 					label: "Scroll waveform",
 					max: p().max - p().span,
@@ -16053,9 +16150,9 @@ function AudioStage($$renderer, $$props) {
 				});
 				$$renderer.push(`<!----> <span class="wave-zoom svelte-civzh9" title="Waveform zoom">`);
 				Zoom_in($$renderer, { size: 13 });
-				$$renderer.push(`<!---->${escape_html(Number(p().zoom.toFixed(2)))}×</span>`);
+				$$renderer.push(`<!---->${escape_html(Number(p().zoom.toFixed(2)))}×</span></div>`);
 			} else $$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--></div></div>`);
+			$$renderer.push(`<!--]--></div>`);
 		}
 		do {
 			$$settled = true;
@@ -16921,9 +17018,7 @@ function CommentsPanel($$renderer, $$props) {
 														$$renderer.push("<!--[!-->");
 														$$renderer.push("<!--]-->");
 													}
-													if (tab === r.tab) $$renderer.push(`<!--[0--><span>${escape_html(tab)}</span>`);
-													else $$renderer.push("<!--[-1-->");
-													$$renderer.push(`<!--]-->`);
+													$$renderer.push(`<span>${escape_html(tab)}</span>`);
 												},
 												$$slots: { default: true }
 											});
@@ -16942,7 +17037,7 @@ function CommentsPanel($$renderer, $$props) {
 							$$renderer.push("<!--[!-->");
 							$$renderer.push("<!--]-->");
 						}
-						$$renderer.push(` <span class="spacer"></span> `);
+						$$renderer.push(` `);
 						PinToggle($$renderer, {
 							panel: "notes",
 							onToggle: () => r.toggle("notes")
@@ -17000,7 +17095,7 @@ function CommentsPanel($$renderer, $$props) {
 										},
 										$$slots: { default: true }
 									});
-									$$renderer.push(`<!----> <span class="spacer"></span> `);
+									$$renderer.push(`<!----> `);
 									Button($$renderer, {
 										size: "room",
 										variant: "ghost",
@@ -17408,7 +17503,7 @@ function CommentsPanel($$renderer, $$props) {
 									} else {
 										$$renderer.push(`<!--[!--><div class="empty svelte-1l6iy95">`);
 										NotePencilIcon($$renderer, {});
-										$$renderer.push(`<!----><b>${escape_html(list().length ? "No matching notes" : "No notes here yet")}</b> <span class="fine">${escape_html(list().length ? "Check your filters." : r.owner ? "Press C or drop files to link them." : "Press C to leave feedback.")}</span></div>`);
+										$$renderer.push(`<!----><b>${escape_html(list().length ? "No matching notes" : "No notes here yet")}</b> <span class="fine svelte-1l6iy95">${escape_html(list().length ? "Check your filters." : r.owner ? "Press C or drop files to link them." : "Press C to leave feedback.")}</span></div>`);
 									}
 									$$renderer.push(`<!--]--> `);
 									if (rows().length) $$renderer.push(`<!--[0--><div aria-hidden="true"${attr_style("", { height: offsets()[shown().length] - offsets()[rows()[rows().length - 1].i + 1] + "px" })}></div>`);
@@ -19691,18 +19786,16 @@ function Workspace($$renderer, $$props) {
 			"pin",
 			"eraser"
 		].includes(r.mark.tool) && (r.mark.tool !== "trim" || r.mark.brushEnabled) && (r.mark.tool !== "select" || r.mark.selected.length > 0) && r.layout.tools !== "hidden");
-		const floatingProps = derived(() => properties() && !showCompare());
-		const floatingNotes = derived(() => notes() && r.tab === "notes" && r.layout.notes === "auto" && app.device !== "narrow");
-		const overlaid = derived(() => !floatingNotes() && notes() && r.layout.notes === "auto" && app.device !== "narrow");
+		const videoNotes = derived(() => notes() && !r.still && !r.audio);
+		const floatingNotes = derived(() => !videoNotes() && notes() && r.tab === "notes" && r.layout.notes === "auto" && app.device !== "narrow");
+		const overlaid = derived(() => !videoNotes() && !floatingNotes() && notes() && r.layout.notes === "auto" && app.device !== "narrow");
 		const narrow = derived(() => app.device === "narrow");
-		const movable = derived(() => tools() && !narrow());
-		const dockSpace = derived(() => movable() || r.rulerSize > 0 && !narrow() && !r.focus && !r.cinema && r.layout.tools === "auto");
-		const dockTools = derived(() => !movable() && tools() && !narrow() && (r.layout.tools === "pinned" || film()));
+		const dockSpace = derived(() => tools() || r.rulerSize > 0 && !narrow() && !r.focus && !r.cinema && r.layout.tools === "auto");
 		let workHeight = 0;
 		let workWidth = 0;
 		let filmWidth = 0;
-		const available = derived(() => Math.max(1, workWidth - (dockTools() ? 48 : 0) - (film() && !narrow() ? filmWidth : 0) - 1));
-		const docked = derived(() => notes() && r.layout.notes === "pinned" && !narrow() && available() > 580);
+		const available = derived(() => Math.max(1, workWidth - (film() && !narrow() ? filmWidth : 0) - 1));
+		const docked = derived(() => notes() && (videoNotes() || r.layout.notes === "pinned") && !narrow() && available() > 580);
 		const notesLimit = derived(() => film() && !narrow() ? within(available() - 320, 290, 600) : 600);
 		const notesWidth = derived(() => Math.min(r.layout.width, notesLimit()));
 		const minPanel = derived(() => Math.min(48, 29e3 / available()));
@@ -19774,12 +19867,17 @@ function Workspace($$renderer, $$props) {
 			} else {
 				$$renderer.push(`<!--[-1--><main${attr_class("room svelte-we66k2", void 0, {
 					"review-video": reviewVideo(),
+					"starting": !app.ready,
 					"focused": r.focus,
 					"quiet": p().playing && r.idle && prefs.autoHide
 				})}${attr("data-review-player", !r.comparing && (!r.external || stagger()) && !r.left.unavailable && !r.cameras[0] && r.detail < 0 ? r.pid + "/" + r.aid : void 0)}${attr("data-version", r.left.n)}${attr_style("", { "--panel": notesWidth() + "px" })}>`);
 				if (headerSlot()) {
 					$$renderer.push(`<!--[0--><div${attr_class("head svelte-we66k2", void 0, { "asleep": !header() })}${attr("inert", !header(), true)} data-chrome="header">`);
-					Header($$renderer, { r });
+					Header($$renderer, {
+						r,
+						showCompare: showCompare(),
+						properties: properties()
+					});
 					$$renderer.push(`<!----></div>`);
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--> `);
@@ -19830,15 +19928,9 @@ function Workspace($$renderer, $$props) {
 				} else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--> <div${attr_class("work svelte-we66k2", void 0, {
 					"overlaid": overlaid(),
-					"sheet": notes() && narrow(),
-					"poptools": tools() && narrow() && r.layout.tools === "auto"
+					"sheet": notes() && narrow() && !videoNotes(),
+					"videoNotes": videoNotes()
 				})}>`);
-				if (tools() && !movable()) {
-					$$renderer.push(`<!--[0--><aside data-chrome="tools"${attr_class("tools svelte-we66k2", void 0, { "temporary": !dockTools() && r.layout.tools !== "pinned" })} aria-label="Review tools">`);
-					Tools($$renderer, { r });
-					$$renderer.push(`<!----></aside>`);
-				} else $$renderer.push("<!--[-1-->");
-				$$renderer.push(`<!--]--> `);
 				if (film()) {
 					$$renderer.push(`<!--[0--><aside id="project-filmstrip" class="film svelte-we66k2" data-chrome="filmstrip" aria-label="Project filmstrip">`);
 					Filmstrip($$renderer, { r });
@@ -19864,8 +19956,8 @@ function Workspace($$renderer, $$props) {
 											"dockTop": dockSpace() && prefs.toolDock === "top",
 											"dockLeft": dockSpace() && prefs.toolDock === "left"
 										})}${attr_style("", { "--ruler": r.rulerSize + "px" })}>`);
-										if (showCompare() || properties()) {
-											$$renderer.push(`<!--[0--><div${attr_class("properties svelte-we66k2", void 0, { "floating": floatingProps() })} data-chrome="header">`);
+										if (!headerSlot() && (showCompare() || properties())) {
+											$$renderer.push(`<!--[0--><div class="properties floating svelte-we66k2" data-chrome="header">`);
 											if (showCompare()) {
 												$$renderer.push("<!--[0-->");
 												CompareBar($$renderer, { r });
@@ -19881,7 +19973,7 @@ function Workspace($$renderer, $$props) {
 											"cinema": r.cinema,
 											"hasrange": p().valid
 										})}><div class="canvas-area svelte-we66k2"${attr_style("", { background: r.still ? prefs.background : "#0d0d0d" })}>`);
-										if (movable()) {
+										if (tools()) {
 											$$renderer.push("<!--[0-->");
 											ToolDock($$renderer, { r });
 										} else $$renderer.push("<!--[-1-->");
@@ -20159,8 +20251,12 @@ function Workspace($$renderer, $$props) {
 						width: workWidth,
 						height: workHeight
 					});
+				} else if (videoNotes() && !docked()) {
+					$$renderer.push(`<!--[1--><aside class="notes video-panel svelte-we66k2" aria-label="Review panel" data-chrome="notes">`);
+					CommentsPanel($$renderer, { r });
+					$$renderer.push(`<!----></aside>`);
 				} else if (notes() && !docked()) {
-					$$renderer.push(`<!--[1--><aside class="notes temporary svelte-we66k2" aria-label="Review panel" data-chrome="notes">`);
+					$$renderer.push(`<!--[2--><aside class="notes temporary svelte-we66k2" aria-label="Review panel" data-chrome="notes">`);
 					CommentsPanel($$renderer, { r });
 					$$renderer.push(`<!----></aside>`);
 				} else $$renderer.push("<!--[-1-->");

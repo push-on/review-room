@@ -650,7 +650,10 @@ function Storage($$renderer, $$props) {
 						$$renderer.push(`<span><i class="svelte-2d6qid"${attr_style("", { background: category.color })}></i>${escape_html(category.text)} <b class="svelte-2d6qid">${escape_html(bytes(data.bytes[category.key]))}</b></span>`);
 					}
 					$$renderer.push(`<!--]--></div> `);
-					if (limit) $$renderer.push(`<!--[0--><p${attr_class("fine", void 0, { "danger": used / limit * 100 >= data.policy.warning })}>${escape_html(used >= limit ? "Limit reached. New copies are paused." : bytes(limit - used) + " remaining in the library")}</p>`);
+					if (limit) $$renderer.push(`<!--[0--><p${attr_class("fine svelte-2d6qid", void 0, {
+						"danger": used >= limit,
+						"warning": used < limit && used / limit * 100 >= data.policy.warning
+					})}>${escape_html(used >= limit ? "Limit reached. New copies are paused." : (used / limit * 100 >= data.policy.warning ? "Approaching limit. " : "") + bytes(limit - used) + " remaining in the library")}</p>`);
 					else $$renderer.push("<!--[-1-->");
 					$$renderer.push(`<!--]--> `);
 					if (data.reserved) $$renderer.push(`<!--[0--><p class="fine">${escape_html(bytes(data.reserved))} reserved for active imports</p>`);
