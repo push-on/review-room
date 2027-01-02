@@ -1155,8 +1155,8 @@
 		grid-area: 1 / 1;
 		width: 100%;
 		height: 100%;
-		color: var(--iris);
-		fill: color-mix(in srgb, var(--iris) 20%, transparent);
+		color: var(--second);
+		fill: color-mix(in srgb, var(--second) 20%, transparent);
 		stroke-width: 1.8;
 	}
 	.info {

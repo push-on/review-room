@@ -61,9 +61,6 @@ export const prefs = $state({
 	labBrush: true,
 	labSizeKey: 'Shift' as 'Shift' | 'Alt',
 	labDock: 'left' as import('./tool-dock.js').ToolDock,
-	labToolX: .25,
-	labToolY: .4,
-	labToolRow: false,
 	labHidePaused: true,
 	labAids: true,
 	labGuides: guideSettings(),
@@ -82,8 +79,9 @@ export const prefs = $state({
 	wave: false,
 	preview: true,
 	frameClock: false,
-	accent: 'gray',
-	videoTrack: 'accent',
+	accent: 'blue',
+	blueDefaultApplied: true,
+	videoTrack: 'neutral',
 	background: '#262626',
 	grid: true,
 	reviewer: 'Reviewer',
@@ -105,9 +103,6 @@ export function resetLayout() {
 	prefs.favoritesTools = [];
 	prefs.labMembers = {};
 	prefs.labDock = 'left';
-	prefs.labToolX = .25;
-	prefs.labToolY = .4;
-	prefs.labToolRow = false;
 	prefs.labGuides = guideSettings();
 	prefs.autoHide = true;
 }
@@ -136,10 +131,17 @@ export function usePreferences(library: string, owner: boolean) {
 		}
 		if (saved.background === '#262629') delete saved.background;
 		if (!('showHistoryButtons' in saved)) {
-			delete saved.accent;
-			delete saved.videoTrack;
 			if (saved.layout?.narrow?.tools === 'auto') saved.layout.narrow.tools = 'pinned';
 		}
+		// Older profiles persisted Neutral even when no accent was chosen.
+		const oldDefault = !saved.tealDefaultApplied && !saved.blueDefaultApplied && saved.accent === 'gray';
+		if (saved.accent === 'teal' || oldDefault || !saved.accent) {
+			// Keep the original video timeline independent of the new interface accent.
+			if (saved.videoTrack === 'accent') saved.videoTrack = 'neutral';
+			if (saved.accent === 'teal') saved.wave = false;
+			saved.accent = 'blue';
+		}
+		saved.blueDefaultApplied = true;
 		for (const prop of Object.keys(prefs) as (keyof typeof prefs)[]) {
 			if (typeof saved[prop] === typeof prefs[prop] && saved[prop] !== null)
 				Object.assign(prefs, { [prop]: saved[prop] });
@@ -157,7 +159,7 @@ export function usePreferences(library: string, owner: boolean) {
 	const previous = prefs.labGuides;
 	prefs.labGuides = guideSettings(previous.layout !== 2 && previous.preset === 'both'
 		? { ...previous, preset: 'narratives' } : previous);
-	if (!['left', 'top', 'float'].includes(prefs.labDock)) prefs.labDock = 'left';
+	if (!['left', 'top'].includes(prefs.labDock)) prefs.labDock = 'left';
 	resize();
 	window.addEventListener('resize', resize);
 	prefs.favorites = Array.isArray(prefs.favorites)

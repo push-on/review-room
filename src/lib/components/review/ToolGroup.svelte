@@ -2,7 +2,6 @@
 	import type { Snippet } from 'svelte';
 	import QuickTools from './QuickTools.svelte';
 	import ToolButton from '../app/ToolButton.svelte';
-	import { app } from '#lib/client/state.svelte.js';
 	import { toolNames } from '#lib/client/review.svelte.js';
 	import { symbols } from '#lib/client/tool-icons.js';
 	import type { Mode } from '#lib/types.js';
@@ -22,7 +21,7 @@
 		{#each family.members as member}
 			{@const Icon = symbols[member]}
 			<ToolButton label={toolNames[member]} shortcut={toolKey(member)}
-				side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
+				side={horizontal ? 'bottom' : 'right'}
 				aria-pressed={member === tool}
 				onclick={() => { choose(member); close(); }}>
 				<Icon />

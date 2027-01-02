@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { audioBars } from '#lib/client/audio-bars.js';
 	import TaskProgress from '../app/TaskProgress.svelte';
 	import * as Menu from '#lib/components/ui/context-menu/index.js';
 	import FileActions from '../app/FileActions.svelte';
@@ -79,8 +80,13 @@
 	const matches = (c: import('#lib/types.js').Comment) =>
 		(!r.author || r.author === c.author) && (r.filter === 'all' || r.filter === c.status);
 	const end = $derived(p.onClock(i, track.duration));
-	const showWave = $derived(!slim);
+
 	const playPos = $derived(pct(p.clock));
+
+	const gradient = $props.id();
+	// Only move the color boundary during playback. Rebuild the bars on zoom or source changes.
+	const bars = $derived(large && track.peaks
+		? audioBars(track.peaks, track.channel, w, p.origin, p.span, t => p.at(i, t)) : '');
 
 	function paint() {
 		if (!wave || !w || !h) return;
@@ -89,35 +95,26 @@
 		wave.height = Math.round(h * scale);
 		const ctx = wave.getContext('2d')!;
 		ctx.scale(scale, scale);
+		ctx.fillStyle = 'rgba(148,146,170,.26)';
+		ctx.fillRect(0, h / 2, w, 1);
 		const peaks = track.peaks;
-		const bands = showWave && peaks?.bands.length ? peaks.bands : [];
-		const count = large ? Math.max(1, bands.length) : 1;
-		const height = (h - (large ? 35 : 0)) / count;
-		const top = large ? 24 : 0;
-		const step = large ? 2 : 1;
-		// Aggregate over the source interval covered by a screen pixel. Skip removed spans.
-		for (let channel = 0; channel < count; channel++) {
-			const middle = top + (channel + 0.5) * height;
-			ctx.fillStyle = 'rgba(148,146,170,.26)';
-			ctx.fillRect(0, middle, w, 1);
-			const dim = track.channel !== 'mix' && (track.channel === 'left' ? channel !== 0 : channel !== 1);
-			ctx.fillStyle = dim ? '#90909060' : i ? '#ababab' : '#8d8d8d';
-			if (!peaks || !bands.length) continue;
-			const samples = bands[channel],
-				hz = samples.length / peaks.duration;
-			for (let x = 0; x < w; x += step) {
-				const t = p.at(i, p.origin + (p.span * x) / w);
-				if (t == null || t < 0 || t > peaks.duration) continue;
-				const start = Math.floor(t * hz),
-					stop = Math.min(samples.length, Math.ceil((t + (step * p.span) / w) * hz));
-				let a = 0;
-				for (let k = start; k < stop; k++) a = Math.max(a, samples[k], large ? 0 : bands[1]?.[k] || 0);
-				const size = Math.max(1, (a / 255) * height * 0.89);
-				ctx.fillRect(x, middle - size / 2, large ? 1.5 : 1, size);
-			}
+		const samples = peaks?.bands[0];
+		if (!peaks || !samples) return;
+		ctx.fillStyle = i ? '#ababab' : '#8d8d8d';
+		const hz = samples.length / peaks.duration;
+		for (let x = 0; x < w; x++) {
+			const t = p.at(i, p.origin + (p.span * x) / w);
+			if (t == null || t < 0 || t > peaks.duration) continue;
+			const start = Math.floor(t * hz);
+			const stop = Math.min(samples.length, Math.ceil((t + p.span / w) * hz));
+			let a = 0;
+			for (let k = start; k < stop; k++) a = Math.max(a, samples[k], peaks.bands[1]?.[k] || 0);
+			const size = Math.max(1, (a / 255) * h * 0.89);
+			ctx.fillRect(x, (h - size) / 2, 1, size);
 		}
 	}
 	$effect(() => {
+		if (large) return;
 		void track.peaks;
 		void w;
 		void h;
@@ -125,8 +122,7 @@
 		void p.span;
 		void p.aligned;
 		void p.offset;
-		void track.channel;
-		void showWave;
+		void slim;
 		void wave;
 		void r.dpr;
 		const raf = requestAnimationFrame(paint);
@@ -286,13 +282,22 @@
 			onfocusout={() => (focus = false)}
 		>
 			<div class="clip">
-				{#if !slim}
+				{#if large && w && bars}
+					<svg class="bars" aria-hidden="true" viewBox={'0 0 ' + w + ' 510'} preserveAspectRatio="none">
+						<defs>
+							<linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2={w}>
+								<stop offset={within(playPos, 0, 100) + '%'} stop-color="var(--play-color)" />
+								<stop offset={within(playPos, 0, 100) + '%'} stop-color="var(--wave-rest)" />
+							</linearGradient>
+						</defs>
+						<path d={bars} fill="none" stroke={'url(#' + gradient + ')'} stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+					</svg>
+				{:else if !large && !slim}
 					<canvas bind:this={wave}></canvas>{/if}
 				{#if large}
 					{#each ticks as t}
 						<span class="tick" style:left={pct(t) + '%'}>{clock(t, p.span < 4)}</span>
 					{/each}
-					{#if track.peaks?.bands.length === 2}<b class="channel l">L</b><b class="channel r">R</b>{/if}
 					{#if !track.peaks}
 						<div class="state">
 							{#if track.peakError}{track.peakError}{:else}<TaskProgress label="Building waveform" delay={220} />{/if}
@@ -305,7 +310,7 @@
 					</div>
 				{/if}
 				<div class="rail">
-					{#if !slim}
+					{#if !large && !slim}
 						{#each buffer as b}<span class="buffer" style:left={b.start + '%'} style:width={b.size + '%'}
 							></span>{/each}
 						{#if over != null}<span class="hover-preview" style:width={within(pct(over), 0, 100) + '%'}
@@ -448,7 +453,8 @@
 		z-index: 3;
 	}
 	.large {
-		--play-color: var(--audio-color);
+		--play-color: var(--iris);
+		background: var(--paper);
 		width: 100%;
 		height: 100%;
 		min-height: 50px;
@@ -469,8 +475,26 @@
 		border-radius: inherit;
 		isolation: isolate;
 	}
+	.bars {
+		position: absolute;
+		inset: 26px 0 14px;
+		width: 100%;
+		height: calc(100% - 40px);
+		pointer-events: none;
+	}
+	.large.marked .bars { top: 44px; height: max(6px, calc(100% - 58px)); }
+	.timeline.large :global(.playhead [data-slot='slider-range']) { background: none; border: 0; }
+	.timeline.large :global(.playhead [data-slot='slider-thumb']) { width: 1px; }
+	.timeline.large :global(.playhead [data-slot='slider-thumb']::before) {
+		content: '';
+		position: absolute;
+		top: 1px;
+		left: -4px;
+		border: 5px solid transparent;
+		border-top: 7px solid var(--ink);
+	}
 	.large .clip {
-		background: var(--shelf);
+		background: var(--paper);
 	}
 	.timeline.focus:has(:focus-visible) {
 		background-color: var(--tint);
@@ -616,6 +640,14 @@
 	.slim :global(.bounds [data-slot='slider-thumb']) {
 		height: 19px;
 	}
+	.large .after {
+		top: 23px;
+		height: calc(100% - 23px);
+		display: grid;
+		place-items: center start;
+		padding: 0 6px;
+		background: var(--shelf);
+	}
 	.after {
 		background: repeating-linear-gradient(130deg, var(--edge) 0 3px, transparent 3px 9px);
 		border-left: 1px dashed var(--hint);
@@ -650,6 +682,7 @@
 		height: 15px;
 		min-width: 15px;
 	}
+	.timeline.large :global(.marker.active) { outline: 2px solid var(--iris); outline-offset: 2px; }
 	.timeline :global(.marker.active),
 	.timeline :global(.marker:hover) {
 		scale: 1.15;
@@ -659,7 +692,6 @@
 		opacity: 0.6;
 	}
 	.tick,
-	.channel,
 	.over,
 	.state {
 		position: absolute;
@@ -671,21 +703,7 @@
 	}
 	.tick {
 		top: 0;
-		bottom: 0;
 		padding: 6px;
-		border-left: 1px solid var(--edge);
-	}
-	.channel {
-		left: 7px;
-		background: var(--paper);
-		padding: 3px;
-		border-radius: 4px;
-	}
-	.l {
-		top: 28%;
-	}
-	.r {
-		top: 72%;
 	}
 	.over {
 		bottom: 4px;

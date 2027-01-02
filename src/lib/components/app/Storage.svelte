@@ -456,10 +456,11 @@
 							<b>{bytes(data.bytes[category.key])}</b>
 						</span>{/each}
 				</div>
-				{#if limit}<p class="fine" class:danger={(used / limit) * 100 >= data.policy.warning}>
+				{#if limit}<p class="fine" class:danger={used >= limit} class:warning={used < limit && (used / limit) * 100 >= data.policy.warning}>
 						{used >= limit
 							? 'Limit reached. New copies are paused.'
-							: bytes(limit - used) + ' remaining in the library'}
+							: ((used / limit) * 100 >= data.policy.warning ? 'Approaching limit. ' : '') +
+								bytes(limit - used) + ' remaining in the library'}
 					</p>{/if}
 				{#if data.reserved}<p class="fine">{bytes(data.reserved)} reserved for active imports</p>{/if}
 			</div>
@@ -914,6 +915,7 @@
 </div>
 
 <style>
+	.fine.warning { color: var(--amber); }
 	.storage-progress {
 		position: sticky;
 		top: 0;

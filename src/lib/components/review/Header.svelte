@@ -33,7 +33,19 @@
 	import Help from 'phosphor-svelte/lib/QuestionIcon';
 	import { app, settings } from '#lib/client/state.svelte.js';
 	import { prepareSettings } from '#lib/client/settings-panel.js';
-	let { r }: { r: Review } = $props();
+	import CompareBar from './CompareBar.svelte';
+	import Properties from './Properties.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import Dots from '@lucide/svelte/icons/ellipsis';
+	let { r, showCompare, properties }: { r: Review; showCompare: boolean; properties: boolean } = $props();
+	let width = $state(0);
+	// Keep the same control groups while switching between selection and markup.
+	const touch = new MediaQuery('(pointer: coarse)');
+	const room = $derived(width - (touch.current ? 220 : 0));
+	const small = $derived(width > 0 && room < (r.queue || r.comparing ? 950 : 760));
+	const tight = $derived(width > 0 && room < (r.comparing ? 690 : 580));
+	const overflow = $derived(width > 0 && room < (r.queue || r.comparing ? 1430 : 1250));
+	const compactCompare = $derived(!!r.queue || room < (r.external || r.audio ? 980 : r.still ? 1160 : 1560));
 	const projectUrl = $derived('/p/' + r.pid + (r.asset.folder ? '?folder=' + r.asset.folder : ''));
 	const total = $derived(r.project.assets.length);
 	const position = $derived(r.project.assets.indexOf(r.asset) + 1);
@@ -44,18 +56,7 @@
 	);
 </script>
 
-<header>
-	<div class="logo"><Brand compact /></div>
-	<Button
-		variant="ghost"
-		size="room"
-		class="icon back"
-		href={projectUrl}
-		title={'Back to ' + r.project.title}
-		aria-label="Back to project"
-	>
-		<Return />
-	</Button>
+{#snippet navigation()}
 	<nav class="assets" aria-label="Project files">
 		<ToolButton
 			class="small"
@@ -79,40 +80,9 @@
 			<Next />
 		</ToolButton>
 	</nav>
-	{#snippet fileType()}<MediaIcon kind={kindOf(r.version)} filename={r.version.name} tile />{/snippet}
-	{#if app.device !== 'wide'}
-		<NoticeIndicator>{@render fileType()}</NoticeIndicator>
-	{:else}
-		{@render fileType()}
-	{/if}
-	<div class="title">
-		<a class="cut project" href={projectUrl}>{r.project.title}</a>
-		<Dropdown.Root>
-			<Dropdown.Trigger>
-				{#snippet child({ props })}
-					<Button {...props} size="room" variant="ghost" class="asset-name" aria-label="Switch asset">
-						<span class="cut">{r.asset.title}</span><More />
-					</Button>
-				{/snippet}
-			</Dropdown.Trigger>
-			<Dropdown.Content align="start" class="pop versions-list" sideOffset={6} collisionPadding={9}>
-				<Dropdown.Label class="kicker cut">{r.project.title}</Dropdown.Label>
-				{#each r.project.assets as a}
-					<Dropdown.Item
-						class={'menu-item' + (a.id === r.aid ? ' chosen' : '')}
-						onSelect={() => goto('/p/' + r.pid + '/a/' + a.id)}
-					>
-						<MediaIcon
-							kind={kindOf(a.versions.at(-1)!)}
-							filename={a.versions.at(-1)!.name}
-							small
-						/><span class="cut">{a.title}</span><span class="spacer"></span>
-						{#if a.id === r.aid}<Check />{/if}
-					</Dropdown.Item>
-				{/each}
-			</Dropdown.Content>
-		</Dropdown.Root>
-	</div>
+{/snippet}
+
+{#snippet versionControls()}
 	<div class="versions">
 		{#if r.comparing}
 			<QuickVersion {r} slot={0} /><QuickVersion {r} slot={1} />
@@ -132,6 +102,9 @@
 			</ToolButton>
 		{/if}
 	</div>
+{/snippet}
+
+{#snippet decisions()}
 	<div class="status">
 		{#if r.version.status !== 'approved' && r.version.status !== 'rejected'}
 			<span class="current-status" title={STATUS[r.version.status]} role="img" aria-label={STATUS[r.version.status]}>
@@ -140,45 +113,9 @@
 		{/if}
 		<Decisions version={r.version} pending={r.statusPending} change={(next) => r.status(next)} />
 	</div>
-	<span class="spacer"></span>
-	{#if app.device === 'wide'}<NoticeIndicator />{/if}
-	{#if r.queue}
-		<div class="queue">
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon small"
-				aria-label="Previous open note"
-				disabled={!r.queueItems.length}
-				onclick={() => r.navigateQueue(-1)}
-			>
-				<Back />
-			</Button>
-			<Button
-				size="room"
-				variant="ghost"
-				class="fine mono"
-				title="Exit review queue"
-				onclick={() => (r.queue = false)}
-			>
-				{r.queueItems.length
-					? (r.index >= 0 ? r.index + 1 : Math.min(r.queuePosition + 1, r.queueItems.length)) +
-						' / ' +
-						r.queueItems.length
-					: 'Done'}
-			</Button>
-			<Button
-				size="room"
-				variant="ghost"
-				class="icon small"
-				aria-label="Next open note"
-				disabled={!r.queueItems.length}
-				onclick={() => r.navigateQueue(1)}
-			>
-				<Next />
-			</Button>
-		</div>
-	{/if}
+{/snippet}
+
+{#snippet comparisons()}
 	{#if !r.audio && !r.comparing}<ReferencePicker {r} />{/if}
 	{#if r.comparing || r.reference || versions.length > 1}
 		<Menu label="Compare" class="icon compare" active={r.comparing || r.reference} width={356}>
@@ -251,16 +188,9 @@
 			{/snippet}
 		</Menu>
 	{/if}
-	<ToolButton
-		side="bottom"
-		class="comments"
-		hint="Comments"
-		label={'Notes · ' + count + ' open'}
-		aria-pressed={r.visible('notes')}
-		onclick={() => (r.visible('notes') ? r.toggle('notes', false) : r.open())}
-	>
-		<Notes />{#if count}<span class="amount">{count}</span>{/if}
-	</ToolButton>
+{/snippet}
+
+{#snippet utilities()}
 	<Button
 		size="room"
 		variant="ghost"
@@ -287,9 +217,143 @@
 	<ToolButton label="Video guide" shortcut="?" side="bottom" class="guide-button"
 		aria-haspopup="dialog" onclick={() => settings('help')}><Help /></ToolButton>
 	<div class="pin"><PinToggle panel="header" /></div>
+{/snippet}
+
+<header bind:clientWidth={width} class:unmeasured={!width}>
+	<div class="logo"><Brand compact /></div>
+	<Button
+		variant="ghost"
+		size="room"
+		class="icon back"
+		href={projectUrl}
+		title={'Back to ' + r.project.title}
+		aria-label="Back to project"
+	>
+		<Return />
+	</Button>
+	{#if !small}{@render navigation()}{/if}
+	{#snippet fileType()}<MediaIcon kind={kindOf(r.version)} filename={r.version.name} tile />{/snippet}
+	{#if app.device !== 'wide'}
+		<NoticeIndicator>{@render fileType()}</NoticeIndicator>
+	{:else}
+		{@render fileType()}
+	{/if}
+	<div class="title">
+		<a class="cut project" href={projectUrl}>{r.project.title}</a>
+		<Dropdown.Root>
+			<Dropdown.Trigger>
+				{#snippet child({ props })}
+					<Button {...props} size="room" variant="ghost" class="asset-name" aria-label="Switch asset">
+						<span class="cut">{r.asset.title}</span><More />
+					</Button>
+				{/snippet}
+			</Dropdown.Trigger>
+			<Dropdown.Content align="start" class="pop versions-list" sideOffset={6} collisionPadding={9}>
+				<Dropdown.Label class="kicker cut">{r.project.title}</Dropdown.Label>
+				{#each r.project.assets as a}
+					<Dropdown.Item
+						class={'menu-item' + (a.id === r.aid ? ' chosen' : '')}
+						onSelect={() => goto('/p/' + r.pid + '/a/' + a.id)}
+					>
+						<MediaIcon
+							kind={kindOf(a.versions.at(-1)!)}
+							filename={a.versions.at(-1)!.name}
+							small
+						/><span class="cut">{a.title}</span><span class="spacer"></span>
+						{#if a.id === r.aid}<Check />{/if}
+					</Dropdown.Item>
+				{/each}
+			</Dropdown.Content>
+		</Dropdown.Root>
+	</div>
+	{#if !tight}{@render versionControls()}{/if}
+	{#if !small}{@render decisions()}{/if}
+	<span class="spacer"></span>
+	{#if showCompare}<CompareBar {r} compact={compactCompare} />{/if}
+	{#if properties}<Properties {r} compact />{/if}
+	{#if app.device === 'wide'}<NoticeIndicator />{/if}
+	{#if r.queue}
+		<div class="queue">
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small"
+				aria-label="Previous open note"
+				disabled={!r.queueItems.length}
+				onclick={() => r.navigateQueue(-1)}
+			>
+				<Back />
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="fine mono"
+				title="Exit review queue"
+				onclick={() => (r.queue = false)}
+			>
+				{r.queueItems.length
+					? (r.index >= 0 ? r.index + 1 : Math.min(r.queuePosition + 1, r.queueItems.length)) +
+						' / ' +
+						r.queueItems.length
+					: 'Done'}
+			</Button>
+			<Button
+				size="room"
+				variant="ghost"
+				class="icon small"
+				aria-label="Next open note"
+				disabled={!r.queueItems.length}
+				onclick={() => r.navigateQueue(1)}
+			>
+				<Next />
+			</Button>
+		</div>
+	{/if}
+	{#if !small}{@render comparisons()}{/if}
+	<ToolButton
+		side="bottom"
+		class="comments"
+		hint="Comments"
+		label={'Notes · ' + count + ' open'}
+		aria-pressed={r.visible('notes')}
+		onclick={() => (r.visible('notes') ? r.toggle('notes', false) : r.open())}
+	>
+		<Notes />{#if count}<span class="amount">{count}</span>{/if}
+	</ToolButton>
+	{#if !overflow}{@render utilities()}{/if}
+	{#if overflow}
+		<Menu label="More review controls" class="icon" width={320}>
+			{#snippet trigger()}<Dots />{/snippet}
+			{#snippet children()}
+				<div class="extras">
+					{#if small}{@render navigation()}{/if}
+					{#if tight}{@render versionControls()}{/if}
+					{#if small}{@render decisions()}{@render comparisons()}{/if}
+					{@render utilities()}
+				</div>
+			{/snippet}
+		</Menu>
+	{/if}
 </header>
 
 <style>
+	@media (scripting: enabled) {
+		header.unmeasured { visibility: hidden; }
+	}
+	.extras { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px; }
+	header :global(.compact-switcher), header :global(.mobile), header :global(.bar) { padding: 0; }
+	header :global(.bar) { flex-shrink: 1; }
+	@media (pointer: coarse) { header { height: 58px; } }
+	@media (min-width: 768px) and (pointer: fine) { header { height: 40px; } }
+	@media (max-width: 579px) {
+		header :global(.media-icon.tile), header :global(.compact-target) { display: none; }
+		header { gap: 2px; padding-inline: 2px; }
+	}
+	@media (max-width: 440px) {
+		header :global(.compact-switcher .btn), header :global(.mobile .btn) { font-size: 0; gap: 0; padding: 4px; }
+		header :global(.compact-switcher .btn), header :global(.mobile .btn) { min-width: 40px; }
+		header :global(.mobile .btn svg:first-child), header :global(.mobile .sample) { display: none; }
+	}
 	header,
 	.assets,
 	.queue,
@@ -367,6 +431,10 @@
 		text-align: center;
 		min-width: 4ch;
 	}
+	@media (forced-colors: none) {
+		header :global(.comments:focus) { outline: none; box-shadow: none; }
+		header :global(.comments:focus-visible) { box-shadow: inset 0 -2px var(--iris); }
+	}
 	header :global(.comments) {
 		position: relative;
 	}
@@ -401,7 +469,7 @@
 		:global(header .compare) {
 			padding: 6px;
 		}
-		.pin {
+		header .pin {
 			display: none;
 		}
 	}
@@ -456,33 +524,6 @@
 		header :global(.comments),
 		:global(header .compare) {
 			min-width: 44px;
-		}
-	}
-	@media (max-width: 767px), (max-width: 900px) and (pointer: coarse) {
-		header {
-			flex-wrap: wrap;
-			column-gap: 4px;
-			row-gap: 0;
-			padding: 2px 6px;
-		}
-		header::before {
-			content: '';
-			order: 1;
-			flex-basis: 100%;
-			height: 1px;
-			background: var(--edge);
-		}
-		.versions,
-		.status,
-		header :global(.icon.reference-picker),
-		header :global(.icon.compare) {
-			order: 2;
-		}
-		.versions {
-			margin-right: auto;
-		}
-		.title :global(.asset-name) {
-			font-size: 13px;
 		}
 	}
 	@media (max-width: 410px) {

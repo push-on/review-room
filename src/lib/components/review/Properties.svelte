@@ -29,7 +29,7 @@
 	import Stamp from '@lucide/svelte/icons/stamp';
 	import Swatch from '@lucide/svelte/icons/swatch-book';
 	import { TOOLS } from '#lib/marks.js';
-	let { r }: { r: Review } = $props();
+	let { r, compact = false }: { r: Review; compact?: boolean } = $props();
 	const m = $derived(r.mark),
 		tool = $derived(m.targetTool);
 	const Symbol = $derived(symbols[tool || 'select']);
@@ -49,7 +49,7 @@
 </script>
 
 {#snippet content()}
-	<div class="props" class:wrap={app.device === 'narrow'}>
+	<div class="props" class:wrap={compact || app.device === 'narrow'}>
 		{#if m.selected.length && m.tool === 'select'}
 			<span class="prop-tool" title={toolNames[tool || 'select']}><Symbol /></span>
 			<Separator orientation="vertical" class="vr"></Separator>
@@ -381,7 +381,7 @@
 		{/if}
 	</div>
 {/snippet}
-{#if app.device === 'narrow'}
+{#if compact || app.device === 'narrow'}
 	<div class="mobile">
 		<Menu label="Active tool options" class="btn mini" width={336} align="left">
 			{#snippet trigger()}<Symbol />{#if drawable}<span class="sample" style:background={m.color}

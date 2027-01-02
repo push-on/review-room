@@ -18,7 +18,7 @@
 	import ViewMenu from './ViewMenu.svelte';
 	import CompareBar from './CompareBar.svelte';
 	import Properties from './Properties.svelte';
-	import Tools from './Tools.svelte';
+
 	import Surface from './Surface.svelte';
 	import AudioStage from './AudioStage.svelte';
 	import FloatingNotes from './FloatingNotes.svelte';
@@ -67,24 +67,24 @@
 			(r.mark.tool !== 'select' || r.mark.selected.length > 0) &&
 			r.layout.tools !== 'hidden'
 	);
-	// Tool changes must never take space from the picture. Comparisons already have a fixed row.
-	const floatingProps = $derived(properties && !showCompare);
-	const floatingNotes = $derived(notes && r.tab === 'notes' && r.layout.notes === 'auto' && app.device !== 'narrow');
-	const overlaid = $derived(!floatingNotes && notes && r.layout.notes === 'auto' && app.device !== 'narrow');
+	// Video and its transport must stay in the visible part of the workspace.
+	const videoNotes = $derived(notes && !r.still && !r.audio);
+	const floatingNotes = $derived(!videoNotes && notes && r.tab === 'notes' && r.layout.notes === 'auto' && app.device !== 'narrow');
+	const overlaid = $derived(!videoNotes && !floatingNotes && notes && r.layout.notes === 'auto' && app.device !== 'narrow');
 	const narrow = $derived(app.device === 'narrow');
-	const movable = $derived(lab && tools && !narrow);
+
 	// Retain the dock gutter while tools auto-hide so showing the toolbar
 	// never moves a guide or blocks the strip where a drag starts.
-	const dockSpace = $derived(movable || (r.rulerSize > 0 && !narrow && !r.focus && !r.cinema && r.layout.tools === 'auto'));
-	const dockTools = $derived(!movable && tools && !narrow && (r.layout.tools === 'pinned' || film));
+	const dockSpace = $derived(tools || (r.rulerSize > 0 && !narrow && !r.focus && !r.cinema && r.layout.tools === 'auto'));
+
 	let workHeight = $state(0);
 	let workWidth = $state(0);
 	let filmWidth = $state(0);
 	let panel = $state<ReturnType<typeof Resizable.Pane>>();
 	const available = $derived(
-		Math.max(1, workWidth - (dockTools ? 48 : 0) - (film && !narrow ? filmWidth : 0) - 1)
+		Math.max(1, workWidth - (film && !narrow ? filmWidth : 0) - 1)
 	);
-	const docked = $derived(notes && r.layout.notes === 'pinned' && !narrow && available > 580);
+	const docked = $derived(notes && (videoNotes || r.layout.notes === 'pinned') && !narrow && available > 580);
 	// Keep a compact player usable when both sidebars are open, without changing the saved notes width.
 	const notesLimit = $derived(film && !narrow ? within(available - 320, 290, 600) : 600);
 	const notesWidth = $derived(Math.min(r.layout.width, notesLimit));
@@ -246,6 +246,7 @@
 			? r.pid + '/' + r.aid : undefined}
 		data-version={lab ? r.left.n : undefined}
 		class:review-video={reviewVideo}
+		class:starting={!app.ready}
 		class:focused={r.focus}
 		class:quiet={p.playing && r.idle && prefs.autoHide}
 		style:--panel={notesWidth + 'px'}
@@ -257,7 +258,7 @@
 				inert={!header}
 				data-chrome="header"
 			>
-				<Header {r} />
+				<Header {r} {showCompare} {properties} />
 			</div>{/if}
 		{#if header && r.focus}
 			<Button
@@ -295,22 +296,9 @@
 			bind:clientWidth={workWidth}
 			bind:clientHeight={workHeight}
 			class:overlaid
-			class:sheet={notes && narrow}
-			class:poptools={tools && narrow && r.layout.tools === 'auto'}
+			class:sheet={notes && narrow && !videoNotes}
+			class:videoNotes
 		>
-			{#if tools && !movable}
-				<aside
-					data-chrome="tools"
-					use:arrive={'tools'}
-					class="tools"
-					class:temporary={!dockTools && r.layout.tools !== 'pinned'}
-					aria-label="Review tools"
-					onpointerenter={() => r.enter('tools')}
-					onpointerleave={() => r.leave('tools')}
-				>
-					<Tools {r} />
-				</aside>
-			{/if}
 			{#if film}
 				<aside
 					id="project-filmstrip"
@@ -328,15 +316,15 @@
 					<div class="center" style:--ruler={r.rulerSize+'px'} class:measuring={r.rulerSize > 0}
 						class:dockTop={dockSpace && prefs.labDock === 'top'}
 						class:dockLeft={dockSpace && prefs.labDock === 'left'}>
-						{#if showCompare || properties}
-							<div class="properties" class:floating={floatingProps} data-chrome="header">
+						{#if !headerSlot && (showCompare || properties)}
+							<div class="properties floating" data-chrome="header">
 								{#if showCompare}<CompareBar {r} />{/if}
 								{#if properties}<Properties {r} />{/if}
 							</div>
 						{/if}
 						<div class="screen-area" class:cinema={r.cinema} class:hasrange={p.valid}>
 							<div class="canvas-area" use:referenceDrop={r} style:background={r.still ? prefs.background : '#0d0d0d'}>
-								{#if movable}<ToolDock {r} />{/if}
+								{#if tools}<ToolDock {r} />{/if}
 								<div
 									class="stage"
 									style:transform={shift ? 'translateX(' + shift + 'px)' : undefined}
@@ -531,6 +519,10 @@
 			</Resizable.PaneGroup>
 			{#if floatingNotes}
 				<FloatingNotes {r} width={workWidth} height={workHeight} />
+			{:else if videoNotes && !docked}
+				<aside class="notes video-panel" aria-label="Review panel" data-chrome="notes">
+					<CommentsPanel {r} />
+				</aside>
 			{:else if notes && !docked}
 				<aside
 					class="notes temporary"
@@ -561,6 +553,11 @@
 		font-size: 13px;
 		background: var(--paper);
 		color: var(--ink);
+	}
+	/* The server cannot know desktop zoom, touch mode or saved panel positions.
+	   Keep media loading and allow measurement before painting the controls. */
+	@media (scripting: enabled) {
+		.room.starting :global([data-chrome]) { visibility: hidden; }
 	}
 	.room.review-video {
 		background: #0d0d0d;
@@ -761,6 +758,12 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.dockLeft:not(.measuring) .stacked .tag:not(.right),
+	.dockLeft:not(.measuring) .pane:first-child .tag {
+		left: calc(var(--rail-size, 48px) + 16px);
+		max-width: calc(100% - var(--rail-size, 48px) - 26px);
+	}
+	.dockTop:not(.measuring) .tag { top: calc(var(--rail-size, 48px) + 16px); }
 	.tag.right {
 		left: auto;
 		right: 11px;
@@ -816,7 +819,6 @@
 		color: #171717;
 		font-weight: 620;
 	}
-	.tools,
 	.notes {
 		z-index: 7;
 		flex: none;
@@ -824,13 +826,35 @@
 		background: var(--paper);
 		min-height: 0;
 	}
-	.tools {
-		width: 48px;
-		border-right: 1px solid var(--edge);
-	}
 	.notes:not(.temporary) {
 		height: 100%;
 		width: 100%;
+	}
+	.work.videoNotes { container: video-review / size; }
+	.notes.video-panel {
+		flex: 0 0 min(46%, 360px);
+		min-width: 0;
+		overflow: auto;
+		border-left: 1px solid var(--edge);
+	}
+	@media (max-width: 767px) {
+		.work.videoNotes { flex-direction: column; }
+		.work.videoNotes .film { order: 1; max-height: 14%; overflow: auto; }
+		.work.videoNotes .video-panel {
+			flex: 0 0 48%;
+			height: auto;
+			border: 0;
+			border-top: 1px solid var(--edge);
+		}
+		@container video-review (max-height: 500px) {
+			.videoNotes:has(:global(.foot .docked)) .transport :global(.watch) { display: none; }
+			.videoNotes:has(:global(.foot .docked)) .video-panel { flex-basis: 56%; }
+		}
+		.work.videoNotes :global(.review-area) { height: auto !important; }
+	}
+	@media (min-width: 560px) and (max-width: 767px) and (orientation: landscape) {
+		.work.videoNotes:not(:has(.film)) { flex-direction: row; }
+		.work.videoNotes:not(:has(.film)) .video-panel { width: auto; flex-basis: 44%; border: 0; border-left: 1px solid var(--edge); }
 	}
 	.notes.temporary {
 		width: min(var(--panel), calc(56vw * var(--display-scale, 1)));
@@ -840,11 +864,6 @@
 		position: absolute;
 		box-shadow: var(--fade);
 		animation: appear var(--move) var(--curve);
-	}
-	.tools.temporary {
-		left: 0;
-		top: 0;
-		bottom: 0;
 	}
 	.notes.temporary {
 		right: 0;
@@ -941,30 +960,10 @@
 			overflow-x: auto;
 			scrollbar-width: none;
 		}
-		.poptools:not(:has(.film)) .transport,
-		.poptools .film {
-			margin-bottom: 52px;
-		}
 		.film {
 			width: 100%;
 			border-right: 0;
 			border-top: 1px solid var(--edge);
-		}
-		.tools {
-			width: 100%;
-			height: 52px;
-			border-right: 0;
-			border-top: 1px solid var(--edge);
-		}
-		.tools.temporary {
-			top: auto;
-			bottom: 0;
-			z-index: 7;
-		}
-		.room :global(.tools-handle) {
-			top: auto;
-			bottom: 7px;
-			transform: none;
 		}
 		.notes.temporary {
 			left: 0;
@@ -977,14 +976,6 @@
 		}
 		.stage :global(.wipe [data-slot='slider-thumb']) {
 			width: 44px;
-		}
-	}
-	@media (max-width: 767px) {
-		.screen-area:has(.overlay) :global(.tools-handle) {
-			bottom: 96px;
-		}
-		.screen-area.hasrange:has(.overlay) :global(.tools-handle) {
-			bottom: 144px;
 		}
 	}
 	@media (max-height: 500px) {
@@ -1000,7 +991,7 @@
 	@media (max-width: 767px) {
 		.work.sheet {
 			--sheet-height: calc(56dvh * var(--display-scale, 1));
-			padding-bottom: calc(56dvh * var(--display-scale, 1));
+			padding-bottom: 0;
 		}
 		.room:global(.keyboard) .work.sheet { --sheet-height: 100%; padding-bottom: 0; }
 	}
@@ -1008,7 +999,6 @@
 		.work.sheet { --sheet-height: 100%; padding-bottom: 0; }
 	}
 	@media (max-height: 500px) and (orientation: landscape) {
-		.work.sheet { padding-bottom: 0; }
 		.notes.temporary { top: 0; left: auto; width: min(var(--panel), calc(56vw * var(--display-scale, 1))); height: 100%; }
 	}
 	@media (min-width: 768px) and (pointer: fine) {

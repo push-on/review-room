@@ -445,9 +445,10 @@
 	:global(.details) {
 		max-width: 170px;
 	}
+	.transport.video :global(.play) { color: var(--ink); background: var(--well); }
 	.transport :global(.play) {
-		color: var(--ink);
-		background: var(--well);
+		color: white;
+		background: var(--solid);
 		border-radius: 50%;
 	}
 	.transport :global(.code) {

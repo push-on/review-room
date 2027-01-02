@@ -52,7 +52,7 @@ reviewroom add film-v2.mp4 --project "Launch" --asset film --link --summary "Tri
 
 - **Video** accepts MP4, MOV, M4V and WebM. Playback depends on the browser and codec. Playback, comparisons and hover previews read the original file. Stable local exports link in place by default.
 - **Images** accept PNG, JPEG and WebP. Click the zoom percentage or press **1** for actual pixels. Zoom around the pointer or pan in sync. Compare revisions side by side, wipe between them or switch A/B. Difference view requires matching dimensions.
-- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. For A/B, use the headphone buttons to switch mixes. Tracks with different timings show individual clocks. Stereo tracks can be checked one channel at a time.
+- **Audio** accepts WAV, MP3 and M4A with compatible audio streams. Click the clock beside Play to jump to a time. A single waveform shows the stronger peak from either stereo channel. Select Left or Right to isolate one channel. Choose A or B or press **S** in comparison to switch audio, waveform and the comment target together. The shared clock keeps its position. The active version shows its local time when the cuts differ.
 
 For an aligned image reference, use two PNGs with matching dimensions. The reference stays distinct from revision history.
 
@@ -100,6 +100,12 @@ Each project has a folder icon and a cover showing up to four recent assets. Cli
 **Tools** · Hover or click the whole tool button. Right-click, long-press or press Down Arrow on a focused tool to browse without activating it. Each group remembers its last tool. Turn on **Settings → Lab → Drawing tool shortcuts** to show keys beside the icons.
 
 Click **Rulers** and drag from either scale to place a guide. Press **Q** to toggle smart snapping or hold **Alt** during a drag to bypass it. See [review tools](docs/review-tools.md) and the [snapping videos](http://127.0.0.1:8767/whats-new?lesson=smart-snap).
+
+**Tools** · Hover or click the whole button for a group. Pen includes Highlighter, Arrow and Line. Hold **Ctrl** and draw with Pen for a straight stroke. Use a long press on touch or **Down Arrow** with a tool focused. Drag the toolbar grip to the left or top to dock, or click it to choose a side.
+
+**Framing** · Click **Safe zones** for Social - Vertical posts. Hover to choose Social ads or another preset. Click **Rulers** to reveal the bars outside the picture. Drag a guide from the top or left. **Q** toggles smart snapping. Hold **Alt** during a drag for free placement. See [review tools](docs/review-tools.md).
+
+**Navigation** · Scroll over a detail to zoom. Middle-drag to pan. A quick release glides, and a click stops the movement. Adjust the glide, brush shortcut and paused controls in **Settings → Review**.
 
 **Styles** · Tap once for a dot. Brush width, opacity, smoothing and pressure live in the sliders menu. Recent custom colours are inside the colour picker. With a drawing tool active, right-click the picture to choose a brush tip, line pattern or text style. Right-click an existing draft mark to change just the selection. Use Undo to reverse a change.
 

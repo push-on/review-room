@@ -36,36 +36,10 @@
 	const railTools: Mode[] = tools.filter((t) => t !== 'hand' && t !== 'zoom');
 	const favorite = $derived(prefs.favoritesTools.filter((t) => railTools.includes(t)));
 	const ordered = $derived([...favorite, ...railTools.filter((t) => !favorite.includes(t))]);
-	const primary = $derived([
-		...new Set<Mode>([
-			...favorite,
-			'select',
-			'pin',
-			'pen',
-			'text',
-			'arrow',
-			'rect',
-			'ellipse',
-			'eraser',
-			m.tool
-		])
-	]);
-	const compact = $derived(
-		[...new Set<Mode>([m.tool, ...favorite, 'pen', 'text', 'pin', 'arrow'])]
-			.filter((t) => railTools.includes(t))
-			.slice(0, 3)
-	);
 	// When a video range has started, O marks its end instead of selecting Ellipse.
 	const showKeys = $derived(prefs.labToolKeys);
 	const grouped = $derived(prefs.labGroups);
-	const slots = $derived.by(() => {
-		if (app.device !== 'narrow') return groupedTools(ordered, m.tool, prefs.labMembers, lab);
-		// Keep visible buttons stationary while a group opens under the pointer.
-		const compact = groupedTools([...favorite, 'select', 'pen', 'text', ...railTools], m.tool, prefs.labMembers, lab);
-		const current = compact.findIndex(slot => slot.tool === m.tool);
-		if (current >= 3) compact.splice(2, 0, ...compact.splice(current, 1));
-		return compact;
-	});
+	const slots = $derived(groupedTools(ordered, m.tool, prefs.labMembers, lab));
 	$effect(() => {
 		if (!grouped || r.audio) return;
 		const first = familyOf(m.tool, lab)?.members[0];
@@ -86,7 +60,7 @@
 	{@const key = toolKey(t)}
 	<ToolButton
 		class="tool"
-		side={app.device === 'narrow' || (lab && groupName) ? 'top' : horizontal ? 'bottom' : 'right'}
+		side={horizontal ? 'bottom' : 'right'}
 		label={key ? toolNames[t] + ' (' + key + ')' : toolNames[t]}
 		hint={t === 'select' ? 'Select · Middle-drag to pan · Scroll to zoom' :
 			lab && t === 'pen' ? 'Pen · Ctrl-drag for a straight line' + (prefs.labBrush ? ' · ' + prefs.labSizeKey + '-drag to resize' : '') :
@@ -133,7 +107,7 @@
 				<Range />
 			</Button>
 		{:else if grouped}
-			{#each app.device === 'narrow' ? slots.slice(0, 3) : slots as slot (slot.id)}
+			{#each slots as slot (slot.id)}
 				<div>
 					{#if slot.family}
 						{@const family = slot.family}
@@ -146,14 +120,14 @@
 				</div>
 			{/each}
 		{:else}
-			{#each app.device === 'narrow' ? compact : ordered as t (t)}
-				<div class:secondary={!primary.includes(t) && app.device !== 'narrow'}>{@render tool(t)}</div>
+			{#each ordered as t (t)}
+				<div>{@render tool(t)}</div>
 			{/each}
 		{/if}
 	</div>
 	{#if r.noteOnRail}
 		<ToolButton class="tool" label="Add note" shortcut="C"
-			side={app.device === 'narrow' ? 'top' : horizontal ? 'bottom' : 'right'}
+			side={horizontal ? 'bottom' : 'right'}
 			onclick={() => r.write()}>
 			<Note />{#if showKeys}<Kbd class="tool-key" aria-hidden="true">C</Kbd>{/if}
 		</ToolButton>
@@ -247,7 +221,7 @@
 	{#if r.layout.filmstrip !== 'hidden' && !r.cinema}
 		<ToolButton
 			class="film-toggle"
-			side={app.device === 'narrow' ? 'top' : 'right'}
+			side={horizontal ? 'bottom' : 'right'}
 			label={film ? 'Hide filmstrip' : 'Show filmstrip'}
 			aria-expanded={film}
 			aria-controls={film ? 'project-filmstrip' : undefined}
@@ -297,24 +271,20 @@
 	:global(.dock) .rail {
 		height: auto;
 		width: 100%;
-		padding: 0 4px 5px;
+		padding: 0 4px 4px;
 	}
 	:global(.dock) .rail.horizontal {
 		flex-direction: row;
 		width: auto;
 		height: 100%;
-		padding: 4px 5px 4px 0;
+		padding: 4px 4px 4px 0;
 	}
 	.rail.horizontal .tool-list { flex-direction: row; width: auto; }
 	.rail.horizontal :global(.film-toggle) { margin-top: 0; }
 	.rail.horizontal :global(.separator) { width: 1px; height: 24px; margin: 0 4px; }
 	:global(.dock) .rail :global(.icon) { flex: none; }
-	:global(.dock) .tool-list { flex-shrink: 1; }
+	:global(.dock) .tool-list { flex: none; overflow: visible; }
 	:global(.dock) .tool-list > div { flex: none; }
-	.rail :global(.icon) {
-		width: 32px;
-		min-height: 30px;
-	}
 	.rail :global(.film-toggle) {
 		margin-top: auto;
 	}
@@ -350,9 +320,9 @@
 	}
 	.rail :global(.separator) {
 		height: 1px;
-		width: 26px;
+		width: 22px;
 		background: var(--edge2);
-		margin: 4px 0;
+		margin: 2px 0;
 		flex: none;
 	}
 	.tool-item {
@@ -368,92 +338,16 @@
 		font-size: 11px;
 		color: var(--hint);
 	}
-	@media (max-height: 840px) and (min-width: 768px) {
-		.tool-list > div.secondary {
-			display: none;
-		}
+	.rail :global(button.icon) {
+		min-width: 0;
+		width: 28px;
+		min-height: 28px;
+		height: 28px;
+		padding: 0;
+		border-radius: 3px;
+		flex: none;
 	}
-	@media (max-height: 640px) and (min-width: 768px) {
-		.rail {
-			gap: 0;
-			padding-top: 3px;
-		}
-		.rail :global(.icon) {
-			min-height: 29px;
-		}
-		.tool-list {
-			gap: 0;
-		}
-	}
-	@media (max-height: 520px) and (min-width: 768px) {
-		.tool-list > div:nth-child(n + 6):not(:has([aria-pressed='true'])) {
-			display: none;
-		}
-		.rail :global(.hide),
-		.rail :global(.separator) {
-			display: none;
-		}
-	}
-	@media (pointer: coarse) and (min-width: 768px) {
-		.rail {
-			padding-inline: 1px;
-		}
-	}
-	@media (max-width: 767px) {
-		.rail > :global(.icon) { flex: none; }
-		/* Keep the first touch targets reachable when the two guide tools
-		   and fixed actions together exceed the phone width. */
-		.rail.split-aids { justify-content: flex-start; }
-		.rail.split-aids .tool-list { flex: 0 0 132px; }
-		.tool-list { min-width: 44px; }
-		.rail,
-		.tool-list {
-			flex-direction: row;
-			overflow: auto;
-			scrollbar-width: none;
-		}
-		.rail {
-			padding: 3px 4px;
-			gap: 0;
-			justify-content: space-evenly;
-		}
-		.rail :global(.hide),
-		.rail :global(.separator) {
-			display: none;
-		}
-		.rail :global(.icon) {
-			width: 44px;
-			min-height: 44px;
-		}
-		.rail :global(.film-toggle) {
-			margin-top: 0;
-		}
-		.tool-list {
-			flex-basis: 132px;
-			justify-content: space-evenly;
-			container: compact-tools / inline-size;
-			gap: 0;
-		}
-	}
-	/* Leave complete touch targets beside the fixed actions. More lists every drawing tool. */
-	@container compact-tools (width < 132px) {
-		.tool-list > div:nth-child(3) {
-			display: none;
-		}
-	}
-	@container compact-tools (width < 88px) {
-		.tool-list > div:nth-child(2) {
-			display: none;
-		}
-	}
-	@media (min-width: 768px) and (pointer: fine) {
-		:global(.dock) .rail { padding: 0 4px 4px; }
-		:global(.dock) .rail.horizontal { padding: 4px 4px 4px 0; }
-		.rail, .tool-list { gap: 2px; }
-		.rail :global(button.icon) { width: 28px; min-height: 28px; border-radius: 3px; }
-		.rail :global(button.tool:not(:disabled)) { color: color-mix(in srgb, var(--ink) 80%, var(--second)); }
-		.rail :global(button.icon svg) { width: 18px; height: 18px; }
-		.rail :global(button.tool[aria-pressed='true']) { background: var(--ink); color: var(--paper); box-shadow: none; }
-		.rail :global(.separator) { width: 22px; margin-block: 2px; }
-	}
+	.rail :global(button.tool:not(:disabled)) { color: color-mix(in srgb, var(--ink) 80%, var(--second)); }
+	.rail :global(button.icon svg) { width: 18px; height: 18px; }
+	.rail :global(button.tool[aria-pressed='true']) { background: var(--ink); color: var(--paper); box-shadow: none; }
 </style>
